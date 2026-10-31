@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Prompt Capture",
+      "trigger": "UserPromptSubmit",
+      "description": "Writes a flag file to the system temp folder when the user's message contains \"update vectors\". Deletes the flag otherwise. Nothing from the prompt is saved to disk.",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/hooks/scripts/prompt_capture.js"
+      }
+    }
+  ]
+}

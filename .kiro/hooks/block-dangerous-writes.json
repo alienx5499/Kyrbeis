@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Block Dangerous Writes",
+      "trigger": "PreToolUse",
+      "description": "Blocks writes to .env files, .pem/.key files, secrets folders, the vectors file (unless flagged), and already-committed migration files. Reports which rule matched.",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/hooks/scripts/block_dangerous_writes.js"
+      }
+    }
+  ]
+}

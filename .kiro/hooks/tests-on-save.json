@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Tests on Save",
+      "trigger": "PostFileSave",
+      "description": "Runs cargo test --workspace --quiet when any Rust file under skeleton/crates/ is saved. Prints only failure lines. Silent if no Cargo workspace exists yet.",
+      "matcher": "skeleton/crates/.*\\.rs$",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/hooks/scripts/tests_on_save.js"
+      }
+    }
+  ]
+}
