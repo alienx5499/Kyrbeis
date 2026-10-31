@@ -1,0 +1,8 @@
+---
+inclusion: always
+---
+# Testing rules
+
+- Write the failing test first, run it, then implement.
+- Never fake a test: no `assert!(true)`, no skipped assertions, no mocks that return the expected answer. A test that cannot fail is a bug.
+- Property tests run at least 256 cases; keep every counterexample seed in `tests/regressions/` and open a bugfix spec for real bugs.
