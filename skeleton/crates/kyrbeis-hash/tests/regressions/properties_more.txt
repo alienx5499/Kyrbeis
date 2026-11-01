@@ -1,0 +1,2 @@
+# Seeds for properties_more.rs
+cc 8bb9d016faa4c7135cdd42a3e1a69f1dd1ba26dc7eddfde9f86c5d3c8cd2df15 # shrinks to keys = ["_", "_"], vals = [0, -1]
