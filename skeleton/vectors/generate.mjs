@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import crypto from 'crypto';
 import fs from 'fs';
+import { merkleVectors } from './merkle.mjs';
 
 // RFC 8785 canonical JSON implementation
 function canonicalJSON(obj) {
@@ -250,8 +251,23 @@ for (const test of testCases.reject_tests) {
     });
 }
 
-// Write to file
-fs.writeFileSync('skeleton/vectors/vectors.json', JSON.stringify(vectors, null, 2));
+// Put the merkle section first so a diff shows only added lines (decision D3)
+const output = { merkle: merkleVectors(), ...vectors };
+
+// Write through a temporary file and a rename, so a failed write leaves the old file (MRK-7.17)
+function writeAtomically(file, text) {
+    const tmp = file + '.tmp';
+    try {
+        fs.writeFileSync(tmp, text);
+        fs.renameSync(tmp, file); // atomic on the same filesystem
+    } catch (err) {
+        try { fs.unlinkSync(tmp); } catch {}
+        console.error(`error: could not write ${file}: ${err.message}`);
+        process.exit(1);
+    }
+}
+
+writeAtomically('skeleton/vectors/vectors.json', JSON.stringify(output, null, 2));
 
 console.log('Generated vectors.json');
 console.log('Hash prefixes:');

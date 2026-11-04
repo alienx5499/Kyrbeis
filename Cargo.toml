@@ -4,3 +4,6 @@ members = ["skeleton/crates/*"]
 
 [workspace.package]
 edition = "2024"
+
+[profile.dev.package.sha2]
+opt-level = 3
