@@ -1,0 +1,27 @@
+[package]
+name = "kyrbeis-ots"
+version = "0.1.0"
+edition.workspace = true
+
+[features]
+default = []
+# HTTPS calendar client. Off for kyrbeis-anchoring, on in the composition root.
+http = ["dep:reqwest", "dep:tokio"]
+
+[dependencies]
+sha2 = "0.10"
+ripemd = "0.1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"], optional = true }
+tokio = { version = "1", features = ["rt", "time"], optional = true }
+
+[dev-dependencies]
+proptest = "1.0"
+tokio = { version = "1", features = ["rt", "macros", "net", "io-util", "time"] }
+
+[[test]]
+name = "client_stub"
+required-features = ["http"]
+
+[[test]]
+name = "live_calendar"
+required-features = ["http"]
