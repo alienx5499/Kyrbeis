@@ -136,3 +136,38 @@ pub fn arb_block() -> impl Strategy<Value = Vec<DocumentWrite>> {
 pub fn arb_blocks(max_blocks: usize) -> impl Strategy<Value = Vec<Vec<DocumentWrite>>> {
     prop::collection::vec(arb_block(), 1..=max_blocks)
 }
+
+// ---- anchor helpers -----------------------------------------------------
+
+/// Inserts a ledger and one digest row so an anchor may reference them.
+/// Returns `(ledger_id, digest_id)`; the digest id is a valid UUID (ANC-16.7).
+pub async fn seed_digest(pool: &PgPool) -> (LedgerId, kyrbeis_ledger::domain::journal::DigestId) {
+    let ledger = fresh_ledger();
+    let start = START.get().copied().unwrap_or(0);
+    let n = COUNTER.fetch_add(1, Ordering::SeqCst);
+    let digest_id = format!(
+        "{:08x}-{:04x}-4000-8000-{:012x}",
+        start as u32,
+        std::process::id() & 0xffff,
+        n
+    );
+    sqlx::query("INSERT INTO ledgers (id) VALUES ($1)")
+        .bind(ledger.as_str())
+        .execute(pool)
+        .await
+        .expect("ledger");
+    sqlx::query(
+        "INSERT INTO digests (id, ledger_id, tip_seq, tree_size, root, issued_at) \
+         VALUES ($1, $2, 0, 1, $3, '2026-01-01T00:00:00Z')",
+    )
+    .bind(&digest_id)
+    .bind(ledger.as_str())
+    .bind(vec![7u8; 32])
+    .execute(pool)
+    .await
+    .expect("digest");
+    (
+        ledger,
+        kyrbeis_ledger::domain::journal::DigestId::new(digest_id),
+    )
+}
