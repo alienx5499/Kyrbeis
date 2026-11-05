@@ -1,0 +1,76 @@
+// Command handlers: load the tip, run the pure domain step, then make one port write.
+use super::error::AppError;
+use super::ports::{Clock, DigestStore, IdGenerator, JournalStore};
+use crate::domain::journal::{
+    BlockHeight, DigestId, DocumentWrite, JournalEvent, LedgerId, TableName,
+};
+
+pub struct CreateLedger {
+    pub name: String,
+}
+
+pub struct CreateTable {
+    pub ledger: LedgerId,
+    pub name: String,
+}
+
+pub struct CommitBlock {
+    pub ledger: LedgerId,
+    pub writes: Vec<DocumentWrite>,
+}
+
+pub struct IssueDigest {
+    pub ledger: LedgerId,
+}
+
+/// Creates an empty ledger and returns its id. The id comes from the generator.
+pub async fn create_ledger<S: JournalStore, I: IdGenerator>(
+    store: &S,
+    ids: &I,
+    _command: CreateLedger,
+) -> Result<LedgerId, AppError> {
+    let id = ids.ledger_id();
+    store.create_ledger(&id).await?;
+    Ok(id)
+}
+
+pub async fn create_table<S: JournalStore>(
+    store: &S,
+    command: CreateTable,
+) -> Result<(), AppError> {
+    let name = TableName::new(&command.name)?;
+    let mut tip = store.load_tip(&command.ledger).await?;
+    let event = tip.create_table(name.clone())?;
+    store.create_table(&command.ledger, &name, &[event]).await
+}
+
+pub async fn commit_block<S: JournalStore>(
+    store: &S,
+    command: CommitBlock,
+) -> Result<BlockHeight, AppError> {
+    let mut tip = store.load_tip(&command.ledger).await?;
+    let block = tip.commit_block(&command.writes)?;
+    store
+        .append_block(&command.ledger, &block, &block.events)
+        .await?;
+    Ok(block.height)
+}
+
+pub async fn issue_digest<S: JournalStore, D: DigestStore, K: Clock, I: IdGenerator>(
+    store: &S,
+    digests: &D,
+    clock: &K,
+    ids: &I,
+    command: IssueDigest,
+) -> Result<DigestId, AppError> {
+    let tip = store.load_tip(&command.ledger).await?;
+    let digest = tip.issue_digest(&clock.now())?;
+    let id = ids.digest_id();
+    let event = JournalEvent::DigestCreated {
+        digest: digest.clone(),
+    };
+    digests
+        .save(&command.ledger, &id, &digest, &[event])
+        .await?;
+    Ok(id)
+}
