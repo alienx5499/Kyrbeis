@@ -1,0 +1,9 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: kyrbeis_test
+      POSTGRES_USER: ${KYRBEIS_PG_USER:-kyrbeis}
+      POSTGRES_PASSWORD: ${KYRBEIS_PG_PASSWORD:-kyrbeis_local_only}
+    ports: ["127.0.0.1:5433:5432"]
+    tmpfs: [/var/lib/postgresql/data]
