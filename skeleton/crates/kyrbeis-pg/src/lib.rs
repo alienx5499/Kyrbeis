@@ -19,7 +19,18 @@
 //! tampering. A superuser or table owner can disable a trigger, edit rows and
 //! re-enable it. Such changes are found by verification against stored digests
 //! and, once confirmed, anchors; this crate does not prevent them.
+//!
+//! # Anchor triggers
+//!
+//! The anchor triggers in migration 0002 reject changes to confirmed anchors
+//! and changes to an anchor's root. A superuser or table owner can disable
+//! these triggers, and verification finds such tampering.
+//!
+//! Kyrbeis detects tampering and does not prevent it. History cannot be
+//! rewritten without being detected once its anchor is confirmed.
 
+mod anchor_outbox;
+mod anchors;
 mod block;
 mod digests;
 mod error;
@@ -30,6 +41,8 @@ mod lock;
 mod outbox;
 mod rows;
 
+pub use anchor_outbox::PgAnchorOutbox;
+pub use anchors::PgAnchorStore;
 pub use digests::PgDigestStore;
 pub use journal::PgJournalStore;
 pub use outbox::{OutboxEvent, PgOutbox};

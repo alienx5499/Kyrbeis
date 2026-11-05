@@ -6,11 +6,13 @@ edition.workspace = true
 [dependencies]
 kyrbeis-ledger = { path = "../kyrbeis-ledger" }
 kyrbeis-hash = { path = "../kyrbeis-hash" }
+kyrbeis-anchoring = { path = "../kyrbeis-anchoring" }
 serde_json = "1.0"
 sha2 = "0.10"
 tokio = { version = "1", features = ["rt", "macros"] }
 sqlx = { version = "0.8", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls", "migrate", "macros"] }
 
 [dev-dependencies]
+kyrbeis-ots = { path = "../kyrbeis-ots", default-features = false }
 proptest = "1.0"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
