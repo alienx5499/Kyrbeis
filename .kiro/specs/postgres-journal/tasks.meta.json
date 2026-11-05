@@ -1,0 +1,345 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create `skeleton/crates/kyrbeis-pg` and add it to the workspace": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878715864
+      },
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878725384
+      },
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878834769
+      }
+    ],
+    "1.2 Write `tests/common/mod.rs`": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878715896
+      },
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878841988
+      },
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878913074
+      }
+    ],
+    "2.1 Write `tests/migration.rs` and `tests/triggers.rs`, then `migrations/0001_init.sql`": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878715921
+      },
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878919746
+      },
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793879022768
+      }
+    ],
+    "3.1 Write `tests/props_pure.rs`, then `error.rs`, `hex.rs`, `lock.rs` (`lock_key` only), `rows.rs`, `events.rs`": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878715951
+      },
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878920485
+      },
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793879023122
+      }
+    ],
+    "3.2 Property test: event encoding round trip": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878715974
+      },
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793879031451
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793881574372
+      }
+    ],
+    "3.3 Property test: lock key depends only on the ledger id": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878715994
+      },
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793879031559
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793881575379
+      }
+    ],
+    "3.4 Unit tests for row conversion and decode failures": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878716015
+      },
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793879032527
+      }
+    ],
+    "4.1 Write `tests/journal_store.rs` cases, then `journal.rs`": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878716032
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793881582236
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793881739626
+      }
+    ],
+    "4.2 Property test: revision range reads": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878716049
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793881747169
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793881944325
+      }
+    ],
+    "5.1 Write stale-block, atomicity and concurrency tests, then `begin_locked` in `lock.rs` and `block.rs`": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878716069
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793881747553
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793881944570
+      }
+    ],
+    "6.1 Write `tests/digest_outbox.rs` digest cases, then `digests.rs`": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878716100
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793881951736
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793882091478
+      }
+    ],
+    "6.2 Write outbox cases, then `PgOutbox` poll and ack": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878716124
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793882097530
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793882325979
+      }
+    ],
+    "6.3 Property test: outbox order and acknowledgement": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878716145
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793882332711
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793882590651
+      }
+    ],
+    "7.1 Write `tests/equivalence.rs`, fixing any adapter gaps it finds": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878716164
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793882333650
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793882591929
+      }
+    ],
+    "7.2 Property test: equivalence with the memory adapters": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878716183
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793882599853
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793882803292
+      }
+    ],
+    "7.3 Property test: revision storage round trip": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878716200
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793882601184
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793882803927
+      }
+    ],
+    "7.4 Write `tests/proofs.rs`": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878716219
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793882602162
+      },
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793882805223
+      }
+    ],
+    "8. Final checks": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878716241
+      }
+    ],
+    "1. Crate scaffold and test helper": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793878913103
+      }
+    ],
+    "2. Migration and triggers": [
+      {
+        "executionId": "28492728-b873-4450-bb48-d98addb02e1e",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793879022800
+      }
+    ],
+    "3. Pure code": [
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793881575421
+      }
+    ],
+    "4. PgJournalStore: ledger, table and read methods": [
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793881944361
+      }
+    ],
+    "5. append_block": [
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793881944593
+      }
+    ],
+    "6. Digests and outbox": [
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793882590687
+      }
+    ],
+    "7. Equivalence and proofs": [
+      {
+        "executionId": "db9c900c-edf2-4183-a45a-c02232b64fa6",
+        "chatSessionId": "sess_818716cb-dadf-4a3f-bba6-ea245f4e5c9a",
+        "timestamp": 1793882805245
+      }
+    ]
+  }
+}
