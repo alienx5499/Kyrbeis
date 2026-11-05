@@ -1,0 +1,174 @@
+//! `JournalStore` over Postgres: ledger, table and read methods (PGJ-11, PGJ-12).
+use crate::error::store_err;
+use crate::outbox::insert_events;
+use crate::rows::{RevisionRow, i64_to_db, table_from_db, u64_from_db};
+use kyrbeis_ledger::domain::journal::{
+    CommittedBlock, JournalEvent, LedgerId, LedgerTip, RevisionRecord, TableName,
+};
+use kyrbeis_ledger::{AppError, JournalStore};
+use sqlx::postgres::PgRow;
+use sqlx::{PgConnection, PgPool, Row};
+use std::collections::BTreeSet;
+use std::ops::Range;
+
+const REVISION_COLUMNS: &str =
+    "seq, table_name, document_id, version, deleted, canonical_bytes, leaf_hash";
+
+/// Holds a cloned pool and nothing else.
+#[derive(Clone)]
+pub struct PgJournalStore {
+    pool: PgPool,
+}
+
+impl PgJournalStore {
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
+}
+
+async fn ledger_exists(conn: &mut PgConnection, id: &LedgerId) -> Result<bool, AppError> {
+    let row = sqlx::query("SELECT 1 FROM ledgers WHERE id = $1")
+        .bind(id.as_str())
+        .fetch_optional(&mut *conn)
+        .await
+        .map_err(store_err)?;
+    Ok(row.is_some())
+}
+
+fn revision_row(row: &PgRow) -> Result<RevisionRow, AppError> {
+    Ok(RevisionRow {
+        seq: row.try_get("seq").map_err(store_err)?,
+        table_name: row.try_get("table_name").map_err(store_err)?,
+        document_id: row.try_get("document_id").map_err(store_err)?,
+        version: row.try_get("version").map_err(store_err)?,
+        deleted: row.try_get("deleted").map_err(store_err)?,
+        canonical_bytes: row.try_get("canonical_bytes").map_err(store_err)?,
+        leaf_hash: row.try_get("leaf_hash").map_err(store_err)?,
+    })
+}
+
+fn records(rows: &[PgRow]) -> Result<Vec<RevisionRecord>, AppError> {
+    rows.iter()
+        .map(|r| revision_row(r)?.into_record())
+        .collect()
+}
+
+impl JournalStore for PgJournalStore {
+    async fn create_ledger(&self, id: &LedgerId) -> Result<(), AppError> {
+        let done = sqlx::query("INSERT INTO ledgers (id) VALUES ($1) ON CONFLICT DO NOTHING")
+            .bind(id.as_str())
+            .execute(&self.pool)
+            .await
+            .map_err(store_err)?;
+        if done.rows_affected() == 0 {
+            return Err(AppError::Store("ledger already exists".into()));
+        }
+        Ok(())
+    }
+
+    async fn load_tip(&self, id: &LedgerId) -> Result<LedgerTip, AppError> {
+        // One REPEATABLE READ snapshot for all reads; no lock, no writes.
+        let mut tx = self.pool.begin().await.map_err(store_err)?;
+        sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            .execute(&mut *tx)
+            .await
+            .map_err(store_err)?;
+        if !ledger_exists(&mut tx, id).await? {
+            return Err(AppError::UnknownLedger);
+        }
+        let names = sqlx::query("SELECT name FROM tables WHERE ledger_id = $1")
+            .bind(id.as_str())
+            .fetch_all(&mut *tx)
+            .await
+            .map_err(store_err)?;
+        let mut tables = BTreeSet::new();
+        for row in &names {
+            let name: String = row.try_get("name").map_err(store_err)?;
+            tables.insert(table_from_db(&name)?);
+        }
+        let sql =
+            format!("SELECT {REVISION_COLUMNS} FROM revisions WHERE ledger_id = $1 ORDER BY seq");
+        let rows = sqlx::query(&sql)
+            .bind(id.as_str())
+            .fetch_all(&mut *tx)
+            .await
+            .map_err(store_err)?;
+        let next_height: i64 = sqlx::query_scalar(
+            "SELECT COALESCE(MAX(height) + 1, 0)::bigint FROM blocks WHERE ledger_id = $1",
+        )
+        .bind(id.as_str())
+        .fetch_one(&mut *tx)
+        .await
+        .map_err(store_err)?;
+        let revisions = records(&rows)?;
+        Ok(LedgerTip::restore(
+            id.clone(),
+            tables,
+            &revisions,
+            u64_from_db(next_height)?,
+        ))
+    }
+
+    async fn create_table(
+        &self,
+        id: &LedgerId,
+        table: &TableName,
+        events: &[JournalEvent],
+    ) -> Result<(), AppError> {
+        let mut tx = self.pool.begin().await.map_err(store_err)?;
+        if !ledger_exists(&mut tx, id).await? {
+            return Err(AppError::UnknownLedger);
+        }
+        let done = sqlx::query(
+            "INSERT INTO tables (ledger_id, name) VALUES ($1, $2) ON CONFLICT DO NOTHING",
+        )
+        .bind(id.as_str())
+        .bind(table.as_str())
+        .execute(&mut *tx)
+        .await
+        .map_err(store_err)?;
+        if done.rows_affected() == 0 {
+            return Err(AppError::Store("table already stored".into()));
+        }
+        insert_events(&mut tx, id, events).await?;
+        tx.commit().await.map_err(store_err)
+    }
+
+    async fn append_block(
+        &self,
+        id: &LedgerId,
+        block: &CommittedBlock,
+        events: &[JournalEvent],
+    ) -> Result<(), AppError> {
+        crate::block::append_block(&self.pool, id, block, events).await
+    }
+
+    async fn revisions(
+        &self,
+        id: &LedgerId,
+        range: Range<u64>,
+    ) -> Result<Vec<RevisionRecord>, AppError> {
+        let mut conn = self.pool.acquire().await.map_err(store_err)?;
+        if !ledger_exists(&mut conn, id).await? {
+            return Err(AppError::UnknownLedger);
+        }
+        if range.start >= range.end {
+            return Ok(Vec::new());
+        }
+        // Bounds beyond i64 clamp to what can exist.
+        let start = i64_to_db(range.start).unwrap_or(i64::MAX);
+        let end = i64_to_db(range.end).unwrap_or(i64::MAX);
+        let sql = format!(
+            "SELECT {REVISION_COLUMNS} FROM revisions \
+             WHERE ledger_id = $1 AND seq >= $2 AND seq < $3 ORDER BY seq"
+        );
+        let rows = sqlx::query(&sql)
+            .bind(id.as_str())
+            .bind(start)
+            .bind(end)
+            .fetch_all(&mut *conn)
+            .await
+            .map_err(store_err)?;
+        records(&rows)
+    }
+}
