@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc b99b8c4656692b9735f53a06a0ab0adef1ae45e47993e8052192c5fcb95cf296 # shrinks to events = [TableCreated { table: TableName("invoices") }], limit = 0, ack_pick = 0

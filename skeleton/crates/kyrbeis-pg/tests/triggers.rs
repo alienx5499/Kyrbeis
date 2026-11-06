@@ -46,8 +46,9 @@ async fn seed(pool: &PgPool) -> (String, i64) {
     .await
     .expect("digest");
     let (oid,): (i64,) = sqlx::query_as(
-        "INSERT INTO outbox (ledger_id, kind, payload) VALUES ($1, 'TableCreated', '{}'::jsonb) \
-         RETURNING id",
+        // A real TableCreated payload: rows left unacked here are polled by other tests.
+        "INSERT INTO outbox (ledger_id, kind, payload) \
+         VALUES ($1, 'TableCreated', '{\"table\": \"invoices\"}'::jsonb) RETURNING id",
     )
     .bind(&id)
     .fetch_one(pool)
