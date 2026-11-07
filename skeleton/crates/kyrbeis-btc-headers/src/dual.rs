@@ -1,0 +1,27 @@
+//! Ask two sources in sequence and combine with `agree`. Adapter part.
+
+use crate::agree::agree;
+use crate::source::HeaderSource;
+use kyrbeis_anchoring::app::ports::BitcoinHeaders;
+use kyrbeis_anchoring::domain::state::BlockHeader;
+use kyrbeis_ledger::AppError;
+
+/// Both sources are always asked, `a` first, then `b`.
+pub struct DualSourceHeaders<A, B> {
+    a: A,
+    b: B,
+}
+
+impl<A, B> DualSourceHeaders<A, B> {
+    pub fn new(a: A, b: B) -> Self {
+        Self { a, b }
+    }
+}
+
+impl<A: HeaderSource, B: HeaderSource> BitcoinHeaders for DualSourceHeaders<A, B> {
+    async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AppError> {
+        let ra = self.a.header(height).await;
+        let rb = self.b.header(height).await;
+        agree(ra, rb).map_err(AppError::from)
+    }
+}

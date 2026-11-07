@@ -780,6 +780,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "kyrbeis-btc-headers"
+version = "0.1.0"
+dependencies = [
+ "kyrbeis-anchoring",
+ "kyrbeis-ledger",
+ "proptest",
+ "reqwest",
+ "sha2",
+ "tokio",
+]
+
+[[package]]
 name = "kyrbeis-hash"
 version = "0.1.0"
 dependencies = [
@@ -800,6 +812,21 @@ dependencies = [
  "kyrbeis-hash",
  "proptest",
  "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "kyrbeis-mirror"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "kyrbeis-anchoring",
+ "kyrbeis-ledger",
+ "proptest",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tempfile",
  "tokio",
 ]
 

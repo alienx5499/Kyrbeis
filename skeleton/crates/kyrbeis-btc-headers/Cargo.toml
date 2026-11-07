@@ -1,0 +1,36 @@
+[package]
+name = "kyrbeis-btc-headers"
+version = "0.1.0"
+edition.workspace = true
+
+[features]
+default = []
+# HTTPS Esplora client. Off by default, on in the composition root.
+http = ["dep:reqwest", "dep:tokio"]
+
+[dependencies]
+kyrbeis-anchoring = { path = "../kyrbeis-anchoring" }
+kyrbeis-ledger = { path = "../kyrbeis-ledger" }
+sha2 = "0.10"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"], optional = true }
+tokio = { version = "1", features = ["rt", "time"], optional = true }
+
+[dev-dependencies]
+proptest = "1.0"
+tokio = { version = "1", features = ["rt", "macros", "net", "io-util", "time"] }
+
+[[test]]
+name = "esplora_stub"
+required-features = ["http"]
+
+[[test]]
+name = "dual_stub"
+required-features = ["http"]
+
+[[test]]
+name = "e2e_upgrade"
+required-features = ["http"]
+
+[[test]]
+name = "live_headers"
+required-features = ["http"]
