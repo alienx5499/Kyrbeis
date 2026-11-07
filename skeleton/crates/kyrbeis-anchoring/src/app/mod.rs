@@ -1,6 +1,7 @@
 pub mod config;
 pub mod intake;
 pub mod memory;
+pub mod mirror;
 pub mod ports;
 pub mod report;
 pub mod submit;
