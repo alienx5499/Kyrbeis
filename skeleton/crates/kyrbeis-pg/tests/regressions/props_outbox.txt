@@ -5,3 +5,4 @@
 # It is recommended to check this file in to source control so that
 # everyone who runs the test benefits from these saved cases.
 cc b99b8c4656692b9735f53a06a0ab0adef1ae45e47993e8052192c5fcb95cf296 # shrinks to events = [TableCreated { table: TableName("invoices") }], limit = 0, ack_pick = 0
+cc 5060cccfe8b072820222933864567413e0a43bc995c65855fe2d6e2eb8d7c748 # shrinks to events = [TableCreated { table: TableName("t1") }, TableCreated { table: TableName("invoices") }, BlockCommitted { height: BlockHeight(271), first_seq: RevisionSeq(41), last_seq: RevisionSeq(986) }], limit = 2, ack_pick = 1
