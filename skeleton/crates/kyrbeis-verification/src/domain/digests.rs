@@ -1,0 +1,171 @@
+//! Digest checks: rebuilt roots, consistency, the mirror, the tip and the
+//! consistency-break localisation.
+use std::collections::{BTreeMap, BTreeSet};
+
+use kyrbeis_hash::leaf_hash;
+use kyrbeis_ledger::Hash;
+use kyrbeis_ledger::domain::journal::{Digest, DigestId, RevisionRecord};
+use kyrbeis_ledger::domain::merkle::{MerkleTree, verify_consistency};
+
+use super::finding::TamperFinding;
+use super::inputs::VerificationInputs;
+
+/// Digest-level findings. `revision_findings` are the row-level findings of the
+/// same run; they decide whether a consistency break still needs a label.
+pub fn check_digests(
+    inputs: &VerificationInputs,
+    revision_findings: &[TamperFinding],
+) -> Vec<TamperFinding> {
+    let tree = recomputed_tree(&inputs.revisions);
+    let mut order: Vec<usize> = (0..inputs.digests.len()).collect();
+    order.sort_by_key(|&i| inputs.digests[i].1.tree_size);
+
+    let mut bad: BTreeSet<usize> = BTreeSet::new();
+    let mut findings = Vec::new();
+    let mut rebuilt: BTreeMap<usize, Hash> = BTreeMap::new();
+    for &i in &order {
+        let (id, d) = &inputs.digests[i];
+        match tree.root_at(d.tree_size) {
+            Ok(root) if root == d.root => {
+                rebuilt.insert(i, root);
+            }
+            Ok(root) => {
+                bad.insert(i);
+                findings.push(mismatch(id, root, d.root));
+            }
+            // Fewer revisions than `tree_size`: no root can be rebuilt.
+            Err(_) => {
+                bad.insert(i);
+                findings.push(mismatch(id, d.root, d.root));
+            }
+        }
+    }
+    let first_bad = order.iter().copied().find(|i| bad.contains(i));
+    consistency(inputs, &tree, &order, &mut bad, &mut findings);
+    if let Some(i) = first_bad {
+        findings.extend(localise(inputs, &order, &rebuilt, i, revision_findings));
+    }
+    findings.extend(mirror(inputs, &tree));
+    findings
+}
+
+fn mismatch(id: &DigestId, expected: Hash, actual: Hash) -> TamperFinding {
+    TamperFinding::DigestMismatch {
+        digest_id: id.clone(),
+        expected_root: expected,
+        actual_root: actual,
+    }
+}
+
+/// The tree over the leaves recomputed from the first row at each seq, for the
+/// unbroken run of seqs starting at zero.
+fn recomputed_tree(revisions: &[RevisionRecord]) -> MerkleTree {
+    let mut by_seq: BTreeMap<u64, Hash> = BTreeMap::new();
+    for r in revisions {
+        by_seq
+            .entry(r.seq.0)
+            .or_insert_with(|| leaf_hash(&r.canonical_bytes));
+    }
+    let mut tree = MerkleTree::new();
+    for (expected, (seq, leaf)) in by_seq.into_iter().enumerate() {
+        if u64::try_from(expected) != Ok(seq) {
+            break;
+        }
+        tree.push(leaf);
+    }
+    tree
+}
+
+/// Each digest must be consistent with the next one by `tree_size`. A failure
+/// marks the later digest, once.
+fn consistency(
+    inputs: &VerificationInputs,
+    tree: &MerkleTree,
+    order: &[usize],
+    bad: &mut BTreeSet<usize>,
+    findings: &mut Vec<TamperFinding>,
+) {
+    for pair in order.windows(2) {
+        let (a, b) = (&inputs.digests[pair[0]].1, &inputs.digests[pair[1]]);
+        let Ok(proof) = tree.consistency_proof(a.tree_size, b.1.tree_size) else {
+            continue;
+        };
+        if verify_consistency(&a.root, &b.1.root, &proof) || !bad.insert(pair[1]) {
+            continue;
+        }
+        let expected = tree.root_at(b.1.tree_size).unwrap_or(b.1.root);
+        findings.push(mismatch(&b.0, expected, b.1.root));
+    }
+}
+
+/// V-GAP.4: when digest `i` is the first to differ and no revision finding
+/// explains it, name the lowest seq that `i` alone covers.
+fn localise(
+    inputs: &VerificationInputs,
+    order: &[usize],
+    rebuilt: &BTreeMap<usize, Hash>,
+    first_bad: usize,
+    revision_findings: &[TamperFinding],
+) -> Option<TamperFinding> {
+    let size_i = inputs.digests[first_bad].1.tree_size;
+    // Rows ending before this digest is truncation, not an insertion: no label.
+    if (inputs.revisions.len() as u64) < size_i {
+        return None;
+    }
+    let size_j = order
+        .iter()
+        .take_while(|&&k| k != first_bad)
+        .filter(|k| rebuilt.contains_key(k))
+        .map(|&k| inputs.digests[k].1.tree_size)
+        .filter(|&s| s < size_i)
+        .max()?;
+    let explained = revision_findings
+        .iter()
+        .filter_map(finding_seq)
+        .any(|s| (size_j..size_i).contains(&s));
+    (!explained).then_some(TamperFinding::RevisionInjected {
+        seq: kyrbeis_ledger::domain::journal::RevisionSeq(size_j),
+    })
+}
+
+fn finding_seq(f: &TamperFinding) -> Option<u64> {
+    match f {
+        TamperFinding::RevisionAltered { seq, .. }
+        | TamperFinding::RevisionMissing { seq }
+        | TamperFinding::RevisionInjected { seq } => Some(seq.0),
+        _ => None,
+    }
+}
+
+/// Mirror comparison and the tip check.
+fn mirror(inputs: &VerificationInputs, tree: &MerkleTree) -> Vec<TamperFinding> {
+    let mut out = Vec::new();
+    for e in &inputs.mirror {
+        let same: Vec<&(DigestId, Digest)> = inputs
+            .digests
+            .iter()
+            .filter(|(_, d)| d.tree_size == e.tree_size)
+            .collect();
+        let Some((id, d)) = same.first() else {
+            out.push(TamperFinding::DigestMissing {
+                tree_size: e.tree_size,
+            });
+            continue;
+        };
+        if same.iter().any(|(_, d)| d.root == e.root) {
+            continue;
+        }
+        let expected = tree.root_at(e.tree_size).unwrap_or(d.root);
+        out.push(mismatch(id, expected, e.root));
+    }
+    let stored_size = u64::try_from(inputs.revisions.len()).unwrap_or(u64::MAX);
+    if let Some(mirrored_size) = inputs.mirror.iter().map(|e| e.tree_size).max()
+        && stored_size < mirrored_size
+    {
+        out.push(TamperFinding::TipRegressed {
+            mirrored_size,
+            stored_size,
+        });
+    }
+    out
+}

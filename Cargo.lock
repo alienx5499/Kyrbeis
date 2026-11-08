@@ -857,6 +857,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "kyrbeis-verification"
+version = "0.1.0"
+dependencies = [
+ "kyrbeis-anchoring",
+ "kyrbeis-btc-headers",
+ "kyrbeis-hash",
+ "kyrbeis-ledger",
+ "kyrbeis-mirror",
+ "kyrbeis-ots",
+ "kyrbeis-pg",
+ "proptest",
+ "serde_json",
+ "sqlx",
+ "tokio",
+]
+
+[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
