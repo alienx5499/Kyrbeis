@@ -1,0 +1,133 @@
+// proves CFG-1.1, CFG-1.2, CFG-1.3, CFG-1.4, CFG-1.5, CFG-1.6
+use kyrbeis_api::config::{Config, ConfigError, MirrorConfig};
+use std::collections::HashMap;
+use std::path::PathBuf;
+
+fn lookup(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
+    let map: HashMap<String, String> = pairs
+        .iter()
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect();
+    move |k| map.get(k).cloned()
+}
+
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..")
+}
+
+const VARS: [&str; 9] = [
+    "DATABASE_URL",
+    "KYRBEIS_API_TOKEN",
+    "KYRBEIS_CONSOLE_ORIGINS",
+    "KYRBEIS_MIRROR_DIR",
+    "KYRBEIS_MIRROR_REPO",
+    "KYRBEIS_MIRROR_TOKEN",
+    "KYRBEIS_HEADERS_URL_A",
+    "KYRBEIS_HEADERS_URL_B",
+    "KYRBEIS_API_URL",
+];
+
+#[test]
+fn defaults_header_urls_to_the_two_public_sources() {
+    let cfg = Config::from_lookup(lookup(&[("KYRBEIS_MIRROR_DIR", "/m")])).unwrap();
+    assert_eq!(cfg.headers_url_a, "https://mempool.space");
+    assert_eq!(cfg.headers_url_b, "https://blockstream.info");
+    assert_eq!(cfg.token, None);
+    assert!(cfg.console_origins.is_empty());
+}
+
+#[test]
+fn reads_every_variable_from_the_lookup() {
+    let cfg = Config::from_lookup(lookup(&[
+        ("DATABASE_URL", "db-url-value"),
+        ("KYRBEIS_API_TOKEN", "t"),
+        ("KYRBEIS_CONSOLE_ORIGINS", "http://a.test, http://b.test,,"),
+        ("KYRBEIS_MIRROR_REPO", "https://git.test/r.git"),
+        ("KYRBEIS_MIRROR_TOKEN", "mt"),
+        ("KYRBEIS_HEADERS_URL_A", "http://h1.test"),
+        ("KYRBEIS_HEADERS_URL_B", "http://h2.test"),
+    ]))
+    .unwrap();
+    assert_eq!(cfg.database_url.as_deref(), Some("db-url-value"));
+    assert_eq!(cfg.token.as_deref(), Some("t"));
+    assert_eq!(cfg.console_origins, ["http://a.test", "http://b.test"]);
+    assert_eq!(cfg.headers_url_a, "http://h1.test");
+    assert_eq!(cfg.headers_url_b, "http://h2.test");
+    assert!(matches!(cfg.mirror, MirrorConfig::Git { .. }));
+}
+
+#[test]
+fn empty_values_count_as_unset() {
+    let cfg = Config::from_lookup(lookup(&[
+        ("KYRBEIS_API_TOKEN", ""),
+        ("KYRBEIS_MIRROR_DIR", "/m"),
+        ("KYRBEIS_HEADERS_URL_A", ""),
+    ]))
+    .unwrap();
+    assert_eq!(cfg.token, None);
+    assert_eq!(cfg.headers_url_a, "https://mempool.space");
+}
+
+#[test]
+fn refuses_when_no_mirror_is_configured() {
+    let err = Config::from_lookup(lookup(&[])).unwrap_err();
+    assert!(matches!(err, ConfigError::NoMirror));
+}
+
+#[test]
+fn refuses_mirror_repo_without_token() {
+    let err = Config::from_lookup(lookup(&[
+        ("KYRBEIS_MIRROR_REPO", "https://secret-host.test/r.git"),
+        ("KYRBEIS_MIRROR_TOKEN", ""),
+    ]))
+    .unwrap_err();
+    assert!(matches!(err, ConfigError::MissingMirrorToken));
+    let text = err.to_string();
+    assert!(text.contains("KYRBEIS_MIRROR_TOKEN"));
+    assert!(!text.contains("secret-host"));
+}
+
+#[test]
+fn debug_output_redacts_secrets() {
+    let cfg = Config::from_lookup(lookup(&[
+        ("DATABASE_URL", "db-url-secret-dbpass"),
+        ("KYRBEIS_API_TOKEN", "write-token-value"),
+        ("KYRBEIS_MIRROR_REPO", "https://git.test/r.git"),
+        ("KYRBEIS_MIRROR_TOKEN", "mirror-token-value"),
+    ]))
+    .unwrap();
+    let shown = format!("{cfg:?} {:?}", cfg.mirror);
+    for secret in ["dbpass", "write-token-value", "mirror-token-value"] {
+        assert!(!shown.contains(secret), "leaked {secret}");
+    }
+    assert!(shown.contains("[redacted]"));
+}
+
+#[test]
+fn env_example_lists_every_variable_with_an_empty_value() {
+    let text = std::fs::read_to_string(root().join(".env.example")).unwrap();
+    for var in VARS {
+        assert!(
+            text.lines().any(|l| l.trim() == format!("{var}=")),
+            "{var} missing or not empty"
+        );
+    }
+}
+
+#[test]
+fn mcp_json_registers_kyrbeis_with_only_variable_references() {
+    let text = std::fs::read_to_string(root().join(".kiro/settings/mcp.json")).unwrap();
+    let json: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let server = &json["mcpServers"]["kyrbeis"];
+    assert_eq!(server["command"], "cargo");
+    assert_eq!(
+        server["args"],
+        serde_json::json!(["run", "-q", "-p", "kyrbeis-mcp"])
+    );
+    let env = server["env"].as_object().unwrap();
+    assert_eq!(env.len(), 2);
+    for (name, value) in env {
+        assert_eq!(value.as_str().unwrap(), format!("${{{name}}}"));
+    }
+    assert!(env.contains_key("KYRBEIS_API_URL") && env.contains_key("KYRBEIS_API_TOKEN"));
+}
