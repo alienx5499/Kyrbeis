@@ -1,0 +1,427 @@
+{
+  "pbtResults": {
+    "3.2 Write the property test for error body safety, then make it pass": {
+      "status": "passed",
+      "lastRunTimestamp": 1793952370394
+    }
+  },
+  "executionHistory": {
+    "1.1 Add the `kyrbeis-api` and `kyrbeis-mcp` crates with per-crate dependencies and empty modules": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249590
+      },
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951257371
+      },
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951458771
+      }
+    ],
+    "1.2 Write the Send spike test, then the `Backend` object-safe trait shell and `impl_backend!` macro for one concrete memory wiring": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249625
+      },
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951467628
+      },
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951700513
+      }
+    ],
+    "2.1 Write `tests/config.rs` (defaults, refusal cases, redaction, `.env.example`, `mcp.json`), then `config.rs`, `.env.example` and `.kiro/settings/mcp.json`": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249652
+      },
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951708197
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793952201799
+      }
+    ],
+    "3.1 Write `tests/errors.rs`, then `http/error.rs` with exhaustive mappings and fixed messages": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249680
+      },
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951708660
+      },
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951842019
+      }
+    ],
+    "3.2 Write the property test for error body safety, then make it pass": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249704
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793952210538
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793952400416
+      }
+    ],
+    "3.3 Complete `Backend`, request and response structs, `json/` mappings, `SystemClock`, `UuidIds`, `Catalog` and `MemoryWiring`": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249735
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793952401096
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793952947746
+      }
+    ],
+    "4.1 Write `tests/routes_flow.rs` and `tests/openapi.rs`, then the route table, handlers, `AppState`, `router()` and `openapi.rs`": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249761
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793952953590
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793953286399
+      }
+    ],
+    "4.2 Write the property test for history, then make it pass": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249798
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793953293203
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793953441880
+      }
+    ],
+    "4.3 Write the property test for served inclusion proofs, then make it pass": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249820
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793953442602
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793953589712
+      }
+    ],
+    "5.1 Write `tests/auth.rs` and `tests/limits.rs`, then `http/auth.rs`, `http/body.rs` and `http/cors.rs`": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249843
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793953590765
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793953821356
+      }
+    ],
+    "5.2 Write the property test for write authorization, then make it pass": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249869
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793953821864
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793953987670
+      }
+    ],
+    "5.3 Write the property test for float rejection, then make it pass": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249896
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793953988203
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793954121815
+      }
+    ],
+    "6.1 Write `tests/loops.rs` with the fake clock, then `loops/` (`due`, digest pass, anchor pass, mirror sync, runner with spawn isolation)": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249919
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793954122758
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793954664753
+      }
+    ],
+    "6.2 Write the property test for scheduling, then make it pass": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249940
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793954665227
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793954819235
+      }
+    ],
+    "6.3 Write the property test for idempotent digest passes, then make it pass": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249962
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793954820077
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793954948178
+      }
+    ],
+    "6.4 Write the property test for mirror sync, then make it pass": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951249984
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793954947378
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793955101570
+      }
+    ],
+    "7.1 Write the layering and line-count tests, then `compose.rs` (`PgWiring`, `AnyMirror`, `catalog_pg.rs`), `main.rs` and loop spawning": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951250005
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793955102651
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793955422206
+      }
+    ],
+    "8.1 Write `tests/pg_flow.rs` and `tests/support/tamper.rs` (skipped without `DATABASE_URL`), then fix any wiring gaps": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951250026
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793955426660
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793955672335
+      }
+    ],
+    "9.1 Write `kyrbeis-mcp/tests/tools.rs` against a loopback Router, then `config.rs`, `client.rs`, `tools.rs` and `main.rs`": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951250047
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793955672553
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793956038273
+      }
+    ],
+    "10.1 Write a test that every property test uses at least 256 cases, names its requirement id and persists failures to `tests/regressions/`, then fix any that do not": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951250078
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793956038867
+      },
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793956174721
+      }
+    ],
+    "11.1 Run, in order: docker compose up for Postgres; `cargo test --workspace` with `DATABASE_URL` set; a second run of the workspace tests on the same database; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo fmt --check`; line counts (every file at most 280 lines); `git diff` on the protected paths (existing crates, `skeleton/vectors/vectors.json`, `skeleton/packages`, `.kiro/agents`); a grep that no secret value appears in the repo; then the Reviewer agent": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951250097
+      }
+    ],
+    "1. Scaffolding and Send spike": [
+      {
+        "executionId": "530a6fbf-d7ee-4f45-949e-430410751989",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793951700563
+      }
+    ],
+    "2. Configuration files and redaction": [
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793952201827
+      }
+    ],
+    "3. Errors, Backend and memory wiring": [
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793952947786
+      }
+    ],
+    "4. Routes and OpenAPI": [
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793953589744
+      }
+    ],
+    "5. Authorization, limits, floats and CORS": [
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793954121852
+      }
+    ],
+    "6. Loops": [
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793955101612
+      }
+    ],
+    "7. Composition root and main": [
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793955422248
+      }
+    ],
+    "8. Postgres flow and tamper test": [
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793955672380
+      }
+    ],
+    "9. MCP server": [
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793956038313
+      }
+    ],
+    "10. Property test settings": [
+      {
+        "executionId": "cd327f34-9308-478e-a8d3-7d1ec2c4169a",
+        "chatSessionId": "sess_8b6ed9c5-4858-4e29-80a3-14173da9868b",
+        "timestamp": 1793956174746
+      }
+    ]
+  }
+}
