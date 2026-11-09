@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "kyrbeis": {
+      "command": "cargo",
+      "args": ["run", "-q", "-p", "kyrbeis-mcp"],
+      "env": {
+        "KYRBEIS_API_URL": "${KYRBEIS_API_URL}",
+        "KYRBEIS_API_TOKEN": "${KYRBEIS_API_TOKEN}"
+      }
+    }
+  }
+}
