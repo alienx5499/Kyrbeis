@@ -15,7 +15,7 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
-const VARS: [&str; 9] = [
+const VARS: [&str; 10] = [
     "DATABASE_URL",
     "KYRBEIS_API_TOKEN",
     "KYRBEIS_CONSOLE_ORIGINS",
@@ -25,6 +25,7 @@ const VARS: [&str; 9] = [
     "KYRBEIS_HEADERS_URL_A",
     "KYRBEIS_HEADERS_URL_B",
     "KYRBEIS_API_URL",
+    "KYRBEIS_API_ADDR",
 ];
 
 #[test]
