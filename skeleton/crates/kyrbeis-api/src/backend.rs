@@ -5,6 +5,7 @@ use kyrbeis_anchoring::app::report::TickReport;
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_ledger::domain::journal::{BlockHeight, Digest, DigestId, LedgerId, RevisionRecord};
 use kyrbeis_ledger::{AppError, ConsistencyProof, Hash, InclusionProof};
+use kyrbeis_sandbox::domain::error::SandboxError;
 use kyrbeis_verification::app::VerifyError;
 use kyrbeis_verification::domain::Report;
 use std::future::Future;
@@ -15,6 +16,8 @@ pub type BoxFut<'a, T> = Pin<Box<dyn Future<Output = Result<T, AppError>> + Send
 /// Like `BoxFut`, for verification, which has its own error type.
 pub type VerifyFut<'a, T> = Pin<Box<dyn Future<Output = Result<T, VerifyError>> + Send + 'a>>;
 
+/// Like `BoxFut`, for sandbox commands, which have their own error type.
+pub type SandboxFut<'a, T> = Pin<Box<dyn Future<Output = Result<T, SandboxError>> + Send + 'a>>;
 /// What one anchor pass did: the worker's tick and the mirror entries written.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AnchorPass {
@@ -72,4 +75,16 @@ pub trait Backend: Send + Sync {
     fn digest_pass<'a>(&'a self) -> BoxFut<'a, Vec<DigestId>>;
     /// Loop pass: `AnchorWorker::tick`, then mirror sync (LOOP-2).
     fn anchor_pass<'a>(&'a self) -> BoxFut<'a, AnchorPass>;
+    /// Whether a sandbox database is configured (D2). Defaults to `false`.
+    fn sandbox_enabled(&self) -> bool {
+        false
+    }
+    /// Command: create a sandbox ledger and return its id. Defaults to `Disabled`.
+    fn create_sandbox<'a>(&'a self) -> SandboxFut<'a, LedgerId> {
+        Box::pin(async { Err(SandboxError::Disabled) })
+    }
+    /// Loop pass: delete expired sandbox ledgers. Defaults to a no-op.
+    fn purge_sandboxes<'a>(&'a self) -> SandboxFut<'a, ()> {
+        Box::pin(async { Ok(()) })
+    }
 }

@@ -5,6 +5,7 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use kyrbeis_ledger::AppError;
 use kyrbeis_ledger::domain::journal::JournalError;
+use kyrbeis_sandbox::domain::error::SandboxError;
 use kyrbeis_verification::app::VerifyError;
 use serde::Serialize;
 
@@ -43,6 +44,20 @@ impl ApiError {
             StatusCode::BAD_REQUEST,
             "bad_request",
             "the request is malformed",
+        )
+    }
+    pub const fn sandbox_disabled() -> Self {
+        e(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "sandbox_disabled",
+            "the sandbox is not available",
+        )
+    }
+    pub const fn sandbox_rate_limited() -> Self {
+        e(
+            StatusCode::TOO_MANY_REQUESTS,
+            "sandbox_rate_limited",
+            "too many sandbox requests, try again later",
         )
     }
     pub const fn unauthorized() -> Self {
@@ -176,6 +191,14 @@ impl From<VerifyError> for ApiError {
     }
 }
 
+impl From<SandboxError> for ApiError {
+    fn from(err: SandboxError) -> Self {
+        match err {
+            SandboxError::Disabled => Self::sandbox_disabled(),
+            SandboxError::Store | SandboxError::TamperMismatch => Self::internal(),
+        }
+    }
+}
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
         let body = ErrorBody {

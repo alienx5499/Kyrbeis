@@ -12,11 +12,12 @@ use serde_json::Value;
 use std::sync::Arc;
 use tower::ServiceExt;
 
-const EXPECTED: [(&str, &str); 13] = [
+const EXPECTED: [(&str, &str); 14] = [
     ("post", "/ledgers"),
     ("post", "/ledgers/{l}/tables"),
     ("post", "/ledgers/{l}/blocks"),
     ("post", "/ledgers/{l}/digests"),
+    ("post", "/sandbox"),
     ("get", "/ledgers/{l}/documents/{t}/{id}"),
     ("get", "/ledgers/{l}/documents/{t}/{id}/history"),
     ("get", "/ledgers/{l}/digests"),
@@ -67,6 +68,8 @@ fn table_covers_the_api_2_routes_exactly() {
 fn post_routes_are_writes_and_get_routes_are_reads() {
     for def in route_table() {
         match def.method {
+            // NFR-1.6: POST /sandbox is the documented public exception to API-1.6.
+            Method::POST if def.path == "/sandbox" => assert!(!def.write),
             Method::POST => assert!(def.write, "POST {} must be a write", def.path),
             Method::GET => assert!(!def.write, "GET {} must be a read", def.path),
             ref m => panic!("unexpected method {m} on {}", def.path),

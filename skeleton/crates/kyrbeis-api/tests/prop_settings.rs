@@ -32,14 +32,13 @@ fn has_proves_id(src: &str) -> bool {
             .chars()
             .take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '.')
             .collect();
-        match word.split_once('-') {
-            Some((p, n)) => {
-                !p.is_empty()
-                    && p.chars().all(|c| c.is_ascii_uppercase())
-                    && n.chars().next().is_some_and(|c| c.is_ascii_digit())
-            }
-            None => false,
-        }
+        // `API-3.1` (dash form) or `S6.3` (letters directly followed by digits).
+        let p: String = word
+            .chars()
+            .take_while(|c| c.is_ascii_uppercase())
+            .collect();
+        let n = word[p.len()..].trim_start_matches('-');
+        !p.is_empty() && n.chars().next().is_some_and(|c| c.is_ascii_digit())
     })
 }
 

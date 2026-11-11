@@ -1,11 +1,10 @@
 //! Process entry: load configuration, compose, spawn the loops, serve.
 use kyrbeis_api::backend::Backend;
-use kyrbeis_api::clock::SystemLoopClock;
 use kyrbeis_api::compose;
 use kyrbeis_api::config::Config;
 use kyrbeis_api::http::state::HttpConfig;
 use kyrbeis_api::loops::runner::spawn_loops;
-use kyrbeis_api::router::router;
+use kyrbeis_api::router::router_with_clock;
 use std::process::ExitCode;
 use std::sync::Arc;
 
@@ -31,12 +30,15 @@ async fn run() -> Result<(), String> {
         cors_origins: cfg.console_origins.clone(),
     };
     // Loops run as separate tasks; a failing pass never stops the server.
-    let _loops = spawn_loops(Arc::clone(&backend), Arc::new(SystemLoopClock));
+    let clock = compose::loop_clock();
+    let _loops = spawn_loops(Arc::clone(&backend), Arc::clone(&clock));
     let addr = std::env::var("KYRBEIS_API_ADDR").unwrap_or_else(|_| DEFAULT_ADDR.to_string());
     let listener = tokio::net::TcpListener::bind(&addr)
         .await
         .map_err(|_| "could not bind the listen address".to_string())?;
-    axum::serve(listener, router(backend, &http))
+    let app = router_with_clock(backend, &http, clock)
+        .into_make_service_with_connect_info::<std::net::SocketAddr>();
+    axum::serve(listener, app)
         .await
         .map_err(|_| "server stopped".to_string())
 }

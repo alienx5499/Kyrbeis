@@ -48,6 +48,12 @@ fn civil_from_days(days: i64) -> (i64, i64, i64) {
     (y, m, d)
 }
 
+impl kyrbeis_sandbox::app::SandboxClock for SystemClock {
+    fn now_secs(&self) -> u64 {
+        self.epoch_secs()
+    }
+}
+
 /// Epoch seconds for the loops. The runner reads it, tests move it by hand.
 pub trait LoopClock: Send + Sync {
     fn now_secs(&self) -> u64;
@@ -83,5 +89,33 @@ impl FakeLoopClock {
 impl LoopClock for FakeLoopClock {
     fn now_secs(&self) -> u64 {
         self.0.epoch()
+    }
+}
+
+/// A sandbox clock moved by hand: reads and moves a `FakeLoopClock`.
+#[derive(Debug, Clone, Default)]
+pub struct FakeSandboxClock(FakeLoopClock);
+
+impl FakeSandboxClock {
+    pub fn new(epoch_secs: u64) -> Self {
+        Self(FakeLoopClock::new(epoch_secs))
+    }
+    pub fn advance(&self, secs: u64) {
+        self.0.advance(secs);
+    }
+    pub fn set(&self, epoch_secs: u64) {
+        self.0.set(epoch_secs);
+    }
+}
+
+impl Clock for FakeSandboxClock {
+    fn now(&self) -> String {
+        rfc3339_from_epoch(self.0.now_secs())
+    }
+}
+
+impl kyrbeis_sandbox::app::SandboxClock for FakeSandboxClock {
+    fn now_secs(&self) -> u64 {
+        self.0.now_secs()
     }
 }

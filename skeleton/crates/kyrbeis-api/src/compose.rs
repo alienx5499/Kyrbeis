@@ -1,9 +1,11 @@
 //! The composition root (API-1.2, CFG-1): the only file that builds the
 //! production adapters. Everything else sees `Backend` and the ports.
+use crate::backend::Backend;
 use crate::catalog_pg::PgCatalog;
-use crate::clock::SystemClock;
+use crate::clock::{LoopClock, SystemClock, SystemLoopClock};
 use crate::config::{Config, MirrorConfig};
 use crate::ids::UuidIds;
+use crate::sandbox_routed::RoutedBackend;
 use kyrbeis_anchoring::app::config::WorkerConfig;
 use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_anchoring::app::ports::BitcoinHeaders;
@@ -17,6 +19,10 @@ use kyrbeis_mirror::dir::DirMirror;
 use kyrbeis_mirror::git::GitMirror;
 use kyrbeis_mirror::git_config::{DEFAULT_API_BASE, GitConfig};
 use kyrbeis_ots::client::CalendarClient;
+use kyrbeis_pg::sandbox::{
+    PgSandboxRegistry, PgTamperer, SandboxDigests, SandboxJournal, connect_sandbox_schema,
+    connect_url,
+};
 use kyrbeis_pg::{PgAnchorOutbox, PgAnchorStore, PgDigestStore, PgJournalStore};
 use std::sync::Arc;
 use std::time::Duration;
@@ -98,6 +104,35 @@ pub struct PgWiring {
 
 crate::impl_backend!(PgWiring);
 
+/// The sandbox side: schema-scoped stores, the registry and the tamper pool.
+pub struct PgSandbox {
+    journal: SandboxJournal,
+    digests: SandboxDigests,
+    registry: PgSandboxRegistry,
+    tamper: PgTamperer,
+    clock: SystemClock,
+    ids: UuidIds,
+}
+
+crate::impl_sandbox_part!(PgSandbox);
+
+/// The tamper pool is lazy: a wrong Sandbox_Url shows on `POST /sandbox`
+/// only, never at startup.
+async fn build_sandbox(url: &str) -> Result<PgSandbox, ComposeError> {
+    let schema_pool = connect_sandbox_schema()
+        .await
+        .map_err(|_| ComposeError::Database)?;
+    let tamper_pool = connect_url(url).map_err(|_| ComposeError::Adapter("sandbox"))?;
+    Ok(PgSandbox {
+        journal: SandboxJournal::new(schema_pool.clone()),
+        digests: SandboxDigests::new(schema_pool.clone()),
+        registry: PgSandboxRegistry::new(schema_pool),
+        tamper: PgTamperer::new(tamper_pool),
+        clock: SystemClock,
+        ids: UuidIds,
+    })
+}
+
 fn build_mirror(cfg: &MirrorConfig) -> Result<AnyMirror, ComposeError> {
     match cfg {
         MirrorConfig::Dir(dir) => Ok(AnyMirror::Dir(DirMirror::new(dir.clone()))),
@@ -123,7 +158,12 @@ fn build_headers(cfg: &Config) -> Result<SharedHeaders, ComposeError> {
 /// Connects, migrates and builds the production backend. The database URL is
 /// read by `kyrbeis_pg::connect` from the environment, so `Config` is only
 /// checked for its presence here.
-pub async fn build(cfg: &Config) -> Result<Arc<PgWiring>, ComposeError> {
+/// The wall clock that times the loops and the sandbox rate limit.
+pub fn loop_clock() -> Arc<dyn LoopClock> {
+    Arc::new(SystemLoopClock)
+}
+
+pub async fn build(cfg: &Config) -> Result<Arc<dyn Backend>, ComposeError> {
     if cfg.database_url.is_none() {
         return Err(ComposeError::NoDatabaseUrl);
     }
@@ -151,7 +191,7 @@ pub async fn build(cfg: &Config) -> Result<Arc<PgWiring>, ComposeError> {
             poll_limit: POLL_LIMIT,
         },
     );
-    Ok(Arc::new(PgWiring {
+    let wiring = Arc::new(PgWiring {
         journal: PgJournalStore::new(pool.clone()),
         digests: PgDigestStore::new(pool.clone()),
         anchors,
@@ -161,5 +201,12 @@ pub async fn build(cfg: &Config) -> Result<Arc<PgWiring>, ComposeError> {
         ids: UuidIds,
         catalog: PgCatalog::new(pool),
         worker,
-    }))
+    });
+    match cfg.sandbox_database_url.as_deref() {
+        None => Ok(wiring),
+        Some(url) => {
+            let sandbox = Arc::new(build_sandbox(url).await?);
+            Ok(Arc::new(RoutedBackend::new(wiring, sandbox)))
+        }
+    }
 }

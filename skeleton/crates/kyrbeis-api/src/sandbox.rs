@@ -1,0 +1,74 @@
+//! Sandbox wiring pieces: client address resolution and the rate-limit gate.
+use crate::clock::LoopClock;
+use crate::http::error::ApiError;
+use crate::http::state::AppState;
+use axum::Json;
+use axum::extract::{ConnectInfo, Request, State};
+use axum::http::HeaderMap;
+use kyrbeis_sandbox::domain::notice::NOTICE;
+use kyrbeis_sandbox::domain::rate_limit::RateLimiter;
+use serde_json::{Value, json};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::sync::{Arc, Mutex};
+
+/// The visitor address: `True-Client-IP` when it parses as an address, else
+/// the socket peer, else `0.0.0.0`. `X-Forwarded-For` is never read because
+/// a client can write to it.
+pub fn client_ip(headers: &HeaderMap, socket: Option<SocketAddr>) -> IpAddr {
+    headers
+        .get("true-client-ip")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|s| s.parse::<IpAddr>().ok())
+        .or_else(|| socket.map(|s| s.ip()))
+        .unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED))
+}
+
+/// Per-address request limit for `POST /sandbox`, timed by the loop clock.
+pub struct SandboxGate {
+    pub limiter: Mutex<RateLimiter>,
+    pub clock: Arc<dyn LoopClock>,
+}
+
+impl SandboxGate {
+    pub fn new(clock: Arc<dyn LoopClock>) -> Self {
+        Self {
+            limiter: Mutex::new(RateLimiter::new()),
+            clock,
+        }
+    }
+
+    /// True when the request may proceed. A poisoned lock is recovered: the
+    /// limiter holds only timestamps, so its state stays usable.
+    pub fn admit(&self, ip: IpAddr) -> bool {
+        let now = self.clock.now_secs();
+        self.limiter
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .admit(ip, now)
+    }
+}
+/// `POST /sandbox`: no body, no token. A disabled sandbox answers 503 before
+/// anything is counted; a refused request creates nothing.
+pub async fn create_sandbox(
+    State(s): State<AppState>,
+    headers: HeaderMap,
+    request: Request,
+) -> Result<Json<Value>, ApiError> {
+    if !s.backend.sandbox_enabled() {
+        return Err(ApiError::sandbox_disabled());
+    }
+    // axum 0.8 has no `Option<ConnectInfo>` extractor; read the extension.
+    let socket = request
+        .extensions()
+        .get::<ConnectInfo<SocketAddr>>()
+        .map(|c| c.0);
+    let ip = client_ip(&headers, socket);
+    if !s.gate.admit(ip) {
+        return Err(ApiError::sandbox_rate_limited());
+    }
+    // The command returns only the id; `NOTICE` is a fixed text S1.1 requires.
+    let id = s.backend.create_sandbox().await?;
+    Ok(Json(
+        json!({ "sandbox_ledger_id": id.as_str(), "notice": NOTICE }),
+    ))
+}

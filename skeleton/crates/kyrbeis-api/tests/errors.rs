@@ -94,6 +94,28 @@ fn constructors_use_fixed_codes() {
 }
 
 #[test]
+fn sandbox_errors_map_per_table() {
+    use kyrbeis_sandbox::domain::error::SandboxError;
+    check(ApiError::sandbox_disabled(), 503, "sandbox_disabled");
+    check(
+        ApiError::sandbox_rate_limited(),
+        429,
+        "sandbox_rate_limited",
+    );
+    check(
+        ApiError::from(SandboxError::Disabled),
+        503,
+        "sandbox_disabled",
+    );
+    check(ApiError::from(SandboxError::Store), 500, "internal");
+    check(
+        ApiError::from(SandboxError::TamperMismatch),
+        500,
+        "internal",
+    );
+}
+
+#[test]
 fn internal_message_is_fixed() {
     assert_eq!(ApiError::internal().message, "internal error");
 }

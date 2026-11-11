@@ -2,6 +2,7 @@
 //! document. `write` selects the authorization layer (API-4, API-1.6).
 use super::{blocks, digests, documents, health, ledgers, proofs, verify};
 use crate::http::state::AppState;
+use crate::sandbox::create_sandbox;
 use axum::http::Method;
 use axum::routing::{MethodRouter, get, post};
 
@@ -33,6 +34,21 @@ fn write(path: &'static str, summary: &'static str, handler: MethodRouter<AppSta
     }
 }
 
+/// A POST that needs no write token. NFR-1.6: `POST /sandbox` is the one
+/// documented exception to API-1.6 (POST routes are writes).
+fn public_post(
+    path: &'static str,
+    summary: &'static str,
+    handler: MethodRouter<AppState>,
+) -> RouteDef {
+    RouteDef {
+        method: Method::POST,
+        path,
+        write: false,
+        summary,
+        handler,
+    }
+}
 pub fn route_table() -> Vec<RouteDef> {
     vec![
         write("/ledgers", "Create a ledger", post(ledgers::create_ledger)),
@@ -85,6 +101,11 @@ pub fn route_table() -> Vec<RouteDef> {
             "/ledgers/{l}/verify",
             "Verify the ledger",
             get(verify::verify),
+        ),
+        public_post(
+            "/sandbox",
+            "Create a throwaway sandbox ledger",
+            post(create_sandbox),
         ),
         read("/health", "Health check", get(health::health)),
         read("/openapi.json", "OpenAPI document", get(health::openapi)),

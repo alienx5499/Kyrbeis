@@ -1,5 +1,6 @@
 //! Shared state of the router and the HTTP part of the configuration.
 use crate::backend::Backend;
+use crate::sandbox::SandboxGate;
 use std::fmt;
 use std::sync::Arc;
 
@@ -23,4 +24,5 @@ impl fmt::Debug for HttpConfig {
 #[derive(Clone)]
 pub struct AppState {
     pub backend: Arc<dyn Backend>,
+    pub gate: Arc<SandboxGate>,
 }

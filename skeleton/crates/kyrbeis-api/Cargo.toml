@@ -8,6 +8,7 @@ kyrbeis-ledger = { path = "../kyrbeis-ledger" }
 kyrbeis-anchoring = { path = "../kyrbeis-anchoring" }
 kyrbeis-verification = { path = "../kyrbeis-verification" }
 kyrbeis-hash = { path = "../kyrbeis-hash" }
+kyrbeis-sandbox = { path = "../kyrbeis-sandbox" }
 kyrbeis-pg = { path = "../kyrbeis-pg" }
 kyrbeis-ots = { path = "../kyrbeis-ots", features = ["http"] }
 kyrbeis-btc-headers = { path = "../kyrbeis-btc-headers", features = ["http"] }
