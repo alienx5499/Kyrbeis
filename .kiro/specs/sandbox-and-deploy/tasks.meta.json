@@ -1,0 +1,335 @@
+{
+  "pbtResults": {
+    "2.2 Write the Property 1 test against a rolling-window model, then `domain/rate_limit.rs`": {
+      "status": "passed",
+      "lastRunTimestamp": 1794154339772
+    },
+    "2.3 Write the Property 3 test over `MemorySandboxRegistry` and example tests for `create_sandbox` (record first, tamper mismatch deletes the ledger, id has the `sandbox-` prefix) and `verify_sandbox`; then `app/ports.rs`, `create.rs`, `purge.rs`, `verify.rs`, `absent.rs`, `memory.rs`": {
+      "status": "passed",
+      "lastRunTimestamp": 1794154354777
+    }
+  },
+  "executionHistory": {
+    "1.1 Add `KYRBEIS_SANDBOX_DATABASE_URL=` to `.env.example` and to `VARS` in `kyrbeis-api/tests/config.rs`; add a sentinel to the redaction test": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861480
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153872804
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153989417
+      }
+    ],
+    "1.2 Add `Config.sandbox_database_url: Option<String>` (empty is unset, `[redacted]` in Debug); rename `SANDBOX_DATABASE_URL` to `KYRBEIS_SANDBOX_DATABASE_URL` in `.kiro/steering/deploy.md`": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861511
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153997745
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154156096
+      }
+    ],
+    "2.1 Add the crate (depends on `kyrbeis-ledger` and `kyrbeis-verification` only); write tests for `demo::blocks` (3 puts in block 0, 1 in block 1, seq 1 holds `ORIGINAL_AMOUNT`) and the constants, then `domain/demo.rs`, `notice.rs`, `error.rs`": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861539
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153998508
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154157759
+      }
+    ],
+    "2.2 Write the Property 1 test against a rolling-window model, then `domain/rate_limit.rs`": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861569
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154165210
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154371373
+      }
+    ],
+    "2.3 Write the Property 3 test over `MemorySandboxRegistry` and example tests for `create_sandbox` (record first, tamper mismatch deletes the ledger, id has the `sandbox-` prefix) and `verify_sandbox`; then `app/ports.rs`, `create.rs`, `purge.rs`, `verify.rs`, `absent.rs`, `memory.rs`": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861595
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154165769
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154371893
+      }
+    ],
+    "3.1 Write `kyrbeis-pg/tests/sandbox_migration.rs` (migrate three times, no triggers on sandbox tables, real triggers unchanged, no `outbox` or `anchors` in `sandbox`), then `migrations/0003_sandbox.sql` with schema, tables, `sandbox.sandboxes`, role and grants": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861622
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154167103
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154373415
+      }
+    ],
+    "3.2 Write `docs/sandbox-setup.md` with the one-time login password steps for local, Neon and CI (no password values)": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861650
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154380302
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154504568
+      }
+    ],
+    "4.1 Write a unit test that `TAMPER_SQL` contains `ORIGINAL_AMOUNT` and `TAMPERED_AMOUNT`; then `tamper.rs` (`PgTamperer`, `TAMPER_SQL`, returns rows affected)": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861675
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154381508
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154505915
+      }
+    ],
+    "4.2 Add `mod.rs` (`connect_sandbox_schema` with `SET search_path TO sandbox`, `connect_url`), `journal.rs` (`SandboxJournal`, `SandboxDigests` pass `&[]` events) and `registry.rs` (`PgSandboxRegistry`)": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861702
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154512394
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154729775
+      }
+    ],
+    "5.1 Write the Property 2 test, then `sandbox.rs` pieces `client_ip` and `SandboxGate`": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861729
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154513643
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154728221
+      }
+    ],
+    "5.2 Write `sandbox_disabled_without_config` (MemoryWiring router, 503 `sandbox_disabled`, no ledgers) and the `tests/errors.rs` cases for `sandbox_disabled` and `sandbox_rate_limited`; then the defaulted `Backend` methods (D2), `ApiError` constructors and `From<SandboxError>`, the `POST /sandbox` handler, the public route in `routes/table.rs`, the new `tests/openapi.rs` `EXPECTED` entry, `AppState` gate and `router_with_clock`": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861770
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154736906
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154907970
+      }
+    ],
+    "5.3 Write `tests/support/sandbox_rig.rs` and the Postgres tests `sandbox_tamper_is_detected`, `tamper_matching_no_row_deletes_the_sandbox`, `sandbox_cannot_touch_real_ledgers`, `sandbox_is_never_anchored`; then `sandbox_part.rs`, `sandbox_macro.rs`, `sandbox_routed.rs` (D1), `PgSandbox` in `compose.rs`, `FakeSandboxClock`/`SystemClock` impls, `get_anchor` answering `None` for sandbox ids": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861793
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154914034
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794155553074
+      }
+    ],
+    "5.4 Write `sandbox_rate_limit_allows_five_then_429` and `sandbox_expired_ledgers_are_removed`; then `loops/purge.rs`, the third task in `loops/runner.rs`, and `main.rs` with `into_make_service_with_connect_info`": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861814
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794155560841
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794155996123
+      }
+    ],
+    "6.1 Add `Dockerfile` and `.dockerignore` (multi-stage release build, non-root user, `0.0.0.0:8080`)": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861835
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153873721
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153990442
+      }
+    ],
+    "6.2 Add `render.yaml` (one Docker web service, `/health`, `sync: false` variables)": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861862
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153999276
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154158570
+      }
+    ],
+    "6.3 Add `.github/workflows/ci.yml` (Postgres 17 service, run-time random Tamper_Role password through the job environment, fmt, clippy, nextest, pnpm test and typecheck)": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861892
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794155561134
+      },
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794155997174
+      }
+    ],
+    "7.1 STOP before this task. Report to the user: tasks done, tests per task with pass counts, anything that timed out without a result, and departures from the design. Then, with the user's go-ahead, run: workspace `cargo nextest run --workspace`, `cargo clippy --workspace -- -D warnings`, `cargo fmt --check`, `pnpm -r test`, `pnpm -r typecheck`; line counts (every file at most 280 lines); `git diff` on `skeleton/vectors`, `skeleton/packages/hash`, `skeleton/packages/console-kit` and `.kiro/agents` shows nothing; a grep that no secret value appears; S9 file review; then the Reviewer agent": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794153861919
+      }
+    ],
+    "1. Configuration": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154156147
+      }
+    ],
+    "2. Crate `kyrbeis-sandbox`": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154371928
+      }
+    ],
+    "3. Migration 0003": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154504614
+      }
+    ],
+    "4. Postgres adapters (`kyrbeis-pg/src/sandbox`)": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794154729804
+      }
+    ],
+    "5. API wiring": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794155996160
+      }
+    ],
+    "6. Deploy files": [
+      {
+        "executionId": "10d172e1-75f6-4ed1-acab-cf266a11a14c",
+        "chatSessionId": "sess_b01e7fcd-c28a-4d32-b588-950a634cdd3c",
+        "timestamp": 1794155997198
+      }
+    ]
+  }
+}
