@@ -40,6 +40,7 @@ mod journal;
 mod lock;
 mod outbox;
 mod rows;
+pub mod sandbox;
 
 pub use anchor_outbox::PgAnchorOutbox;
 pub use anchors::PgAnchorStore;
