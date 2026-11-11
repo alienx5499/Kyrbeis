@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: kyrbeis-api
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: DATABASE_URL
+        sync: false
+      - key: KYRBEIS_SANDBOX_DATABASE_URL
+        sync: false
+      - key: KYRBEIS_API_TOKEN
+        sync: false
+      - key: KYRBEIS_MIRROR_REPO
+        sync: false
+      - key: KYRBEIS_MIRROR_TOKEN
+        sync: false
+      - key: KYRBEIS_CONSOLE_ORIGINS
+        sync: false

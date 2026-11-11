@@ -1,0 +1,16 @@
+FROM rust:1-bookworm AS build
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY skeleton/crates skeleton/crates
+RUN cargo build --release --locked -p kyrbeis-api
+
+FROM debian:bookworm-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --no-create-home --shell /usr/sbin/nologin kyrbeis
+COPY --from=build /src/target/release/kyrbeis-api /usr/local/bin/kyrbeis-api
+ENV KYRBEIS_API_ADDR=0.0.0.0:8080
+EXPOSE 8080
+USER kyrbeis
+CMD ["kyrbeis-api"]
