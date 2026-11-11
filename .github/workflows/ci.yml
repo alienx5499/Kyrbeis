@@ -1,0 +1,62 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres@localhost:5432/postgres
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Create Tamper_Role login with a run-time random password
+        run: |
+          set -eu
+          PW=$(openssl rand -hex 16)
+          echo "::add-mask::$PW"
+          echo "CREATE ROLE sandbox_tamper LOGIN PASSWORD :'pw'" | psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v pw="$PW"
+          echo "KYRBEIS_SANDBOX_DATABASE_URL=postgres://sandbox_tamper:${PW}@localhost:5432/postgres" >> "$GITHUB_ENV"
+
+      - run: cargo fmt --check
+      - run: cargo clippy --workspace -- -D warnings
+      - run: cargo nextest run --workspace
+      - run: pnpm -r test
+      - run: pnpm -r typecheck
