@@ -15,7 +15,7 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
-const VARS: [&str; 10] = [
+const VARS: [&str; 11] = [
     "DATABASE_URL",
     "KYRBEIS_API_TOKEN",
     "KYRBEIS_CONSOLE_ORIGINS",
@@ -26,6 +26,7 @@ const VARS: [&str; 10] = [
     "KYRBEIS_HEADERS_URL_B",
     "KYRBEIS_API_URL",
     "KYRBEIS_API_ADDR",
+    "KYRBEIS_SANDBOX_DATABASE_URL",
 ];
 
 #[test]
@@ -95,10 +96,16 @@ fn debug_output_redacts_secrets() {
         ("KYRBEIS_API_TOKEN", "write-token-value"),
         ("KYRBEIS_MIRROR_REPO", "https://git.test/r.git"),
         ("KYRBEIS_MIRROR_TOKEN", "mirror-token-value"),
+        ("KYRBEIS_SANDBOX_DATABASE_URL", "sandbox-url-secret-sbpass"),
     ]))
     .unwrap();
     let shown = format!("{cfg:?} {:?}", cfg.mirror);
-    for secret in ["dbpass", "write-token-value", "mirror-token-value"] {
+    for secret in [
+        "dbpass",
+        "write-token-value",
+        "mirror-token-value",
+        "sbpass",
+    ] {
         assert!(!shown.contains(secret), "leaked {secret}");
     }
     assert!(shown.contains("[redacted]"));

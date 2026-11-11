@@ -55,6 +55,7 @@ impl std::error::Error for ConfigError {}
 pub struct Config {
     pub database_url: Option<String>,
     pub token: Option<String>,
+    pub sandbox_database_url: Option<String>,
     pub console_origins: Vec<String>,
     pub mirror: MirrorConfig,
     pub headers_url_a: String,
@@ -69,6 +70,10 @@ impl fmt::Debug for Config {
                 &self.database_url.as_ref().map(|_| "[redacted]"),
             )
             .field("token", &self.token.as_ref().map(|_| "[redacted]"))
+            .field(
+                "sandbox_database_url",
+                &self.sandbox_database_url.as_ref().map(|_| "[redacted]"),
+            )
             .field("console_origins", &self.console_origins)
             .field("mirror", &self.mirror)
             .field("headers_url_a", &self.headers_url_a)
@@ -97,6 +102,7 @@ impl Config {
         Ok(Self {
             database_url: get("DATABASE_URL"),
             token: get("KYRBEIS_API_TOKEN"),
+            sandbox_database_url: get("KYRBEIS_SANDBOX_DATABASE_URL"),
             console_origins: get("KYRBEIS_CONSOLE_ORIGINS")
                 .map(|v| split_origins(&v))
                 .unwrap_or_default(),
