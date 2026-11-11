@@ -1022,6 +1022,7 @@ dependencies = [
  "kyrbeis-mirror",
  "kyrbeis-ots",
  "kyrbeis-pg",
+ "kyrbeis-sandbox",
  "kyrbeis-verification",
  "proptest",
  "serde",
@@ -1121,10 +1122,23 @@ dependencies = [
  "kyrbeis-hash",
  "kyrbeis-ledger",
  "kyrbeis-ots",
+ "kyrbeis-sandbox",
  "proptest",
  "serde_json",
  "sha2 0.10.9",
  "sqlx",
+ "tokio",
+]
+
+[[package]]
+name = "kyrbeis-sandbox"
+version = "0.1.0"
+dependencies = [
+ "kyrbeis-anchoring",
+ "kyrbeis-ledger",
+ "kyrbeis-verification",
+ "proptest",
+ "serde_json",
  "tokio",
 ]
 
