@@ -2,7 +2,7 @@
 //! spawned task, so an error or a panic never reaches the caller or the HTTP
 //! server, and the schedule advances either way.
 use super::due::due;
-use super::{anchor, digest};
+use super::{anchor, digest, purge};
 use crate::backend::Backend;
 use crate::clock::LoopClock;
 use crate::http::error::ApiError;
@@ -15,6 +15,7 @@ use tokio::task::JoinHandle;
 
 pub const DIGEST_INTERVAL_SECS: u64 = 3600;
 pub const ANCHOR_INTERVAL_SECS: u64 = 60;
+pub const PURGE_INTERVAL_SECS: u64 = 600;
 const POLL: Duration = Duration::from_secs(1);
 
 /// A boxed pass, ready to spawn.
@@ -41,6 +42,11 @@ pub fn digest_job(backend: &Arc<dyn Backend>) -> JobFut {
 pub fn anchor_job(backend: &Arc<dyn Backend>) -> JobFut {
     let b = Arc::clone(backend);
     Box::pin(async move { anchor::pass(&*b).await.map(|_| ()) })
+}
+
+pub fn purge_job(backend: &Arc<dyn Backend>) -> JobFut {
+    let b = Arc::clone(backend);
+    Box::pin(async move { purge::pass(&*b).await })
 }
 
 /// Runs `job` when due. `last` advances before the pass runs. An `Err` logs its
@@ -78,13 +84,17 @@ where
     }
 }
 
-/// Starts the digest loop and the anchor loop as separate tasks.
+/// Starts the digest, anchor and purge loops as separate tasks.
 pub fn spawn_loops(backend: Arc<dyn Backend>, clock: Arc<dyn LoopClock>) -> Vec<JoinHandle<()>> {
     let (b1, c1) = (Arc::clone(&backend), Arc::clone(&clock));
     let digest =
         tokio::spawn(async move { run(c1, DIGEST_INTERVAL_SECS, move || digest_job(&b1)).await });
-    let anchor = tokio::spawn(async move {
-        run(clock, ANCHOR_INTERVAL_SECS, move || anchor_job(&backend)).await
-    });
-    vec![digest, anchor]
+    let (b2, c2) = (Arc::clone(&backend), Arc::clone(&clock));
+    let anchor =
+        tokio::spawn(async move { run(c2, ANCHOR_INTERVAL_SECS, move || anchor_job(&b2)).await });
+    let purge =
+        tokio::spawn(
+            async move { run(clock, PURGE_INTERVAL_SECS, move || purge_job(&backend)).await },
+        );
+    vec![digest, anchor, purge]
 }

@@ -1,11 +1,12 @@
 //! A `Backend` whose loop passes fail or panic on demand; everything else is
 //! served by an inner `MemoryWiring`.
 use kyrbeis_anchoring::domain::anchor::Anchor;
-use kyrbeis_api::backend::{AnchorPass, Backend, BoxFut, VerifyFut};
+use kyrbeis_api::backend::{AnchorPass, Backend, BoxFut, SandboxFut, VerifyFut};
 use kyrbeis_api::memory_wiring::MemoryWiring;
 use kyrbeis_api::requests::BlockRequest;
 use kyrbeis_ledger::domain::journal::{BlockHeight, Digest, DigestId, LedgerId, RevisionRecord};
 use kyrbeis_ledger::{AppError, ConsistencyProof, Hash, InclusionProof};
+use kyrbeis_sandbox::domain::error::SandboxError;
 use kyrbeis_verification::domain::Report;
 use std::sync::atomic::{AtomicU8, Ordering};
 
@@ -107,5 +108,14 @@ impl Backend for Flaky {
     }
     fn ledger_ids<'a>(&'a self) -> BoxFut<'a, Vec<LedgerId>> {
         self.inner.ledger_ids()
+    }
+    fn purge_sandboxes<'a>(&'a self) -> SandboxFut<'a, ()> {
+        Box::pin(async move {
+            match self.mode() {
+                FAIL => Err(SandboxError::Store),
+                PANIC => panic!("injected panic"),
+                _ => Ok(()),
+            }
+        })
     }
 }

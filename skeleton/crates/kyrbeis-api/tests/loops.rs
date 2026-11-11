@@ -10,8 +10,8 @@ use kyrbeis_api::clock::{FakeLoopClock, LoopClock};
 use kyrbeis_api::http::state::HttpConfig;
 use kyrbeis_api::loops::due::due;
 use kyrbeis_api::loops::runner::{
-    ANCHOR_INTERVAL_SECS, DIGEST_INTERVAL_SECS, LoopState, StepOutcome, anchor_job, digest_job,
-    step,
+    ANCHOR_INTERVAL_SECS, DIGEST_INTERVAL_SECS, LoopState, PURGE_INTERVAL_SECS, StepOutcome,
+    anchor_job, digest_job, purge_job, step,
 };
 use kyrbeis_api::memory_wiring::MemoryWiring;
 use kyrbeis_api::requests::BlockRequest;
@@ -19,7 +19,7 @@ use kyrbeis_api::router::router;
 use kyrbeis_ledger::domain::journal::{Digest, DigestId, LedgerId};
 use serde_json::json;
 use std::sync::Arc;
-use support::failing::{Flaky, PANIC, WORK};
+use support::failing::{FAIL, Flaky, PANIC, WORK};
 use support::synthetic::{HEIGHT, header, proof_for, receipts};
 use tower::ServiceExt;
 
@@ -216,5 +216,27 @@ async fn loop_error_does_not_stop_server() {
         again,
         StepOutcome::Done,
         "the next interval runs the loop again"
+    );
+
+    // proves S7.4: the purge job fails, panics and advances like the others.
+    let mut purge = LoopState::default();
+    flaky.set(FAIL);
+    assert_eq!(
+        step(&mut purge, 0, PURGE_INTERVAL_SECS, || purge_job(&b)).await,
+        StepOutcome::Failed
+    );
+    assert_eq!(purge.last, Some(0));
+    flaky.set(PANIC);
+    let t = PURGE_INTERVAL_SECS;
+    assert_eq!(
+        step(&mut purge, t, PURGE_INTERVAL_SECS, || purge_job(&b)).await,
+        StepOutcome::Panicked
+    );
+    assert_eq!(purge.last, Some(t));
+    flaky.set(WORK);
+    let next = 2 * PURGE_INTERVAL_SECS;
+    assert_eq!(
+        step(&mut purge, next, PURGE_INTERVAL_SECS, || purge_job(&b)).await,
+        StepOutcome::Done
     );
 }
