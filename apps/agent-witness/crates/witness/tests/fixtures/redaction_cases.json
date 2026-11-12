@@ -1,0 +1,19 @@
+[
+  { "raw": "src/main.rs", "expected": "Repo" },
+  { "raw": "docs/guide/intro.md", "expected": "Repo" },
+  { "raw": "Cargo.toml", "expected": "Repo" },
+  { "raw": "src/env.rs", "expected": "Repo" },
+  { "raw": "notes/keyboard.md", "expected": "Repo" },
+  { "raw": "notes/my.keys.md", "expected": "Repo" },
+  { "raw": "../../.ssh/id_ed25519", "expected": "Redacted" },
+  { "raw": "../outside.txt", "expected": "Redacted" },
+  { "raw": "src/../../outside.txt", "expected": "Redacted" },
+  { "raw": "/etc/passwd", "expected": "Redacted" },
+  { "raw": "/opt/other/project/src/main.rs", "expected": "Redacted" },
+  { "raw": ".env", "expected": "Redacted" },
+  { "raw": ".env.production", "expected": "Redacted" },
+  { "raw": "config/.env.local", "expected": "Redacted" },
+  { "raw": "a/b.pem", "expected": "Redacted" },
+  { "raw": "k.key", "expected": "Redacted" },
+  { "raw": "deep/er/server.key", "expected": "Redacted" }
+]
