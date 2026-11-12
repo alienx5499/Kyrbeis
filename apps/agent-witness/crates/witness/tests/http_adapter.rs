@@ -1,9 +1,8 @@
 //! Ledger_Adapter against a fake Kyrbeis HTTP server (W6.3 to W6.7).
-mod support;
 
+use crate::support::adapter::*;
+use crate::support::http_server::Reply;
 use serde_json::{Value, json};
-use support::adapter::*;
-use support::http_server::Reply;
 use witness::app::port::{Port, StopCommit};
 use witness::domain::UtcSeconds;
 

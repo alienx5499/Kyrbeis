@@ -1,7 +1,10 @@
 //! Header outcome mapping, port failures, bad clock and V1 for `verify_ledger`.
 //! proves V3.1, V3.2, V3.3, V3.4, V-REP.4, V1.1, V1.2, V-TST.3
-mod support;
 
+use crate::support::anchors::{HEIGHT, confirmed};
+use crate::support::build::{Built, build};
+use crate::support::counting::Counting;
+use crate::support::headers::{FixedClock, ScriptedHeaders};
 use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_anchoring::app::ports::AnchorStore;
 use kyrbeis_anchoring::domain::anchor::Anchor;
@@ -14,10 +17,6 @@ use kyrbeis_verification::app::{
     verify_ledger,
 };
 use kyrbeis_verification::domain::{HeaderOutcome, IncompleteReason, VerifyConfig};
-use support::anchors::{HEIGHT, confirmed};
-use support::build::{Built, build};
-use support::counting::Counting;
-use support::headers::{FixedClock, ScriptedHeaders};
 
 const NOW: &str = "2026-01-01T01:00:00Z";
 
@@ -30,7 +29,7 @@ async fn confirm(b: &Built) {
         .await
         .unwrap()
         .unwrap();
-    let mut proof = kyrbeis_ots::parse::parse(&support::anchors::proof_bytes()).unwrap();
+    let mut proof = kyrbeis_ots::parse::parse(&crate::support::anchors::proof_bytes()).unwrap();
     proof.digest = digest.root;
     let bytes = kyrbeis_ots::serialize::serialize(&proof);
     let old = b.anchors.inner.get(&b.digest_id).await.unwrap().unwrap();

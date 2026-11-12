@@ -1,7 +1,6 @@
 //! Property 12: ledger names are single path components, and DirMirror writes
 //! only inside its own directory.
-mod common;
-use common::entry;
+use crate::common::entry;
 use kyrbeis_anchoring::app::mirror::Mirror;
 use kyrbeis_ledger::domain::journal::LedgerId;
 use kyrbeis_mirror::dir::DirMirror;

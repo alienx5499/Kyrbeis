@@ -2,9 +2,8 @@
 //!
 //! Revisions are seeded with raw SQL (not `append_block`) and `revisions` is
 //! compared with an in-test model: the records with `start <= seq < end`.
-mod common;
 
-use common::{TABLES, doc_id, fresh_ledger, table, test_pool};
+use crate::common::{TABLES, doc_id, fresh_ledger, table, test_pool};
 use kyrbeis_ledger::JournalStore;
 use kyrbeis_ledger::domain::journal::{LedgerId, RevisionRecord, RevisionSeq, Version};
 use kyrbeis_pg::PgJournalStore;

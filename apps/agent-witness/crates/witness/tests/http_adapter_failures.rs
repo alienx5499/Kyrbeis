@@ -1,9 +1,8 @@
 //! Ledger_Adapter init and failure handling against a fake server (W6.2, W6.8, W7.4).
-mod support;
 
+use crate::support::adapter::*;
+use crate::support::http_server::{FakeServer, Reply};
 use serde_json::json;
-use support::adapter::*;
-use support::http_server::{FakeServer, Reply};
 use witness::app::port::{Port, PortError};
 
 // proves W6.2

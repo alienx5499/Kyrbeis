@@ -1,6 +1,5 @@
 //! Anchor trigger tests (ANC-13.2, ANC-13.3, ANC-16.5, ANC-16.7).
-mod common;
-use common::{fresh_ledger, test_pool};
+use crate::common::{fresh_ledger, test_pool};
 use kyrbeis_anchoring::domain::receipts::encode_receipts;
 use kyrbeis_ots::proof::Receipt;
 use sqlx::PgPool;

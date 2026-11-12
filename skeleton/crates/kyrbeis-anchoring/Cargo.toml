@@ -2,6 +2,7 @@
 name = "kyrbeis-anchoring"
 version = "0.1.0"
 edition.workspace = true
+autotests = false
 
 [dependencies]
 kyrbeis-ledger = { path = "../kyrbeis-ledger" }
@@ -12,3 +13,7 @@ kyrbeis-ots = { path = "../kyrbeis-ots", default-features = false }
 proptest = "1.0"
 sha2 = "0.10"
 tokio = { version = "1", features = ["rt", "macros", "time"] }
+
+[[test]]
+name = "it"
+path = "tests/main.rs"

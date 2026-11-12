@@ -2,6 +2,7 @@
 name = "kyrbeis-verification"
 version = "0.1.0"
 edition.workspace = true
+autotests = false
 
 [dependencies]
 kyrbeis-hash = { path = "../kyrbeis-hash" }
@@ -17,3 +18,7 @@ kyrbeis-btc-headers = { path = "../kyrbeis-btc-headers" }
 sqlx = { version = "0.8", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls"] }
 proptest = "1.0"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+
+[[test]]
+name = "it"
+path = "tests/main.rs"

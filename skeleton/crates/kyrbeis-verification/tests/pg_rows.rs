@@ -1,12 +1,11 @@
 //! Deleting anchor rows or digest rows in Postgres is found, with the exact
 //! finding sets of the design's threat table. Digests sit at tree sizes 2, 4, 6.
 //! proves V-THR.1, V-AMS.1, V-AMS.2, V-DMS.1
-mod support;
+use crate::support::pg::test_pool;
+use crate::support::pg_ledger::{build_pg_with, verify_at};
+use crate::support::tamper::{purge, tamper};
 use kyrbeis_anchoring::app::memory::headers::MemoryHeaders;
 use kyrbeis_verification::domain::TamperFinding;
-use support::pg::test_pool;
-use support::pg_ledger::{build_pg_with, verify_at};
-use support::tamper::{purge, tamper};
 
 /// Seven hours after the digests: all are older than the 6 hour Window.
 const LATE: &str = "2026-01-01T07:00:00Z";

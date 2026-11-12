@@ -1,5 +1,6 @@
 //! Property 2: flipping any one byte of a stored revision is found.
-mod support;
+use crate::support::headers::{FixedClock, ScriptedHeaders};
+use crate::support::strategies::{Step, TABLES, arb_steps};
 use kyrbeis_anchoring::app::memory::store::MemoryAnchorStore;
 use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_ledger::{
@@ -14,8 +15,6 @@ use kyrbeis_verification::app::{
 use kyrbeis_verification::domain::{TamperFinding, VerificationInputs, VerifyConfig, verify};
 use proptest::prelude::*;
 use proptest::test_runner::FileFailurePersistence;
-use support::headers::{FixedClock, ScriptedHeaders};
-use support::strategies::{Step, TABLES, arb_steps};
 
 async fn build(steps: Vec<Step>) -> VerificationInputs {
     let (journal, digests) = (MemoryJournalStore::default(), MemoryDigestStore::default());

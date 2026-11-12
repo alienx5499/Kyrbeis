@@ -4,9 +4,8 @@
 //! A generated sequence of valid and invalid blocks goes through
 //! `commit_block` on `PgJournalStore` and on `MemoryJournalStore`. Every step
 //! result, the stored revisions, `load_tip` and the journal events must match.
-mod common;
 
-use common::{TABLES, arb_blocks, fresh_ledger, test_pool};
+use crate::common::{TABLES, arb_blocks, fresh_ledger, test_pool};
 use kyrbeis_ledger::domain::journal::JournalEvent;
 use kyrbeis_ledger::{
     CommitBlock, CreateTable, JournalStore, MemoryJournalStore, commit_block, create_table,

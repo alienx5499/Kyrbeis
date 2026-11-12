@@ -4,9 +4,8 @@
 //! Blocks built by the ledger domain are appended, then read back with
 //! `revisions`. Every stored record must equal the one that was appended, with
 //! `canonical_bytes` and `leaf_hash` unchanged.
-mod common;
 
-use common::{TABLES, arb_blocks, fresh_ledger, table, test_pool};
+use crate::common::{TABLES, arb_blocks, fresh_ledger, table, test_pool};
 use kyrbeis_ledger::JournalStore;
 use kyrbeis_ledger::domain::journal::{JournalEvent, RevisionRecord};
 use kyrbeis_pg::PgJournalStore;

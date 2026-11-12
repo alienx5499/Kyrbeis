@@ -1,6 +1,4 @@
-mod common;
-
-use common::*;
+use crate::common::*;
 use kyrbeis_hash::{HashError, Meta, PreimageInput, canonical_preimage};
 use serde_json::json;
 

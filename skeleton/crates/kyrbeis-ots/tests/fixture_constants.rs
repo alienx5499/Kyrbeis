@@ -1,9 +1,7 @@
 //! Checks the shape of whatever fixtures and constants have been supplied.
 //! Skips with a message for anything absent (ANC-15).
 
-mod common;
-
-use common::*;
+use crate::common::*;
 
 #[test]
 fn supplied_hex_constants_are_32_byte_hex() {

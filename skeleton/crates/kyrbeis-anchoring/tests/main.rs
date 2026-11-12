@@ -1,0 +1,25 @@
+//! One test binary for the crate: each file in tests/ is a module here.
+mod docs;
+mod domain_failure;
+mod domain_request;
+mod domain_submission;
+mod domain_time;
+mod domain_upgrade;
+mod domain_upgrade_fixture;
+mod failure_conflict;
+mod layering;
+mod memory_adapters;
+mod memory_store;
+mod mirror_port;
+mod props_binding;
+mod props_confirm;
+mod props_failure;
+mod props_gap;
+mod props_idempotent;
+mod props_receipts;
+mod props_reject;
+mod props_store;
+mod props_terminal;
+mod worker_intake;
+mod worker_submit;
+mod worker_upgrade;

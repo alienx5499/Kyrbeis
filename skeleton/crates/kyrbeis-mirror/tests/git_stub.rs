@@ -1,19 +1,17 @@
 //! Loopback contents API tests for `GitMirror`.
 //! proves MIR-5.1, MIR-5.2, MIR-5.5, MIR-5.6, MIR-5.7, TST-1.7
-mod common;
-mod stub;
 
 use std::time::Duration;
 
+use crate::common::entry;
+use crate::stub::{Reply, Stub};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use common::entry;
 use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_ledger::AppError;
 use kyrbeis_mirror::codec::encode_line;
 use kyrbeis_mirror::git::GitMirror;
 use kyrbeis_mirror::git_config::GitConfig;
-use stub::{Reply, Stub};
 
 const TOKEN: &str = "fake-token-7f3a9c1e-not-real";
 const LINE: &str = "/repos/o/r/contents/led.jsonl";
@@ -42,7 +40,7 @@ fn put_ok() -> Reply {
 
 /// Stub holding `existing` as the line file (sha `stubsha1`); PUT succeeds.
 async fn stub_with(existing: Option<String>) -> Stub {
-    stub::start(move |m, p, _| match (m, p) {
+    crate::stub::start(move |m, p, _| match (m, p) {
         ("GET", LINE) => existing
             .as_ref()
             .map_or(Reply::status(404), |t| contents("stubsha1", t.as_bytes())),
@@ -137,7 +135,7 @@ async fn append_with_proof_puts_proof_before_line() {
 async fn add_proof_updates_only_the_proof_file_with_its_sha() {
     let bare = entry("led", 1, 1, None);
     let existing = line_file(std::slice::from_ref(&bare));
-    let s = stub::start(move |m, p, _| match (m, p) {
+    let s = crate::stub::start(move |m, p, _| match (m, p) {
         ("GET", LINE) => contents("stubsha1", existing.as_bytes()),
         ("GET", OTS1) => Reply::status(404),
         _ => put_ok(),
@@ -153,7 +151,7 @@ async fn add_proof_updates_only_the_proof_file_with_its_sha() {
 
 #[tokio::test]
 async fn orphan_proof_file_is_overwritten_with_its_sha() {
-    let s = stub::start(|m, p, _| match (m, p) {
+    let s = crate::stub::start(|m, p, _| match (m, p) {
         ("GET", OTS1) => contents("otssha", &[1, 2]),
         ("GET", _) => Reply::status(404),
         _ => put_ok(),
@@ -211,7 +209,7 @@ async fn entries_reads_lines_and_proofs() {
     let a = entry("led", 1, 1, Some(vec![7]));
     let b = entry("led", 2, 2, None);
     let existing = line_file(&[a.clone(), b.clone()]);
-    let s = stub::start(move |m, p, _| match (m, p) {
+    let s = crate::stub::start(move |m, p, _| match (m, p) {
         ("GET", LINE) => contents("s", existing.as_bytes()),
         ("GET", OTS1) => contents("o", &[7]),
         _ => Reply::status(404),
@@ -227,7 +225,9 @@ async fn entries_reads_lines_and_proofs() {
 #[tokio::test]
 async fn http_failures_are_fixed_text_without_token_or_url() {
     for (get, put) in [(500, 200), (404, 404), (404, 409), (404, 422), (401, 200)] {
-        let s = stub::start(move |m, _, _| Reply::status(if m == "GET" { get } else { put })).await;
+        let s =
+            crate::stub::start(move |m, _, _| Reply::status(if m == "GET" { get } else { put }))
+                .await;
         let e = mirror(&s.url, 2000, 100_000)
             .publish(&entry("led", 1, 1, None))
             .await
@@ -239,7 +239,7 @@ async fn http_failures_are_fixed_text_without_token_or_url() {
 
 #[tokio::test]
 async fn oversize_response_is_refused() {
-    let s = stub::start(|_, _, _| Reply::ok(vec![b'x'; 5000])).await;
+    let s = crate::stub::start(|_, _, _| Reply::ok(vec![b'x'; 5000])).await;
     let e = mirror(&s.url, 2000, 100)
         .publish(&entry("led", 1, 1, None))
         .await
@@ -250,7 +250,7 @@ async fn oversize_response_is_refused() {
 
 #[tokio::test]
 async fn slow_server_times_out() {
-    let s = stub::start(|_, _, _| Reply {
+    let s = crate::stub::start(|_, _, _| Reply {
         status: 200,
         body: b"{}".to_vec(),
         delay_ms: 1500,
@@ -266,7 +266,7 @@ async fn slow_server_times_out() {
 
 #[tokio::test]
 async fn unreachable_server_error_has_no_url() {
-    let url = stub::dead_url().await;
+    let url = crate::stub::dead_url().await;
     let e = mirror(&url, 2000, 100_000)
         .publish(&entry("led", 1, 1, None))
         .await

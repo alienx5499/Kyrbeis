@@ -1,16 +1,14 @@
 //! `DualSourceHeaders` over two loopback stubs (HDR-5.1, HDR-5.7, TST-1.4).
 #[allow(dead_code)]
-mod stub;
-
 use std::time::Duration;
 
+use crate::stub::{Reply, Stub, start};
 use kyrbeis_anchoring::app::ports::BitcoinHeaders;
 use kyrbeis_btc_headers::dual::DualSourceHeaders;
 use kyrbeis_btc_headers::esplora::EsploraSource;
 use kyrbeis_btc_headers::header::block_hash;
 use kyrbeis_btc_headers::hexutil;
 use kyrbeis_ledger::AppError;
-use stub::{Reply, Stub, start};
 
 const HEADER_HEX: &str = include_str!("fixtures/block-358391.hex");
 const HASH: &str = "000000000000000003e892881a8cdcdc117c06d444057c98b6f04a9ee75a2319";

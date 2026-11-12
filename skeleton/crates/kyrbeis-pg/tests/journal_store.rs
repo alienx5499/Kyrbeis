@@ -1,8 +1,7 @@
 //! Ledger, table and read methods of `PgJournalStore` (PGJ-11, PGJ-12, PGJ-14.3).
 //! Database tests skip when `DATABASE_URL` is unset.
-mod common;
 
-use common::{fresh_ledger, table, test_pool};
+use crate::common::{fresh_ledger, table, test_pool};
 use kyrbeis_ledger::domain::journal::{JournalEvent, LedgerId};
 use kyrbeis_ledger::{AppError, JournalStore};
 use kyrbeis_pg::PgJournalStore;

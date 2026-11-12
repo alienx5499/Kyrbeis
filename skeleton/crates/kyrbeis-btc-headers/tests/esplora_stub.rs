@@ -1,13 +1,12 @@
 //! Esplora source against a loopback stub (HDR-4.2 to HDR-4.8).
-mod stub;
 
 use std::time::Duration;
 
+use crate::stub::{Reply, dead_url, start};
 use kyrbeis_btc_headers::esplora::{DEFAULT_BASES, EsploraSource};
 use kyrbeis_btc_headers::hexutil;
 use kyrbeis_btc_headers::source::HeaderSource;
 use kyrbeis_ledger::AppError;
-use stub::{Reply, dead_url, start};
 
 const HEADER_HEX: &str = include_str!("fixtures/block-358391.hex");
 const HASH: &str = "000000000000000003e892881a8cdcdc117c06d444057c98b6f04a9ee75a2319";

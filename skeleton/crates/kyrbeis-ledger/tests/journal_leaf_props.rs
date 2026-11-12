@@ -1,7 +1,6 @@
 //! Property 6: leaf hashes follow the preimage rules (JRN-9.1, JRN-9.2, JRN-9.3, JRN-18.4).
-mod common;
 
-use common::{Model, PlainWrite, TABLES, arb_block, arb_float_data, new_tip, to_reals};
+use crate::common::{Model, PlainWrite, TABLES, arb_block, arb_float_data, new_tip, to_reals};
 use kyrbeis_hash::{HashError, canonical_preimage, leaf_hash};
 use kyrbeis_ledger::domain::journal::JournalError;
 use proptest::prelude::*;
@@ -143,7 +142,7 @@ proptest! {
             at: "2026-11-01T00:00:00Z".to_string(),
         };
         block.insert(pick.index(block.len() + 1), float_write);
-        prop_assert!(model.expected_error(&block) == Some(common::ModelError::FloatData));
+        prop_assert!(model.expected_error(&block) == Some(crate::common::ModelError::FloatData));
         let before_seq = tip.next_seq();
         let before_height = tip.next_height();
         let result = tip.commit_block(&to_reals(&block));

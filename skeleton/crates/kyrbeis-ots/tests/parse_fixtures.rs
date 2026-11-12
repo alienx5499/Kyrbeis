@@ -1,8 +1,7 @@
 //! Parse and serialize the supplied real-world fixtures (ANC-15).
 //! Skips with a message only when a fixture file is absent.
 // proves ANC-8.1, ANC-8.2, ANC-8.6
-mod common;
-use common::*;
+use crate::common::*;
 use kyrbeis_ots::parse::parse;
 use kyrbeis_ots::proof::{Attestation, Node};
 use kyrbeis_ots::serialize::serialize;

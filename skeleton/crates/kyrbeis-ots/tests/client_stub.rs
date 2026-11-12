@@ -1,9 +1,9 @@
 //! Calendar client against a loopback stub (ANC-10.1 to 10.5, ANC-1.3).
-mod stub;
 
 use std::process::Command;
 use std::time::Duration;
 
+use crate::stub::{Reply, dead_url, start};
 use kyrbeis_ots::calendar::Calendar;
 use kyrbeis_ots::client::CalendarClient;
 use kyrbeis_ots::error::OtsError;
@@ -12,7 +12,6 @@ use kyrbeis_ots::proof::{Attestation, MAGIC, Node, Op, Proof, Receipt};
 use kyrbeis_ots::serialize::serialize;
 use kyrbeis_ots::verify::verify;
 use sha2::{Digest, Sha256};
-use stub::{Reply, dead_url, start};
 
 const ROOT: [u8; 32] = [7u8; 32];
 const APPEND: [u8; 2] = [0xaa, 0xbb];

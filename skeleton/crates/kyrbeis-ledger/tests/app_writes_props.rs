@@ -1,8 +1,6 @@
 //! Property 11: writes are counted exactly (JRN-14.5, JRN-17.1, JRN-17.2).
-mod app_writes_support;
-mod common;
 
-use app_writes_support::*;
+use crate::app_writes_support::*;
 
 /// Runs every step, checking the counter total after each one.
 async fn run(steps: Vec<Step>) -> Result<(), TestCaseError> {

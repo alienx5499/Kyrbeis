@@ -1,7 +1,6 @@
 //! Property 9: out-of-range proofs are refused (JRN-16.3).
-mod common;
 
-use common::{Model, TABLES, arb_block, to_reals};
+use crate::common::{Model, TABLES, arb_block, to_reals};
 use kyrbeis_ledger::app::{
     AppError, CommitBlock, CreateLedger, CreateTable, IssueDigest, MemoryClock, MemoryDigestStore,
     MemoryIds, MemoryJournalStore, commit_block, create_ledger, create_table, get_digest,
@@ -37,7 +36,7 @@ fn arb_step() -> impl Strategy<Value = Step> {
 }
 
 /// Draws a block for the model's current state, deterministically from `seed`.
-fn draw_block(model: &Model, seed: u64) -> Vec<common::PlainWrite> {
+fn draw_block(model: &Model, seed: u64) -> Vec<crate::common::PlainWrite> {
     let mut bytes = [0u8; 32];
     for chunk in bytes.chunks_mut(8) {
         chunk.copy_from_slice(&seed.to_le_bytes());
@@ -83,7 +82,7 @@ async fn run_steps(
         &w.store,
         &w.ids,
         CreateLedger {
-            name: common::LEDGER.into(),
+            name: crate::common::LEDGER.into(),
         },
     )
     .await

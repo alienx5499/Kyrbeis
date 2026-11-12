@@ -1,8 +1,6 @@
 //! Migration tests (PGJ-3).
 
-mod common;
-
-use common::test_pool;
+use crate::common::test_pool;
 
 // proves PGJ-3.1, PGJ-3.2: a second migrate run succeeds and changes nothing.
 #[tokio::test]

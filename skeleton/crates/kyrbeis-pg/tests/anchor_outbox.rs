@@ -1,7 +1,6 @@
 //! `PgAnchorOutbox` cases (ANC-11.1, ANC-14.1). Database tests skip when
 //! `DATABASE_URL` is unset (ANC-16.5). Digest ids are valid UUIDs (ANC-16.7).
-mod common;
-use common::{fresh_ledger, test_pool};
+use crate::common::{fresh_ledger, test_pool};
 use kyrbeis_anchoring::app::ports::{AnchorOutbox, DigestWork};
 use kyrbeis_ledger::domain::journal::{DigestId, LedgerId};
 use kyrbeis_pg::PgAnchorOutbox;

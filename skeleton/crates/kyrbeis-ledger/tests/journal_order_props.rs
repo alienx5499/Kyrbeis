@@ -1,8 +1,9 @@
 //! Property 4: the first failing check is the reported one
 //! (JRN-6.3, JRN-7.2 to JRN-7.4, JRN-10.1, JRN-10.2, JRN-10.3, JRN-10.5).
-mod common;
 
-use common::{Model, ModelError, PlainWrite, TABLES, arb_block, has_float, new_tip, to_reals};
+use crate::common::{
+    Model, ModelError, PlainWrite, TABLES, arb_block, has_float, new_tip, to_reals,
+};
 use kyrbeis_hash::HashError;
 use kyrbeis_ledger::domain::journal::JournalError;
 use proptest::prelude::*;

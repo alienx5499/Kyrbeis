@@ -1,7 +1,6 @@
 //! Property 2: counters and versions never skip (JRN-2.2, JRN-3.1, JRN-6.4).
-mod common;
 
-use common::{Model, TABLES, arb_block, new_tip, to_reals};
+use crate::common::{Model, TABLES, arb_block, new_tip, to_reals};
 use kyrbeis_ledger::MerkleTree;
 use kyrbeis_ledger::domain::journal::{LedgerTip, RevisionRecord, TableName};
 use proptest::prelude::*;
@@ -34,7 +33,7 @@ fn arb_step() -> impl Strategy<Value = Step> {
 }
 
 /// Draws a block for the model's current state, deterministically from `seed`.
-fn draw_block(model: &Model, seed: u64) -> Vec<common::PlainWrite> {
+fn draw_block(model: &Model, seed: u64) -> Vec<crate::common::PlainWrite> {
     let mut bytes = [0u8; 32];
     for chunk in bytes.chunks_mut(8) {
         chunk.copy_from_slice(&seed.to_le_bytes());
@@ -96,7 +95,7 @@ proptest! {
         let (mut tip, mut model) = if preload {
             (new_tip(), Model::with_tables(&TABLES))
         } else {
-            (LedgerTip::new(kyrbeis_ledger::domain::journal::LedgerId::new(common::LEDGER.to_string())), Model::default())
+            (LedgerTip::new(kyrbeis_ledger::domain::journal::LedgerId::new(crate::common::LEDGER.to_string())), Model::default())
         };
         let mut committed: Vec<RevisionRecord> = Vec::new();
         let mut commits = 0u64;

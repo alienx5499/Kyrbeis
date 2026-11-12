@@ -1,6 +1,7 @@
 //! Loops (LOOP-1, LOOP-2, LOOP-3) driven by a fake clock; nothing sleeps.
-mod support;
 
+use crate::support::failing::{FAIL, Flaky, PANIC, WORK};
+use crate::support::synthetic::{HEIGHT, header, proof_for, receipts};
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use kyrbeis_anchoring::app::memory::calendar::MemoryCalendar;
@@ -19,8 +20,6 @@ use kyrbeis_api::router::router;
 use kyrbeis_ledger::domain::journal::{Digest, DigestId, LedgerId};
 use serde_json::json;
 use std::sync::Arc;
-use support::failing::{FAIL, Flaky, PANIC, WORK};
-use support::synthetic::{HEIGHT, header, proof_for, receipts};
 use tower::ServiceExt;
 
 async fn ledger(b: &dyn Backend) -> LedgerId {

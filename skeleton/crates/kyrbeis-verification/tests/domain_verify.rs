@@ -1,11 +1,10 @@
 //! The pipeline: V-REP.1, V-REP.2, V-REP.3, V3.4.
-mod support;
+use crate::support::anchors::*;
+use crate::support::*;
 use kyrbeis_ledger::domain::journal::RevisionSeq;
 use kyrbeis_verification::domain::TamperFinding as F;
 use kyrbeis_verification::domain::verify::{VerifyDomainError, verify};
 use kyrbeis_verification::domain::{HeaderOutcome, VerificationInputs, VerifyConfig};
-use support::anchors::*;
-use support::*;
 
 fn cfg() -> VerifyConfig {
     VerifyConfig::default()

@@ -1,6 +1,6 @@
 //! Calendar client against the real public pools (ANC-10, ANC-16.6).
 //!
-//! Run by hand with `cargo test -p kyrbeis-ots --features http --test live_calendar -- --ignored`.
+//! Run by hand with `cargo test -p kyrbeis-ots --features http --test it_http live_calendar:: -- --ignored`.
 //! These tests never assert confirmation: a fresh submission is normally still pending.
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 

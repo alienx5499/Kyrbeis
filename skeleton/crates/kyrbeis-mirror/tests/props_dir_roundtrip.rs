@@ -1,7 +1,6 @@
 //! Property 10: round trip through the directory.
 // Feature: headers-and-mirror, Property 10
-mod common;
-use common::entry;
+use crate::common::entry;
 use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_ledger::domain::journal::LedgerId;
 use kyrbeis_mirror::dir::DirMirror;

@@ -1,7 +1,6 @@
 //! Examples for LedgerTip::new, restore, create_table and commit_block.
 //! Expected leaf hashes come from the test-side `Model`, never from `LedgerTip`.
-mod common;
-use common::{LEDGER, Model, PlainWrite};
+use crate::common::{LEDGER, Model, PlainWrite};
 use kyrbeis_ledger::MerkleTree;
 use kyrbeis_ledger::domain::journal::{
     BlockHeight, DocumentId, DocumentWrite, JournalError, JournalEvent, LedgerId, LedgerTip,

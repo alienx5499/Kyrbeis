@@ -1,6 +1,4 @@
-mod common;
-
-use common::*;
+use crate::common::*;
 use kyrbeis_hash::{HashError, PreimageInput, canonical_preimage};
 use serde_json::json;
 use std::time::Instant;

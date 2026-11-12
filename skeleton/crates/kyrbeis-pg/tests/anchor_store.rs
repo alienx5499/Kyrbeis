@@ -1,6 +1,5 @@
 //! `PgAnchorStore` example tests (ANC-14.1 to ANC-14.4, ANC-16.5, ANC-16.7).
-mod common;
-use common::{seed_digest, test_pool};
+use crate::common::{seed_digest, test_pool};
 use kyrbeis_anchoring::app::ports::AnchorStore;
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::state::AnchorState;

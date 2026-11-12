@@ -1,7 +1,5 @@
 //! Examples for the journal value types (JRN-1.1 to JRN-1.4).
 
-mod common;
-
 use kyrbeis_hash::HashError;
 use kyrbeis_ledger::domain::journal::{
     BlockHeight, DigestId, DocumentId, DocumentWrite, JournalError, LedgerId, RevisionMeta,

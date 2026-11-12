@@ -1,7 +1,6 @@
 //! Property 10: history and current document match the commits (JRN-15.1, JRN-15.2).
-mod common;
 
-use common::{Model, ModelRevision, TABLES, arb_block, to_reals};
+use crate::common::{Model, ModelRevision, TABLES, arb_block, to_reals};
 use kyrbeis_ledger::app::{
     CommitBlock, CreateLedger, CreateTable, IdGenerator, MemoryJournalStore, commit_block,
     create_ledger, create_table, get_document, get_history,
@@ -22,7 +21,7 @@ fn config() -> ProptestConfig {
 }
 
 /// Draws a block for the model's current state, deterministically from `seed`.
-fn draw_block(model: &Model, seed: u64) -> Vec<common::PlainWrite> {
+fn draw_block(model: &Model, seed: u64) -> Vec<crate::common::PlainWrite> {
     let mut bytes = [0u8; 32];
     for chunk in bytes.chunks_mut(8) {
         chunk.copy_from_slice(&seed.to_le_bytes());
@@ -40,7 +39,7 @@ struct ModelIds;
 
 impl IdGenerator for ModelIds {
     fn ledger_id(&self) -> LedgerId {
-        LedgerId::new(common::LEDGER.to_string())
+        LedgerId::new(crate::common::LEDGER.to_string())
     }
     fn digest_id(&self) -> DigestId {
         DigestId::new("unused".to_string())

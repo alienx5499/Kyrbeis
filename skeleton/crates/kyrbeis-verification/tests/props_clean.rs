@@ -1,5 +1,6 @@
 //! Property 1: a ledger built through the real handlers is clean.
-mod support;
+use crate::support::headers::{FixedClock, ScriptedHeaders};
+use crate::support::strategies::{Step, TABLES, arb_steps};
 use kyrbeis_anchoring::app::memory::store::MemoryAnchorStore;
 use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_ledger::{
@@ -14,8 +15,6 @@ use kyrbeis_verification::app::{
 use kyrbeis_verification::domain::VerifyConfig;
 use proptest::prelude::*;
 use proptest::test_runner::FileFailurePersistence;
-use support::headers::{FixedClock, ScriptedHeaders};
-use support::strategies::{Step, TABLES, arb_steps};
 
 async fn run(steps: Vec<Step>) -> (bool, bool, String) {
     let (journal, digests) = (MemoryJournalStore::default(), MemoryDigestStore::default());

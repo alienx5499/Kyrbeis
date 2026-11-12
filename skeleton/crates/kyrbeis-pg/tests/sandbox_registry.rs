@@ -1,6 +1,5 @@
 //! Sandbox registry tests (S7.2, S1.5, S5.1). Skip without `DATABASE_URL`.
-mod common;
-use common::{fresh_ledger, test_pool};
+use crate::common::{fresh_ledger, test_pool};
 use kyrbeis_ledger::DigestStore;
 use kyrbeis_ledger::domain::journal::{DigestId, LedgerId};
 use kyrbeis_ledger::{CommitBlock, CreateTable, JournalStore, commit_block, create_table};
@@ -68,7 +67,7 @@ async fn delete_removes_all_rows_of_the_ledger() {
     )
     .await
     .expect("table");
-    let writes = vec![common::put_new("payments", 1)];
+    let writes = vec![crate::common::put_new("payments", 1)];
     commit_block(
         &journal,
         CommitBlock {

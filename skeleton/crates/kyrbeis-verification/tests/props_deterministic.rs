@@ -1,5 +1,6 @@
 //! Property 3: the Report is deterministic, sorted by the V-REP.2 key and free of duplicates.
-mod support;
+use crate::support::headers::{FixedClock, ScriptedHeaders};
+use crate::support::strategies::{Step, TABLES, arb_steps};
 use kyrbeis_anchoring::app::memory::store::MemoryAnchorStore;
 use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_ledger::{
@@ -16,8 +17,6 @@ use kyrbeis_verification::domain::{VerificationInputs, VerifyConfig, verify};
 use proptest::prelude::*;
 use proptest::test_runner::FileFailurePersistence;
 use std::collections::BTreeMap;
-use support::headers::{FixedClock, ScriptedHeaders};
-use support::strategies::{Step, TABLES, arb_steps};
 
 async fn build(steps: Vec<Step>) -> VerificationInputs {
     let (journal, digests) = (MemoryJournalStore::default(), MemoryDigestStore::default());

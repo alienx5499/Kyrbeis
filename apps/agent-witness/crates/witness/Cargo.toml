@@ -2,6 +2,7 @@
 name = "witness"
 version = "0.1.0"
 edition.workspace = true
+autotests = false
 
 [lib]
 name = "witness"
@@ -21,3 +22,7 @@ uuid = { version = "1", default-features = false }
 
 [dev-dependencies]
 proptest = "1.0"
+
+[[test]]
+name = "it"
+path = "tests/main.rs"

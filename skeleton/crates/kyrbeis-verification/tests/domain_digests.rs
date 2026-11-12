@@ -1,10 +1,9 @@
 //! Digest, mirror and tip checks: V-DIG.1-4, V-DMS.1-2, V-TIP.1, V-GAP.4, V2.1.
-mod support;
 
+use crate::support::*;
 use kyrbeis_ledger::domain::journal::RevisionSeq;
 use kyrbeis_verification::domain::TamperFinding as F;
 use kyrbeis_verification::domain::digests::check_digests;
-use support::*;
 
 #[test]
 fn matching_digests_and_mirror_give_no_finding() {

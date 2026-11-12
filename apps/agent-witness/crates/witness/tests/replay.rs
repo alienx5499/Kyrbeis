@@ -1,8 +1,7 @@
 //! Replay use case against the in-memory fake Port (requirements W5.x, W2.3, W2.4, W6.8).
 //! The contract these tests fix is documented in the header of `support/fake_port.rs`.
-mod support;
 
-use support::fake_port::FakePort;
+use crate::support::fake_port::FakePort;
 use witness::app::port::{
     ActionRecord, LineSource, Port, PortError, RawLine, SessionCommit, SourceError,
 };

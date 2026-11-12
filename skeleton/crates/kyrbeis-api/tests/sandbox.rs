@@ -5,7 +5,7 @@
 mod counting;
 #[path = "sandbox/limits.rs"]
 mod limits;
-mod support;
+use crate::support::sandbox_rig::{new_sandbox, rig, sqlstate, visit};
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
 use http_body_util::BodyExt;
@@ -25,7 +25,6 @@ use kyrbeis_sandbox::domain::error::SandboxError;
 use kyrbeis_sandbox::domain::notice::NOTICE;
 use serde_json::Value;
 use std::sync::{Arc, Mutex};
-use support::sandbox_rig::{new_sandbox, rig, sqlstate, visit};
 use tower::ServiceExt;
 
 const A2: &str = "00000000-0000-4000-8000-0000000000a2";

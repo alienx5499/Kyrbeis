@@ -1,8 +1,6 @@
 //! Sandbox migration tests (S4.1, S4.2, S4.4, S5.3).
 
-mod common;
-
-use common::test_pool;
+use crate::common::test_pool;
 use sqlx::PgPool;
 
 async fn names(pool: &PgPool, sql: &str) -> Vec<String> {

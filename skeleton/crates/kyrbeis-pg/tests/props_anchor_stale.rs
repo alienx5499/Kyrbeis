@@ -1,7 +1,6 @@
 //! Property 11: stale versions conflict on Postgres (ANC-14.2).
 //! Needs `DATABASE_URL`, else skips.
-mod common;
-use common::{seed_digest, test_pool};
+use crate::common::{seed_digest, test_pool};
 use kyrbeis_anchoring::app::ports::AnchorStore;
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::state::AnchorState;

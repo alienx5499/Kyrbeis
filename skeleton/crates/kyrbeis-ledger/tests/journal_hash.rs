@@ -1,8 +1,7 @@
 // Examples for issue_digest (JRN-8.1, JRN-8.2). The Merkle mapping (JRN-8.3) is
 // unreachable through the public API and is covered by a unit test in digest.rs.
-mod common;
 
-use common::{LEDGER, Model, PlainWrite, TABLES};
+use crate::common::{LEDGER, Model, PlainWrite, TABLES};
 use kyrbeis_ledger::MerkleTree;
 use kyrbeis_ledger::domain::journal::{
     DocumentId, DocumentWrite, JournalError, LedgerId, LedgerTip, RevisionMeta, RevisionSeq,

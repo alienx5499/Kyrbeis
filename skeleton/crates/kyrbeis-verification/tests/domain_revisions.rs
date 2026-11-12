@@ -1,10 +1,9 @@
 //! Revision checks: V-ALT.1, V-ALT.2, V-GAP.1, V-GAP.2, V-GAP.3, V2.1.
-mod support;
+use crate::support::revision_rows::*;
 use kyrbeis_hash::leaf_hash;
 use kyrbeis_ledger::domain::journal::{DocumentId, RevisionSeq, TableName, Version};
 use kyrbeis_verification::domain::TamperFinding as F;
 use kyrbeis_verification::domain::revisions::{GAP_CAP, check_revisions};
-use support::revision_rows::*;
 #[test]
 fn untouched_rows_give_no_finding() {
     let out = check_revisions(&rows(5));

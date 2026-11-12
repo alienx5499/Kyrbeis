@@ -3,9 +3,8 @@
 //!
 //! The outbox is shared by every test, so each case finds its own events by
 //! ledger id and compares them with the batch it stored in one `save` call.
-mod common;
 
-use common::{doc_id, fresh_ledger, table, test_pool};
+use crate::common::{doc_id, fresh_ledger, table, test_pool};
 use kyrbeis_ledger::domain::journal::{
     BlockHeight, Digest, DigestId, JournalEvent, LedgerId, RevisionSeq, Version,
 };

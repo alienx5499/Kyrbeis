@@ -1,15 +1,14 @@
 //! Read wrappers: each reads through its store and never writes.
 //! proves V1.1, V1.2, V-LAY.3
-mod support;
+use crate::support::build::build;
+use crate::support::counting::Counting;
+use crate::support::headers::ScriptedHeaders;
 use kyrbeis_anchoring::domain::state::BlockHeader;
 use kyrbeis_ledger::AppError;
 use kyrbeis_verification::app::{
     AnchorRead, DigestRead, HeaderRead, JournalRead, MirrorRead, ReadAnchors, ReadDigests,
     ReadHeaders, ReadJournal, ReadMirror, VerifyError,
 };
-use support::build::build;
-use support::counting::Counting;
-use support::headers::ScriptedHeaders;
 
 #[tokio::test]
 async fn journal_wrapper_reads_all_revisions_without_writing() {

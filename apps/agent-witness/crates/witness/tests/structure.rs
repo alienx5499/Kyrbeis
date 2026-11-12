@@ -1,8 +1,7 @@
 //! Structure tests for Agent Witness: dependencies, file size and repo wiring.
-mod support;
 
+use crate::support::scan::*;
 use std::path::PathBuf;
-use support::scan::*;
 
 /// Returns the offending lines of one Cargo.toml: dependency entries that name a
 /// `kyrbeis-*` crate or point into `skeleton/`.

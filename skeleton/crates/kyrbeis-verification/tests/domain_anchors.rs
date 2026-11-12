@@ -1,5 +1,6 @@
 //! Anchor checks: V-ANC.1-4, V-AMS.1-3, V3.1, V3.2, V3.4, V2.2.
-mod support;
+use crate::support::anchors::*;
+use crate::support::*;
 use kyrbeis_anchoring::domain::state::{AnchorState, BlockHeader};
 use kyrbeis_anchoring::domain::time::parse_utc;
 use kyrbeis_verification::domain::TamperFinding as F;
@@ -8,8 +9,6 @@ use kyrbeis_verification::domain::window::{effective_issued, is_old};
 use kyrbeis_verification::domain::{
     HeaderOutcome, IncompleteCheck, IncompleteReason, VerificationInputs, VerifyConfig,
 };
-use support::anchors::*;
-use support::*;
 
 const AT_WINDOW: &str = "2026-01-01T06:00:00Z";
 const OVER_WINDOW: &str = "2026-01-01T06:00:01Z";

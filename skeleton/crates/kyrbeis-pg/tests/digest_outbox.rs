@@ -1,7 +1,6 @@
 //! Digest store and outbox cases (PGJ-13, PGJ-20.2). Database tests skip when
 //! `DATABASE_URL` is unset.
-mod common;
-use common::{fresh_ledger, test_pool};
+use crate::common::{fresh_ledger, test_pool};
 use kyrbeis_ledger::domain::journal::{Digest, DigestId, JournalEvent, LedgerId, RevisionSeq};
 use kyrbeis_ledger::{AppError, DigestStore, JournalStore};
 use kyrbeis_pg::{PgDigestStore, PgJournalStore};

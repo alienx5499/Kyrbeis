@@ -1,7 +1,6 @@
 // Examples for the journal command handlers over the memory adapters (task 5.1).
-mod app_commands_support;
 
-use app_commands_support::*;
+use crate::app_commands_support::*;
 
 // proves JRN-14.1, JRN-14.2, JRN-14.3, JRN-14.4: each command returns only an id or ().
 #[tokio::test]

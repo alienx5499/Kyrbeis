@@ -18,7 +18,7 @@ Variables used:
 2. Run the migration (safe to run more than once):
 
    ```sh
-   cargo test -p kyrbeis-pg --test migration
+   cargo test -p kyrbeis-pg --test it migration::
    ```
 
 3. Set the password once. Generate it into a shell variable and feed the statement to `psql` on stdin, so the value is not written to a file. `psql` quotes the value itself:

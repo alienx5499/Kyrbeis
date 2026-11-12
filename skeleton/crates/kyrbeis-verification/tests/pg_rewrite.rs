@@ -2,7 +2,11 @@
 //! through the anchors and the mirror; a rewrite inside the protection window
 //! is not. Digests sit at tree sizes 2 and 4 over 4 revisions.
 //! proves V-THR.1, V-ANC.2, V-ANC.3, V-DMS.2, V2.2
-mod support;
+use crate::support::headers::FixedClock;
+use crate::support::pg::test_pool;
+use crate::support::pg_fixtures::{HEIGHT, anchor_for, headers_with};
+use crate::support::pg_ledger::{PgBuilt, build_pg, build_pg_with};
+use crate::support::tamper::{purge, tamper};
 use kyrbeis_anchoring::app::memory::headers::MemoryHeaders;
 use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_hash::leaf_hash;
@@ -14,11 +18,6 @@ use kyrbeis_verification::app::{
 };
 use kyrbeis_verification::domain::{Report, TamperFinding, VerifyConfig};
 use sqlx::PgPool;
-use support::headers::FixedClock;
-use support::pg::test_pool;
-use support::pg_fixtures::{HEIGHT, anchor_for, headers_with};
-use support::pg_ledger::{PgBuilt, build_pg, build_pg_with};
-use support::tamper::{purge, tamper};
 
 /// One hour after the digests: both are younger than the 6 hour Window.
 const NOW: &str = "2026-01-01T01:00:00Z";

@@ -1,8 +1,7 @@
 //! Verify the supplied real-world fixtures and a hand-computed example (ANC-9).
 //! Fixture tests skip with a message only when a fixture file is absent.
 // proves ANC-9.1, ANC-9.2
-mod common;
-use common::*;
+use crate::common::*;
 use kyrbeis_ots::error::OtsError;
 use kyrbeis_ots::parse::parse;
 use kyrbeis_ots::proof::{Attestation, Node, Op, Proof};

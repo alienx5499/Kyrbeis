@@ -1,8 +1,6 @@
 //! MemoryMirror examples. proves MIR-2.4, MIR-1.1
 
-mod common;
-
-use common::{apply, entry};
+use crate::common::{apply, entry};
 use kyrbeis_anchoring::app::mirror::Mirror;
 use kyrbeis_ledger::AppError;
 use kyrbeis_ledger::domain::journal::LedgerId;

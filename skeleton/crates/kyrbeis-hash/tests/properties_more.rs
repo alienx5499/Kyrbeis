@@ -1,6 +1,4 @@
-mod common;
-
-use common::*;
+use crate::common::*;
 use kyrbeis_hash::{HashError, Op, PreimageInput, canonical_preimage, leaf_hash, node_hash};
 use proptest::prelude::*;
 use proptest::test_runner::{Config as ProptestConfig, FileFailurePersistence};

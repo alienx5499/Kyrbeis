@@ -1,8 +1,6 @@
 //! Append-only trigger tests (PGJ-7, PGJ-20.1).
 
-mod common;
-
-use common::{fresh_ledger, test_pool};
+use crate::common::{fresh_ledger, test_pool};
 use sqlx::PgPool;
 
 /// Inserts a ledger with one table, one block, one revision, one digest and

@@ -2,10 +2,8 @@
 //! command set through the same handlers must give the same results, the same
 //! revisions, digests and tip, and the same stored events. Database tests skip
 //! when `DATABASE_URL` is unset.
-mod common;
-use common::{doc_id, fresh_ledger, put_new, table, test_pool};
-mod equivalence_support;
-use equivalence_support::*;
+use crate::common::{doc_id, fresh_ledger, put_new, table, test_pool};
+use crate::equivalence_support::*;
 use kyrbeis_ledger::domain::journal::{DigestId, JournalEvent, LedgerId};
 use kyrbeis_ledger::{
     AppError, CreateLedger, DigestStore, IdGenerator, IssueDigest, JournalStore, MemoryClock,

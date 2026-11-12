@@ -1,8 +1,7 @@
 //! Proofs over Postgres (PGJ-20.4): inclusion and consistency proofs computed
 //! by the ledger crate from revisions stored in Postgres must verify against
 //! the stored digest roots. Database tests skip when `DATABASE_URL` is unset.
-mod common;
-use common::{fresh_ledger, put_new, test_pool};
+use crate::common::{fresh_ledger, put_new, test_pool};
 use kyrbeis_ledger::domain::journal::{DigestId, DocumentWrite, LedgerId, Version};
 use kyrbeis_ledger::{
     AppError, CommitBlock, CreateTable, DigestStore, IdGenerator, IssueDigest, JournalStore,

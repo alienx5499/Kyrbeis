@@ -1,7 +1,6 @@
 //! Property 5: a passing commit appends exactly its writes.
-mod common;
 
-use common::{Model, PlainWrite, TABLES, arb_block, new_tip, to_reals};
+use crate::common::{Model, PlainWrite, TABLES, arb_block, new_tip, to_reals};
 use kyrbeis_ledger::MerkleTree;
 use kyrbeis_ledger::domain::journal::{BlockHeight, JournalEvent, LedgerTip, RevisionSeq, Version};
 use proptest::prelude::*;

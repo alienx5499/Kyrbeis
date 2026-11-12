@@ -1,6 +1,4 @@
-mod common;
-
-use common::*;
+use crate::common::*;
 use kyrbeis_hash::{
     HashError, Meta, Op, PreimageInput, canonical_preimage, empty_root, leaf_hash, node_hash,
 };

@@ -1,0 +1,27 @@
+//! One test binary for the crate: each file in tests/ is a module here.
+mod auth;
+mod backend_memory;
+mod clock_ids;
+mod config;
+mod errors;
+mod json_map;
+mod layering;
+mod limits;
+mod loops;
+mod openapi;
+mod pg_flow;
+mod prop_settings;
+mod props_auth;
+mod props_digest_pass;
+mod props_errors;
+mod props_floats;
+mod props_history;
+mod props_inclusion;
+mod props_loops;
+mod props_mirror_sync;
+mod routes_flow;
+mod routes_proofs;
+mod sandbox;
+mod sandbox_ip;
+mod send_spike;
+mod support;

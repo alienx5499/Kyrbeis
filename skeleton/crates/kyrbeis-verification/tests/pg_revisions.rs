@@ -1,14 +1,13 @@
 //! Attacks on journal rows in Postgres are found, with the exact finding sets of
 //! the design's threat table. Digests sit at tree sizes 2 and 4 over 6 revisions.
 //! proves V-THR.1, V-ALT.1, V-GAP.1, V-GAP.2, V-DIG.2, V-DIG.3, V-TIP.1
-mod support;
+use crate::support::pg::test_pool;
+use crate::support::pg_ledger::{PgBuilt, Row, build_pg, document_id, verify_built};
+use crate::support::tamper::{purge, tamper};
 use kyrbeis_hash::leaf_hash;
 use kyrbeis_ledger::domain::journal::{DocumentId, RevisionSeq, TableName, Version};
 use kyrbeis_ledger::{Hash, MerkleTree};
 use kyrbeis_verification::domain::TamperFinding;
-use support::pg::test_pool;
-use support::pg_ledger::{PgBuilt, Row, build_pg, document_id, verify_built};
-use support::tamper::{purge, tamper};
 
 const K: u64 = 3;
 const TOTAL: u64 = 6;

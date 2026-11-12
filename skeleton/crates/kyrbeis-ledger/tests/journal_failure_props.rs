@@ -1,7 +1,6 @@
 //! Property 3: a failing commit changes nothing (JRN-4.1, JRN-10.4).
-mod common;
 
-use common::{Model, PlainWrite, TABLES, arb_block, new_tip, to_reals};
+use crate::common::{Model, PlainWrite, TABLES, arb_block, new_tip, to_reals};
 use kyrbeis_ledger::MerkleTree;
 use kyrbeis_ledger::domain::journal::{DocumentId, JournalError, LedgerTip, TableName, Version};
 use proptest::prelude::*;

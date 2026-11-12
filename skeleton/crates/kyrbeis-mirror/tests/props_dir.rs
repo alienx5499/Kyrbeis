@@ -1,7 +1,6 @@
 //! DirMirror tests. Examples now; properties 9.4 to 9.8 add below.
 //! proves MIR-2.1, MIR-2.2, MIR-3.1, MIR-3.2, MIR-3.3, MIR-4.1, MIR-4.4
-mod common;
-use common::{entry, snapshot_dir};
+use crate::common::{entry, snapshot_dir};
 use kyrbeis_anchoring::app::mirror::Mirror;
 use kyrbeis_ledger::domain::journal::LedgerId;
 use kyrbeis_mirror::dir::DirMirror;

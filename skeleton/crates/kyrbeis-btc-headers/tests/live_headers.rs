@@ -1,5 +1,5 @@
 //! Live checks against the public Esplora sites. Network only: run with
-//! `cargo test -p kyrbeis-btc-headers --features http --test live_headers -- --ignored`.
+//! `cargo test -p kyrbeis-btc-headers --features http --test it_http live_headers:: -- --ignored`.
 use std::time::Duration;
 
 use kyrbeis_anchoring::app::ports::BitcoinHeaders;

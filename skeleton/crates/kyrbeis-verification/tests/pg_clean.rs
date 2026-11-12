@@ -1,6 +1,9 @@
 //! A ledger built through the real handlers on Postgres verifies clean.
 //! proves V-TST.4, V-TST.5, V-TST.6, V-THR.1, V-THR.2
-mod support;
+use crate::support::headers::FixedClock;
+use crate::support::pg::{PgIds, test_pool};
+use crate::support::pg_fixtures::{confirmed_anchor, headers_with};
+use crate::support::tamper::purge;
 use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_anchoring::app::ports::AnchorStore;
 use kyrbeis_ledger::domain::journal::{
@@ -16,10 +19,6 @@ use kyrbeis_verification::app::{
     ReadAnchors, ReadDigests, ReadHeaders, ReadJournal, ReadMirror, verify_ledger,
 };
 use kyrbeis_verification::domain::VerifyConfig;
-use support::headers::FixedClock;
-use support::pg::{PgIds, test_pool};
-use support::pg_fixtures::{confirmed_anchor, headers_with};
-use support::tamper::purge;
 
 fn write(n: u64) -> DocumentWrite {
     DocumentWrite {

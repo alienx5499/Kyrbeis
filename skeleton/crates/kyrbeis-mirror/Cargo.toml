@@ -2,6 +2,7 @@
 name = "kyrbeis-mirror"
 version = "0.1.0"
 edition.workspace = true
+autotests = false
 
 [features]
 default = []
@@ -23,9 +24,10 @@ tempfile = "3"
 tokio = { version = "1", features = ["rt", "macros", "net", "io-util", "time"] }
 
 [[test]]
-name = "git_config"
-required-features = ["http"]
+name = "it"
+path = "tests/main.rs"
 
 [[test]]
-name = "git_stub"
+name = "it_http"
+path = "tests/http.rs"
 required-features = ["http"]

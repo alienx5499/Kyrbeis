@@ -1,6 +1,5 @@
 //! Property 9: a refused publish leaves every file in the directory byte-identical.
-mod common;
-use common::{entry, entry_strategy, snapshot_dir};
+use crate::common::{entry, entry_strategy, snapshot_dir};
 use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_mirror::dir::DirMirror;
 use proptest::prelude::*;

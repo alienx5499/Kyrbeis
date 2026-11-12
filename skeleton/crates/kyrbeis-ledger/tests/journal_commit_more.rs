@@ -1,7 +1,6 @@
 //! Failure and restore examples for LedgerTip (split from journal_commit.rs).
 //! Expected leaf hashes come from the test-side `Model`, never from `LedgerTip`.
-mod common;
-use common::{LEDGER, Model, PlainWrite};
+use crate::common::{LEDGER, Model, PlainWrite};
 use kyrbeis_hash::HashError;
 use kyrbeis_ledger::MerkleTree;
 use kyrbeis_ledger::domain::journal::{

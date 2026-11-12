@@ -1,7 +1,6 @@
 //! Property 12: anchor storage round trip on Postgres (ANC-14.3).
 //! Needs `DATABASE_URL`, else skips.
-mod common;
-use common::{seed_digest, test_pool};
+use crate::common::{seed_digest, test_pool};
 use kyrbeis_anchoring::app::ports::AnchorStore;
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::state::AnchorState;

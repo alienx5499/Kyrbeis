@@ -1,8 +1,7 @@
 //! Property 11: adding a proof leaves later entries alone.
 // Feature: headers-and-mirror, Property 11
 // proves MIR-3.3
-mod common;
-use common::{entry, snapshot_dir};
+use crate::common::{entry, snapshot_dir};
 use kyrbeis_anchoring::app::mirror::Mirror;
 use kyrbeis_ledger::domain::journal::LedgerId;
 use kyrbeis_mirror::dir::DirMirror;

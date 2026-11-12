@@ -1,8 +1,7 @@
 //! Property 8: after every publish step each ledger is strictly increasing by
 //! `tree_size`, and DirMirror and MemoryMirror agree with a Vec model.
-mod common;
 
-use common::{apply, entry_strategy, snapshot_dir};
+use crate::common::{apply, entry_strategy, snapshot_dir};
 use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_ledger::domain::journal::LedgerId;
 use kyrbeis_mirror::dir::DirMirror;

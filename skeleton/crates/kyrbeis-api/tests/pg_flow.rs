@@ -1,6 +1,6 @@
 // proves PG-1.1, PG-1.2, PG-1.3, PG-1.4, NFR-1.1, NFR-1.2: the router over the
 // real Postgres wiring. Skipped when DATABASE_URL is not set.
-mod support;
+use crate::support::tamper::{purge, tamper};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
@@ -11,7 +11,6 @@ use kyrbeis_api::http::state::HttpConfig;
 use kyrbeis_api::router::router;
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use support::tamper::{purge, tamper};
 use tower::ServiceExt;
 
 const TOKEN: &str = "placeholder-write-token";

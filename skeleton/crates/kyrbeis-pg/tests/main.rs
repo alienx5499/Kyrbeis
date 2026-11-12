@@ -1,0 +1,26 @@
+//! One test binary for the crate: each file in tests/ is a module here.
+mod anchor_outbox;
+mod anchor_store;
+mod anchor_triggers;
+mod append_block;
+mod common;
+mod digest_outbox;
+mod equivalence;
+mod equivalence_support;
+mod journal_store;
+mod migration;
+mod outbox;
+mod proofs;
+mod props_anchor_roundtrip;
+mod props_anchor_stale;
+mod props_equivalence;
+mod props_events;
+mod props_lock;
+mod props_outbox;
+mod props_pure;
+mod props_range;
+mod props_roundtrip;
+mod sandbox_migration;
+mod sandbox_registry;
+mod triggers;
+mod unit_rows;

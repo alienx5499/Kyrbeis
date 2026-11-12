@@ -1,9 +1,8 @@
 // proves API-1.5, API-1.6, API-2.1, API-2.2, API-2.3, API-2.4, API-2.5, API-2.6:
 // the router serves every route over the memory wiring, in process.
-mod support;
+use crate::support::rig::*;
 use axum::http::{Method, StatusCode};
 use serde_json::json;
-use support::rig::*;
 
 #[tokio::test]
 async fn post_block_then_get_history() {
