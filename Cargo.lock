@@ -2983,6 +2983,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "witness"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
 name = "writeable"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"

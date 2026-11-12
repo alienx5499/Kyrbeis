@@ -1,3 +1,4 @@
 packages:
   - "skeleton/packages/*"
   - "apps/*"
+  - "apps/agent-witness/web"

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["skeleton/crates/*"]
+members = ["skeleton/crates/*", "apps/agent-witness/crates/*"]
 
 [workspace.package]
 edition = "2024"
