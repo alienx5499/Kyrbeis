@@ -47,34 +47,36 @@ function isCommitted(rel, root) {
 function checkPath(rawP, root, sessionId) {
   const abs  = path.isAbsolute(rawP) ? rawP : path.resolve(root, rawP);
   const rel  = toRel(abs, root);
+  // Messages show repo-relative paths only; a path outside the repo is never printed.
+  const shown = path.isAbsolute(rel) ? "[redacted]" : rel;
   const base = path.basename(abs);
   const parts = rel.split(path.sep);
 
   // Rule 1: .env files except .env.example
   if (base.startsWith(".env") && base !== ".env.example") {
-    return `Rule 1 (env file): ${rel}`;
+    return `Rule 1 (env file): ${shown}`;
   }
 
   // Rule 2: .pem or .key
   if (base.endsWith(".pem") || base.endsWith(".key")) {
-    return `Rule 2 (key/cert file): ${rel}`;
+    return `Rule 2 (key/cert file): ${shown}`;
   }
 
   // Rule 3: inside a folder named 'secrets'
   if (parts.includes("secrets")) {
-    return `Rule 3 (secrets folder): ${rel}`;
+    return `Rule 3 (secrets folder): ${shown}`;
   }
 
   // Rule 4: vectors.json without the unlock flag
   if (rel === VECTORS_PATH) {
     if (!fs.existsSync(flagPath(sessionId))) {
-      return `Rule 4 (vectors file — include 'update vectors' in your message to unlock): ${rel}`;
+      return `Rule 4 (vectors file — include 'update vectors' in your message to unlock): ${shown}`;
     }
   }
 
   // Rule 5: already-committed migration file
   if (rel.startsWith(MIGRATION_PREFIX) && isCommitted(rel, root)) {
-    return `Rule 5 (committed migration file): ${rel}`;
+    return `Rule 5 (committed migration file): ${shown}`;
   }
 
   return null;

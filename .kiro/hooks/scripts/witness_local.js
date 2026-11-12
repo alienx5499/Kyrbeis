@@ -23,7 +23,7 @@ const PATH_KEYS      = ["path", "file_path", "targetFile", "sourcePath", "destin
 const SECRET_PATH_RE = /(^|[/\\])\.env[^/\\]*$|\.pem$|\.key$/i;
 
 function repoRoot(event) {
-  const cwd = event.cwd || "";
+  const cwd = typeof event.cwd === "string" ? event.cwd : "";
   return cwd ? path.resolve(cwd) : process.cwd();
 }
 
@@ -48,7 +48,29 @@ function resolvePath(rawP, root) {
   const rel = path.relative(root, abs);
   if (rel.startsWith(".."))       return "[redacted]"; // outside repo
   if (SECRET_PATH_RE.test(rel))   return "[redacted]";
-  return rel;
+  return realpathRule(abs, root) ? rel : "[redacted]";
+}
+
+// Symlink rule: resolve the path (or its nearest existing parent) and require
+// the real location to stay inside the real repo root and not be a secret.
+function realpathRule(abs, root) {
+  const realRoot = fs.realpathSync(root);
+  let probe = abs;
+  let tail = "";
+  while (!fs.existsSync(probe) && !isLink(probe)) {
+    const parent = path.dirname(probe);
+    if (parent === probe) return false;
+    tail = path.join(path.basename(probe), tail);
+    probe = parent;
+  }
+  const real = path.join(fs.realpathSync(probe), tail);
+  const rel = path.relative(realRoot, real);
+  if (rel === ".." || rel.startsWith(".." + path.sep) || path.isAbsolute(rel)) return false;
+  return !SECRET_PATH_RE.test(rel);
+}
+
+function isLink(p) {
+  try { return fs.lstatSync(p).isSymbolicLink(); } catch { return false; }
 }
 
 function extractPath(toolInput, root) {
@@ -64,27 +86,33 @@ function utcNow() {
   return new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 }
 
-let raw = "";
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", chunk => { raw += chunk; });
-process.stdin.on("end", () => {
-  let event;
-  try { event = JSON.parse(raw); } catch { process.exit(0); }
-
+function handle(raw) {
+  const event = JSON.parse(raw);
+  if (!event || typeof event !== "object" || Array.isArray(event)) return;
+  if (typeof event.cwd !== "string" || !event.cwd) return; // repo root is event.cwd
   const root         = repoRoot(event);
-  const toolName     = event.tool_name     || "unknown";
+  const toolName     = typeof event.tool_name === "string" && event.tool_name ? event.tool_name : "unknown";
   const toolInput    = event.tool_input    || {};
   const toolResponse = event.tool_response || {};
 
   const record = { tool: toolName };
 
-  const p = extractPath(toolInput, root);
+  let p;
+  try { p = extractPath(toolInput, root); } catch { p = "[redacted]"; }
   if (p !== undefined) record.path = p;
 
   record.input_sha256  = sha256(toolInput);
   record.output_sha256 = sha256(toolResponse);
   record.at            = utcNow();
 
-  const witnessFile = path.join(root, "witness.local.jsonl");
-  fs.appendFileSync(witnessFile, JSON.stringify(record) + "\n", "utf8");
+  fs.appendFileSync(path.join(root, "witness.local.jsonl"), JSON.stringify(record) + "\n", "utf8");
+}
+
+let raw = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", chunk => { raw += chunk; });
+process.stdin.on("error", () => process.exit(0));
+process.stdin.on("end", () => {
+  try { handle(raw); } catch { /* never block the agent; nothing is logged */ }
+  process.exit(0);
 });
