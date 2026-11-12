@@ -41,7 +41,7 @@ proptest! {
         c in ledger_entries("c"),
     ) {
         let dir = tempfile::tempdir().unwrap();
-        let mirror = DirMirror::new(dir.path());
+        let mirror = DirMirror::unsynced(dir.path());
         let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
         rt.block_on(async {
             // Interleave ledgers: round-robin by position.

@@ -4,6 +4,7 @@ use crate::common::{entry, snapshot_dir};
 use kyrbeis_anchoring::app::mirror::Mirror;
 use kyrbeis_ledger::domain::journal::LedgerId;
 use kyrbeis_mirror::dir::DirMirror;
+use kyrbeis_mirror::fs_atomic::Durability;
 
 fn id(s: &str) -> LedgerId {
     LedgerId::new(s.to_string())
@@ -153,4 +154,15 @@ async fn bad_ledger_names_are_refused() {
         assert!(m.entries(&id(bad)).await.is_err());
     }
     assert!(snapshot_dir(d.path()).is_empty());
+}
+
+// A plain mirror flushes every write to disk; only tests opt out, through `unsynced`.
+#[test]
+fn a_new_dir_mirror_is_durable_by_default() {
+    let d = tempfile::tempdir().unwrap();
+    assert_eq!(DirMirror::new(d.path()).durability(), Durability::Synced);
+    assert_eq!(
+        DirMirror::unsynced(d.path()).durability(),
+        Durability::Unsynced
+    );
 }

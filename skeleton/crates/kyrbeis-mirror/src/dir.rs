@@ -7,7 +7,7 @@
 use crate::codec::{encode_line, parse_file};
 use crate::decide::{Plan, decide};
 use crate::error::MirrorError;
-use crate::fs_atomic;
+use crate::fs_atomic::{self, Durability};
 use crate::ledger_name::check_file_ledger;
 use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_ledger::AppError;
@@ -21,14 +21,30 @@ use std::sync::Mutex;
 pub struct DirMirror {
     dir: PathBuf,
     write: Mutex<()>,
+    durability: Durability,
 }
 
 impl DirMirror {
+    /// A mirror whose writes survive a crash: every file and its directory are flushed.
     pub fn new(dir: impl Into<PathBuf>) -> Self {
+        Self::with_durability(dir, Durability::Synced)
+    }
+
+    /// For tests only: the same files and atomic renames, without waiting for the disk.
+    pub fn unsynced(dir: impl Into<PathBuf>) -> Self {
+        Self::with_durability(dir, Durability::Unsynced)
+    }
+
+    fn with_durability(dir: impl Into<PathBuf>, durability: Durability) -> Self {
         Self {
             dir: dir.into(),
             write: Mutex::new(()),
+            durability,
         }
+    }
+
+    pub fn durability(&self) -> Durability {
+        self.durability
     }
 
     fn line_path(&self, name: &str) -> PathBuf {
@@ -80,12 +96,12 @@ impl Mirror for DirMirror {
             Plan::NoChange => {}
             Plan::AddProof => {
                 if let Some(ots) = &entry.ots {
-                    fs_atomic::write(&self.ots_path(name, entry.tree_size), ots)?;
+                    fs_atomic::write(&self.ots_path(name, entry.tree_size), ots, self.durability)?;
                 }
             }
             Plan::Append => {
                 if let Some(ots) = &entry.ots {
-                    fs_atomic::write(&self.ots_path(name, entry.tree_size), ots)?;
+                    fs_atomic::write(&self.ots_path(name, entry.tree_size), ots, self.durability)?;
                 }
                 let mut out = text;
                 if !out.is_empty() && !out.ends_with('\n') {
@@ -93,7 +109,7 @@ impl Mirror for DirMirror {
                 }
                 out.push_str(&encode_line(entry));
                 out.push('\n');
-                fs_atomic::write(&self.line_path(name), out.as_bytes())?;
+                fs_atomic::write(&self.line_path(name), out.as_bytes(), self.durability)?;
             }
         }
         Ok(())

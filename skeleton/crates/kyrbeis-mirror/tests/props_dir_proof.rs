@@ -39,7 +39,7 @@ proptest! {
         let idx = pick.index(entries.len());
         let rt = tokio::runtime::Builder::new_current_thread().build().unwrap();
         let dir = tempfile::tempdir().unwrap();
-        let m = DirMirror::new(dir.path());
+        let m = DirMirror::unsynced(dir.path());
         let id = LedgerId::new("books".to_string());
         rt.block_on(async {
             for e in &entries {

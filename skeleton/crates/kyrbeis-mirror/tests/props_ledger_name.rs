@@ -56,7 +56,7 @@ proptest! {
         let parent = tempfile::tempdir().unwrap();
         let mirror_dir = parent.path().join("mirror");
         std::fs::create_dir(&mirror_dir).unwrap();
-        let m = DirMirror::new(&mirror_dir);
+        let m = DirMirror::unsynced(&mirror_dir);
         let rt = tokio::runtime::Builder::new_current_thread().build().unwrap();
         let _ = rt.block_on(m.publish(&entry(&name, 1, 1, Some(vec![1]))));
 

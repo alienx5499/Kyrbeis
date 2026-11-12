@@ -28,7 +28,7 @@ fn runtime() -> tokio::runtime::Runtime {
 fn run(entries: &[MirrorEntry]) -> usize {
     let rt = runtime();
     let dir = tempfile::tempdir().unwrap();
-    let m = DirMirror::new(dir.path());
+    let m = DirMirror::unsynced(dir.path());
     let mut refused = 0;
     for e in entries {
         let before = snapshot_dir(dir.path());

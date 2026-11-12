@@ -22,7 +22,7 @@ fn config() -> ProptestConfig {
 
 async fn run(steps: Vec<MirrorEntry>) -> Result<(), TestCaseError> {
     let tmp = tempfile::tempdir().unwrap();
-    let dir = DirMirror::new(tmp.path());
+    let dir = DirMirror::unsynced(tmp.path());
     let mem = MemoryMirror::new();
     let mut model: BTreeMap<String, Vec<MirrorEntry>> = BTreeMap::new();
 
