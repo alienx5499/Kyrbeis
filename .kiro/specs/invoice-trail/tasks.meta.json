@@ -1,0 +1,736 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Write the structure tests `repo_edits_present`, `no_skeleton_crate_dependency` and `files_at_most_280_lines` in `apps/invoice-trail/crates/invoices/tests/structure.rs`, and the `env_example` module": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722425
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377732285
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377813135
+      }
+    ],
+    "1.2 Add the repo edits": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722460
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377817607
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377847716
+      }
+    ],
+    "1.3 Create the `invoices` crate skeleton": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722492
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377851474
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378126475
+      }
+    ],
+    "2.1 Write tests `amount_above_2_pow_53_rejected`, `three_decimal_places_rejected` and `no_float_in_source` in `tests/money.rs`, and property tests Property 4 and Property 5": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722520
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378133674
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378232130
+      }
+    ],
+    "2.2 Implement `domain/money.rs` and `domain/error.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722543
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378238272
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378342399
+      }
+    ],
+    "3.1 Write test `malformed_gstin_rejected` in `tests/gstin.rs`, with fake GSTIN fixtures, plus tests for Financial_Year (April to March) and invoice number characters": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722569
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378133916
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378232530
+      }
+    ],
+    "3.2 Implement `domain/gstin.rs`, `domain/fy.rs` and `domain/number.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722594
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378238310
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378343152
+      }
+    ],
+    "4.1 Write tests `intra_state_uses_cgst_sgst`, `inter_state_uses_igst` and `totals_exact_to_the_paisa` in `tests/tax.rs`, and property tests Property 1 and Property 2": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722628
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378347991
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378444103
+      }
+    ],
+    "4.2 Implement `domain/tax.rs` (the single `div_round_half_up`), `domain/invoice.rs` and `domain/json.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722649
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378450590
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378615490
+      }
+    ],
+    "5.1 Create `apps/invoice-trail/verifier/fixtures/ids.json` (inputs and expected UUIDs) and write tests `invoice_id_is_valid_uuid` and `index_id_matches_vectors` in `tests/ids.rs`, plus property test Property 7": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722670
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378348647
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378444987
+      }
+    ],
+    "5.2 Implement `domain/ids.rs` and `domain/index.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722694
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378451266
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378654697
+      }
+    ],
+    "6.1 Write tests `invoice_number_immutable`, `cancelled_invoice_not_editable` and `credit_note_negative_paisa_exact` in `tests/changes.rs`, plus property test Property 3": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722719
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378661232
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378739711
+      }
+    ],
+    "6.2 Implement `domain/change.rs` and `domain/credit_note.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722742
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378748604
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378900238
+      }
+    ],
+    "7.1 Write the in-memory fake Port as `app/fake.rs` behind `test-support`, and tests `write_without_config_writes_nothing` and `token_never_in_output` in `tests/config.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722766
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378748856
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378901222
+      }
+    ],
+    "7.2 Implement `app/port.rs`, `app/config.rs` and `adapters/token.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722789
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378907550
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378986446
+      }
+    ],
+    "8.1 Write tests `duplicate_number_same_fy_rejected`, `index_updated_in_same_block_as_invoice` and a business-create test in `tests/ledger_layout.rs` against the fake Port": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722814
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378991385
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379155663
+      }
+    ],
+    "8.2 Implement `app/business.rs` and `app/issue.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722838
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379156843
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379351675
+      }
+    ],
+    "8.3 Write tests `edit_without_reason_rejected`, `cancel_without_reason_rejected`, `edit_reads_stored_version`, `stale_version_rejected` and `request_counts_match_design` in `tests/changes_app.rs`, plus property test Property 6": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722863
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379353026
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379560338
+      }
+    ],
+    "8.4 Implement `app/edit.rs`, `app/cancel.rs` and `app/credit_note.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722886
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379561627
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379667171
+      }
+    ],
+    "9.1 Write test `bundle_holds_every_revision_and_proof` in `tests/bundle.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722910
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379674310
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379928954
+      }
+    ],
+    "9.2 Implement `app/digest.rs`, `app/bundle.rs` and `app/export.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722942
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379935183
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380119230
+      }
+    ],
+    "10.1 Write tests `seed_twice_writes_nothing_new` and a missing-ledger-id test in `tests/seed.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722963
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379674757
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379929438
+      }
+    ],
+    "10.2 Implement `app/seed.rs` and `app/seed_data.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377722982
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379936535
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380120411
+      }
+    ],
+    "11.1 Write tests in `tests/http.rs` (feature `http`) against a local fake HTTP server: routes used, bearer on POST only, `table_exists` is success, `no_delete_op_sent`, token absent from every error": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377723002
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379676124
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379930858
+      }
+    ],
+    "11.2 Implement `adapters/wire.rs` and `adapters/http_port.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377723023
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379937924
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380122012
+      }
+    ],
+    "12.1 Write tests `adapters_built_only_in_main` and `domain_has_no_io_or_async` in `tests/structure.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377723047
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380129486
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380464128
+      }
+    ],
+    "12.2 Implement `adapters/input.rs` and `main.rs`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377723072
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380477266
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380687534
+      }
+    ],
+    "13.1 Create the package `apps/invoice-trail/verifier` (`package.json`, `tsconfig.json`, `vitest.config.ts`) and write tests `bundle_verifies_offline`, `tampered_amount_fails`, `tampered_reason_fails`, `reordered_revisions_fail` and `no_float_in_verifier_money` in `tests/check.test.ts`, plus property test Property 8": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377723096
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380478112
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380687798
+      }
+    ],
+    "13.2 Implement `src/check.ts`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377723119
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380768940
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380892038
+      }
+    ],
+    "13.3 Write tests `verify_html_is_up_to_date` and `verify_html_makes_no_network_request` in `tests/html.test.ts`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377723143
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380769983
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380893338
+      }
+    ],
+    "13.4 Implement `src/ui.ts`, `src/template.html` and `build.mjs`, and commit the built `verify.html`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377723166
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380914620
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794381137225
+      }
+    ],
+    "14.1 Create the package `apps/invoice-trail/web` (`package.json`, `tsconfig.json`, `next.config.ts`, `vitest.config.ts`) and write tests in `tests/data.test.ts` with a fake fetch: GET only and no token, translation, `indexId` against `ids.json`, `formatInr` of 12345678 paisa as ₹1,23,456.78, plus property test Property 9": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377723188
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380479793
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380761898
+      }
+    ],
+    "14.2 Implement `src/lib/config.ts`, `client.ts`, `translate.ts`, `index-id.ts`, `inr.ts`, `diff.ts` and `bundle.ts`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377723210
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380771531
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380890728
+      }
+    ],
+    "15.1 Write component tests for the business view and the CA view in loading, empty, error and filled states, plus `layout_fits_320px_both_themes`, in `apps/invoice-trail/web/tests/`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377723234
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380915921
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794381138233
+      }
+    ],
+    "15.2 Implement `InvoiceList.tsx`, `layout.tsx`, `page.tsx` and `loading.tsx`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377723257
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794381139150
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794381230144
+      }
+    ],
+    "15.3 Implement `InvoiceDetail.tsx`, `RevisionBlock.tsx`, `LazyProof.tsx`, `src/app/invoices/[id]/page.tsx`, `src/app/api/proof/route.ts` and `src/app/api/bundle/[id]/route.ts`": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377723293
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794381231491
+      },
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794381438848
+      }
+    ],
+    "16. Stop point: report to the user before \"Final checks\"": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377723312
+      }
+    ],
+    "17. Final checks": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794377723333
+      }
+    ],
+    "1. Workspace wiring and crate skeleton": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378126509
+      }
+    ],
+    "2. Money": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378342439
+      }
+    ],
+    "3. GSTIN, date and number": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378343194
+      }
+    ],
+    "4. Tax and invoice": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378615549
+      }
+    ],
+    "5. Identifiers and index": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378654727
+      }
+    ],
+    "6. Edits, cancellations and credit notes (domain)": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378900281
+      }
+    ],
+    "7. Port, fake and configuration": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794378986472
+      }
+    ],
+    "8. Commands": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794379667197
+      }
+    ],
+    "9. Digest, bundle and export": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380119269
+      }
+    ],
+    "10. Seed": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380120442
+      }
+    ],
+    "11. Ledger_Adapter": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380122039
+      }
+    ],
+    "12. Binary wiring": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380687576
+      }
+    ],
+    "14. Web data layer": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794380890769
+      }
+    ],
+    "13. Offline verifier": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794381137270
+      }
+    ],
+    "15. Web views": [
+      {
+        "executionId": "67b38fc7-8f5b-44f3-ac22-c05d759711a5",
+        "chatSessionId": "sess_864df0be-1d91-4766-8bf9-37ebc0791894",
+        "timestamp": 1794381438885
+      }
+    ]
+  }
+}
