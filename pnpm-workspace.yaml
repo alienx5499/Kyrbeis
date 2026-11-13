@@ -2,3 +2,7 @@ packages:
   - "skeleton/packages/*"
   - "apps/*"
   - "apps/agent-witness/web"
+  - "apps/invoice-trail/web"
+  - "apps/invoice-trail/verifier"
+allowBuilds:
+  esbuild: true

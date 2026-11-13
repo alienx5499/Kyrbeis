@@ -4,6 +4,7 @@ COPY Cargo.toml Cargo.lock ./
 COPY skeleton/crates skeleton/crates
 # Every workspace member must be present for cargo to load the workspace.
 COPY apps/agent-witness/crates apps/agent-witness/crates
+COPY apps/invoice-trail/crates apps/invoice-trail/crates
 RUN cargo build --release --locked -p kyrbeis-api
 
 FROM debian:bookworm-slim

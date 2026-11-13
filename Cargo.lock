@@ -975,6 +975,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "invoices"
+version = "0.1.0"
+dependencies = [
+ "invoices",
+ "proptest",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tokio",
+]
+
+[[package]]
 name = "ipnet"
 version = "2.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
