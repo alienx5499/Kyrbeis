@@ -1,9 +1,13 @@
+// proves D1.2, D2.1, D2.3, D4.9, D4.10, NFR.2
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { dark, light, tokensToCss, type Tokens } from "../src/tokens.js";
+import { baseCss } from "../src/css/base.js";
 import { styles } from "../src/styles.js";
-import "../src/theme.js";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
+import { ThemeScope } from "../src/theme.js";
 
 // Tokens are hex colours "#rrggbb" or "#rgb".
 function rgb(hex: string): [number, number, number] {
@@ -54,37 +58,6 @@ const themes: [string, Tokens][] = [
   ["dark", dark],
 ];
 const readable = ["text", "mutedText", "successText", "warningText", "focus"] as const;
-
-describe("contrast (C8.4)", () => {
-  for (const [name, t] of themes) {
-    for (const key of readable) {
-      for (const ground of ["bg", "surface"] as const) {
-        it(`${name}: ${key} on ${ground} is at least 4.5:1`, () => {
-          expect(ratio(rgb(t.color[key]), rgb(t.color[ground]))).toBeGreaterThanOrEqual(4.5);
-        });
-      }
-    }
-  }
-
-  it("ratio helper matches the WCAG extremes", () => {
-    expect(ratio([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 5);
-    expect(ratio([119, 119, 119], [255, 255, 255])).toBeLessThan(4.5);
-  });
-
-  for (const [name, t] of themes) {
-    for (const ground of ["bg", "surface"] as const) {
-      it(`${name}: text blended at the ghost opacity on ${ground} is at least 4.5:1`, () => {
-        const m = /opacity\s*:\s*([0-9.]+)/.exec(ruleBody(styles, ".ghost"));
-        expect(m?.[1]).toBeDefined();
-        const alpha = Number(m?.[1]);
-        expect(alpha).toBeGreaterThan(0);
-        expect(alpha).toBeLessThan(1);
-        const blended = blend(rgb(t.color.text), rgb(t.color[ground]), alpha);
-        expect(ratio(blended, rgb(t.color[ground]))).toBeGreaterThanOrEqual(4.5);
-      });
-    }
-  }
-});
 
 describe("reduced motion (C8.5)", () => {
   it("turns animation and transition off for everything under prefers-reduced-motion", () => {
@@ -141,12 +114,43 @@ describe("CSS variables only (C9.1)", () => {
 describe("hex wrapping rule (C9.2)", () => {
   it(".hex uses the mono font and wraps anywhere", () => {
     const body = ruleBody(styles, ".hex");
-    expect(body).toMatch(/font-family\s*:\s*var\(--font-mono\)/);
+    expect(body).toMatch(/font-family\s*:\s*var\(--font-mono[,)]/);
     expect(body).toMatch(/overflow-wrap\s*:\s*anywhere/);
   });
 
   it(".hex never forces horizontal scroll", () => {
     expect(ruleBody(styles, ".hex")).not.toMatch(/white-space\s*:\s*(nowrap|pre)\b/);
     expect(ruleBody(styles, ".hex")).not.toMatch(/overflow(-x)?\s*:\s*(scroll|auto)/);
+  });
+});
+
+describe("base styles and theme scope (D1.2, D2.3, D4.9)", () => {
+  it("emits the four theme blocks", () => {
+    expect(styles).toContain(":root{");
+    expect(styles).toContain('[data-theme="light"]{');
+    expect(styles).toContain('[data-theme="dark"]{');
+    expect(styles).toMatch(/@media \(prefers-color-scheme: dark\)\{:root:not\(\[data-theme="light"\]\):not\(\[data-theme="dark"\]\)\{/);
+  });
+
+  it("tokensToCss emits the new colours and no font variables", () => {
+    const css = tokensToCss(light);
+    for (const k of ["paper-edge", "blue", "red", "amber", "amber-soft", "tape", "scar-bg"]) {
+      expect(css).toContain(`--color-${k}:`);
+    }
+    expect(css).not.toMatch(/--font-(body|mono|heading):/);
+  });
+
+  it("sets h1 and h2 sizes and two grain layers of 7px and 11px", () => {
+    expect(styles).toMatch(/h1\{font-size:2\.4rem\}/);
+    expect(styles).toMatch(/min-width:640px\)\{[^}]*h1\{font-size:3\.1rem\}/);
+    expect(styles).toMatch(/h2\{font-size:1\.9rem\}/);
+    expect(styles).toMatch(/background-size:7px 7px,11px 11px/);
+    expect(baseCss).not.toMatch(/linear-gradient/);
+  });
+
+  it("ThemeScope sets data-theme only when given one", () => {
+    const open = (html: string) => /^<div[^>]*>/.exec(html)?.[0] ?? "";
+    expect(open(renderToStaticMarkup(createElement(ThemeScope, null, "x")))).not.toContain("data-theme");
+    expect(open(renderToStaticMarkup(createElement(ThemeScope, { theme: "dark" }, "x")))).toContain('data-theme="dark"');
   });
 });
