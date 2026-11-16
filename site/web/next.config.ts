@@ -1,0 +1,16 @@
+import type { NextConfig } from "next";
+
+const config: NextConfig = {
+  images: { qualities: [90] },
+  transpilePackages: ["@kyrbeis/console-kit", "@kyrbeis/hash"],
+  experimental: { optimizePackageImports: ["@kyrbeis/console-kit"] },
+  // Sources import with ".js" specifiers (NodeNext style) that point at ".ts"/".tsx" files.
+  webpack(webpackConfig) {
+    webpackConfig.resolve.extensionAlias = {
+      ".js": [".ts", ".tsx", ".js"],
+    };
+    return webpackConfig;
+  },
+};
+
+export default config;

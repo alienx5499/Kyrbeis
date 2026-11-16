@@ -4,5 +4,6 @@ packages:
   - "apps/agent-witness/web"
   - "apps/invoice-trail/web"
   - "apps/invoice-trail/verifier"
+  - "site/web"
 allowBuilds:
   esbuild: true
