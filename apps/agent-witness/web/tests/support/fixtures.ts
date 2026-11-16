@@ -2,8 +2,6 @@
 // fetch serves canned JSON from a route table.
 import { createClient } from "../../src/lib/client.js";
 import type { ActionDetail } from "../../src/lib/detail.js";
-import type { Timeline } from "../../src/lib/timeline.js";
-import { loadTimeline } from "../../src/lib/timeline.js";
 
 export const BASE = "https://api.example.test";
 export const L = "witness";
@@ -58,9 +56,6 @@ export function clientFor(routes: Record<string, Route>) {
   return createClient(BASE, fakeFetch(routes));
 }
 
-export async function filledTimeline(): Promise<Timeline> {
-  return loadTimeline(clientFor(filledRoutes), L);
-}
 
 const anchorBase = {
   digest_id: "d1",

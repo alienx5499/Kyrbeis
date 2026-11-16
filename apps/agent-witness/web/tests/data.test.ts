@@ -10,16 +10,12 @@
 //   src/lib/translate.ts  translateAction(data: unknown) -> { tool, path, at, status }
 //                         translateSession(data: unknown) -> { state, startedAt, stoppedAt, actions: string[] }
 //                         path is "redacted" when stored path is null; malformed data throws Error
-//   src/lib/timeline.ts   loadTimeline(client: ApiClient)
-//                         -> { sessions: Array<{ id, state, startedAt, stoppedAt,
-//                              actions: Array<{ id, tool, path, at, status }> }> }
-//                         unknown_document on the Index_Document gives { sessions: [] }
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createClient } from "../src/lib/client.js";
 import { readConfig } from "../src/lib/config.js";
 import { translateAction, translateSession } from "../src/lib/translate.js";
-import { loadTimeline } from "../src/lib/timeline.js";
+import { readSessionIndex } from "../src/lib/sessions.js";
 
 const BASE = "https://api.example.test";
 const L = "witness";
@@ -86,10 +82,10 @@ describe("web_sends_only_get_and_holds_no_token", () => {
     };
     const { fetchImpl, calls } = fakeFetch(routes);
     const client = createClient(BASE, fetchImpl);
-    await loadTimeline(client);
+    await readSessionIndex(client, L);
     await client.digests(L);
     await client.health();
-    expect(calls.length).toBeGreaterThanOrEqual(5);
+    expect(calls.length).toBeGreaterThanOrEqual(3);
     for (const c of calls) {
       expect(c.method).toBe("GET");
       expect(c.headers.has("authorization")).toBe(false);
@@ -143,6 +139,7 @@ describe("translate", () => {
     expect(translateAction(actionData(1))).toEqual({
       tool: "tool1",
       path: "src/f1.rs",
+      pathKind: "path",
       at: "2026-01-01T00:00:00Z",
       status: "recorded",
     });
@@ -166,38 +163,5 @@ describe("translate", () => {
     for (const bad of badActions) expect(() => translateAction(bad)).toThrow(Error);
     const badSessions: unknown[] = [null, {}, { ...sessionData([]), actions: "x" }, { ...sessionData([]), actions: [1] }];
     for (const bad of badSessions) expect(() => translateSession(bad)).toThrow(Error);
-  });
-});
-
-describe("loadTimeline", () => {
-  it("returns an empty result when the Index_Document is unknown", async () => {
-    const { fetchImpl } = fakeFetch({});
-    const result = await loadTimeline(createClient(BASE, fetchImpl));
-    expect(result).toEqual({ sessions: [] });
-  });
-
-  it("reads at most 8 requests at once and keeps session and action order", async () => {
-    const sessionIds = ["s1", "s2", "s3"];
-    const routes: Record<string, Route> = {
-      [docUrl("sessions", INDEX)]: { body: revision({ kind: "index", sessions: sessionIds }) },
-    };
-    const expected: string[][] = [];
-    let n = 0;
-    for (const sid of sessionIds) {
-      // Reverse ids so stored order differs from any sorted order.
-      const ids = Array.from({ length: 12 }, (_, i) => `${sid}-a${String(12 - i).padStart(2, "0")}`);
-      expected.push(ids.map(() => `tool${++n}`));
-      ids.forEach((id, i) => {
-        routes[docUrl("actions", id)] = { body: revision(actionData(expected[expected.length - 1]![i]!.slice(4) as unknown as number)) };
-      });
-      routes[docUrl("sessions", sid)] = { body: revision(sessionData(ids)) };
-    }
-    const { fetchImpl, calls, stats } = fakeFetch(routes);
-    const result = await loadTimeline(createClient(BASE, fetchImpl));
-    expect(result.sessions.map((s) => s.id)).toEqual(sessionIds);
-    expect(result.sessions.map((s) => s.actions.map((a) => a.tool))).toEqual(expected);
-    expect(calls).toHaveLength(1 + 3 + 36);
-    expect(stats.peak).toBeGreaterThan(1);
-    expect(stats.peak).toBeLessThanOrEqual(8);
   });
 });

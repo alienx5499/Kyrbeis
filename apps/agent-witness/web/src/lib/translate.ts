@@ -1,6 +1,9 @@
+import type { PathKind } from "./pathLabel.js";
+
 export interface ActionView {
   tool: string;
   path: string;
+  pathKind: PathKind;
   at: string;
   status: string;
 }
@@ -32,6 +35,7 @@ export function translateAction(data: unknown): ActionView {
   return {
     tool: str(r, "tool", "action"),
     path: path === null ? "redacted" : path,
+    pathKind: path === null ? "redacted" : "path",
     at: str(r, "at", "action"),
     status: str(r, "status", "action"),
   };
