@@ -32,6 +32,75 @@ function scriptBodies(html: string): string[] {
   return [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1] ?? "");
 }
 
+// Kit colour tokens, read as text because the verifier must not import the Kit.
+function kitColors(name: "light" | "dark"): Record<string, string> {
+  const src = readFileSync(join(root, "..", "..", "..", "skeleton", "packages", "console-kit", "src", "tokens.ts"), "utf8");
+  const start = src.indexOf(`export const ${name}: Tokens`);
+  const block = src.slice(start, src.indexOf("...shared", start));
+  const out: Record<string, string> = {};
+  for (const m of block.matchAll(/^\s+(\w+): "([^"]+)",/gm)) {
+    out[m[1]!.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)] = m[2]!;
+  }
+  return out;
+}
+
+function declared(css: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const m of css.matchAll(/--color-([a-z-]+)\s*:\s*([^;]+);/g)) out[m[1]!] = m[2]!.trim();
+  return out;
+}
+
+function styleText(html: string): string {
+  return /<style>([\s\S]*?)<\/style>/.exec(html)?.[1] ?? "";
+}
+
+describe("verify.html look (D12)", () => {
+  // proves D12.1
+  it("verifier_tokens_match_kit light", () => {
+    const css = styleText(committedHtml());
+    const dark = css.indexOf("prefers-color-scheme: dark");
+    expect(dark).toBeGreaterThan(0);
+    const light = declared(css.slice(0, dark));
+    const kit = kitColors("light");
+    expect(Object.keys(kit).length).toBeGreaterThan(10);
+    expect(light).toEqual(kit);
+  });
+
+  // proves D12.1
+  it("verifier_tokens_match_kit dark", () => {
+    const css = styleText(committedHtml());
+    const dark = declared(css.slice(css.indexOf("prefers-color-scheme: dark")));
+    expect(dark).toEqual(kitColors("dark"));
+  });
+
+  // proves D12.2
+  it("verifier_uses_kalam_stack_and_no_font_download", () => {
+    const html = committedHtml();
+    const css = styleText(html);
+    expect(css).toContain('Kalam, "Comic Sans MS", cursive');
+    expect(/@font-face/i.test(html)).toBe(false);
+    expect(/url\(/i.test(css)).toBe(false);
+    expect(/https?:|\/\//.test(css)).toBe(false);
+  });
+
+  // proves D12.4
+  it("verifier_red_text_uses_red_text_token", () => {
+    const css = styleText(committedHtml());
+    expect(css).toMatch(/\.failed\s*\{\s*color:\s*var\(--color-red-text\)/);
+    expect(css).toMatch(/\.reason\s*\{[^}]*color:\s*var\(--color-red-text\)/);
+    expect(css).toMatch(/li\.failed \.label\s*\{[^}]*text-decoration-color:\s*var\(--color-red\)/);
+  });
+
+  // proves D12.4
+  it("verifier_shows_tick_and_red_strike", () => {
+    const html = committedHtml();
+    expect(html).toMatch(/\.failed[^{]*\{[^}]*line-through/);
+    expect(html).toMatch(/\.failed[^{]*\{[^}]*var\(--color-red\)/);
+    expect(html).toContain("<svg");
+    expect(html.includes("/*STYLE*/")).toBe(false);
+  });
+});
+
 describe("verify.html (I11.1)", () => {
   // proves I11.1
   it("verify_html_is_up_to_date", async () => {

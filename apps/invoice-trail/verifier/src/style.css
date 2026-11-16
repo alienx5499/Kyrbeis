@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light dark;
+  --color-bg:#e4e5e3;
+  --color-surface:#f4f5f4;
+  --color-text:#14161c;
+  --color-muted-text:#4a4d55;
+  --color-border:#14161c;
+  --color-focus:#2f5fd0;
+  --color-success:#2a55bd;
+  --color-success-text:#2a55bd;
+  --color-warning:#b8322a;
+  --color-warning-text:#a82c24;
+  --color-ghost-border:#4a4d55;
+  --color-paper-edge:#d3d5d3;
+  --color-blue:#2a55bd;
+  --color-red:#b8322a;
+  --color-red-text:#a82c24;
+  --color-amber:#f0c46e;
+  --color-amber-soft:rgba(224,164,58,.28);
+  --color-tape:rgba(224,164,58,.55);
+  --color-scar-bg:#f5e6e4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+  --color-bg:#14161c;
+  --color-surface:#1c1f26;
+  --color-text:#ece6d6;
+  --color-muted-text:#a9a49a;
+  --color-border:#ece6d6;
+  --color-focus:#8fb0ff;
+  --color-success:#8fb0ff;
+  --color-success-text:#8fb0ff;
+  --color-warning:#e0574d;
+  --color-warning-text:#ff9a90;
+  --color-ghost-border:#a9a49a;
+  --color-paper-edge:#22252d;
+  --color-blue:#8fb0ff;
+  --color-red:#e0574d;
+  --color-red-text:#ff9a90;
+  --color-amber:#e0a43a;
+  --color-amber-soft:rgba(224,164,58,.22);
+  --color-tape:rgba(224,164,58,.45);
+  --color-scar-bg:#3a1f1d;
+  }
+}
+body { font: 18px/1.5 Kalam, "Comic Sans MS", cursive; background: var(--color-bg); color: var(--color-text); max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+h1 { font-size: 1.6rem; }
+a:focus-visible, input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+pre, .hash { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9rem; overflow: auto; padding: .75rem; background: var(--color-surface); border: 2px solid var(--color-border); border-radius: 8px; }
+ul { list-style: none; padding: 0; }
+li { margin: .5rem 0; padding: .5rem .75rem; background: var(--color-surface); border: 2px solid var(--color-border); border-radius: 8px; }
+li svg { width: 1.2em; height: 1.2em; vertical-align: -.2em; margin-right: .4em; }
+.verified { color: var(--color-success-text); }
+.failed { color: var(--color-red-text); }
+li.failed .label { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--color-red); color: var(--color-red-text); }
+.reason { display: block; color: var(--color-red-text); }
+.note { color: var(--color-muted-text); }

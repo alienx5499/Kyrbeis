@@ -46,12 +46,18 @@ function honestNote(anchor: unknown): string {
     : "No confirmed anchor is reported. Without a confirmed anchor, a change to the history is not detectable without the operator's help. Once an anchor is confirmed, tampering is detected without the operator's help.";
 }
 
+// The verified tick, drawn inline in the verified colour.
+const TICK =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>';
+
 function renderRevisions(result: BundleResult, into: HTMLElement): void {
   const list = document.createElement("ul");
   for (const r of result.revisions) {
-    const label = `Revision ${r.version ?? "?"} (seq ${r.seq ?? "?"}): ${r.status}`;
-    const item = el("li", label, r.status);
-    if (r.reason) item.appendChild(el("span", ` - ${r.reason}`, "reason"));
+    const item = document.createElement("li");
+    item.className = r.status;
+    if (r.status === "verified") item.insertAdjacentHTML("afterbegin", TICK);
+    item.appendChild(el("span", `Revision ${r.version ?? "?"} (seq ${r.seq ?? "?"}): ${r.status}`, "label"));
+    if (r.reason) item.appendChild(el("span", r.reason, "reason"));
     list.appendChild(item);
   }
   into.appendChild(list);

@@ -23,7 +23,8 @@ export async function buildHtml() {
   });
   const script = result.outputFiles[0].text.replaceAll("</script", "<\\/script");
   const template = readFileSync(join(root, "src", "template.html"), "utf8");
-  return template.replace("/*SCRIPT*/", () => script.trim());
+  const style = readFileSync(join(root, "src", "style.css"), "utf8");
+  return template.replace("/*STYLE*/", () => style.trim()).replace("/*SCRIPT*/", () => script.trim());
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
