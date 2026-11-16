@@ -3,6 +3,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { ProofPath } from "../src/components/ProofPath.js";
+import { pathSides } from "../src/lib/pathSides.js";
 import { flipHexByte } from "./support/flip.js";
 import { type InclusionCase, inclusionCase, inclusionProofs } from "./support/vectors.js";
 
@@ -15,7 +16,8 @@ function view(c: InclusionCase) {
 }
 
 function region(container: HTMLElement): string {
-  return container.querySelector("[aria-live]")?.textContent ?? "";
+  // The verdict line comes after the hex rows, whose copy buttons have their own live regions.
+  return container.querySelector(".kk-proof-verdict [aria-live]")?.textContent ?? "";
 }
 
 async function expectFailed(container: HTMLElement, part: RegExp) {
@@ -43,7 +45,7 @@ describe("ProofPath verified (C3.1, C3.2, C13.1)", () => {
     const c = base();
     const { container } = view(c);
     await waitFor(() => expect(region(container)).toContain(VERIFIED));
-    const hexes = Array.from(container.querySelectorAll("code.hex")).map((e) => e.textContent);
+    const hexes = Array.from(container.querySelectorAll("code.hex")).map((e) => e.getAttribute("title"));
     for (const h of [c.proof.leaf_hash, ...c.proof.path, c.digest.root]) {
       expect(hexes).toContain(h);
     }
@@ -165,6 +167,51 @@ describe("ProofPath failed (C3.3, C3.4, C3.5, C13.2)", () => {
       digest: { ...c.digest, tree_size: c.digest.tree_size + 1 },
     });
     await expectFailed(container, /root/i);
+  });
+});
+
+describe("ProofPath drawn path (D6.2)", () => {
+  it("pathSides follows the RFC 6962 walk", () => {
+    expect(pathSides(0, 3, 2)).toEqual(["right", "right"]);
+    expect(pathSides(2, 3, 1)).toEqual(["left"]);
+    expect(pathSides(1, 2, 1)).toEqual(["left"]);
+    expect(pathSides(0, 1, 0)).toEqual([]);
+  });
+
+  it("draws a dashed blue path with pathLength 1 under the kk-proof-draw class", async () => {
+    const { container } = view(base());
+    await waitFor(() => expect(region(container)).toContain(VERIFIED));
+    const svg = container.querySelector("svg.kk-proof-draw");
+    expect(svg?.getAttribute("aria-hidden")).toBe("true");
+    expect(svg?.querySelector("path")?.getAttribute("pathLength")).toBe("1");
+    expect(container.querySelector("[style]")).toBeNull();
+  });
+
+  for (const [i, v] of inclusionProofs.entries()) {
+    it(`labels each step joined on the left or right #${i}`, async () => {
+      const c = inclusionCase(v);
+      const { container } = view(c);
+      await waitFor(() => expect(region(container)).toContain(VERIFIED));
+      const labels = Array.from(container.querySelectorAll(".kk-proof-side")).map((e) => e.textContent);
+      const expected = pathSides(c.proof.leaf_index, c.proof.tree_size, c.proof.path.length).map(
+        (s) => `joined on the ${s}`,
+      );
+      expect(labels).toEqual(expected);
+      expect(container.querySelectorAll(".kk-proof-dot")).toHaveLength(c.proof.path.length + 2);
+    });
+  }
+
+  it("fills the root circle amber, highlights its hash and ends with the verdict line", async () => {
+    const c = base();
+    const { container } = view(c);
+    await waitFor(() => expect(region(container)).toContain(VERIFIED));
+    const root = container.querySelector(".kk-proof-root");
+    expect(root?.querySelector(".kk-proof-dot")).not.toBeNull();
+    expect(root?.querySelector(".kk-mark-sealed code.hex")?.getAttribute("title")).toBe(c.digest.root);
+    const verdict = container.querySelector(".kk-proof-verdict");
+    expect(verdict?.textContent).toContain(VERIFIED);
+    const items = Array.from(container.querySelectorAll(".kk-proof-root, .kk-proof-verdict"));
+    expect(items[items.length - 1]).toBe(verdict);
   });
 });
 

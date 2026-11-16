@@ -98,6 +98,39 @@ describe("anchor_badge_never_confirmed_without_height (C5.4, C13.4)", () => {
   }
 });
 
+describe("AnchorBadge seal and block number (D6.3)", () => {
+  it("draws a CSS circle when no seal is given", () => {
+    const { container } = render(<AnchorBadge anchor={confirmed()} />);
+    expect(container.querySelector(".kk-seal .kk-seal-circle")).not.toBeNull();
+  });
+
+  it("renders the seal slot instead of the circle", () => {
+    const { container } = render(
+      <AnchorBadge anchor={confirmed()} seal={<img alt="Wax seal" src="/seal.webp" />} />,
+    );
+    expect(container.querySelector(".kk-seal img")?.getAttribute("alt")).toBe("Wax seal");
+    expect(container.querySelector(".kk-seal-circle")).toBeNull();
+  });
+
+  it("shows the block number in mono under the seal when confirmed", () => {
+    const { container } = render(<AnchorBadge anchor={confirmed()} />);
+    expect(container.querySelector("code.kk-block")?.textContent).toBe("850123");
+  });
+
+  for (const state of ["requested", "pending"] as const) {
+    it(`says "waiting for a seal" in blue for ${state}, with no block number`, () => {
+      const { container } = render(<AnchorBadge anchor={plain(state)} />);
+      expect(container.querySelector(".kk-mark-waiting")?.textContent).toBe("waiting for a seal");
+      expect(container.querySelector("code.kk-block")).toBeNull();
+    });
+  }
+
+  it("does not say waiting for a failed anchor", () => {
+    render(<AnchorBadge anchor={plain("failed")} />);
+    expect(document.body.textContent).not.toContain("waiting for a seal");
+  });
+});
+
 describe("AnchorBadge announces the result (C8.3)", () => {
   it("puts a pending state in a live region", () => {
     const { container } = render(<AnchorBadge anchor={plain("pending")} />);

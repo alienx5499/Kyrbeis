@@ -1,7 +1,16 @@
 import { useState } from "react";
 import { LiveRegion } from "../lib/liveRegion.js";
+import { Button } from "../shapes/Button.js";
 
-/** A hex value as text in a wrapping monospace element, with a copy button. */
+/** The first 4 and last 4 digits with an ellipsis; short values stay whole. */
+export function shortHash(value: string): string {
+  return value.length <= 8 ? value : `${value.slice(0, 4)}…${value.slice(-4)}`;
+}
+
+/**
+ * A hash as its Short_Hash, with the full hash in `title` and in text for assistive
+ * technology, and a copy button that copies the full hash.
+ */
 export function HexValue({ name, value }: { name: string; value: string }) {
   const [message, setMessage] = useState("");
 
@@ -16,10 +25,13 @@ export function HexValue({ name, value }: { name: string; value: string }) {
 
   return (
     <span className="row">
-      <code className="hex">{value}</code>
-      <button type="button" onClick={copy}>
+      <code className="hex kk-hex" title={value}>
+        <span aria-hidden="true">{shortHash(value)}</span>
+        <span className="sr-only">{value}</span>
+      </code>
+      <Button variant="secondary" onClick={copy}>
         Copy {name}
-      </button>
+      </Button>
       <LiveRegion message={message} />
     </span>
   );

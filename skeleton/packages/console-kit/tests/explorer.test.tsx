@@ -259,3 +259,18 @@ describe("JournalExplorer one failing route (C7.5)", () => {
     expect(container.textContent).toContain(digestGood.root);
   });
 });
+
+describe("JournalExplorer look (D6.1)", () => {
+  it("renders in both themes with no inline style and sketch form controls", () => {
+    for (const theme of ["light", "dark"] as const) {
+      const fake = fakeFetch(routes());
+      const client = createApiClient(BASE, fake.fetch);
+      const { container, unmount } = render(<JournalExplorer client={client} ledger={LEDGER} theme={theme} />);
+      expect(container.querySelector(`[data-theme="${theme}"]`)).not.toBeNull();
+      expect(container.querySelector("[style]")).toBeNull();
+      expect(container.querySelector("form button.kk-btn")).not.toBeNull();
+      expect(container.querySelectorAll("input.kk-input").length).toBe(2);
+      unmount();
+    }
+  });
+});

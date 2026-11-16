@@ -1,6 +1,8 @@
 import type { ApiError } from "../api.js";
 import type { ReportJson } from "../api-types.js";
 import { LiveRegion } from "../lib/liveRegion.js";
+import { HexValue, shortHash } from "../views/HexValue.js";
+import { Card } from "../shapes/Card.js";
 import { EmptyView, ErrorView, LoadingView } from "../views/StateViews.js";
 import { describeFinding, describeIncomplete } from "./findings.js";
 
@@ -39,15 +41,26 @@ export function TamperAlarm({ report, loading, error }: TamperAlarmProps) {
   const notComplete = !report.complete || report.truncated || report.incomplete.length > 0;
 
   return (
-    <div className={hasFindings ? "card alarm" : "card"}>
+    <Card tone={hasFindings ? "alarm" : "paper"}>
       {hasFindings && (
         <>
-          <p className="status status-failed">
+          <p className="status status-failed kk-alarm-title">
             <span aria-hidden="true">{"\u26A0"}</span> Tamper detected
           </p>
-          <ul>
+          <ul className="kk-findings">
             {report.findings.map((finding, index) => (
-              <li key={index}>{describeFinding(finding)}</li>
+              <li key={index}>
+                {describeFinding(finding)}
+                {finding.kind === "revision_altered" && (
+                  <span className="kk-leaves">
+                    <s className="kk-mark-tampered" title={finding.expected_leaf}>
+                      {shortHash(finding.expected_leaf)}
+                    </s>{" "}
+                    <HexValue name="actual_leaf" value={finding.actual_leaf} />{" "}
+                    <span className="kk-hash-words">hash no longer fits</span>
+                  </span>
+                )}
+              </li>
             ))}
           </ul>
         </>
@@ -69,6 +82,6 @@ export function TamperAlarm({ report, loading, error }: TamperAlarmProps) {
         </p>
       )}
       <LiveRegion message={announcement(report)} />
-    </div>
+    </Card>
   );
 }

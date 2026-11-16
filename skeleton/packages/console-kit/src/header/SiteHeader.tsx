@@ -1,0 +1,62 @@
+import type { ReactNode } from "react";
+import { ThemeSwitch } from "../theme/ThemeSwitch.js";
+
+export interface SiteHeaderProps {
+  app: string;
+  logo: ReactNode;
+  nav: { label: string; href: string }[];
+  /** Path of the current page; its link gets aria-current and the wavy red underline. */
+  current?: string;
+  /** One empty slot for later decorations (D7.9). */
+  decor?: ReactNode;
+}
+
+function NavLinks({ nav, current }: Pick<SiteHeaderProps, "nav" | "current">) {
+  return (
+    <>
+      {nav.map((item) => {
+        const here = item.href === current;
+        return (
+          <a
+            key={item.href}
+            className={here ? "kk-nav-link kk-current" : "kk-nav-link"}
+            href={item.href}
+            aria-current={here ? "page" : undefined}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </>
+  );
+}
+
+/** Sticky header, at least 56 px tall, wrapping rather than overflowing. The theme switch sits in the menu below 640 px. Server-safe: the narrow-screen menu is a <details>, no JS. */
+export function SiteHeader({ app, logo, nav, current, decor }: SiteHeaderProps) {
+  return (
+    <header className="kk-header">
+      <a className="kk-skip" href="#main">
+        Skip to content
+      </a>
+      <div className="kk-header-brand">
+        <span className="kk-header-logo">{logo}</span>
+        <span className="kk-header-name">Kyrbeis</span>
+        <span className="kk-header-app">{app}</span>
+      </div>
+      <nav className="kk-nav" aria-label="Main">
+        <NavLinks nav={nav} current={current} />
+      </nav>
+      <details className="kk-menu">
+        <summary className="kk-menu-button">Menu</summary>
+        <nav className="kk-menu-list" aria-label="Menu">
+          <NavLinks nav={nav} current={current} />
+          <ThemeSwitch />
+        </nav>
+      </details>
+      <div className="kk-header-theme">
+        <ThemeSwitch />
+      </div>
+      <div className="kk-header-decor">{decor}</div>
+    </header>
+  );
+}

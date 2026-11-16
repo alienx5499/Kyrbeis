@@ -26,7 +26,7 @@ export function DigestList({ digests, loading, error, selectedId, onSelectDigest
     <div>
       <ul className="rows" aria-label="Digests">
         {sorted.map((d) => (
-          <li key={d.id} className="card">
+          <li key={d.id} className="kk-card">
             <span className="row">
               <span>Tip {d.tip_seq}</span>
               <span>Tree size {d.tree_size}</span>
@@ -36,9 +36,9 @@ export function DigestList({ digests, loading, error, selectedId, onSelectDigest
           </li>
         ))}
       </ul>
-      <label>
+      <label className="kk-field">
         Digest
-        <select value={selectedId ?? ""} onChange={(e) => onSelectDigest?.(e.target.value)}>
+        <select className="kk-select" value={selectedId ?? ""} onChange={(e) => onSelectDigest?.(e.target.value)}>
           {sorted.map((d) => (
             <option key={d.id} value={d.id}>
               {label(d)}

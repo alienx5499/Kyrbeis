@@ -36,7 +36,7 @@ function Row({
 }) {
   const { actor, reason, at } = rowMeta(revision);
   return (
-    <li className={revision.superseded ? "ghost" : "current"}>
+    <li className={revision.superseded ? "ghost kk-rev kk-rev-ghost" : "current kk-rev kk-rev-current"}>
       <button type="button" onClick={() => onSelect?.(revision)}>
         <span className="row">
           <strong>Version {revision.version}</strong>
@@ -47,7 +47,7 @@ function Row({
           )}
           <span>{actor}</span>
           {revision.deleted && (
-            <span className="status status-failed">
+            <span className="status status-failed kk-mark-tampered">
               <span aria-hidden="true">{"\u2715"}</span> Deleted
             </span>
           )}

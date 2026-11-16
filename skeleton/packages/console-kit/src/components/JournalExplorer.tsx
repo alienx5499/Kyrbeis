@@ -4,6 +4,7 @@ import type { DigestJson, RevisionJson } from "../api-types.js";
 import { defaultDigest } from "../lib/digestPick.js";
 import { useResource } from "../lib/useResource.js";
 import { type ThemeName, ThemeScope } from "../theme.js";
+import { Button } from "../shapes/Button.js";
 import { EmptyView } from "../views/StateViews.js";
 import { AnchorBadge } from "./AnchorBadge.js";
 import { DigestList } from "./DigestList.js";
@@ -86,15 +87,15 @@ export function JournalExplorer({ client, ledger, theme }: JournalExplorerProps)
       </section>
       <section aria-label="Document">
         <form onSubmit={open} className="row">
-          <label>
+          <label className="kk-field">
             Table
-            <input type="text" value={tableInput} onChange={(e) => setTableInput(e.target.value)} />
+            <input className="kk-input" type="text" value={tableInput} onChange={(e) => setTableInput(e.target.value)} />
           </label>
-          <label>
+          <label className="kk-field">
             Document id
-            <input type="text" value={idInput} onChange={(e) => setIdInput(e.target.value)} />
+            <input className="kk-input" type="text" value={idInput} onChange={(e) => setIdInput(e.target.value)} />
           </label>
-          <button type="submit">Show history</button>
+          <Button type="submit">Show history</Button>
         </form>
         {query === null ? null : (
           <RevisionHistory

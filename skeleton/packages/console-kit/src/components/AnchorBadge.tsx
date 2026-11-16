@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ApiError } from "../api.js";
 import type { AnchorJson } from "../api-types.js";
 import { isHex64 } from "../lib/hex.js";
@@ -11,6 +12,8 @@ export interface AnchorBadgeProps {
   error?: ApiError;
   /** The digest on screen; when given, "Confirmed" needs the anchor to be for this digest. */
   expected?: ExpectedDigest;
+  /** Optional seal picture; a drawn CSS circle shows when absent. */
+  seal?: ReactNode;
 }
 
 export interface ExpectedDigest {
@@ -22,6 +25,8 @@ export interface AnchorView {
   tone: "neutral" | "success" | "failed";
   text: string;
   href: string | null;
+  /** The Bitcoin block height, only for a valid confirmed anchor. */
+  height: number | null;
 }
 
 const BAD_RESULT = "Anchor failed: the Bitcoin block height or hash is missing or invalid";
@@ -33,15 +38,15 @@ const OTHER_DIGEST = "Anchor failed: this anchor is for a different digest";
  */
 export function anchorView(anchor: AnchorJson, expected?: ExpectedDigest): AnchorView {
   if (expected !== undefined && (anchor.digest_id !== expected.id || anchor.root.toLowerCase() !== expected.root.toLowerCase())) {
-    return { tone: "failed", text: OTHER_DIGEST, href: null };
+    return { tone: "failed", text: OTHER_DIGEST, href: null, height: null };
   }
   switch (anchor.state) {
     case "requested":
-      return { tone: "neutral", text: "Anchor requested", href: null };
+      return { tone: "neutral", text: "Anchor requested", href: null, height: null };
     case "pending":
-      return { tone: "neutral", text: "Anchor pending", href: null };
+      return { tone: "neutral", text: "Anchor pending", href: null, height: null };
     case "failed":
-      return { tone: "failed", text: "Anchor failed", href: null };
+      return { tone: "failed", text: "Anchor failed", href: null, height: null };
     case "confirmed": {
       const { bitcoin_height: height, bitcoin_block_hash: hash } = anchor;
       if (
@@ -49,12 +54,12 @@ export function anchorView(anchor: AnchorJson, expected?: ExpectedDigest): Ancho
         typeof hash === "string" &&
         isHex64(hash)
       ) {
-        return { tone: "success", text: `Confirmed at block ${height}`, href: blockUrl(hash) };
+        return { tone: "success", text: `Confirmed at block ${height}`, href: blockUrl(hash), height };
       }
-      return { tone: "failed", text: BAD_RESULT, href: null };
+      return { tone: "failed", text: BAD_RESULT, href: null, height: null };
     }
     default:
-      return { tone: "failed", text: BAD_RESULT, href: null };
+      return { tone: "failed", text: BAD_RESULT, href: null, height: null };
   }
 }
 
@@ -65,14 +70,20 @@ const CLASSES = {
   failed: "status status-failed",
 } as const;
 
-export function AnchorBadge({ anchor, loading, error, expected }: AnchorBadgeProps) {
+export function AnchorBadge({ anchor, loading, error, expected, seal }: AnchorBadgeProps) {
   if (error !== undefined) return <ErrorView error={error} />;
   if (loading === true) return <LoadingView label="Loading anchor" />;
   if (anchor === undefined) return <EmptyView message="No anchor yet." />;
 
   const view = anchorView(anchor, expected);
+  const waiting = anchor.state === "requested" || anchor.state === "pending";
   return (
-    <div className="card">
+    <div className="kk-card kk-anchor">
+      <div className="kk-seal">
+        {seal ?? <span className="kk-seal-circle" aria-hidden="true" />}
+        {view.height !== null && <code className="kk-block">{view.height}</code>}
+      </div>
+      {waiting && view.tone === "neutral" && <p className="kk-mark-waiting">waiting for a seal</p>}
       <p className={CLASSES[view.tone]}>
         <span aria-hidden="true">{ICONS[view.tone]}</span> {view.text}
       </p>

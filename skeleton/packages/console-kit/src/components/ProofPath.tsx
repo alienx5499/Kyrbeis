@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { ApiError } from "../api.js";
 import type { DigestJson, InclusionJson, RevisionJson } from "../api-types.js";
 import { LiveRegion } from "../lib/liveRegion.js";
+import { pathSides } from "../lib/pathSides.js";
 import { type FailedPart, failedMessage, findMismatch } from "../lib/mismatch.js";
 import { EmptyView, ErrorView, LoadingView } from "../views/StateViews.js";
 import { HexValue } from "../views/HexValue.js";
@@ -74,19 +75,50 @@ function normalized(value: string): string {
   }
 }
 
-function Result({ state }: { state: State }) {
+function Verdict({ state }: { state: State }) {
   if (state.kind === "checking") return <LoadingView label="Checking proof" />;
   const ok = state.kind === "verified";
   const text = ok ? VERIFIED : failedMessage(state.part);
   return (
-    <div className="card">
+    <div className="kk-proof-verdict">
       <p className={ok ? "status status-ok" : "status status-failed"}>{text}</p>
       <LiveRegion message={text} />
     </div>
   );
 }
 
-export function ProofPath({ revision, proof, digest, loading, error }: ProofPathProps) {
+function Step({ label, side, name, value }: { label: string; side?: string; name: string; value: string }) {
+  return (
+    <li className="kk-proof-step">
+      <span className="kk-proof-dot" aria-hidden="true" />
+      <div>
+        <span className="kk-proof-label">{label}</span>
+        {side !== undefined && <span className="kk-proof-side">{side}</span>}
+        <HexValue name={name} value={value} />
+      </div>
+    </li>
+  );
+}
+
+/**
+ * The browser check ProofPath shows, for callers that need the verdict itself (a heading, say).
+ * "none" when any of the three inputs is missing; otherwise "checking", then "verified" or "failed".
+ */
+export function useInclusionVerdict(
+  revision: ProofPathProps["revision"],
+  proof: InclusionJson | undefined,
+  digest: ProofPathProps["digest"],
+): "none" | "checking" | "verified" | "failed" {
+  const state = useInclusionState(revision, proof, digest);
+  if (revision === undefined || proof === undefined || digest === undefined) return "none";
+  return state.kind;
+}
+
+function useInclusionState(
+  revision: ProofPathProps["revision"],
+  proof: InclusionJson | undefined,
+  digest: ProofPathProps["digest"],
+): State {
   const [state, setState] = useState<State>({ kind: "checking" });
 
   useEffect(() => {
@@ -100,6 +132,11 @@ export function ProofPath({ revision, proof, digest, loading, error }: ProofPath
       cancelled = true;
     };
   }, [revision, proof, digest]);
+  return state;
+}
+
+export function ProofPath({ revision, proof, digest, loading, error }: ProofPathProps) {
+  const state = useInclusionState(revision, proof, digest);
 
   if (error !== undefined) return <ErrorView error={error} />;
   if (loading === true) return <LoadingView label="Loading proof" />;
@@ -107,27 +144,34 @@ export function ProofPath({ revision, proof, digest, loading, error }: ProofPath
     return <EmptyView message="No proof to check." />;
   }
 
+  const sides = pathSides(proof.leaf_index, proof.tree_size, proof.path.length);
   return (
-    <section className="card" aria-label="Inclusion proof">
-      <Result state={state} />
-      <dl>
-        <dt>Leaf</dt>
-        <dd>
-          <HexValue name="leaf" value={normalized(proof.leaf_hash)} />
-        </dd>
+    <section className="kk-card kk-proof" aria-label="Inclusion proof">
+      <svg className="kk-proof-draw" viewBox="0 0 2 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M1 0V100" pathLength="1" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <ol className="kk-proof-steps">
+        <Step label="Leaf" name="leaf" value={normalized(proof.leaf_hash)} />
         {proof.path.map((node, i) => (
-          <div key={`${i}-${node}`}>
-            <dt>Path node {i + 1}</dt>
-            <dd>
-              <HexValue name={`path node ${i + 1}`} value={normalized(node)} />
-            </dd>
-          </div>
+          <Step
+            key={`${i}-${node}`}
+            label={`Path node ${i + 1}`}
+            side={`joined on the ${sides[i] ?? "right"}`}
+            name={`path node ${i + 1}`}
+            value={normalized(node)}
+          />
         ))}
-        <dt>Root</dt>
-        <dd>
-          <HexValue name="root" value={normalized(digest.root)} />
-        </dd>
-      </dl>
+        <li className="kk-proof-step kk-proof-root">
+          <span className="kk-proof-dot" aria-hidden="true" />
+          <div>
+            <span className="kk-proof-label">Root</span>
+            <span className="kk-mark-sealed">
+              <HexValue name="root" value={normalized(digest.root)} />
+            </span>
+          </div>
+        </li>
+      </ol>
+      <Verdict state={state} />
     </section>
   );
 }

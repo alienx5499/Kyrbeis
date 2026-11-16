@@ -68,10 +68,10 @@ describe("state views", () => {
 describe("HexValue", () => {
   const value = "ab".repeat(32);
 
-  it("renders the value in <code class=hex>", () => {
+  it("renders the value in <code class=hex> with the full value in title", () => {
     const { container } = render(<HexValue name="root" value={value} />);
     const code = container.querySelector("code.hex");
-    expect(code?.textContent).toBe(value);
+    expect(code?.getAttribute("title")).toBe(value);
   });
 
   it("has a button named 'Copy {name}'", () => {

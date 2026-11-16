@@ -5,6 +5,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { ApiError } from "../src/api.js";
 import type { FindingJson, IncompleteJson, ReportJson } from "../src/api-types.js";
 import { TamperAlarm } from "../src/components/TamperAlarm.js";
+import { componentsCss } from "../src/css/components.js";
+import { shapesCss } from "../src/css/shapes.js";
+import { ThemeScope } from "../src/theme.js";
 
 afterEach(cleanup);
 
@@ -184,5 +187,50 @@ describe("TamperAlarm empty, loading and error states (C8.1)", () => {
     expect(alert?.textContent).toContain("not_found");
     expect(alert?.textContent).toContain("No such ledger.");
     expect(document.body.textContent).not.toContain("History matches");
+  });
+});
+
+describe("TamperAlarm look (D6.1, D6.4)", () => {
+  const altered = {
+    kind: "revision_altered",
+    seq: 4711,
+    table: "invoices",
+    document_id: "doc-alpha",
+    version: 3,
+    expected_leaf: "aa".repeat(32),
+    actual_leaf: "bb".repeat(32),
+  };
+
+  it("is a red-bordered alarm card on the scar-bg colour", () => {
+    const { container } = render(<TamperAlarm report={withFindings([altered])} />);
+    expect(container.querySelector(".kk-card.kk-card-alarm")).not.toBeNull();
+    expect(componentsCss).toContain(".kk-card-alarm");
+    expect(shapesCss).toMatch(/\.kk-card-alarm\{[^}]*border-color:var\(--color-red\)[^}]*background:var\(--color-scar-bg\)/);
+  });
+
+  it("strikes expected_leaf beside actual_leaf and says the hash no longer fits", () => {
+    const { container } = render(<TamperAlarm report={withFindings([altered])} />);
+    const li = container.querySelector("li")!;
+    const struck = li.querySelector(".kk-mark-tampered");
+    expect(struck?.getAttribute("title")).toBe("aa".repeat(32));
+    const actual = li.querySelector("code.kk-hex");
+    expect(actual?.getAttribute("title")).toBe("bb".repeat(32));
+    expect(actual?.closest(".kk-mark-tampered")).toBeNull();
+    expect(li.textContent).toContain("Copy actual_leaf");
+    expect(li.textContent).toContain("hash no longer fits");
+  });
+
+  it("renders in both themes with no inline style attribute", () => {
+    for (const theme of ["light", "dark"] as const) {
+      const { container, unmount } = render(
+        <ThemeScope theme={theme}>
+          <TamperAlarm report={withFindings([altered])} />
+          <TamperAlarm report={report()} />
+        </ThemeScope>,
+      );
+      expect(container.querySelector(`[data-theme="${theme}"]`)).not.toBeNull();
+      expect(container.querySelector("[style]")).toBeNull();
+      unmount();
+    }
   });
 });

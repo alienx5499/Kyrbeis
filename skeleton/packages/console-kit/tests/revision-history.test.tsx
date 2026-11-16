@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../src/api.js";
 import type { RevisionJson } from "../src/api-types.js";
 import { RevisionHistory } from "../src/components/RevisionHistory.js";
+import { ThemeScope } from "../src/theme.js";
 afterEach(cleanup);
 
 function rev(version: number, over: Partial<RevisionJson> = {}): RevisionJson {
@@ -158,5 +159,27 @@ describe("RevisionHistory states (C8.1)", () => {
     expect(alert?.textContent).toContain("not_found");
     expect(alert?.textContent).toContain("no such document");
     expect(container.querySelector("li")).toBeNull();
+  });
+});
+
+describe("RevisionHistory look (D6.1)", () => {
+  it("renders sketch rows in both themes with no inline style", () => {
+    for (const theme of ["light", "dark"] as const) {
+      const { container, unmount } = render(
+        <ThemeScope theme={theme}>
+          <RevisionHistory revisions={three} />
+        </ThemeScope>,
+      );
+      expect(container.querySelector(`[data-theme="${theme}"]`)).not.toBeNull();
+      expect(container.querySelector("[style]")).toBeNull();
+      const [first, second] = rows(container);
+      expect(first!.classList.contains("kk-rev-current")).toBe(true);
+      expect(second!.classList.contains("kk-rev-ghost")).toBe(true);
+      unmount();
+    }
+  });
+  it("strikes a deleted row with the tampered mark and its word", () => {
+    const { container } = render(<RevisionHistory revisions={[rev(2, { deleted: true })]} />);
+    expect(container.querySelector(".kk-mark-tampered")?.textContent).toContain("Deleted");
   });
 });
