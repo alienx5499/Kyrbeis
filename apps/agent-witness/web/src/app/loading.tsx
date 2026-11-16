@@ -1,5 +1,5 @@
-import { Timeline } from "../components/Timeline.js";
+import { LoadingView } from "@kyrbeis/console-kit";
 
 export default function Loading() {
-  return <Timeline result={{ kind: "loading" }} />;
+  return <LoadingView />;
 }

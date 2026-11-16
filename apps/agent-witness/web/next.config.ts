@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
+  images: { qualities: [90] },
   transpilePackages: ["@kyrbeis/console-kit", "@kyrbeis/hash"],
   // Rewrites barrel imports to direct modules so server files do not pull in hook-using client components.
   experimental: { optimizePackageImports: ["@kyrbeis/console-kit"] },

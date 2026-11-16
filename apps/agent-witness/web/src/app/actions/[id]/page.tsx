@@ -1,6 +1,6 @@
-import { ApiError } from "@kyrbeis/console-kit";
+import { ApiError, ErrorView } from "@kyrbeis/console-kit";
 import { ActionDetailView } from "../../../components/ActionDetailView.js";
-import { ErrorView } from "../../../components/States.js";
+
 import { createClient } from "../../../lib/client.js";
 import { readConfig } from "../../../lib/config.js";
 import { loadAction } from "../../../lib/detail.js";
