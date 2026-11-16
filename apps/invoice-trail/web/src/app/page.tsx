@@ -1,4 +1,5 @@
 // Composition root of the web app: builds the client from the environment.
+import { Hero } from "../components/Hero.js";
 import { InvoiceList } from "../components/InvoiceList.js";
 import { createClient } from "../lib/client.js";
 import { readConfig } from "../lib/config.js";
@@ -24,6 +25,7 @@ export default async function Page({
   const client = createClient(config.apiUrl, fetch);
   return (
     <>
+      <Hero />
       <h2>Invoices, FY {fy}</h2>
       <InvoiceList client={client} ledgerId={config.ledgerId} fy={fy} />
     </>

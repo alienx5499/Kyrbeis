@@ -1,18 +1,27 @@
 import type { ReactNode } from "react";
-import { ThemeScope } from "@kyrbeis/console-kit";
+import { ThemeScope, themeBootScript } from "@kyrbeis/console-kit";
+import { AppHeader } from "../components/AppHeader.js";
+import { body, heading, mono } from "./fonts";
 
-export const metadata = { title: "Invoice Trail" };
+export const metadata = {
+  title: "Invoice Trail",
+  icons: [
+    { url: "/art/logo-mark-ink-32.png", media: "(prefers-color-scheme: light)" },
+    { url: "/art/logo-mark-32.png", media: "(prefers-color-scheme: dark)" },
+  ],
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning className={`${heading.variable} ${body.variable} ${mono.variable}`}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </head>
-      <body style={{ margin: 0 }}>
+      <body>
         <ThemeScope theme="system">
-          <main style={{ padding: 12, minWidth: 0 }}>
-            <h1>Invoice Trail</h1>
+          <AppHeader />
+          <main id="main" className="kk-page">
             {children}
           </main>
         </ThemeScope>

@@ -1,10 +1,17 @@
-import { ApiError, type AnchorJson, type ApiClient, type InclusionJson } from "@kyrbeis/console-kit";
+import {
+  ApiError,
+  Button,
+  Card,
+  EmptyView,
+  ErrorView,
+  type AnchorJson,
+  type ApiClient,
+  type InclusionJson,
+} from "@kyrbeis/console-kit";
 import { smallestCovering } from "../lib/covering.js";
 import { toInvoiceView } from "../lib/translate.js";
 import { RevisionBlock } from "./RevisionBlock.js";
-import { EmptyView, ErrorView } from "./States.js";
 
-const wrap = { minWidth: 0, overflowWrap: "anywhere" } as const;
 
 async function anchorOrUndefined(p: Promise<AnchorJson>): Promise<AnchorJson | undefined> {
   try {
@@ -33,21 +40,32 @@ export async function InvoiceDetail(props: { client: ApiClient; ledgerId: string
       ]);
     }
     return (
-      <div style={wrap}>
-        <h2 style={wrap}>
-          {view.number} <span className="status">{view.status}</span>
-        </h2>
-        <p>
-          <a href={`/api/bundle/${encodeURIComponent(id)}`}>Download bundle</a>
-        </p>
-        <ol style={{ listStyle: "none", margin: 0, padding: 0, minWidth: 0 }}>
+      <div className="kk-wrap">
+        <Card>
+          <h2 className="kk-wrap">
+            {view.number}{" "}
+            {view.status === "cancelled" ? (
+              <span className="kk-struck">cancelled</span>
+            ) : view.status === "edited" ? (
+              <span className="kk-note">edited</span>
+            ) : (
+              <span>{view.status}</span>
+            )}
+          </h2>
+          <Button variant="secondary" href={`/api/bundle/${encodeURIComponent(id)}`}>
+            Download proof bundle
+          </Button>
+        </Card>
+        <ol className="kk-inv-list">
           {view.revisions.map((rv, i) => (
             <RevisionBlock
               key={rv.seq}
+              step={i + 1}
               view={rv}
               previous={view.revisions[i - 1]}
               revision={history[i]!}
               digest={digest}
+              anchor={anchor}
               newest={i === view.revisions.length - 1 ? { proof, anchor } : undefined}
             />
           ))}

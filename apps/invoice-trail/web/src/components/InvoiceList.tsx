@@ -1,18 +1,30 @@
-import { ApiError, type ApiClient } from "@kyrbeis/console-kit";
+import { ApiError, Card, EmptyView, ErrorView, type ApiClient } from "@kyrbeis/console-kit";
 import { formatInr } from "../lib/inr.js";
 import { loadInvoiceRows, type InvoiceRow } from "../lib/translate.js";
-import { EmptyView, ErrorView } from "./States.js";
 
-const wrap = { minWidth: 0, overflowWrap: "anywhere" } as const;
+function Status({ status }: { status: string }) {
+  if (status === "cancelled") return <span className="kk-struck">cancelled</span>;
+  if (status === "edited") return <span className="kk-note">edited</span>;
+  return <span>{status}</span>;
+}
+
+function InvoiceNumber({ row }: { row: InvoiceRow }) {
+  if (row.kind === "credit_note") {
+    return <a href={`/invoices/${row.invoiceId}`}>{row.number}</a>;
+  }
+  return <strong>{row.number}</strong>;
+}
 
 function Row({ row }: { row: InvoiceRow }) {
   return (
-    <li className="card" data-testid="invoice-row" style={wrap}>
-      <strong>{row.number}</strong> <span className="muted">{row.date}</span>
-      <p style={{ margin: 0, ...wrap }}>{row.buyer}</p>
-      <p style={{ margin: 0, ...wrap }}>
-        {formatInr(row.total)} <span className="status">{row.status}</span>
-      </p>
+    <li data-testid="invoice-row" className="kk-inv-row kk-wrap">
+      <Card>
+        <InvoiceNumber row={row} /> <span className="mono">{row.date}</span>
+        <p className="kk-wrap">{row.buyer}</p>
+        <p className="kk-wrap">
+          <span className="mono">{formatInr(row.total)}</span> <Status status={row.status} />
+        </p>
+      </Card>
     </li>
   );
 }
@@ -31,14 +43,14 @@ export async function InvoiceList(props: { client: ApiClient; ledgerId: string; 
   }
   const total = rows.reduce((sum, r) => sum + BigInt(r.total), 0n);
   return (
-    <div style={wrap}>
-      <ul style={{ listStyle: "none", margin: 0, padding: 0, minWidth: 0 }}>
+    <div className="kk-wrap">
+      <ul className="kk-inv-list">
         {rows.map((r) => (
           <Row key={r.invoiceId} row={r} />
         ))}
       </ul>
-      <p data-testid="invoice-total" style={wrap}>
-        <strong>Total</strong> {formatInr(total.toString())}
+      <p data-testid="invoice-total" className="kk-inv-total">
+        <strong>Total</strong> <span className="mono">{formatInr(total.toString())}</span>
       </p>
     </div>
   );

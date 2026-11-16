@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // Component tests for the CA view (task 15.1; proves I9.4, I14.3, I14.5).
+// proves D11.3, D11.4, D11.5, D11.6, NFR.2
 // No network: data comes from the fake fetch in tests/helpers.ts.
 //
 // Component API these tests assume (task 15.3 must implement it):
@@ -24,6 +25,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { ApiError } from "@kyrbeis/console-kit";
 import { InvoiceDetail } from "../src/components/InvoiceDetail.js";
+import Loading from "../src/app/loading.js";
 import { DOC, L, caRoutes, clientOver, digestsUrl, hexOf, historyUrl } from "./helpers.js";
 
 afterEach(cleanup);
@@ -118,5 +120,74 @@ describe("invoice_detail_filled_state", () => {
     const { container } = render(await view(client));
     const link = container.querySelector<HTMLAnchorElement>(`a[href="/api/bundle/${DOC}"]`);
     expect(link).not.toBeNull();
+  });
+});
+
+describe("invoice_detail_loading_state", () => {
+  it("shows the loading view with no revision blocks", () => {
+    render(<Loading />);
+    expect(screen.getByRole("status")).toBeTruthy();
+    expect(screen.queryAllByTestId("revision-block")).toHaveLength(0);
+  });
+});
+
+describe("invoice_detail_sketch_look", () => {
+  it("shows the invoice as a paper card above the revisions", async () => {
+    const { client } = clientOver(caRoutes(2));
+    const { container } = render(await view(client));
+    const card = container.querySelector(".kk-card");
+    expect(card?.textContent).toContain("INV-7");
+    expect(card?.querySelector('[data-testid="revision-block"]')).toBeNull();
+  });
+
+  it("numbers each revision with a StepNumber", async () => {
+    const { client } = clientOver(caRoutes(3));
+    render(await view(client));
+    screen.getAllByTestId("revision-block").forEach((b, i) => {
+      expect(b.querySelector(".kk-step")?.textContent).toBe(String(i + 1));
+    });
+  });
+
+  it("writes the reason in blue italic", async () => {
+    const { client } = clientOver(caRoutes(2));
+    render(await view(client));
+    screen.getAllByTestId("revision-block").forEach((b, i) => {
+      expect(b.querySelector(".kk-note")?.textContent).toContain(`reason-${i}`);
+    });
+  });
+
+  it("strikes the old value and shows the new value beside it, amounts in Indian format", async () => {
+    const { client } = clientOver(caRoutes(2));
+    render(await view(client));
+    const second = within(screen.getAllByTestId("revision-block")[1] as HTMLElement);
+    const struck = [...second.getByTestId("changed-fields").querySelectorAll(".kk-struck")];
+    expect(struck.map((e) => e.textContent)).toEqual(["Asha Traders", "₹1,000.00"]);
+    expect(struck.map((e) => e.nextElementSibling?.textContent)).toEqual(["Bharat Stores", "₹1,500.00"]);
+    expect(struck[1]?.className).toContain("mono");
+    const first = within(screen.getAllByTestId("revision-block")[0] as HTMLElement);
+    expect(first.getByTestId("changed-fields").querySelector(".kk-struck")).toBeNull();
+  });
+
+  it("shows an AnchorBadge with the seal picture in every revision", async () => {
+    const { client } = clientOver(caRoutes(3));
+    render(await view(client));
+    for (const b of screen.getAllByTestId("revision-block")) {
+      expect(b.textContent).toContain("Anchor pending");
+      expect(within(b).getByRole("img", { name: /wax seal/i })).toBeTruthy();
+    }
+  });
+
+  it("offers a Download proof bundle button as a GET link", async () => {
+    const { client } = clientOver(caRoutes(2));
+    render(await view(client));
+    const link = screen.getByRole("link", { name: "Download proof bundle" });
+    expect(link.getAttribute("href")).toBe(`/api/bundle/${DOC}`);
+    expect(link.className).toContain("kk-btn");
+  });
+
+  it("uses no inline style objects", async () => {
+    const { client } = clientOver(caRoutes(3));
+    const { container } = render(await view(client));
+    expect(container.querySelectorAll("[style]:not(img)")).toHaveLength(0);
   });
 });

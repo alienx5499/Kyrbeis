@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // Component tests for the business view (task 15.1; proves I9.3, I14.2, I14.5).
+// proves D11.1, D11.2, D11.5, D11.6, NFR.2
 // No network: data comes from the fake fetch in tests/helpers.ts.
 //
 // Component API these tests assume (task 15.2 must implement it):
@@ -20,6 +21,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { InvoiceList } from "../src/components/InvoiceList.js";
+import { Hero } from "../src/components/Hero.js";
 import Loading from "../src/app/loading.js";
 import { formatInr } from "../src/lib/inr.js";
 import { FY, L, clientOver, docUrl, entry, indexRoutes } from "./helpers.js";
@@ -101,5 +103,62 @@ describe("invoice_list_filled_state", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]?.url).toBe(docUrl("index", await indexId(FY)));
     expect(calls[0]?.method).toBe("GET");
+  });
+});
+
+describe("invoice_list_hero", () => {
+  it("shows the question with its last two words highlighted and the invoice-trail Plate", () => {
+    const { container } = render(<Hero />);
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1.textContent).toBe("Who changed this invoice?");
+    const mark = h1.querySelector(".kk-mark-sealed");
+    expect(mark?.textContent).toBe("this invoice?");
+    expect(container.querySelector("figure.kk-plate img")?.getAttribute("alt")).toContain("invoices");
+  });
+
+  it("claims the Bitcoin seal only once it is confirmed", () => {
+    const { container } = render(<Hero />);
+    expect(container.textContent).toContain("sealed to Bitcoin");
+    expect(container.textContent).toContain("once the seal is confirmed");
+  });
+});
+
+describe("invoice_list_status_variants", () => {
+  const entries = [
+    entry("INV-1", "2025-05-01", "100"),
+    entry("INV-2", "2025-05-02", "12345678", "edited"),
+    entry("INV-3", "2025-05-03", "200", "cancelled"),
+    { ...entry("CN-1", "2025-05-04", "50"), kind: "credit_note" },
+  ];
+
+  it("issued is plain, edited has a blue note, cancelled is struck with its word", async () => {
+    const { client } = clientOver(await indexRoutes(entries));
+    render(await InvoiceList({ client, ledgerId: L, fy: FY }));
+    const [issued, edited, cancelled] = screen.getAllByTestId("invoice-row") as HTMLElement[];
+    expect(issued!.querySelector(".kk-note, .kk-struck")).toBeNull();
+    expect(edited!.querySelector(".kk-note")?.textContent).toContain("edited");
+    expect(cancelled!.querySelector(".kk-struck")?.textContent).toBe("cancelled");
+  });
+
+  it("cancelled_invoice_shows_struck_status_with_word", async () => {
+    const { client } = clientOver(await indexRoutes(entries));
+    render(await InvoiceList({ client, ledgerId: L, fy: FY }));
+    const struck = screen.getByText("cancelled");
+    expect(struck.className).toContain("kk-struck");
+  });
+
+  it("a credit note is a link to its page", async () => {
+    const { client } = clientOver(await indexRoutes(entries));
+    render(await InvoiceList({ client, ledgerId: L, fy: FY }));
+    const link = screen.getByRole("link", { name: /CN-1/ });
+    expect(link.getAttribute("href")).toBe("/invoices/id-CN-1");
+  });
+
+  it("amounts are Indian-format paisa in mono and no element has inline style", async () => {
+    const { client } = clientOver(await indexRoutes(entries));
+    const { container } = render(await InvoiceList({ client, ledgerId: L, fy: FY }));
+    const amount = screen.getByText("₹1,23,456.78");
+    expect(amount.className).toContain("mono");
+    expect(container.querySelectorAll("[style]")).toHaveLength(0);
   });
 });

@@ -4,52 +4,58 @@ import type {
   InclusionJson,
   RevisionJson,
 } from "@kyrbeis/console-kit";
+import { Card, StepNumber } from "@kyrbeis/console-kit";
+import { ArtImage } from "./ArtImage.js";
 import { AnchorBadge, ProofPath } from "./ClientKit.js";
-import { changedFields } from "../lib/diff.js";
+import { ChangedFields } from "./ChangedFields.js";
 import type { RevisionView } from "../lib/translate.js";
 import { LazyProof } from "./LazyProof.js";
-
-const wrap = { minWidth: 0, overflowWrap: "anywhere" } as const;
 
 export interface NewestProof {
   proof: InclusionJson | undefined;
   anchor: AnchorJson | undefined;
 }
 
-/** One revision: who, why, when, what changed, and its proof. */
+/** One revision as a step: who, why, when, what changed, its proof and the anchor of its digest. */
 export function RevisionBlock(props: {
   view: RevisionView;
   previous: RevisionView | undefined;
   revision: RevisionJson;
   digest: DigestJson | null;
-  /** Set on the newest revision only: its proof and anchor are loaded with the page. */
+  /** The anchor of the covering digest; it covers every revision up to the tip. */
+  anchor: AnchorJson | undefined;
+  /** Set on the newest revision only: its proof is loaded with the page. */
   newest?: NewestProof;
+  step: number;
 }) {
   const { view, digest, newest } = props;
-  const fields = changedFields(props.previous?.data ?? {}, view.data);
   return (
-    <li className="card" data-testid="revision-block" style={wrap}>
-      <strong>Version {view.version}</strong> <span className="muted">{view.at}</span>
-      <p style={{ margin: 0, ...wrap }}>Editor: {view.actor}</p>
-      <p style={{ margin: 0, ...wrap }}>Reason: {view.reason ?? "none"}</p>
-      <p data-testid="changed-fields" style={{ margin: 0, ...wrap }}>
-        Changed: {fields.join(", ")}
-      </p>
-      {newest !== undefined ? (
-        <>
-          <ProofPath
-            revision={props.revision}
-            proof={newest.proof}
-            digest={digest ?? undefined}
-          />
-          <AnchorBadge
-            anchor={newest.anchor}
-            expected={digest === null ? undefined : { id: digest.id, root: digest.root }}
-          />
-        </>
-      ) : (
-        digest !== null && <LazyProof revision={props.revision} digest={digest} />
-      )}
+    <li data-testid="revision-block" className="kk-inv-row kk-wrap">
+      <Card>
+        <p className="kk-wrap">
+          <StepNumber n={props.step} /> <strong>Version {view.version}</strong>{" "}
+          <span className="mono">{view.at}</span>
+        </p>
+        <p className="kk-wrap">Editor: {view.actor}</p>
+        <p className="kk-wrap kk-note">Reason: {view.reason ?? "none"}</p>
+        <ChangedFields previous={props.previous?.data ?? {}} current={view.data} />
+        {newest !== undefined ? (
+          <div id="verify">
+            <ProofPath
+              revision={props.revision}
+              proof={newest.proof}
+              digest={digest ?? undefined}
+            />
+          </div>
+        ) : (
+          digest !== null && <LazyProof revision={props.revision} digest={digest} />
+        )}
+        <AnchorBadge
+          anchor={props.anchor}
+          expected={digest === null ? undefined : { id: digest.id, root: digest.root }}
+          seal={<ArtImage name="seal" sizes="96px" />}
+        />
+      </Card>
     </li>
   );
 }
