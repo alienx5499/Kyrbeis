@@ -15,7 +15,7 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
-const VARS: [&str; 12] = [
+const VARS: [&str; 13] = [
     "DATABASE_URL",
     "KYRBEIS_API_TOKEN",
     "KYRBEIS_CONSOLE_ORIGINS",
@@ -28,6 +28,7 @@ const VARS: [&str; 12] = [
     "KYRBEIS_API_ADDR",
     "KYRBEIS_SANDBOX_DATABASE_URL",
     "AGENT_WITNESS_LEDGER_ID",
+    "KYRBEIS_TRUSTED_PROXY",
 ];
 
 #[test]
@@ -57,6 +58,27 @@ fn reads_every_variable_from_the_lookup() {
     assert_eq!(cfg.headers_url_a, "http://h1.test");
     assert_eq!(cfg.headers_url_b, "http://h2.test");
     assert!(matches!(cfg.mirror, MirrorConfig::Git { .. }));
+}
+
+// proves H5.1, H5.2
+#[test]
+fn trusted_proxy_is_true_only_for_exactly_one() {
+    for (value, want) in [
+        (None, false),
+        (Some(""), false),
+        (Some("0"), false),
+        (Some("true"), false),
+        (Some(" 1"), false),
+        (Some("11"), false),
+        (Some("1"), true),
+    ] {
+        let mut pairs = vec![("KYRBEIS_MIRROR_DIR", "/m")];
+        if let Some(v) = value {
+            pairs.push(("KYRBEIS_TRUSTED_PROXY", v));
+        }
+        let cfg = Config::from_lookup(lookup(&pairs)).unwrap();
+        assert_eq!(cfg.trusted_proxy, want, "value {value:?}");
+    }
 }
 
 #[test]

@@ -12,7 +12,7 @@ use serde_json::Value;
 use std::sync::Arc;
 use tower::ServiceExt;
 
-const EXPECTED: [(&str, &str); 14] = [
+const EXPECTED: [(&str, &str); 15] = [
     ("post", "/ledgers"),
     ("post", "/ledgers/{l}/tables"),
     ("post", "/ledgers/{l}/blocks"),
@@ -20,6 +20,7 @@ const EXPECTED: [(&str, &str); 14] = [
     ("post", "/sandbox"),
     ("get", "/ledgers/{l}/documents/{t}/{id}"),
     ("get", "/ledgers/{l}/documents/{t}/{id}/history"),
+    ("get", "/ledgers/{l}/documents/{t}/{id}/head"),
     ("get", "/ledgers/{l}/digests"),
     ("get", "/ledgers/{l}/proofs/inclusion"),
     ("get", "/ledgers/{l}/proofs/consistency"),

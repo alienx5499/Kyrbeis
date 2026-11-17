@@ -29,6 +29,7 @@ sqlx = { version = "0.8", default-features = false, features = ["postgres", "run
 [dev-dependencies]
 proptest = "1.0"
 tempfile = "3"
+http-body = "1"
 http-body-util = "0.1"
 tower = { version = "0.5", features = ["util"] }
 

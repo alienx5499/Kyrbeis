@@ -13,13 +13,14 @@ use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::Arc;
 
-const TOKEN: &str = "placeholder-write-token";
+pub(crate) const TOKEN: &str = "placeholder-write-token";
 
 /// Serves the Router over a memory wiring on `127.0.0.1:0`; returns its URL.
-async fn serve() -> String {
+pub(crate) async fn serve() -> String {
     let cfg = HttpConfig {
         token: Some(TOKEN.into()),
         cors_origins: vec![],
+        trusted_proxy: false,
     };
     let app = router(Arc::new(MemoryWiring::new()), &cfg);
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -39,12 +40,12 @@ fn config(url: &str, token: Option<&str>) -> Config {
     Config::from_lookup(|k| env.get(k).cloned()).expect("config")
 }
 
-fn tools(url: &str, token: Option<&str>) -> KyrbeisTools {
+pub(crate) fn tools(url: &str, token: Option<&str>) -> KyrbeisTools {
     KyrbeisTools::new(ApiClient::new(&config(url, token)).expect("client"))
 }
 
 /// Creates a ledger and an `invoices` table directly with the write token.
-async fn ledger(url: &str) -> String {
+pub(crate) async fn ledger(url: &str) -> String {
     let http = reqwest::Client::new();
     let resp = http
         .post(format!("{url}/ledgers"))
@@ -68,7 +69,7 @@ async fn ledger(url: &str) -> String {
     id
 }
 
-fn fact(ledger: &str, doc: &str, n: u64) -> RecordFactParams {
+pub(crate) fn fact(ledger: &str, doc: &str, n: u64) -> RecordFactParams {
     RecordFactParams {
         ledger: ledger.to_string(),
         table: "invoices".into(),

@@ -140,3 +140,125 @@ fn the_mcp_crate_uses_no_adapter_crate() {
         }
     }
 }
+
+// proves H9.2: the sandbox database URL is read only in config.rs and compose.rs.
+fn sandbox_var_name() -> String {
+    ["KYRBEIS_SANDBOX", "DATABASE_URL"].join("_")
+}
+
+/// Names of the files (relative path, source text) that mention the variable.
+fn sandbox_readers(sources: &[(String, String)]) -> Vec<String> {
+    let needle = sandbox_var_name();
+    sources
+        .iter()
+        .filter(|(name, text)| {
+            name != "src/config.rs" && name != "src/compose.rs" && text.contains(&needle)
+        })
+        .map(|(name, _)| name.clone())
+        .collect()
+}
+
+#[test]
+fn sandbox_secret_url_read_only_in_config_and_compose() {
+    let sources: Vec<(String, String)> = files_under("src")
+        .iter()
+        .map(|f| (rel(f), fs::read_to_string(f).unwrap()))
+        .collect();
+    assert!(!sources.is_empty());
+    let offenders = sandbox_readers(&sources);
+    assert!(
+        offenders.is_empty(),
+        "sandbox url read outside config/compose: {offenders:?}"
+    );
+}
+
+#[test]
+fn sandbox_scan_flags_the_name_in_another_file() {
+    let planted = format!("std::env::var(\"{}\")", sandbox_var_name());
+    let sources = vec![
+        ("src/config.rs".to_string(), planted.clone()),
+        ("src/routes/leak.rs".to_string(), planted),
+    ];
+    assert_eq!(sandbox_readers(&sources), vec!["src/routes/leak.rs"]);
+}
+
+// proves HDR-1.3 (H17.5): the HTTP stack of the adapter crates is optional
+// and enabled only through the `http` feature. Only `[dependencies]` is
+// checked: `[dev-dependencies]` (tokio for the adapter tests, and the
+// `http-body` dev-dependency of this crate) are not built into the library
+// and are exempt.
+fn manifest_section_lines<'a>(manifest: &'a str, section: &str) -> Vec<&'a str> {
+    let mut in_section = false;
+    let mut out = Vec::new();
+    for line in manifest.lines().map(str::trim) {
+        if line.starts_with('[') {
+            in_section = line == format!("[{section}]");
+        } else if in_section && !line.is_empty() && !line.starts_with('#') {
+            out.push(line);
+        }
+    }
+    out
+}
+fn http_feature_deps(manifest: &str) -> Vec<String> {
+    let line = manifest_section_lines(manifest, "features")
+        .into_iter()
+        .find(|l| l.starts_with("http") && l.contains('='))
+        .unwrap_or("");
+    line.split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '-' || c == ':'))
+        .filter_map(|w| w.strip_prefix("dep:"))
+        .map(str::to_string)
+        .collect()
+}
+/// Problems with the HTTP dependencies of one manifest; empty when clean.
+fn http_dep_problems(manifest: &str) -> Vec<String> {
+    let http = http_feature_deps(manifest);
+    let mut problems = Vec::new();
+    if http.is_empty() {
+        problems.push("feature `http` enables no `dep:` dependency".to_string());
+    }
+    let deps = manifest_section_lines(manifest, "dependencies");
+    let features = manifest_section_lines(manifest, "features");
+    for name in &http {
+        match deps.iter().find(|l| l.starts_with(&format!("{name} "))) {
+            None => problems.push(format!("{name}: not in [dependencies]")),
+            Some(l) if !l.contains("optional = true") => {
+                problems.push(format!("{name}: not `optional = true`"))
+            }
+            Some(_) => {}
+        }
+        let elsewhere = features
+            .iter()
+            .any(|l| !l.starts_with("http") && l.contains(&format!("dep:{name}")));
+        if elsewhere {
+            problems.push(format!("{name}: enabled by a feature other than `http`"));
+        }
+    }
+    problems
+}
+#[test]
+fn http_deps_are_optional_behind_feature() {
+    for krate in ["kyrbeis-btc-headers", "kyrbeis-mirror"] {
+        let path = crate_dir().join("..").join(krate).join("Cargo.toml");
+        let manifest = fs::read_to_string(&path).unwrap();
+        let http = http_feature_deps(&manifest);
+        assert!(
+            http.iter().any(|d| d == "reqwest") && http.iter().any(|d| d == "tokio"),
+            "{krate}: `http` must gate reqwest and tokio, found {http:?}"
+        );
+        assert_eq!(
+            http_dep_problems(&manifest),
+            Vec::<String>::new(),
+            "{krate}"
+        );
+    }
+}
+#[test]
+fn http_dep_scan_flags_a_non_optional_dependency() {
+    let manifest = "[features]\nhttp = [\"dep:axum\", \"dep:tokio\"]\n\n[dependencies]\n\
+        axum = \"0.8\"\ntokio = { version = \"1\", optional = true }\n\n\
+        [dev-dependencies]\nhttp-body = \"1\"\n";
+    assert_eq!(
+        http_dep_problems(manifest),
+        vec!["axum: not `optional = true`".to_string()]
+    );
+}

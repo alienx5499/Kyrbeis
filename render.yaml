@@ -20,3 +20,5 @@ services:
         sync: false
       - key: KYRBEIS_CONSOLE_ORIGINS
         sync: false
+      - key: KYRBEIS_TRUSTED_PROXY
+        value: "1"

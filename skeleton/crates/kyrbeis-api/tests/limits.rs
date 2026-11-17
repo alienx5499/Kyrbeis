@@ -1,14 +1,19 @@
 // proves API-5.1, API-5.2, API-5.3, API-5.4: body cap, media type, float
 // rejection and CORS from the configured origins.
 use axum::Router;
-use axum::body::Body;
+use axum::body::{Body, Bytes, HttpBody};
 use axum::http::{Request, StatusCode};
+use http_body::Frame;
 use http_body_util::BodyExt;
 use kyrbeis_api::http::state::HttpConfig;
 use kyrbeis_api::memory_wiring::MemoryWiring;
 use kyrbeis_api::router::router;
 use serde_json::{Value, json};
+use std::convert::Infallible;
+use std::pin::Pin;
 use std::sync::Arc;
+use std::task::{Context, Poll};
+use std::time::Duration;
 use tower::ServiceExt;
 
 const AUTH: &str = "Bearer placeholder-write-token";
@@ -18,6 +23,7 @@ fn app(origins: &[&str]) -> Router {
     let cfg = HttpConfig {
         token: Some("placeholder-write-token".into()),
         cors_origins: origins.iter().map(|o| o.to_string()).collect(),
+        trusted_proxy: false,
     };
     router(Arc::new(MemoryWiring::new()), &cfg)
 }
@@ -76,6 +82,39 @@ async fn body_cap() {
     let ok = json!({"name": "x".repeat(1_000_000)}).to_string();
     let (s, _) = post(&app, "/ledgers", Some("application/json"), ok).await;
     assert_ne!(s, StatusCode::PAYLOAD_TOO_LARGE);
+}
+
+/// A body that never yields a frame and never ends.
+struct Stalled;
+
+impl HttpBody for Stalled {
+    type Data = Bytes;
+    type Error = Infallible;
+
+    fn poll_frame(
+        self: Pin<&mut Self>,
+        _cx: &mut Context<'_>,
+    ) -> Poll<Option<Result<Frame<Bytes>, Infallible>>> {
+        Poll::Pending
+    }
+}
+
+// proves H5.6
+#[tokio::test]
+async fn content_length_over_cap_rejected_before_body_read() {
+    let req = Request::builder()
+        .method("POST")
+        .uri("/ledgers")
+        .header("authorization", AUTH)
+        .header("content-type", "application/json")
+        .header("content-length", "1048577")
+        .body(Body::new(Stalled))
+        .unwrap();
+    let resp = tokio::time::timeout(Duration::from_secs(5), app(&[]).oneshot(req))
+        .await
+        .expect("413 must come from the header, without reading the body")
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::PAYLOAD_TOO_LARGE);
 }
 
 #[tokio::test]

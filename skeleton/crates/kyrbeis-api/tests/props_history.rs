@@ -41,6 +41,7 @@ async fn run(values: Vec<u32>) -> Vec<Value> {
         &HttpConfig {
             token: Some("placeholder-write-token".into()),
             cors_origins: vec![],
+            trusted_proxy: false,
         },
     );
     let (s, v) = call(

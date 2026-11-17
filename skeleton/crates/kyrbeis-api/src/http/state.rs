@@ -10,6 +10,8 @@ use std::sync::Arc;
 pub struct HttpConfig {
     pub token: Option<String>,
     pub cors_origins: Vec<String>,
+    /// True when a proxy sets `True-Client-IP` (`KYRBEIS_TRUSTED_PROXY=1`).
+    pub trusted_proxy: bool,
 }
 
 impl fmt::Debug for HttpConfig {
@@ -17,6 +19,7 @@ impl fmt::Debug for HttpConfig {
         f.debug_struct("HttpConfig")
             .field("token", &self.token.as_ref().map(|_| "[redacted]"))
             .field("cors_origins", &self.cors_origins)
+            .field("trusted_proxy", &self.trusted_proxy)
             .finish()
     }
 }
@@ -25,4 +28,5 @@ impl fmt::Debug for HttpConfig {
 pub struct AppState {
     pub backend: Arc<dyn Backend>,
     pub gate: Arc<SandboxGate>,
+    pub trusted_proxy: bool,
 }

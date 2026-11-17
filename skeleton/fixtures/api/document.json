@@ -1,0 +1,29 @@
+{
+  "canonical": {
+    "block_height": 1,
+    "data": {
+      "number": "INV-2026-0001",
+      "status": "issued",
+      "total_paisa": "105000"
+    },
+    "document_id": "00000000-0000-4000-8000-000000000001",
+    "ledger": "ledger-1",
+    "meta": {
+      "actor": "tester",
+      "at": "2026-01-01T00:00:02Z",
+      "reason": "r"
+    },
+    "op": "put",
+    "seq": 1,
+    "table": "invoices",
+    "v": 1,
+    "version": 1
+  },
+  "deleted": false,
+  "document_id": "00000000-0000-4000-8000-000000000001",
+  "leaf_hash": "2bb652f6a1a4e1a77421ddbf19baed23c627c26839e0c13cef29649635ac7c11",
+  "seq": 1,
+  "superseded": false,
+  "table": "invoices",
+  "version": 1
+}

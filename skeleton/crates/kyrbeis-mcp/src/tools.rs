@@ -36,6 +36,18 @@ pub struct HistoryParams {
 }
 
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
+pub struct HeadParams {
+    /// Ledger id.
+    pub ledger: String,
+    /// Table name.
+    pub table: String,
+    /// Document id.
+    pub document_id: String,
+    /// Digest id; the newest revision at or below its tip is returned.
+    pub digest_id: String,
+}
+
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 pub struct VerifyParams {
     /// Ledger id.
     pub ledger: String,
@@ -130,6 +142,25 @@ impl KyrbeisTools {
         ];
         self.client
             .get(&segs, &[])
+            .await
+            .map(|v| text(&v))
+            .map_err(fail)
+    }
+
+    #[tool(
+        description = "Get the newest revision of a document at a digest, with its inclusion proof."
+    )]
+    pub async fn head(&self, Parameters(p): Parameters<HeadParams>) -> Result<String, String> {
+        let segs = [
+            "ledgers",
+            &p.ledger,
+            "documents",
+            &p.table,
+            &p.document_id,
+            "head",
+        ];
+        self.client
+            .get(&segs, &[("digest", p.digest_id)])
             .await
             .map(|v| text(&v))
             .map_err(fail)

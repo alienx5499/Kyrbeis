@@ -11,14 +11,17 @@ use serde_json::{Value, json};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::{Arc, Mutex};
 
-/// The visitor address: `True-Client-IP` when it parses as an address, else
-/// the socket peer, else `0.0.0.0`. `X-Forwarded-For` is never read because
-/// a client can write to it.
-pub fn client_ip(headers: &HeaderMap, socket: Option<SocketAddr>) -> IpAddr {
-    headers
+/// The visitor address. When `trusted` (the deploy sits behind a proxy that
+/// sets the header), `True-Client-IP` wins if it parses as an address; else
+/// the socket peer, else `0.0.0.0`. Untrusted, the header is ignored because
+/// a client can write to it. `X-Forwarded-For` is never read.
+pub fn client_ip(headers: &HeaderMap, socket: Option<SocketAddr>, trusted: bool) -> IpAddr {
+    let from_header = headers
         .get("true-client-ip")
+        .filter(|_| trusted)
         .and_then(|v| v.to_str().ok())
-        .and_then(|s| s.parse::<IpAddr>().ok())
+        .and_then(|s| s.parse::<IpAddr>().ok());
+    from_header
         .or_else(|| socket.map(|s| s.ip()))
         .unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED))
 }
@@ -62,7 +65,7 @@ pub async fn create_sandbox(
         .extensions()
         .get::<ConnectInfo<SocketAddr>>()
         .map(|c| c.0);
-    let ip = client_ip(&headers, socket);
+    let ip = client_ip(&headers, socket, s.trusted_proxy);
     if !s.gate.admit(ip) {
         return Err(ApiError::sandbox_rate_limited());
     }

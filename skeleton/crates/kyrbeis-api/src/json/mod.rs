@@ -1,6 +1,7 @@
 //! Domain values to JSON. Hashes are lowercase hex.
 pub mod anchor;
 pub mod digest;
+pub mod head;
 pub mod proof;
 pub mod report;
 pub mod revision;

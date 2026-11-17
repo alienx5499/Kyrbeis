@@ -5,6 +5,7 @@ use kyrbeis_ledger::domain::journal::LedgerId;
 pub mod blocks;
 pub mod digests;
 pub mod documents;
+pub mod head;
 pub mod health;
 pub mod ledgers;
 pub mod proofs;

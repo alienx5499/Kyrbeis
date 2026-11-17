@@ -39,6 +39,7 @@ async fn rig() -> Option<Rig> {
     let http = HttpConfig {
         token: Some(TOKEN.into()),
         cors_origins: vec![],
+        trusted_proxy: false,
     };
     let pool = kyrbeis_pg::connect().await.expect("pool");
     Some(Rig {

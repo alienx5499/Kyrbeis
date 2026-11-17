@@ -43,6 +43,7 @@ pub fn router_with_clock(
         .with_state(AppState {
             backend,
             gate: Arc::new(SandboxGate::new(clock)),
+            trusted_proxy: cfg.trusted_proxy,
         });
     match cors_layer(&cfg.cors_origins) {
         Some(cors) => app.layer(cors),

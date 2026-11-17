@@ -1,5 +1,5 @@
-// Property 2: client IP resolution.
-// proves S6.3
+// Property 3: the client address follows the trust setting.
+// proves S6.3, H5.1, H5.2
 use axum::http::{HeaderMap, HeaderValue};
 use kyrbeis_api::sandbox::client_ip;
 use proptest::prelude::*;
@@ -32,11 +32,12 @@ proptest! {
     })]
 
     #[test]
-    fn header_then_socket_then_unspecified(
+    fn header_only_when_trusted_then_socket_then_unspecified(
         t in text(),
         sock in socket(),
         xff in any::<Ipv4Addr>(),
         with_header in any::<bool>(),
+        trusted in any::<bool>(),
     ) {
         let mut h = HeaderMap::new();
         h.insert("x-forwarded-for", HeaderValue::from_str(&xff.to_string()).unwrap());
@@ -47,10 +48,11 @@ proptest! {
             h.insert("true-client-ip", v);
             header_ip = t.parse::<IpAddr>().ok();
         }
+        let header_ip = if trusted { header_ip } else { None };
         let expected = header_ip
             .or(sock.map(|s| s.ip()))
             .unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED));
-        prop_assert_eq!(client_ip(&h, sock), expected);
+        prop_assert_eq!(client_ip(&h, sock, trusted), expected);
     }
 }
 
@@ -58,5 +60,25 @@ proptest! {
 fn forwarded_for_alone_is_ignored() {
     let mut h = HeaderMap::new();
     h.insert("x-forwarded-for", HeaderValue::from_static("203.0.113.9"));
-    assert_eq!(client_ip(&h, None), IpAddr::V4(Ipv4Addr::UNSPECIFIED));
+    for trusted in [false, true] {
+        assert_eq!(
+            client_ip(&h, None, trusted),
+            IpAddr::V4(Ipv4Addr::UNSPECIFIED)
+        );
+    }
+}
+
+#[test]
+fn header_is_ignored_unless_trusted() {
+    let mut h = HeaderMap::new();
+    h.insert("true-client-ip", HeaderValue::from_static("203.0.113.9"));
+    let sock = Some(SocketAddr::from(([198, 51, 100, 1], 4000)));
+    assert_eq!(
+        client_ip(&h, sock, false),
+        IpAddr::V4(Ipv4Addr::new(198, 51, 100, 1))
+    );
+    assert_eq!(
+        client_ip(&h, sock, true),
+        IpAddr::V4(Ipv4Addr::new(203, 0, 113, 9))
+    );
 }

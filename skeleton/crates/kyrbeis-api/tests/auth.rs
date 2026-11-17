@@ -17,6 +17,7 @@ fn app(token: Option<&str>) -> Router {
     let cfg = HttpConfig {
         token: token.map(String::from),
         cors_origins: vec![],
+        trusted_proxy: false,
     };
     router(Arc::new(MemoryWiring::new()), &cfg)
 }
@@ -95,4 +96,43 @@ async fn reads_are_public() {
         assert_ne!(s, StatusCode::UNAUTHORIZED);
         assert_ne!(s, StatusCode::SERVICE_UNAVAILABLE);
     }
+}
+
+/// Findings for the token compare in `src`: `ct_eq` must be present and no
+/// code (comments stripped) may use `==` or `!=`.
+fn compare_findings(src: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    let code: Vec<(usize, &str)> = src
+        .lines()
+        .enumerate()
+        .map(|(i, l)| (i + 1, l.split("//").next().unwrap_or("")))
+        .collect();
+    if !code.iter().any(|(_, l)| l.contains("ct_eq")) {
+        found.push("ct_eq is missing".to_string());
+    }
+    for (n, l) in &code {
+        if l.contains("==") || l.contains("!=") {
+            found.push(format!("line {n}: == or != in code"));
+        }
+    }
+    found
+}
+
+// proves H6.1, H6.2
+#[test]
+fn token_compare_is_constant_time() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/src/http/auth.rs");
+    let src = std::fs::read_to_string(path).expect("read src/http/auth.rs");
+    assert_eq!(compare_findings(&src), Vec::<String>::new());
+
+    // Negative cases: the checker can fail.
+    let eq = "let ok = hashed == stored;";
+    assert_eq!(compare_findings(eq).len(), 2, "flags == and missing ct_eq");
+    let ne = "if !hashed.ct_eq(&s) || a != b {}";
+    assert_eq!(compare_findings(ne).len(), 1, "flags !=");
+    let commented = "let ok = hashed.ct_eq(&s); // not hashed == stored";
+    assert!(
+        compare_findings(commented).is_empty(),
+        "comments are ignored"
+    );
 }

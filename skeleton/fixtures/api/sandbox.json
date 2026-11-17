@@ -1,0 +1,4 @@
+{
+  "notice": "This ledger is a throwaway. It is never anchored to Bitcoin and will be deleted within 24 hours. A database role with write rights can change rows; Kyrbeis detects such changes, it does not prevent them.",
+  "sandbox_ledger_id": "sandbox-ledger-1"
+}

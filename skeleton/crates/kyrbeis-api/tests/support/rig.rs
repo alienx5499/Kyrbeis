@@ -16,6 +16,7 @@ pub fn app() -> Router {
         &HttpConfig {
             token: Some("placeholder-write-token".into()),
             cors_origins: vec![],
+            trusted_proxy: false,
         },
     )
 }

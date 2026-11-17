@@ -1,6 +1,6 @@
 //! The one route table (design D3): it drives the router and the OpenAPI
 //! document. `write` selects the authorization layer (API-4, API-1.6).
-use super::{blocks, digests, documents, health, ledgers, proofs, verify};
+use super::{blocks, digests, documents, head, health, ledgers, proofs, verify};
 use crate::http::state::AppState;
 use crate::sandbox::create_sandbox;
 use axum::http::Method;
@@ -76,6 +76,11 @@ pub fn route_table() -> Vec<RouteDef> {
             "/ledgers/{l}/documents/{t}/{id}",
             "Get the current revision",
             get(documents::get_document),
+        ),
+        read(
+            "/ledgers/{l}/documents/{t}/{id}/head",
+            "Get the newest revision at a digest, with its proof",
+            get(head::get_head),
         ),
         read(
             "/ledgers/{l}/documents/{t}/{id}/history",

@@ -11,6 +11,7 @@ pub mod http;
 pub mod ids;
 pub mod json;
 pub mod loops;
+pub mod memory_sandbox;
 pub mod memory_wiring;
 pub mod openapi;
 pub mod requests;

@@ -1,0 +1,10 @@
+{
+  "attempts": 0,
+  "digest_id": "digest-2",
+  "ledger": "ledger-1",
+  "requested_at": 1767225600,
+  "root": "a9482782bda4b1c2e6874d8b6b23623d911071703eac955a733d6648649bc138",
+  "state": "pending",
+  "submitted_at": 1767225600,
+  "version": 1
+}

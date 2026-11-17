@@ -60,6 +60,8 @@ pub struct Config {
     pub mirror: MirrorConfig,
     pub headers_url_a: String,
     pub headers_url_b: String,
+    /// True only when `KYRBEIS_TRUSTED_PROXY` is exactly `1`.
+    pub trusted_proxy: bool,
 }
 
 impl fmt::Debug for Config {
@@ -78,6 +80,7 @@ impl fmt::Debug for Config {
             .field("mirror", &self.mirror)
             .field("headers_url_a", &self.headers_url_a)
             .field("headers_url_b", &self.headers_url_b)
+            .field("trusted_proxy", &self.trusted_proxy)
             .finish()
     }
 }
@@ -109,6 +112,7 @@ impl Config {
             mirror,
             headers_url_a: get("KYRBEIS_HEADERS_URL_A").unwrap_or_else(|| DEFAULT_HEADERS_A.into()),
             headers_url_b: get("KYRBEIS_HEADERS_URL_B").unwrap_or_else(|| DEFAULT_HEADERS_B.into()),
+            trusted_proxy: get("KYRBEIS_TRUSTED_PROXY").as_deref() == Some("1"),
         })
     }
 }

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "digest-1",
+    "issued_at": "2026-01-01T00:00:01Z",
+    "root": "8870d179e82de8c59ee02f770569f12dcd4528f041152847c3386baa29564e9c",
+    "tip_seq": 0,
+    "tree_size": 1
+  },
+  {
+    "id": "digest-2",
+    "issued_at": "2026-01-01T00:00:03Z",
+    "root": "a9482782bda4b1c2e6874d8b6b23623d911071703eac955a733d6648649bc138",
+    "tip_seq": 1,
+    "tree_size": 2
+  }
+]

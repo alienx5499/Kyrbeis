@@ -17,6 +17,9 @@ use sqlx::postgres::PgPoolOptions;
 use std::sync::Arc;
 use tower::ServiceExt;
 
+#[path = "../../../../test-support/require_db.rs"]
+mod require_db;
+
 pub const SANDBOX_URL_VAR: &str = "KYRBEIS_SANDBOX_DATABASE_URL";
 
 pub struct SandboxRig {
@@ -30,13 +33,10 @@ pub struct SandboxRig {
     _mirror: tempfile::TempDir,
 }
 
-/// True when both database URLs are set; otherwise prints a skip notice.
+/// True when both database URLs are set; otherwise prints a skip notice, or
+/// panics when `KYRBEIS_REQUIRE_DB=1`.
 pub fn configured() -> bool {
-    let ok = std::env::var("DATABASE_URL").is_ok() && std::env::var(SANDBOX_URL_VAR).is_ok();
-    if !ok {
-        println!("skipped: DATABASE_URL and {SANDBOX_URL_VAR} must both be set");
-    }
-    ok
+    require_db::env_database_configured(&["DATABASE_URL", SANDBOX_URL_VAR])
 }
 
 /// A pool of the tamper login, from the Sandbox_Url.
@@ -68,6 +68,7 @@ pub async fn rig() -> Option<SandboxRig> {
     let http = HttpConfig {
         token: Some("placeholder-write-token".into()),
         cors_origins: vec![],
+        trusted_proxy: false,
     };
     let app = router_with_clock(backend.clone(), &http, Arc::new(clock.clone()));
     Some(SandboxRig {

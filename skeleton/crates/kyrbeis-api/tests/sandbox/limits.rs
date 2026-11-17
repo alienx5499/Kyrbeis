@@ -41,7 +41,11 @@ async fn post_from(app: &Router, ip: &str) -> (StatusCode, Value) {
 async fn sandbox_rate_limit_allows_five_then_429() {
     let Some(rig) = rig().await else { return };
     let counting = Arc::new(Counting::new(rig.backend.clone()));
-    let http = HttpConfig::default();
+    // The test rotates `true-client-ip`, which only a trusted proxy may set (H5.2).
+    let http = HttpConfig {
+        trusted_proxy: true,
+        ..HttpConfig::default()
+    };
     let app = router_with_clock(counting.clone(), &http, Arc::new(rig.clock.clone()));
     let (a, b) = ("203.0.113.7", "203.0.113.8");
     for _ in 0..5 {

@@ -28,6 +28,7 @@ async fn run() -> Result<(), String> {
     let http = HttpConfig {
         token: cfg.token.clone(),
         cors_origins: cfg.console_origins.clone(),
+        trusted_proxy: cfg.trusted_proxy,
     };
     // Loops run as separate tasks; a failing pass never stops the server.
     let clock = compose::loop_clock();
