@@ -1,0 +1,71 @@
+//! Configuration from the environment.
+
+use std::fmt;
+
+pub const API_URL_VAR: &str = "KYRBEIS_API_URL";
+pub const API_TOKEN_VAR: &str = "KYRBEIS_API_TOKEN";
+pub const LEDGER_ID_VAR: &str = "{{NAME_UPPER}}_LEDGER_ID";
+
+/// A raw secret value. `Debug` prints `[redacted]`; there is no `Display`.
+#[derive(Clone)]
+pub struct Secret(String);
+
+impl Secret {
+    /// The raw value, handed by `main.rs` to the adapter that needs it.
+    pub fn expose(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Debug for Secret {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("[redacted]")
+    }
+}
+
+/// The settings the app needs.
+#[derive(Debug, Clone)]
+pub struct Config {
+    pub api_url: String,
+    pub token: Secret,
+}
+
+/// Names of every unset or empty variable. Values are never stored.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConfigError {
+    pub missing: Vec<&'static str>,
+}
+
+impl fmt::Display for ConfigError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "missing environment variables: {}", self.missing.join(", "))
+    }
+}
+
+impl std::error::Error for ConfigError {}
+
+impl Config {
+    /// Read through a lookup function. Unset and empty both count as missing.
+    pub fn from_env<F>(lookup: F) -> Result<Config, ConfigError>
+    where
+        F: Fn(&str) -> Option<String>,
+    {
+        let get = |name: &'static str| lookup(name).filter(|v| !v.is_empty());
+        match (get(API_URL_VAR), get(API_TOKEN_VAR)) {
+            (Some(api_url), Some(token)) => Ok(Config {
+                api_url,
+                token: Secret(token),
+            }),
+            (url, token) => {
+                let mut missing = Vec::new();
+                if url.is_none() {
+                    missing.push(API_URL_VAR);
+                }
+                if token.is_none() {
+                    missing.push(API_TOKEN_VAR);
+                }
+                Err(ConfigError { missing })
+            }
+        }
+    }
+}

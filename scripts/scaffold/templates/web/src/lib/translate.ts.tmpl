@@ -1,0 +1,10 @@
+import type { ApiClient } from "@kyrbeis/console-kit";
+
+/** The translation layer: turns API replies into what the pages show. Reads only. */
+export async function apiStatus(client: ApiClient): Promise<string> {
+  try {
+    return (await client.health()).status;
+  } catch {
+    return "unreachable";
+  }
+}

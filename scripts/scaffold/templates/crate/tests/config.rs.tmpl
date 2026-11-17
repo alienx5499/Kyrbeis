@@ -1,0 +1,25 @@
+use {{snake}}::app::config::{API_TOKEN_VAR, API_URL_VAR, Config};
+
+fn lookup<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<String> + 'a {
+    move |name| {
+        pairs
+            .iter()
+            .find(|(k, _)| *k == name)
+            .map(|(_, v)| v.to_string())
+    }
+}
+
+#[test]
+fn missing_and_empty_variables_are_named() {
+    let err = Config::from_env(lookup(&[(API_URL_VAR, "")])).unwrap_err();
+    assert_eq!(err.missing, vec![API_URL_VAR, API_TOKEN_VAR]);
+}
+
+#[test]
+fn complete_config_loads_and_debug_hides_token() {
+    let pairs = [(API_URL_VAR, "http://x.example"), (API_TOKEN_VAR, "tok-123")];
+    let cfg = Config::from_env(lookup(&pairs)).unwrap();
+    assert_eq!(cfg.api_url, "http://x.example");
+    assert_eq!(cfg.token.expose(), "tok-123");
+    assert!(!format!("{cfg:?}").contains("tok-123"));
+}

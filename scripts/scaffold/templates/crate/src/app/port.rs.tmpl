@@ -1,0 +1,34 @@
+//! The Port: everything the application layer needs from the ledger.
+//! Traits and plain data only. No IO, no HTTP types, no secrets.
+use std::fmt;
+
+use crate::domain::LedgerId;
+
+/// Why a ledger call failed. Holds no token, URL or message from the server.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PortError {
+    Unreachable,
+    /// The ledger refused the request; the string is its error code.
+    Rejected(String),
+}
+
+impl fmt::Display for PortError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            PortError::Unreachable => write!(f, "ledger unreachable"),
+            PortError::Rejected(code) => write!(f, "ledger rejected: {code}"),
+        }
+    }
+}
+
+impl std::error::Error for PortError {}
+
+/// The ledger as the application layer sees it. A command returns an id or an error;
+/// a query never writes.
+#[allow(async_fn_in_trait)] // used only inside this workspace; no Send bound needed
+pub trait Port {
+    /// Command: create the ledger and return its id.
+    async fn create_ledger(&self) -> Result<LedgerId, PortError>;
+    /// Query: is the Kyrbeis API up?
+    async fn health(&self) -> Result<bool, PortError>;
+}

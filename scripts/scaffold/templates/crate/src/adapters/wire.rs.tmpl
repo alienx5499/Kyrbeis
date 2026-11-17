@@ -1,0 +1,31 @@
+//! Request and response shapes of the Kyrbeis HTTP API, as plain JSON values.
+use serde_json::{Value, json};
+
+use crate::app::port::PortError;
+use crate::domain::LedgerId;
+
+/// Name of the ledger this app creates.
+pub const LEDGER_NAME: &str = "{{name}}";
+
+/// Body of the ledger creation request.
+pub fn ledger_body() -> Value {
+    json!({ "name": LEDGER_NAME })
+}
+
+/// The ledger id in a creation reply.
+pub fn parse_ledger_id(body: &Value) -> Result<LedgerId, PortError> {
+    body.get("id")
+        .and_then(Value::as_str)
+        .and_then(|id| LedgerId::parse(id).ok())
+        .ok_or_else(|| PortError::Rejected("malformed_response".to_string()))
+}
+
+/// The error code of a refused request; never the server's message.
+pub fn rejected(body: &Value) -> PortError {
+    let code = body
+        .get("error")
+        .and_then(|e| e.get("code").or(Some(e)))
+        .and_then(Value::as_str)
+        .unwrap_or("rejected");
+    PortError::Rejected(code.to_string())
+}

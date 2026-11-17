@@ -1,0 +1,12 @@
+"use client";
+
+import { SiteHeader } from "@kyrbeis/console-kit";
+import { usePathname } from "next/navigation";
+import { withBase } from "../lib/basePath.js";
+import { navFor } from "../lib/nav.js";
+
+export function AppHeader() {
+  const path = usePathname();
+  const current = path === null ? undefined : withBase(path);
+  return <SiteHeader app="{{Name}}" logo={<span>{{Name}}</span>} nav={navFor(path)} current={current} />;
+}

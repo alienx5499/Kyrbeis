@@ -1,0 +1,26 @@
+//! Identifiers.
+use super::error::DomainError;
+
+/// The id of a ledger, as the Kyrbeis API returns it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LedgerId(String);
+
+impl LedgerId {
+    /// 1 to 128 characters: ASCII letters, digits, hyphen and underscore.
+    pub fn parse(raw: &str) -> Result<Self, DomainError> {
+        let ok = !raw.is_empty()
+            && raw.len() <= 128
+            && raw
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
+        if ok {
+            Ok(LedgerId(raw.to_string()))
+        } else {
+            Err(DomainError::new("ledger_id"))
+        }
+    }
+
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}

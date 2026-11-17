@@ -1,0 +1,5 @@
+//! {{Name}}: an app built on Kyrbeis. Layers: domain (no IO), app (use cases behind the Port),
+//! adapters (HTTP and other IO). `main.rs` is the one place adapters are constructed.
+pub mod adapters;
+pub mod app;
+pub mod domain;

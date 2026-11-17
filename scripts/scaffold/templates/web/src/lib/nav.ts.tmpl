@@ -1,0 +1,11 @@
+import { BASE_PATH } from "./basePath.js";
+
+export interface NavItem {
+  label: string;
+  href: string;
+}
+
+/** Same-site paths. `pathname` is the app's own path, without the base path. */
+export function navFor(_pathname: string | null | undefined): NavItem[] {
+  return [{ label: "{{Name}}", href: BASE_PATH }];
+}

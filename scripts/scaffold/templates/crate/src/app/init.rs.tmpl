@@ -1,0 +1,19 @@
+//! Use cases: `init` (command) and `health` (query).
+use super::config::LEDGER_ID_VAR;
+use super::port::{Port, PortError};
+use crate::domain::LedgerId;
+
+/// Creates the ledger and returns its id.
+pub async fn init(port: &impl Port) -> Result<LedgerId, PortError> {
+    port.create_ledger().await
+}
+
+/// Text printed by the init command: the ledger id and how to store it.
+pub fn render(id: &LedgerId) -> String {
+    format!("Ledger id: {}\nStore it as {LEDGER_ID_VAR} in .env.", id.as_str())
+}
+
+/// Is the Kyrbeis API up?
+pub async fn health(port: &impl Port) -> Result<bool, PortError> {
+    port.health().await
+}

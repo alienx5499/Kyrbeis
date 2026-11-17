@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Scaffold App",
+      "trigger": "PostFileCreate",
+      "description": "When apps/<name>/APP.md is created, runs scripts/scaffold-app.mjs once with <name>. The name script reads the event JSON on stdin and prints the folder after apps/. A refusal exits non-zero and writes nothing.",
+      "matcher": "(^|/)apps/[^/]+/APP\\.md$",
+      "action": {
+        "type": "command",
+        "command": "node scripts/scaffold-app.mjs \"$(node scripts/scaffold/name-from-path.mjs)\""
+      }
+    }
+  ]
+}
