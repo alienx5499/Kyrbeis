@@ -2,8 +2,8 @@
 use crate::http_support::Reply;
 use crate::http_support::common::*;
 use invoices::adapters::http_port::HttpPort;
-use invoices::adapters::token::Token;
 use invoices::app::port::Port;
+use invoices::app::token::Token;
 use serde_json::json;
 
 // proves I8.1: a configured ledger id is kept; create_ledger does not replace it

@@ -14,7 +14,7 @@
 //! - Limit: `|paisa| < 2^53` is accepted; `2^53` and above is rejected, either sign.
 //!
 //! Counterexample seeds are kept in `tests/regressions/money.txt`.
-use crate::support::scan::{files_under, read, rel};
+use crate::support::scan::{files_under, read, rel, repo_root};
 use invoices::domain::error::DomainError;
 use invoices::domain::money::Paisa;
 use invoices::domain::tax::div_round_half_up;
@@ -130,6 +130,29 @@ fn has_float_type(line: &str) -> bool {
             !before.is_some_and(ident) && !after.is_some_and(ident)
         })
     })
+}
+
+#[test]
+fn paisa_fixture_shared() {
+    // proves T12.3: the same file feeds the TypeScript formatInr test.
+    let path = repo_root().join("skeleton/fixtures/money/paisa.json");
+    let cases: serde_json::Value = serde_json::from_str(&read(&path)).expect("fixture is JSON");
+    let cases = cases.as_array().expect("fixture is a list");
+    assert!(!cases.is_empty());
+    for case in cases {
+        let paisa: i64 = case["paisa"]
+            .as_str()
+            .expect("paisa")
+            .parse()
+            .expect("integer");
+        let rupees = case["rupees"].as_str().expect("rupees");
+        assert_eq!(Paisa(paisa).to_rupees_string(), rupees, "paisa {paisa}");
+        assert_eq!(
+            Paisa::parse_rupees(rupees),
+            Ok(Paisa(paisa)),
+            "rupees {rupees}"
+        );
+    }
 }
 
 fn rupee_text(paisa: i64) -> String {

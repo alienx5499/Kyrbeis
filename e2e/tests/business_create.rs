@@ -1,7 +1,7 @@
 // proves K3.4: `invoices business create` against the real router, memory backend.
 use invoices::adapters::http_port::HttpPort;
-use invoices::adapters::token::Token;
 use invoices::app::business::create_business;
+use invoices::app::token::Token;
 use invoices::domain::gstin::Gstin;
 use kyrbeis_api::http::state::HttpConfig;
 use kyrbeis_api::memory_wiring::MemoryWiring;

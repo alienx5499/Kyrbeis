@@ -11,6 +11,10 @@ pub const LEDGER_ID_VAR: &str = "{{NAME_UPPER}}_LEDGER_ID";
 pub struct Secret(String);
 
 impl Secret {
+    pub fn new(value: String) -> Self {
+        Secret(value)
+    }
+
     /// The raw value, handed by `main.rs` to the adapter that needs it.
     pub fn expose(&self) -> &str {
         &self.0

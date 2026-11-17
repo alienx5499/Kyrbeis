@@ -1,10 +1,10 @@
 //! HttpPort: the Port over the Kyrbeis HTTP API (I8.1-I8.4, I13.4, I15.2).
 //! The bearer token goes on POST only. Errors never carry the token or a URL.
-use super::token::Token;
 use super::wire;
 use crate::app::port::{
     AnchorView, DigestView, InclusionView, Port, PortError, RevisionView, Stored, Write,
 };
+use crate::app::token::Token;
 use reqwest::{Client, Method, StatusCode};
 use serde::Serialize;
 use serde::de::DeserializeOwned;

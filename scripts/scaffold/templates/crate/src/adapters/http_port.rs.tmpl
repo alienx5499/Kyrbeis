@@ -4,8 +4,8 @@ use std::time::Duration;
 use reqwest::Client;
 use serde_json::Value;
 
-use crate::adapters::token::Token;
 use crate::adapters::wire;
+use crate::app::config::Secret;
 use crate::app::port::{Port, PortError};
 use crate::domain::LedgerId;
 
@@ -14,7 +14,7 @@ const TIMEOUT: Duration = Duration::from_secs(30);
 /// Ledger adapter. Holds the token privately; `Debug` never shows it.
 pub struct HttpPort {
     base: String,
-    token: Token,
+    token: Secret,
     client: Client,
 }
 
@@ -27,7 +27,7 @@ impl std::fmt::Debug for HttpPort {
 }
 
 impl HttpPort {
-    pub fn new(base_url: &str, token: Token) -> Self {
+    pub fn new(base_url: &str, token: Secret) -> Self {
         let client = Client::builder()
             .timeout(TIMEOUT)
             .build()
@@ -76,7 +76,7 @@ mod tests {
 
     #[test]
     fn debug_hides_token() {
-        let p = HttpPort::new("http://x.example", Token::new("tok-secret".into()));
+        let p = HttpPort::new("http://x.example", Secret::new("tok-secret".into()));
         assert!(!format!("{p:?}").contains("tok-secret"));
     }
 }

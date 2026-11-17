@@ -1,8 +1,8 @@
 //! Shared constants and builders for the Ledger_Adapter tests.
 use super::{FakeServer, Reply};
 use invoices::adapters::http_port::HttpPort;
-use invoices::adapters::token::Token;
 use invoices::app::port::Write;
+use invoices::app::token::Token;
 use serde_json::json;
 
 pub const TOKEN: &str = "test-token-not-secret";

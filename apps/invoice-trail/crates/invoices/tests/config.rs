@@ -5,13 +5,13 @@
 //!   -> Result<Config, ConfigError>`. Unset or empty `KYRBEIS_API_URL` / `KYRBEIS_API_TOKEN`
 //!   are missing. One `ConfigError` names every missing variable in its `Display`.
 //!   `INVOICE_TRAIL_LEDGER_ID` is read but not required by write commands.
-//! - `invoices::adapters::token::Token`: `Token::new(impl Into<String>)`, `Debug` prints
+//! - `invoices::app::token::Token`: `Token::new(impl Into<String>)`, `Debug` prints
 //!   `[redacted]`, no `Display`, accessor `expose(&self) -> &str`.
 //! - `Config` derives `Debug` and holds a `Token`.
-use invoices::adapters::token::Token;
 use invoices::app::config::Config;
 use invoices::app::fake::FakePort;
 use invoices::app::port::{Port, Write};
+use invoices::app::token::Token;
 
 const FAKE_TOKEN: &str = "test-token-not-secret";
 const URL: &str = "KYRBEIS_API_URL";

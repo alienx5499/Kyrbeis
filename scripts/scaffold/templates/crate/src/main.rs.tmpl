@@ -4,7 +4,6 @@
 use std::process::ExitCode;
 
 use {{snake}}::adapters::http_port::HttpPort;
-use {{snake}}::adapters::token::Token;
 use {{snake}}::app::config::Config;
 use {{snake}}::app::init;
 
@@ -28,7 +27,7 @@ async fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let port = HttpPort::new(&cfg.api_url, Token::new(cfg.token.expose().to_string()));
+    let port = HttpPort::new(&cfg.api_url, cfg.token.clone());
     if command == "init" {
         match init::init(&port).await {
             Ok(id) => {

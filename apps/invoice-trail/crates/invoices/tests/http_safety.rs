@@ -2,8 +2,8 @@
 use crate::http_support::common::*;
 use crate::http_support::{FakeServer, Reply};
 use invoices::adapters::http_port::HttpPort;
-use invoices::adapters::token::Token;
 use invoices::app::port::{Port, PortError};
+use invoices::app::token::Token;
 use serde_json::json;
 use std::time::Duration;
 

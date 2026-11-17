@@ -11,7 +11,6 @@ use invoices::adapters::http_port::HttpPort;
 use invoices::adapters::input::{
     financial_year_from_start, read_credit_note_file, read_invoice_file,
 };
-use invoices::adapters::token::Token;
 use invoices::app::business::create_business;
 use invoices::app::cancel::cancel_invoice;
 use invoices::app::config::Config;
@@ -21,6 +20,7 @@ use invoices::app::edit::edit_invoice;
 use invoices::app::export::{export_invoice, newest_seq};
 use invoices::app::issue::{InvoiceId, issue_invoice};
 use invoices::app::seed::seed;
+use invoices::app::token::Token;
 use invoices::domain::fy::FinancialYear;
 use invoices::domain::gstin::Gstin;
 use invoices::domain::ids::invoice_id;
@@ -60,7 +60,7 @@ fn settings(command: &Command) -> Result<Settings, Fail> {
     match Config::from_env(&lookup) {
         Ok(c) => Ok(Settings {
             api_url: c.api_url,
-            token: Some(Token::new(c.token.expose())),
+            token: Some(c.token),
             ledger_id: c.ledger_id,
         }),
         Err(e) if matches!(command, Command::Export { .. }) && e.missing == [TOKEN_VAR] => {
