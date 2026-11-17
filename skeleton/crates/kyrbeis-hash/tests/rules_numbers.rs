@@ -169,7 +169,7 @@ fn nested_big_integer_rejected() {
 }
 
 #[test]
-#[ignore]
+#[ignore = "slow growth timing check (up to 16,000 keys); run by hand with -- --ignored"]
 fn growth_check() {
     for n in [1_000, 4_000, 16_000] {
         let mut data = serde_json::Map::new();

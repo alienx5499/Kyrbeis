@@ -98,8 +98,8 @@ Build `skeleton/packages/console-kit` in dependency order. Each step writes its 
     - _Requirements: C9.5_
     - Notes (static review; NOT visually verified, no headless browser was available, so no throwaway page was created):
       - Finding: components emit `status-ok` and `status-pending` (AnchorBadge, ProofPath, TamperAlarm) but the stylesheet only defined `status-success` and `status-neutral`, so verified, confirmed, pending and "History matches" text had no state colour. Fix: added `.status-ok` and `.status-pending` as selectors alongside the existing rules in `src/styles.ts`.
-      - Finding: revision rows had a dashed or solid `li` border plus the inner button's own border, giving a double border, and the ghost and current borders were square against the button's rounded corners. Fix: `.rows button` border is transparent and `.current,.ghost` take the medium radius and wrap long text.
-      - Reviewed with no change: token contrast pairs and the ghost-opacity contrast (covered by tests/tokens.test.ts), colour never being the only signal (icon and text accompany every status), wrapping of `.hex` at 320 px, 40 px minimum button height, focus ring, and reduced motion.
+      - Finding: revision rows had a dashed or solid `li` border plus the inner button's own border, giving a double border, and the superseded and current borders were square against the button's rounded corners. Fix: `.rows button` border is transparent and `.current,.superseded` take the medium radius and wrap long text.
+      - Reviewed with no change: token contrast pairs and the superseded-row opacity contrast (covered by tests/tokens.test.ts), colour never being the only signal (icon and text accompany every status), wrapping of `.hex` at 320 px, 40 px minimum button height, focus ring, and reduced motion.
       - Still to check by eye: dark and light rendering at 320 px and desktop width.
 
 - [x] 12. Small fixes

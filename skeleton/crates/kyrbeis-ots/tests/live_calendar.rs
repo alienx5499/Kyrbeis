@@ -24,7 +24,7 @@ fn client() -> CalendarClient {
 }
 
 #[tokio::test(flavor = "current_thread")]
-#[ignore = "needs network"]
+#[ignore = "needs the live network; run by hand as the file comment shows"]
 async fn submit_to_default_pools_returns_a_receipt() {
     let receipts = client()
         .submit(&fresh_root())
@@ -35,7 +35,7 @@ async fn submit_to_default_pools_returns_a_receipt() {
 }
 
 #[tokio::test(flavor = "current_thread")]
-#[ignore = "needs network"]
+#[ignore = "needs the live network; run by hand as the file comment shows"]
 async fn upgrade_shortly_after_submit_is_ok_and_never_asserts_confirmation() {
     let client = client();
     let root = fresh_root();

@@ -139,7 +139,7 @@ Digest list from `digests`; a form (native `input`, `button`) for table and docu
 
 ### Other components
 
-- RevisionHistory (C4): sort by `version` descending. Each row is a `<button>` in an `<li>`; superseded rows get class `ghost`, the current row `current`; deleted rows get a "Deleted" label with icon; click or Enter calls `onSelect` (C4.5).
+- RevisionHistory (C4): sort by `version` descending. Each row is a `<button>` in an `<li>`; superseded rows get class `superseded`, the current row `current`; deleted rows get a "Deleted" label with icon; click or Enter calls `onSelect` (C4.5).
 - AnchorBadge (C5): pure `anchorView(anchor)` returns `{ tone, text, href }`. Confirmed needs `Number.isSafeInteger(bitcoin_height)` and `isHex64(bitcoin_block_hash)`, else tone failed. "Confirmed" occurs only in that branch (C5.3 to C5.5).
 - TamperAlarm (C6): `findings.ts` maps each kind to a sentence from its fields (C6.3); the default branch returns `Unknown finding: ${kind}` (C6.4). Incomplete reasons map to words (headers disagree, unavailable, not found). "History matches" renders only when `clean && complete && !truncated` (C6.5, C6.7); the report's `clean` alone is not trusted.
 
@@ -149,7 +149,7 @@ Beyond wire types: `ProofResult = checking | verified | failed{part, detail}`; `
 
 ```ts
 interface Tokens { color: { bg; surface; text; mutedText; border; focus; success; successText;
-  warning; warningText; ghostBorder: string }; space: Record<"1"|"2"|"3"|"4"|"5", string>;
+  warning; warningText; supersededBorder: string }; space: Record<"1"|"2"|"3"|"4"|"5", string>;
   font: { body; mono: string; size: Record<"sm"|"md"|"lg"|"xl", string> }; radius: Record<"sm"|"md"|"lg", string> }
 export const light: Tokens; export const dark: Tokens; export function tokensToCss(t: Tokens): string;
 ```
@@ -160,9 +160,9 @@ export const light: Tokens; export const dark: Tokens; export function tokensToC
 
 - Reduced motion (C8.5): the only animation is the loading indicator; `@media (prefers-reduced-motion: reduce)` sets `animation: none` and `transition: none` on everything.
 - Focus (C8.2): a `:focus-visible` outline from `--color-focus`; no `outline: none` in the stylesheet.
-- Contrast (C8.4): `tests/tokens.test.ts` computes WCAG relative luminance and checks `text`, `mutedText`, `successText`, `warningText`, `focus` against `bg` and `surface` at 4.5:1 or more in each theme, and the ghost opacity blend for `text`.
+- Contrast (C8.4): `tests/tokens.test.ts` computes WCAG relative luminance and checks `text`, `mutedText`, `successText`, `warningText`, `focus` against `bg` and `surface` at 4.5:1 or more in each theme, and the superseded-row opacity blend for `text`.
 - Hex (C9.2): `.hex` uses the mono font with `overflow-wrap: anywhere`. jsdom has no layout, so the test checks the rule and the class on every hex element.
-- Ghost rows (C9.3): `.ghost` has opacity 0.6 and a dashed `--color-ghost-border`; `.current` is opaque with a solid border. No other decoration.
+- Superseded rows (C9.3): `.superseded` has opacity 0.6 and a dashed `--color-superseded-border`; `.current` is opaque with a solid border. No other decoration.
 - Status (C9.4): inline SVG icon (`aria-hidden`) then words; success uses `--color-success`, failure `--color-warning`.
 - Copy (C8.6): `HexValue` renders `<code class="hex">` and a button labelled "Copy {name}" (for example "Copy root"), announcing "Copied" in a LiveRegion.
 - Design pass (C9.5): every state of every Component is viewed in both themes at 320 px and desktop width in a throwaway local page, never committed; the result goes in the task notes.

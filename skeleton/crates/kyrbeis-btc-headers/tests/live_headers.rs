@@ -23,7 +23,7 @@ async fn check_one(source: &EsploraSource) {
 
 // proves TST-1.8
 #[tokio::test]
-#[ignore = "network"]
+#[ignore = "needs the live network; run by hand as the file comment shows"]
 async fn mempool_space_serves_block_358391() {
     let [mempool, _] = defaults();
     check_one(&mempool).await;
@@ -31,7 +31,7 @@ async fn mempool_space_serves_block_358391() {
 
 // proves TST-1.8
 #[tokio::test]
-#[ignore = "network"]
+#[ignore = "needs the live network; run by hand as the file comment shows"]
 async fn blockstream_info_serves_block_358391() {
     let [_, blockstream] = defaults();
     check_one(&blockstream).await;
@@ -39,7 +39,7 @@ async fn blockstream_info_serves_block_358391() {
 
 // proves TST-1.8
 #[tokio::test]
-#[ignore = "network"]
+#[ignore = "needs the live network; run by hand as the file comment shows"]
 async fn dual_source_agrees_on_block_358391() {
     let [a, b] = defaults();
     let got = DualSourceHeaders::new(a, b)
