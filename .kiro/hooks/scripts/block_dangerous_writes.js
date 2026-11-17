@@ -49,8 +49,9 @@ function checkPath(rawP, root, sessionId) {
   const rel = toRel(abs, root);
   // Messages show repo-relative paths only; a path outside the repo is never printed.
   const shown = path.isAbsolute(rel) ? "[redacted]" : rel;
-  const base = path.basename(abs);
-  const parts = rel.split(path.sep);
+  // Rules 1-3 compare in lower case; `shown` keeps the original spelling.
+  const base = path.basename(abs).toLowerCase();
+  const parts = rel.toLowerCase().split(path.sep);
 
   // Rule 1: .env files except .env.example
   if (base.startsWith(".env") && base !== ".env.example") {
