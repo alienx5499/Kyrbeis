@@ -10,6 +10,10 @@ pub enum AppError {
     UnknownDigest,
     ProofOutOfRange,
     Store(String),
+    /// The two header sources disagree.
+    HeaderDisagreement,
+    /// A header could not be obtained or accepted, for any other reason.
+    HeaderUnavailable,
 }
 
 impl From<JournalError> for AppError {
@@ -26,6 +30,8 @@ impl fmt::Display for AppError {
             AppError::UnknownDigest => f.write_str("unknown digest"),
             AppError::ProofOutOfRange => f.write_str("proof request out of range"),
             AppError::Store(m) => write!(f, "store: {m}"),
+            AppError::HeaderDisagreement => f.write_str("header sources disagree"),
+            AppError::HeaderUnavailable => f.write_str("header unavailable"),
         }
     }
 }

@@ -58,7 +58,7 @@ async fn both_asked_in_order_a_then_b() {
 async fn failing_a_still_asks_b() {
     let (d, log) = dual(Err(AppError::Store("x".into())), Ok(Some(hdr(1))));
     let e = d.header(3).await.unwrap_err();
-    assert_eq!(e, AppError::Store("header source failed".into()));
+    assert_eq!(e, AppError::HeaderUnavailable);
     assert_eq!(*log.lock().unwrap(), vec![("a", 3), ("b", 3)]);
 }
 
@@ -66,7 +66,7 @@ async fn failing_a_still_asks_b() {
 async fn one_missing_is_disagreement_not_a_single_answer() {
     let (d, log) = dual(Ok(Some(hdr(1))), Ok(None));
     let e = d.header(5).await.unwrap_err();
-    assert_eq!(e, AppError::Store("header disagreement".into()));
+    assert_eq!(e, AppError::HeaderDisagreement);
     assert_eq!(log.lock().unwrap().len(), 2);
 }
 

@@ -3,7 +3,8 @@
 #![allow(async_fn_in_trait)]
 use super::error::AppError;
 use crate::domain::journal::{
-    CommittedBlock, Digest, DigestId, JournalEvent, LedgerId, LedgerTip, RevisionRecord, TableName,
+    CommittedBlock, Digest, DigestId, JournalEvent, LedgerId, LedgerTip, RevisionRecord,
+    RevisionSeq, TableName,
 };
 use std::ops::Range;
 
@@ -31,6 +32,14 @@ pub trait JournalStore {
         id: &LedgerId,
         range: Range<u64>,
     ) -> Result<Vec<RevisionRecord>, AppError>;
+    /// As `revisions`, but a stored row that cannot be decoded does not fail the read:
+    /// the first list holds the rows that decode, the second the column `seq` of each
+    /// row that does not. There is no default body, so no store can skip it (T14.1).
+    async fn revisions_lenient(
+        &self,
+        id: &LedgerId,
+        range: Range<u64>,
+    ) -> Result<(Vec<RevisionRecord>, Vec<RevisionSeq>), AppError>;
 }
 
 /// Storage of issued digests.

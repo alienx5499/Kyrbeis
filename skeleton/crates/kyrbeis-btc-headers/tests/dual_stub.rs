@@ -22,13 +22,6 @@ fn dual(a: &Stub, b: &Stub) -> DualSourceHeaders<EsploraSource, EsploraSource> {
     DualSourceHeaders::new(source(a), source(b))
 }
 
-fn text(e: AppError) -> String {
-    match e {
-        AppError::Store(s) => s,
-        other => panic!("unexpected error kind: {other:?}"),
-    }
-}
-
 /// A stub serving one header, named by `hash`.
 async fn serving(header_hex: String, hash: String) -> Stub {
     start(move |_, p, _| {
@@ -103,13 +96,13 @@ async fn both_missing_gives_none() {
 async fn one_missing_is_a_disagreement() {
     let (a, b) = (fixture_stub().await, missing_stub().await);
     let e = dual(&a, &b).header(358391).await.unwrap_err();
-    assert_eq!(text(e), "header disagreement");
+    assert_eq!(e, AppError::HeaderDisagreement);
     // The missing source was still asked.
     assert_eq!(b.hits.lock().unwrap().len(), 1);
 
     let (a, b) = (missing_stub().await, fixture_stub().await);
     let e = dual(&a, &b).header(358391).await.unwrap_err();
-    assert_eq!(text(e), "header disagreement");
+    assert_eq!(e, AppError::HeaderDisagreement);
 }
 
 // proves HDR-5.1, HDR-5.7, TST-1.4 (different headers)
@@ -124,7 +117,7 @@ async fn different_valid_headers_are_a_disagreement() {
     );
     let a = fixture_stub().await;
     let e = dual(&a, &b).header(358391).await.unwrap_err();
-    assert_eq!(text(e), "header disagreement");
+    assert_eq!(e, AppError::HeaderDisagreement);
 }
 
 // proves HDR-5.1, HDR-5.7, TST-1.4 (one erroring)
@@ -133,12 +126,12 @@ async fn one_erroring_source_is_a_source_failure() {
     let a = fixture_stub().await;
     let b = start(|_, _, _| Reply::status(500)).await;
     let e = dual(&a, &b).header(358391).await.unwrap_err();
-    assert_eq!(text(e), "header source failed");
+    assert_eq!(e, AppError::HeaderUnavailable);
     // The healthy source was still asked.
     assert_eq!(a.hits.lock().unwrap().len(), 2);
 
     let e = dual(&b, &a).header(358391).await.unwrap_err();
-    assert_eq!(text(e), "header source failed");
+    assert_eq!(e, AppError::HeaderUnavailable);
 }
 
 // proves HDR-5.1, HDR-5.7, TST-1.4 (named hash mismatch)
@@ -148,20 +141,20 @@ async fn a_header_not_matching_its_named_hash_is_a_source_failure() {
     let wrong = format!("11{}", &HASH[2..]);
     let b = serving(HEADER_HEX.trim().to_owned(), wrong).await;
     let e = dual(&a, &b).header(358391).await.unwrap_err();
-    assert_eq!(text(e), "header source failed");
+    assert_eq!(e, AppError::HeaderUnavailable);
 }
 
 // proves HDR-5.7
 #[tokio::test]
-async fn disagreement_and_source_failure_have_distinct_fixed_texts() {
+async fn disagreement_and_source_failure_are_distinct_variants() {
     let (a, b) = (fixture_stub().await, missing_stub().await);
-    let disagreement = text(dual(&a, &b).header(1).await.unwrap_err());
+    let disagreement = dual(&a, &b).header(1).await.unwrap_err();
     let c = start(|_, _, _| Reply::status(500)).await;
-    let failure = text(dual(&a, &c).header(1).await.unwrap_err());
-    assert_eq!(disagreement, "header disagreement");
-    assert_eq!(failure, "header source failed");
+    let failure = dual(&a, &c).header(1).await.unwrap_err();
+    assert_eq!(disagreement, AppError::HeaderDisagreement);
+    assert_eq!(failure, AppError::HeaderUnavailable);
     assert_ne!(disagreement, failure);
-    for t in [&disagreement, &failure] {
+    for t in [disagreement.to_string(), failure.to_string()] {
         assert!(!t.contains("127.0.0.1") && !t.contains(HASH));
     }
 }

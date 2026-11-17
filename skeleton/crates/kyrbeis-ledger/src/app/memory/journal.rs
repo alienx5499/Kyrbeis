@@ -3,7 +3,7 @@ use super::support::lock;
 use crate::app::error::AppError;
 use crate::app::ports::JournalStore;
 use crate::domain::journal::{
-    CommittedBlock, JournalEvent, LedgerId, LedgerTip, RevisionRecord, TableName,
+    CommittedBlock, JournalEvent, LedgerId, LedgerTip, RevisionRecord, RevisionSeq, TableName,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
@@ -116,5 +116,13 @@ impl JournalStore for MemoryJournalStore {
             .filter(|r| range.contains(&r.seq.0))
             .cloned()
             .collect())
+    }
+    /// The memory store holds typed records, so nothing is ever undecodable.
+    async fn revisions_lenient(
+        &self,
+        id: &LedgerId,
+        range: Range<u64>,
+    ) -> Result<(Vec<RevisionRecord>, Vec<RevisionSeq>), AppError> {
+        Ok((self.revisions(id, range).await?, Vec::new()))
     }
 }

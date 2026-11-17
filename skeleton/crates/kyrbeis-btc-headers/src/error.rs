@@ -38,6 +38,9 @@ impl HeaderError {
 
 impl From<HeaderError> for AppError {
     fn from(e: HeaderError) -> Self {
-        AppError::Store(e.text().to_string())
+        match e {
+            HeaderError::Disagreement => AppError::HeaderDisagreement,
+            _ => AppError::HeaderUnavailable,
+        }
     }
 }

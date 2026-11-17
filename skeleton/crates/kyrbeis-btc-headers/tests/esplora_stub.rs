@@ -25,13 +25,6 @@ fn reply_for(path: &str, header: &str, hash: &str) -> Reply {
     }
 }
 
-fn text(e: AppError) -> String {
-    match e {
-        AppError::Store(s) => s,
-        other => panic!("unexpected error kind: {other:?}"),
-    }
-}
-
 // proves HDR-4.2, HDR-4.4
 #[tokio::test]
 async fn requests_both_paths_and_returns_the_header() {
@@ -73,7 +66,7 @@ async fn a_status_other_than_200_or_404_is_an_error() {
         .header(1)
         .await
         .unwrap_err();
-    assert_eq!(text(e), "header source status");
+    assert_eq!(e, AppError::HeaderUnavailable);
 }
 
 // proves HDR-4.7
@@ -91,7 +84,7 @@ async fn a_404_on_the_header_path_is_an_error() {
         .header(1)
         .await
         .unwrap_err();
-    assert_eq!(text(e), "header source status");
+    assert_eq!(e, AppError::HeaderUnavailable);
 }
 
 // proves HDR-4.7
@@ -102,7 +95,7 @@ async fn bad_hex_in_the_hash_or_header_is_an_error() {
         .header(1)
         .await
         .unwrap_err();
-    assert_eq!(text(e), "header source bad hex");
+    assert_eq!(e, AppError::HeaderUnavailable);
 
     let bad_header = "Z".repeat(160);
     let stub = start(move |_, p, _| reply_for(p, &bad_header, HASH)).await;
@@ -110,7 +103,7 @@ async fn bad_hex_in_the_hash_or_header_is_an_error() {
         .header(1)
         .await
         .unwrap_err();
-    assert_eq!(text(e), "header source bad hex");
+    assert_eq!(e, AppError::HeaderUnavailable);
 }
 
 // proves HDR-4.7
@@ -121,7 +114,7 @@ async fn invalid_utf8_is_a_bad_text_error() {
         .header(1)
         .await
         .unwrap_err();
-    assert_eq!(text(e), "header source bad text");
+    assert_eq!(e, AppError::HeaderUnavailable);
 }
 
 // proves HDR-4.7
@@ -132,7 +125,7 @@ async fn a_wrong_length_hash_or_header_is_an_error() {
         .header(1)
         .await
         .unwrap_err();
-    assert_eq!(text(e), "header bad length");
+    assert_eq!(e, AppError::HeaderUnavailable);
 
     let short = HEADER_HEX.trim()[..158].to_owned();
     let stub = start(move |_, p, _| reply_for(p, &short, HASH)).await;
@@ -140,7 +133,7 @@ async fn a_wrong_length_hash_or_header_is_an_error() {
         .header(1)
         .await
         .unwrap_err();
-    assert_eq!(text(e), "header bad length");
+    assert_eq!(e, AppError::HeaderUnavailable);
 }
 
 // proves HDR-4.4
@@ -152,7 +145,7 @@ async fn a_header_that_does_not_match_the_named_hash_is_refused() {
         .header(1)
         .await
         .unwrap_err();
-    assert_eq!(text(e), "header hash mismatch");
+    assert_eq!(e, AppError::HeaderUnavailable);
 }
 
 // proves HDR-4.6
@@ -163,7 +156,7 @@ async fn a_response_above_the_cap_is_oversize() {
         .header(1)
         .await
         .unwrap_err();
-    assert_eq!(text(e), "header source oversize");
+    assert_eq!(e, AppError::HeaderUnavailable);
 }
 
 // proves HDR-4.6
@@ -179,7 +172,7 @@ async fn a_slow_answer_times_out() {
         .header(1)
         .await
         .unwrap_err();
-    assert_eq!(text(e), "header source timeout");
+    assert_eq!(e, AppError::HeaderUnavailable);
 }
 
 // proves HDR-4.8
@@ -187,8 +180,8 @@ async fn a_slow_answer_times_out() {
 async fn a_dead_server_is_a_transport_error_without_the_url() {
     let url = dead_url().await;
     let e = source(url.clone(), 1000, 4096).header(1).await.unwrap_err();
-    let t = text(e);
-    assert_eq!(t, "header source transport");
+    assert_eq!(e, AppError::HeaderUnavailable);
+    let t = e.to_string();
     assert!(!t.contains("127.0.0.1") && !t.contains(&url));
 }
 
@@ -205,7 +198,7 @@ async fn error_text_holds_no_url_or_body() {
         .header(1)
         .await
         .unwrap_err();
-    let t = text(e);
+    let t = e.to_string();
     assert!(!t.contains(BODY_MARK) && !t.contains("127.0.0.1") && !t.contains(&stub.url));
 }
 

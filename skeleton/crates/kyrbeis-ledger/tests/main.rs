@@ -19,6 +19,7 @@ mod journal_errors;
 mod journal_failure_props;
 mod journal_hash;
 mod journal_leaf_props;
+mod journal_lenient;
 mod journal_order_props;
 mod journal_types;
 mod journal_types_props;
