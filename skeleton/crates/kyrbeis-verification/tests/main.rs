@@ -1,11 +1,13 @@
 //! One test binary for the crate: each file in tests/ is a module here.
 mod app_headers;
+mod app_port_failures;
 mod app_service;
 mod domain_anchors;
 mod domain_digests;
 mod domain_report;
 mod domain_revisions;
 mod domain_verify;
+mod file_size;
 mod layering;
 mod pg_clean;
 mod pg_revisions;

@@ -7,10 +7,13 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+#[path = "../../../../test-support/require_db.rs"]
+mod require_db;
+
 /// Connects and migrates, or returns `None` after printing a skip notice.
+/// Panics instead when `KYRBEIS_REQUIRE_DB=1` and the URL is unset.
 pub async fn test_pool() -> Option<PgPool> {
-    if std::env::var("DATABASE_URL").is_err() {
-        println!("skipped: DATABASE_URL not set");
+    if !require_db::env_database_configured(&["DATABASE_URL"]) {
         return None;
     }
     let pool = kyrbeis_pg::connect()

@@ -14,6 +14,9 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+#[path = "../../../../test-support/require_db.rs"]
+pub mod require_db;
+
 /// Tables the generators write to. Tests create them in each fresh ledger.
 pub const TABLES: [&str; 2] = ["invoices", "notes"];
 
@@ -21,8 +24,7 @@ pub const TABLES: [&str; 2] = ["invoices", "notes"];
 /// Start every database test with
 /// `let Some(pool) = test_pool().await else { return };`.
 pub async fn test_pool() -> Option<PgPool> {
-    if std::env::var("DATABASE_URL").is_err() {
-        println!("skipped: DATABASE_URL not set");
+    if !require_db::env_database_configured(&["DATABASE_URL"]) {
         return None;
     }
     let pool = kyrbeis_pg::connect()

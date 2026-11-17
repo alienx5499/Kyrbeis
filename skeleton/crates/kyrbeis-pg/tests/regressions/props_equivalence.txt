@@ -4,3 +4,4 @@
 #
 # It is recommended to check this file in to source control so that
 # everyone who runs the test benefits from these saved cases.
+cc 84f9c4d5863b75d36a36ed0bfaeb7248a421a66516b95603c9eeb6c2630256f6 # shrinks to blocks = [[DocumentWrite { table: TableName("invoices"), document_id: DocumentId("00000000-0000-4000-8000-000000000000"), expected_version: None, op: Delete, meta: RevisionMeta { actor: "alice", reason: None, at: "2026-01-01T00:00:00Z" } }]]

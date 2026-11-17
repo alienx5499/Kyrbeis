@@ -33,7 +33,6 @@ proptest! {
             .expect("runtime");
         rt.block_on(async {
             let Some(pool) = test_pool().await else {
-                println!("skipped: DATABASE_URL not set");
                 return Ok(());
             };
             let (ledger, id) = seed_digest(&pool).await;

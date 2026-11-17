@@ -7,6 +7,7 @@ mod domain_time;
 mod domain_upgrade;
 mod domain_upgrade_fixture;
 mod failure_conflict;
+mod fixtures;
 mod layering;
 mod memory_adapters;
 mod memory_store;
