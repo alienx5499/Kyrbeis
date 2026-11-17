@@ -47,7 +47,7 @@ export function keyOrders(value: unknown): Map<string, string[]> {
   const out = new Map<string, string[]>();
   const visit = (node: unknown, path: readonly string[]): void => {
     if (Array.isArray(node)) {
-      (node as unknown[]).forEach((item, i) => visit(item, [...path, `#${i}`]));
+      for (const [i, item] of (node as unknown[]).entries()) visit(item, [...path, `#${i}`]);
     } else if (typeof node === "object" && node !== null) {
       const keys = Object.keys(node);
       out.set(JSON.stringify(path), keys);

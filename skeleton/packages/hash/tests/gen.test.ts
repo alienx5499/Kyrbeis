@@ -123,9 +123,9 @@ describe("genPreimage", () => {
       else kind = "object";
       seen.add(kind);
       if (parent !== null) seen.add(`${parent}>${kind}`);
-      if (Array.isArray(node)) node.forEach((item) => visit(item, kind, where));
+      if (Array.isArray(node)) for (const item of node) visit(item, kind, where);
       else if (typeof node === "object" && node !== null) {
-        Object.values(node).forEach((item) => visit(item, kind, where));
+        for (const item of Object.values(node)) visit(item, kind, where);
       }
     };
     generate(SEED).forEach((v, i) => {

@@ -198,6 +198,176 @@
       },
       "canonical": "{\"block_height\":3,\"data\":{\"cgst_bp\":900,\"sgst_bp\":900,\"total_paisa\":\"50000000000\"},\"document_id\":\"01920000-0000-7000-8000-000000000001\",\"ledger\":\"demo\",\"meta\":{\"actor\":\"clerk-1\",\"at\":\"2026-11-01T00:15:00Z\",\"reason\":null},\"op\":\"put\",\"seq\":3,\"table\":\"invoices\",\"v\":1,\"version\":0}",
       "expected_hash": "08442ae9260da3b2172acecf7daab4af332ac5c147132920f3be9ce2eba33324"
+    },
+    {
+      "name": "nfc-normalised-keys",
+      "group": "canonical",
+      "preimage": {
+        "v": 1,
+        "ledger": "demo",
+        "seq": 4,
+        "block_height": 4,
+        "table": "invoices",
+        "document_id": "01920000-0000-7000-8000-000000000001",
+        "version": 0,
+        "op": "put",
+        "meta": {
+          "actor": "clerk-1",
+          "reason": null,
+          "at": "2026-11-01T00:00:00Z"
+        },
+        "data": {
+          "café": 1,
+          "plain": 2
+        }
+      },
+      "canonical": "{\"block_height\":4,\"data\":{\"café\":1,\"plain\":2},\"document_id\":\"01920000-0000-7000-8000-000000000001\",\"ledger\":\"demo\",\"meta\":{\"actor\":\"clerk-1\",\"at\":\"2026-11-01T00:00:00Z\",\"reason\":null},\"op\":\"put\",\"seq\":4,\"table\":\"invoices\",\"v\":1,\"version\":0}",
+      "expected_hash": "52f6cde27e216fb64de7fb91b83c10c9970e9aceb956f01d44ab9ed3ec137fa6"
+    },
+    {
+      "name": "utf16-key-order",
+      "group": "canonical",
+      "preimage": {
+        "v": 1,
+        "ledger": "demo",
+        "seq": 5,
+        "block_height": 5,
+        "table": "invoices",
+        "document_id": "01920000-0000-7000-8000-000000000001",
+        "version": 0,
+        "op": "put",
+        "meta": {
+          "actor": "clerk-1",
+          "reason": null,
+          "at": "2026-11-01T00:00:00Z"
+        },
+        "data": {
+          "～": 1,
+          "😀": 2,
+          "z": 3
+        }
+      },
+      "canonical": "{\"block_height\":5,\"data\":{\"z\":3,\"😀\":2,\"～\":1},\"document_id\":\"01920000-0000-7000-8000-000000000001\",\"ledger\":\"demo\",\"meta\":{\"actor\":\"clerk-1\",\"at\":\"2026-11-01T00:00:00Z\",\"reason\":null},\"op\":\"put\",\"seq\":5,\"table\":\"invoices\",\"v\":1,\"version\":0}",
+      "expected_hash": "bdca21ce3150cf96d23f07433b878f85039a4d1868bc8a6ec1632b8724209522"
+    },
+    {
+      "name": "max-safe-integer",
+      "group": "numbers",
+      "preimage": {
+        "v": 1,
+        "ledger": "demo",
+        "seq": 6,
+        "block_height": 6,
+        "table": "invoices",
+        "document_id": "01920000-0000-7000-8000-000000000001",
+        "version": 0,
+        "op": "put",
+        "meta": {
+          "actor": "clerk-1",
+          "reason": null,
+          "at": "2026-11-01T00:00:00Z"
+        },
+        "data": {
+          "max": 9007199254740991,
+          "min": -9007199254740991
+        }
+      },
+      "canonical": "{\"block_height\":6,\"data\":{\"max\":9007199254740991,\"min\":-9007199254740991},\"document_id\":\"01920000-0000-7000-8000-000000000001\",\"ledger\":\"demo\",\"meta\":{\"actor\":\"clerk-1\",\"at\":\"2026-11-01T00:00:00Z\",\"reason\":null},\"op\":\"put\",\"seq\":6,\"table\":\"invoices\",\"v\":1,\"version\":0}",
+      "expected_hash": "326a3e4b5ff22ae2e196297de1b9b4135cd084e704c7ba49a82aa3394f2f3c4a"
+    },
+    {
+      "name": "negative-integers",
+      "group": "numbers",
+      "preimage": {
+        "v": 1,
+        "ledger": "demo",
+        "seq": 7,
+        "block_height": 7,
+        "table": "invoices",
+        "document_id": "01920000-0000-7000-8000-000000000001",
+        "version": 0,
+        "op": "put",
+        "meta": {
+          "actor": "clerk-1",
+          "reason": null,
+          "at": "2026-11-01T00:00:00Z"
+        },
+        "data": {
+          "delta": -5,
+          "total_paisa": "-11800000",
+          "zero": 0
+        }
+      },
+      "canonical": "{\"block_height\":7,\"data\":{\"delta\":-5,\"total_paisa\":\"-11800000\",\"zero\":0},\"document_id\":\"01920000-0000-7000-8000-000000000001\",\"ledger\":\"demo\",\"meta\":{\"actor\":\"clerk-1\",\"at\":\"2026-11-01T00:00:00Z\",\"reason\":null},\"op\":\"put\",\"seq\":7,\"table\":\"invoices\",\"v\":1,\"version\":0}",
+      "expected_hash": "9b6f2568e1dba2e0e5975f01eed7f534f5fa60dfe4ade4f3f6216a21a57a41d0"
+    },
+    {
+      "name": "empty-and-nested",
+      "group": "canonical",
+      "preimage": {
+        "v": 1,
+        "ledger": "demo",
+        "seq": 8,
+        "block_height": 8,
+        "table": "invoices",
+        "document_id": "01920000-0000-7000-8000-000000000001",
+        "version": 0,
+        "op": "put",
+        "meta": {
+          "actor": "clerk-1",
+          "reason": null,
+          "at": "2026-11-01T00:00:00Z"
+        },
+        "data": {
+          "a": {},
+          "b": [],
+          "c": {
+            "x": [
+              {},
+              [
+                []
+              ],
+              {
+                "y": {
+                  "z": [
+                    1,
+                    2,
+                    {
+                      "w": null
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "canonical": "{\"block_height\":8,\"data\":{\"a\":{},\"b\":[],\"c\":{\"x\":[{},[[]],{\"y\":{\"z\":[1,2,{\"w\":null}]}}]}},\"document_id\":\"01920000-0000-7000-8000-000000000001\",\"ledger\":\"demo\",\"meta\":{\"actor\":\"clerk-1\",\"at\":\"2026-11-01T00:00:00Z\",\"reason\":null},\"op\":\"put\",\"seq\":8,\"table\":\"invoices\",\"v\":1,\"version\":0}",
+      "expected_hash": "76071567420efd5d1a8ebc1331aacded803f09dcbc008be28c126e585bfdb338"
+    },
+    {
+      "name": "string-escapes",
+      "group": "strings",
+      "preimage": {
+        "v": 1,
+        "ledger": "demo",
+        "seq": 9,
+        "block_height": 9,
+        "table": "invoices",
+        "document_id": "01920000-0000-7000-8000-000000000001",
+        "version": 0,
+        "op": "put",
+        "meta": {
+          "actor": "clerk-1",
+          "reason": null,
+          "at": "2026-11-01T00:00:00Z"
+        },
+        "data": {
+          "s": "q\"\\/\b\f\n\r\t\u0001\u001fé😀"
+        }
+      },
+      "canonical": "{\"block_height\":9,\"data\":{\"s\":\"q\\\"\\\\/\\b\\f\\n\\r\\t\\u0001\\u001fé😀\"},\"document_id\":\"01920000-0000-7000-8000-000000000001\",\"ledger\":\"demo\",\"meta\":{\"actor\":\"clerk-1\",\"at\":\"2026-11-01T00:00:00Z\",\"reason\":null},\"op\":\"put\",\"seq\":9,\"table\":\"invoices\",\"v\":1,\"version\":0}",
+      "expected_hash": "be83fb3ffb2ad91ed2be77127cc8327b5c848488aeb53e1eb0fe0f46b06ec979"
     }
   ],
   "node_test": {
@@ -250,6 +420,116 @@
         }
       },
       "expected_error": "IntegerOutOfRange"
+    },
+    {
+      "name": "invalid-document-id",
+      "preimage": {
+        "v": 1,
+        "ledger": "demo",
+        "seq": 0,
+        "block_height": 0,
+        "table": "invoices",
+        "document_id": "01920000-0000-7000-8000-00000000000A",
+        "version": 0,
+        "op": "put",
+        "meta": {
+          "actor": "clerk-1",
+          "reason": null,
+          "at": "2026-11-01T00:00:00Z"
+        },
+        "data": {
+          "n": 1
+        }
+      },
+      "expected_error": "InvalidDocumentId"
+    },
+    {
+      "name": "data-on-delete",
+      "preimage": {
+        "v": 1,
+        "ledger": "demo",
+        "seq": 0,
+        "block_height": 0,
+        "table": "invoices",
+        "document_id": "01920000-0000-7000-8000-000000000001",
+        "version": 0,
+        "op": "delete",
+        "meta": {
+          "actor": "clerk-1",
+          "reason": null,
+          "at": "2026-11-01T00:00:00Z"
+        },
+        "data": {
+          "n": 1
+        }
+      },
+      "expected_error": "DataOnDelete"
+    },
+    {
+      "name": "missing-data-on-put",
+      "preimage": {
+        "v": 1,
+        "ledger": "demo",
+        "seq": 0,
+        "block_height": 0,
+        "table": "invoices",
+        "document_id": "01920000-0000-7000-8000-000000000001",
+        "version": 0,
+        "op": "put",
+        "meta": {
+          "actor": "clerk-1",
+          "reason": null,
+          "at": "2026-11-01T00:00:00Z"
+        },
+        "data": null
+      },
+      "expected_error": "MissingDataOnPut"
+    },
+    {
+      "name": "duplicate-key-after-nfc",
+      "preimage": {
+        "v": 1,
+        "ledger": "demo",
+        "seq": 0,
+        "block_height": 0,
+        "table": "invoices",
+        "document_id": "01920000-0000-7000-8000-000000000001",
+        "version": 0,
+        "op": "put",
+        "meta": {
+          "actor": "clerk-1",
+          "reason": null,
+          "at": "2026-11-01T00:00:00Z"
+        },
+        "data": {
+          "é": 1,
+          "é": 2
+        }
+      },
+      "expected_error": "DuplicateKeyAfterNormalization"
+    },
+    {
+      "name": "invalid-string",
+      "preimage": {
+        "v": 1,
+        "ledger": "demo",
+        "seq": 0,
+        "block_height": 0,
+        "table": "invoices",
+        "document_id": "01920000-0000-7000-8000-000000000001",
+        "version": 0,
+        "op": "put",
+        "meta": {
+          "actor": "clerk-1",
+          "reason": null,
+          "at": "2026-11-01T00:00:00Z"
+        },
+        "data": {
+          "s": "{{U+D800}}"
+        }
+      },
+      "expected_error": "InvalidString",
+      "only": "ts"
     }
   ]
 }

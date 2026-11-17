@@ -37,6 +37,12 @@ describe("shared vectors: leaf_tests (HTS-7.1)", () => {
   }
 });
 
+// serde cannot parse a lone surrogate, so the file holds a marker that this test swaps for one.
+function withLoneSurrogate(preimage: VectorPreimage): PreimageInput {
+  const text = JSON.stringify(preimage).replaceAll("{{U+D800}}", "\\ud800");
+  return JSON.parse(text) as PreimageInput;
+}
+
 describe("shared vectors: reject_tests (HTS-7.3)", () => {
   it("the file lists reject vectors", () => {
     expect(vectors.reject_tests.length).toBeGreaterThan(0);
@@ -44,7 +50,7 @@ describe("shared vectors: reject_tests (HTS-7.3)", () => {
 
   for (const vector of vectors.reject_tests) {
     it(`${vector.name}: throws HashError ${vector.expected_error}`, () => {
-      const error = caught(() => canonicalPreimage(asInput(vector.preimage)));
+      const error = caught(() => canonicalPreimage(withLoneSurrogate(vector.preimage)));
       expect(error).toBeInstanceOf(HashError);
       expect((error as HashError).code).toBe(vector.expected_error);
     });

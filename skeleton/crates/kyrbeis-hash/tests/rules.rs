@@ -144,29 +144,3 @@ fn empty_root_is_sha256_of_nothing() {
     let expected = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
     assert_eq!(hex::encode(root), expected);
 }
-
-// Top-level key order test
-
-#[test]
-fn top_level_key_order_is_utf16_sorted() {
-    let top_keys = vec![
-        "block_height",
-        "data",
-        "document_id",
-        "ledger",
-        "meta",
-        "op",
-        "seq",
-        "table",
-        "v",
-        "version",
-    ];
-    let mut sorted = top_keys.clone();
-    sorted.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
-    assert_eq!(top_keys, sorted);
-
-    let meta_keys = vec!["actor", "at", "reason"];
-    let mut sorted_meta = meta_keys.clone();
-    sorted_meta.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
-    assert_eq!(meta_keys, sorted_meta);
-}

@@ -135,7 +135,7 @@ describe("Property 6: verifyInclusion is total", () => {
       const root = genHash(rng);
       const path = genPath(rng);
       const reasons = inclusionReasons(leaf, root, index, size, path);
-      reasons.forEach((r) => counts.set(r, (counts.get(r) ?? 0) + 1));
+      for (const r of reasons) counts.set(r, (counts.get(r) ?? 0) + 1);
       const where = `seed=${SEED} case=${i} tree_size=${size} leaf_index=${index} path_len=${path.length} reasons=[${reasons}]`;
       const result = await outcome(() =>
         verifyInclusion(leaf, { leaf_index: index, tree_size: size, path }, root),
@@ -179,7 +179,7 @@ describe("Property 6: verifyConsistency is total", () => {
       const newRoot = genHash(rng);
       const path = genPath(rng);
       const reasons = consistencyReasons(oldRoot, newRoot, oldSize, newSize, path);
-      reasons.forEach((r) => counts.set(r, (counts.get(r) ?? 0) + 1));
+      for (const r of reasons) counts.set(r, (counts.get(r) ?? 0) + 1);
       const where = `seed=${SEED} case=${i} old_size=${oldSize} new_size=${newSize} path_len=${path.length} reasons=[${reasons}]`;
       const result = await outcome(() =>
         verifyConsistency(oldRoot, newRoot, { old_size: oldSize, new_size: newSize, path }),
