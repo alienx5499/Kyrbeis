@@ -1,6 +1,7 @@
 //! One test binary for the crate: each file in tests/ is a module here.
 mod app_commands;
 mod app_commands_support;
+mod app_digest_sources;
 mod app_history_props;
 mod app_proofs;
 mod app_proofs_props;
@@ -28,3 +29,4 @@ mod merkle_properties;
 mod merkle_rules;
 mod merkle_sweeps;
 mod merkle_vectors;
+mod merkle_vectors_support;

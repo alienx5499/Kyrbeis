@@ -1,7 +1,7 @@
 // Property tests for the Merkle module, checked against independent models.
 use kyrbeis_hash::{empty_root, node_hash};
 use kyrbeis_ledger::{
-    Frontier, Hash, MerkleError, MerkleTree, verify_consistency, verify_inclusion,
+    ConsistencyProof, Frontier, Hash, MerkleError, MerkleTree, verify_consistency, verify_inclusion,
 };
 use proptest::prelude::*;
 use proptest::test_runner::{Config as ProptestConfig, FileFailurePersistence};
@@ -249,6 +249,32 @@ proptest! {
             prop_assert_eq!((proof.old_size, proof.new_size), (old_size, new_size), "fields");
             prop_assert_eq!(proof.path.is_empty(), old_size == new_size, "empty path, ({}, {})", old_size, new_size);
             prop_assert!(verify_consistency(&old_root, &new_root, &proof), "({}, {})", old_size, new_size);
+        }
+    }
+}
+
+// Hardening Property 1. Per case: a 64-leaf tree and size n; each proof (old, n) with one path hash
+// bit-flipped is rejected; for old = 1, a path cut to k hashes against the first 2^k leaves' root too.
+// proves MRK-5
+proptest! {
+    #![proptest_config(config())]
+    #[test]
+    fn consistency_rejects_each_flipped_path_hash_up_to_64(
+        leaves in prop::collection::vec(any::<Hash>(), 64), n in 1u64..=64, bit in 0usize..256,
+    ) {
+        let tree = MerkleTree::from_leaves(leaves); let new_root = tree.root_at(n).unwrap();
+        for old in 1..=n {
+            let (old_root, proof) = (tree.root_at(old).unwrap(), tree.consistency_proof(old, n).unwrap());
+            prop_assert!(verify_consistency(&old_root, &new_root, &proof), "control ({}, {})", old, n);
+            for at in 0..proof.path.len() {
+                let mut bad = proof.clone(); bad.path[at][bit / 8] ^= 1 << (bit % 8);
+                prop_assert!(!verify_consistency(&old_root, &new_root, &bad), "({}, {}) hash {}", old, n, at);
+            }
+        }
+        let full = tree.consistency_proof(1, n).unwrap(); for k in 1..full.path.len() {
+            let short = ConsistencyProof { path: full.path[..k].to_vec(), ..full.clone() };
+            let (one, inner) = (tree.root_at(1).unwrap(), tree.root_at(1u64 << k).unwrap());
+            prop_assert!(!verify_consistency(&one, &inner, &short), "cut {} of n {}", k, n);
         }
     }
 }
