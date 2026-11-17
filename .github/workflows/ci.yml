@@ -55,6 +55,7 @@ jobs:
           echo "CREATE ROLE sandbox_tamper LOGIN PASSWORD :'pw'" | psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v pw="$PW"
           echo "KYRBEIS_SANDBOX_DATABASE_URL=postgres://sandbox_tamper:${PW}@localhost:5432/postgres" >> "$GITHUB_ENV"
 
+      - run: pnpm lint
       - run: cargo fmt --check
       - run: cargo clippy --workspace -- -D warnings
       - run: cargo nextest run --workspace
