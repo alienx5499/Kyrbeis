@@ -1,0 +1,23 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Witness Local",
+      "trigger": "PostToolUse",
+      "description": "Appends one JSON line to witness.local.jsonl at the repo root after every tool call. Logs tool name, repo-relative path, SHA-256 of input and output, and UTC timestamp. Never logs raw content.",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/hooks/scripts/witness_local.js"
+      }
+    },
+    {
+      "name": "Witness Replay",
+      "trigger": "Stop",
+      "description": "Starts `witness replay` as a detached background process and returns at once. A failed or unstartable replay appends a failure kind and UTC timestamp to witness.replay.log.",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/hooks/scripts/witness_stop.js"
+      }
+    }
+  ]
+}

@@ -78,31 +78,36 @@ function scan(strings) {
   return null;
 }
 
-let raw = "";
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (chunk) => {
-  raw += chunk;
-});
-process.stdin.on("end", () => {
-  let event;
-  try {
-    event = JSON.parse(raw);
-  } catch {
-    process.exit(0);
-  }
+// Required as a module (for the shared pattern list): export it and do not read stdin.
+if (require.main !== module) {
+  module.exports = { SECRET_PATTERNS };
+} else {
+  let raw = "";
+  process.stdin.setEncoding("utf8");
+  process.stdin.on("data", (chunk) => {
+    raw += chunk;
+  });
+  process.stdin.on("end", () => {
+    let event;
+    try {
+      event = JSON.parse(raw);
+    } catch {
+      process.exit(0);
+    }
 
-  const toolInput = event.tool_input || {};
+    const toolInput = event.tool_input || {};
 
-  const strings = [];
-  collectStrings(toolInput, strings);
-  if (strings.length === 0) process.exit(0);
+    const strings = [];
+    collectStrings(toolInput, strings);
+    if (strings.length === 0) process.exit(0);
 
-  const finding = scan(strings);
-  if (finding) {
-    process.stderr.write(
-      `Blocked by secret-guard: content appears to contain a ${finding}. ` +
-        `Store secrets in a local .env file and reference them by variable name.\n`,
-    );
-    process.exit(2);
-  }
-});
+    const finding = scan(strings);
+    if (finding) {
+      process.stderr.write(
+        `Blocked by secret-guard: content appears to contain a ${finding}. ` +
+          `Store secrets in a local .env file and reference them by variable name.\n`,
+      );
+      process.exit(2);
+    }
+  });
+}
