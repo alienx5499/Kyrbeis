@@ -1,0 +1,16 @@
+[package]
+name = "kyrbeis-e2e"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+description = "End-to-end tests that run an app's adapter against the real Kyrbeis router."
+
+[dependencies]
+
+[dev-dependencies]
+axum = "0.8"
+invoices = { path = "../apps/invoice-trail/crates/invoices" }
+kyrbeis-api = { path = "../skeleton/crates/kyrbeis-api" }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }

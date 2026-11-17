@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["skeleton/crates/*", "apps/agent-witness/crates/*", "apps/invoice-trail/crates/*"]
+members = ["skeleton/crates/*", "apps/agent-witness/crates/*", "apps/invoice-trail/crates/*", "e2e"]
 
 [workspace.package]
 edition = "2024"

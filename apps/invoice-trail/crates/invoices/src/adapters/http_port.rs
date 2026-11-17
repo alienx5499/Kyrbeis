@@ -9,6 +9,7 @@ use reqwest::{Client, Method, StatusCode};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::fmt;
+use std::sync::Mutex;
 use std::time::Duration;
 
 const TIMEOUT: Duration = Duration::from_secs(30);
@@ -17,14 +18,16 @@ pub struct HttpPort {
     client: Client,
     base: String,
     token: Option<Token>,
-    ledger: Option<String>,
+    /// The configured ledger id. When none is configured, `create_ledger` stores
+    /// the id it just created, so the tables of a new business go into it.
+    ledger: Mutex<Option<String>>,
 }
 
 impl fmt::Debug for HttpPort {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("HttpPort")
             .field("has_token", &self.token.is_some())
-            .field("ledger", &self.ledger)
+            .field("ledger", &self.ledger())
             .finish_non_exhaustive()
     }
 }
@@ -59,16 +62,19 @@ impl HttpPort {
             client,
             base: base_url.trim_end_matches('/').to_string(),
             token,
-            ledger: ledger.map(str::to_string),
+            ledger: Mutex::new(ledger.map(str::to_string)),
         }
+    }
+
+    fn ledger(&self) -> Option<String> {
+        self.ledger.lock().expect("ledger id lock").clone()
     }
 
     fn ledger_path(&self, rest: &str) -> Result<String, PortError> {
         let id = self
-            .ledger
-            .as_deref()
+            .ledger()
             .ok_or_else(|| PortError::Rejected("no_ledger".into()))?;
-        Ok(format!("/ledgers/{}{rest}", seg(id)))
+        Ok(format!("/ledgers/{}{rest}", seg(&id)))
     }
 
     async fn send<B: Serialize>(
@@ -160,6 +166,10 @@ impl Port for HttpPort {
         let r: wire::IdReply = self
             .call(Method::POST, "/ledgers", &[], Some(&body))
             .await?;
+        let mut ledger = self.ledger.lock().expect("ledger id lock");
+        if ledger.is_none() {
+            *ledger = Some(r.id.clone());
+        }
         Ok(r.id)
     }
 
