@@ -52,9 +52,11 @@ test("biome_files_includes_skips_everything_required", () => {
     "!**/*.tsbuildinfo",
     "!**/.env*",
     "!skeleton/vectors",
+    "!skeleton/fixtures/api",
     "!**/*.md",
     "!**/public",
     "!**/verify.html",
+    "!.kiro/specs/**/tasks.meta.json",
   ];
   for (const skip of skips) {
     assert.ok(includes.includes(skip), `files.includes lacks ${skip}`);

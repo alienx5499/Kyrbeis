@@ -13,9 +13,11 @@
       "!**/*.tsbuildinfo",
       "!**/.env*",
       "!skeleton/vectors",
+      "!skeleton/fixtures/api",
       "!**/*.md",
       "!**/public",
-      "!**/verify.html"
+      "!**/verify.html",
+      "!.kiro/specs/**/tasks.meta.json"
     ]
   },
   "formatter": {

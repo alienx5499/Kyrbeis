@@ -4,6 +4,9 @@
   "packageManager": "pnpm@12.16.1",
   "scripts": {
     "test": "pnpm -r test",
+    "test:vectors": "node --test skeleton/vectors",
+    "test:hooks": "node --test .kiro/hooks/scripts/tests && node .kiro/hooks/scripts/self_test.js",
+    "test:all": "bash scripts/test-all.sh",
     "typecheck": "pnpm -r typecheck",
     "lint": "biome check .",
     "format": "biome format --write .",

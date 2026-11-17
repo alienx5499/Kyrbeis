@@ -24,6 +24,7 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgres://postgres@localhost:5432/postgres
+      KYRBEIS_REQUIRE_DB: 1
       CARGO_TERM_COLOR: always
     steps:
       - uses: actions/checkout@v4
@@ -60,4 +61,6 @@ jobs:
       - run: cargo clippy --workspace -- -D warnings
       - run: cargo nextest run --workspace
       - run: pnpm -r test
+      - run: pnpm test:vectors
+      - run: pnpm test:hooks
       - run: pnpm -r typecheck
