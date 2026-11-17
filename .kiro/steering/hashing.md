@@ -12,3 +12,5 @@ These rules are fixed from the first revision; changing any of them invalidates 
 - RFC 8785 canonical JSON, strings NFC-normalised, object keys compared by UTF-16 code units, no floats, integers below 2^53.
 - Money is integer paisa as a decimal string (`"11800000"` for Rs 1,18,000.00); tax rates are integer basis points.
 - Every change here must keep `skeleton/vectors/vectors.json` passing in both Rust and TypeScript.
+
+#[[file:skeleton/vectors/vectors.json]]

@@ -10,3 +10,5 @@ inclusion: always
 - Tests first (TDD). Every property test names the requirement ID it proves, for example `// proves MRK-5`.
 - Commands: `cargo test --workspace`, `cargo clippy --workspace -- -D warnings`, `pnpm -r test`.
 - Biome 2.6.6 formats and lints TypeScript, JavaScript and JSON; run `pnpm lint` (check) or `pnpm check` (fix).
+
+#[[file:skeleton/crates/kyrbeis-api/src/routes/table.rs]]

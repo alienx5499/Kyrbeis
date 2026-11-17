@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Tests After Task",
+      "trigger": "PostTaskExec",
+      "description": "After a spec task, runs the property tests (PROPTEST_CASES=256) of each crate changed in the working tree. Prints no crate changed when none, FAILED: <crate> on failure.",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/hooks/scripts/tests_after_task.js"
+      }
+    }
+  ]
+}
