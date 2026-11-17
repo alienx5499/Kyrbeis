@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "kyrbeis",
+  "version": "0.1.0",
+  "description": "Record agent actions in an append-only ledger and verify that history has not changed without being detected.",
+  "author": { "name": "Kyrbeis" },
+  "homepage": "https://github.com/alienx5499/Kyrbeis",
+  "repository": "https://github.com/alienx5499/Kyrbeis",
+  "license": "MIT",
+  "keywords": [
+    "audit trail",
+    "tamper-evident",
+    "append-only ledger",
+    "QLDB",
+    "verify history",
+    "agent actions"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "kyrbeis": {
+      "type": "stdio",
+      "command": "kyrbeis-mcp",
+      "env": {
+        "KYRBEIS_API_URL": "${KYRBEIS_API_URL}",
+        "KYRBEIS_API_TOKEN": "${KYRBEIS_API_TOKEN}"
+      }
+    }
+  }
+}
