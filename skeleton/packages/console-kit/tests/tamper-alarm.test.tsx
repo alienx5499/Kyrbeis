@@ -8,6 +8,8 @@ import { TamperAlarm } from "../src/components/TamperAlarm.js";
 import { componentsCss } from "../src/css/components.js";
 import { shapesCss } from "../src/css/shapes.js";
 import { ThemeScope } from "../src/theme.js";
+import { must } from "./must.js";
+import { ruleBody } from "./support/css.js";
 
 afterEach(cleanup);
 
@@ -214,17 +216,17 @@ describe("TamperAlarm look (D6.1, D6.4)", () => {
     const { container } = render(<TamperAlarm report={withFindings([altered])} />);
     expect(container.querySelector(".kk-card.kk-card-alarm")).not.toBeNull();
     expect(componentsCss).toContain(".kk-card-alarm");
-    expect(shapesCss).toMatch(
-      /\.kk-card-alarm\{[^}]*border-color:var\(--color-red\)[^}]*background:var\(--color-scar-bg\)/,
-    );
+    const rule = ruleBody(shapesCss, ".kk-card-alarm");
+    expect(rule).toContain("border-color:var(--color-red)");
+    expect(rule).toContain("background:var(--color-scar-bg)");
   });
 
   it("strikes expected_leaf beside actual_leaf and says the hash no longer fits", () => {
     const { container } = render(<TamperAlarm report={withFindings([altered])} />);
-    const li = container.querySelector("li")!;
+    const li = must(container.querySelector("li"));
     const struck = li.querySelector(".kk-mark-tampered");
     expect(struck?.getAttribute("title")).toBe("aa".repeat(32));
-    const actual = li.querySelector("code.kk-hex");
+    const actual = li.querySelector("code.kk-hex:not(.kk-mark-tampered)");
     expect(actual?.getAttribute("title")).toBe("bb".repeat(32));
     expect(actual?.closest(".kk-mark-tampered")).toBeNull();
     expect(li.textContent).toContain("Copy actual_leaf");

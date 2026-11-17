@@ -1,3 +1,4 @@
+"use client";
 import { type FormEvent, useState } from "react";
 import type { ApiClient } from "../api.js";
 import type { DigestJson, RevisionJson } from "../api-types.js";

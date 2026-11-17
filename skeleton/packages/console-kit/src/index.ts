@@ -6,6 +6,7 @@ export type {
   ConsistencyJson,
   DigestJson,
   FindingJson,
+  HeadJson,
   InclusionJson,
   IncompleteJson,
   ReportJson,
@@ -24,6 +25,7 @@ export type { RevisionHistoryProps } from "./components/RevisionHistory.js";
 export { RevisionHistory } from "./components/RevisionHistory.js";
 export type { TamperAlarmProps } from "./components/TamperAlarm.js";
 export { TamperAlarm } from "./components/TamperAlarm.js";
+export { formatTimestamp, Timestamp } from "./components/Timestamp.js";
 export type { SiteHeaderProps } from "./header/SiteHeader.js";
 export { SiteHeader } from "./header/SiteHeader.js";
 export type { ButtonProps, ButtonVariant } from "./shapes/Button.js";

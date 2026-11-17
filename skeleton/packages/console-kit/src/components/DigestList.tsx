@@ -1,8 +1,10 @@
+"use client";
 import type { ApiError } from "../api.js";
 import type { DigestJson } from "../api-types.js";
 import { newestFirst } from "../lib/digestPick.js";
 import { HexValue } from "../views/HexValue.js";
 import { EmptyView, ErrorView, LoadingView } from "../views/StateViews.js";
+import { Timestamp } from "./Timestamp.js";
 
 export interface DigestListProps {
   digests?: DigestJson[];
@@ -36,7 +38,7 @@ export function DigestList({
             <span className="row">
               <span>Tip {d.tip_seq}</span>
               <span>Tree size {d.tree_size}</span>
-              <time dateTime={d.issued_at}>{d.issued_at}</time>
+              <Timestamp iso={d.issued_at} />
             </span>
             <HexValue name="root" value={d.root} />
           </li>

@@ -6,6 +6,7 @@ import { marksCss } from "../src/css/marks.js";
 import { Legend } from "../src/shapes/Legend.js";
 import { Mark, type MarkKind } from "../src/shapes/Mark.js";
 import { styles } from "../src/styles.js";
+import { ruleBody } from "./support/css.js";
 
 afterEach(cleanup);
 
@@ -41,14 +42,16 @@ describe("Legend (D3.6)", () => {
 describe("marks css (D3.1 to D3.4)", () => {
   it("draws the four marks from the spec numbers and is part of styles", () => {
     expect(styles).toContain(marksCss);
-    expect(marksCss).toContain("border-radius:3px 8px 4px 9px");
-    expect(marksCss).toMatch(/15%/);
-    expect(marksCss).toMatch(/90%/);
-    expect(marksCss).toContain("italic");
-    expect(marksCss).toContain("line-through");
-    expect(marksCss).toContain("3px");
-    expect(marksCss).toContain("rotate(-1.5deg)");
-    expect(marksCss).toContain(".kk-mark-verified");
+    const sealed = ruleBody(marksCss, ".kk-mark-sealed");
+    expect(sealed).toContain("border-radius:3px 8px 4px 9px");
+    expect(sealed).toMatch(/15%/);
+    expect(sealed).toMatch(/90%/);
+    expect(ruleBody(marksCss, ".kk-mark-waiting")).toContain("italic");
+    const tampered = ruleBody(marksCss, ".kk-mark-tampered");
+    expect(tampered).toContain("line-through");
+    expect(tampered).toContain("3px");
+    expect(tampered).toContain("rotate(-1.5deg)");
+    expect(ruleBody(marksCss, ".kk-mark-verified")).toContain("display:inline-flex");
     expect(marksCss).not.toMatch(/style=/);
   });
 });

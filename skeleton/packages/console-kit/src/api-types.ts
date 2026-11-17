@@ -18,6 +18,14 @@ export interface InclusionJson {
   path: string[];
 }
 
+// json/head.rs
+export interface HeadJson {
+  version: number;
+  seq: number;
+  leaf_hash: string;
+  inclusion: InclusionJson;
+}
+
 // json/proof.rs
 export interface ConsistencyJson {
   old_size: number;

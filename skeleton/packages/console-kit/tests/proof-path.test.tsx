@@ -158,7 +158,7 @@ describe("ProofPath failed (C3.3, C3.4, C3.5, C13.2)", () => {
 
   it("names the root for a non-hex root (C3.5)", async () => {
     const c = base();
-    const { container } = view({ ...c, digest: { ...c.digest, root: "xyz".repeat(21) + "x" } });
+    const { container } = view({ ...c, digest: { ...c.digest, root: `${"xyz".repeat(21)}x` } });
     await expectFailed(container, /root/i);
   });
 

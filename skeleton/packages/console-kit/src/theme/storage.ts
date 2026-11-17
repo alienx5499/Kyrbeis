@@ -15,6 +15,13 @@ export function readTheme(): ThemeName {
   }
 }
 
+export const THEME_EVENT = "kyrbeis-theme-change";
+
+/** Tells every ThemeSwitch on the page which theme was chosen, even when storage is blocked. */
+export function announceTheme(theme: ThemeName): void {
+  window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: theme }));
+}
+
 /** Best effort: a blocked store is ignored. */
 export function writeTheme(theme: ThemeName): void {
   try {

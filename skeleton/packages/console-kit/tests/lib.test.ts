@@ -20,11 +20,11 @@ describe("hex helpers", () => {
 
   it.each([
     ["short", H64.slice(1)],
-    ["long", H64 + "a"],
-    ["non-hex", "zz" + H64.slice(2)],
+    ["long", `${H64}a`],
+    ["non-hex", `zz${H64.slice(2)}`],
     ["empty", ""],
-    ["padded", " " + H64],
-    ["0x prefix", "0x" + H64.slice(2)],
+    ["padded", ` ${H64}`],
+    ["0x prefix", `0x${H64.slice(2)}`],
   ])("isHex64 rejects %s", (_n, v) => {
     expect(isHex64(v)).toBe(false);
   });
@@ -44,7 +44,7 @@ describe("blockUrl", () => {
   it.each([
     ["short", "abcd"],
     ["non-hex", "g".repeat(64)],
-    ["path injection", "../" + H64.slice(3)],
+    ["path injection", `../${H64.slice(3)}`],
     ["scheme", "javascript:alert(1)"],
     ["empty", ""],
   ])("returns null for %s", (_n, v) => {
@@ -63,13 +63,20 @@ function deferred<T>(): Deferred<T> {
   return { promise, resolve, reject };
 }
 
+interface ProbeProps {
+  load: () => Promise<string>;
+  deps: readonly unknown[];
+  seen: { current: ResourceState<string> | null };
+  onRender?: () => void;
+}
+function Probe({ load, deps, seen, onRender }: ProbeProps): ReactNode {
+  onRender?.();
+  seen.current = useResource(load, deps);
+  return null;
+}
 function harness(load: () => Promise<string>, deps: readonly unknown[]) {
   const seen: { current: ResourceState<string> | null } = { current: null };
-  function Probe(): ReactNode {
-    seen.current = useResource(load, deps);
-    return null;
-  }
-  render(createElement(Probe));
+  render(createElement(Probe, { load, deps, seen }));
   return { seen };
 }
 
@@ -106,14 +113,9 @@ describe("useResource", () => {
   it("ignores a stale result after deps change", async () => {
     const first = deferred<string>();
     const second = deferred<string>();
-    const loads = [first, second];
     const seen: { current: ResourceState<string> | null } = { current: null };
-    function Probe({ k }: { k: number }): ReactNode {
-      seen.current = useResource(() => loads[k]!.promise, [k]);
-      return null;
-    }
-    const view = render(createElement(Probe, { k: 0 }));
-    view.rerender(createElement(Probe, { k: 1 }));
+    const view = render(createElement(Probe, { load: () => first.promise, deps: [0], seen }));
+    view.rerender(createElement(Probe, { load: () => second.promise, deps: [1], seen }));
     await act(async () => second.resolve("new"));
     await act(async () => first.resolve("old"));
     expect(seen.current).toEqual({ status: "ready", data: "new" });
@@ -122,12 +124,17 @@ describe("useResource", () => {
   it("does not run its result handling after unmount", async () => {
     const d = deferred<string>();
     let renders = 0;
-    function Probe(): ReactNode {
-      renders += 1;
-      useResource(() => d.promise, []);
-      return null;
-    }
-    const view = render(createElement(Probe));
+    const seen: { current: ResourceState<string> | null } = { current: null };
+    const view = render(
+      createElement(Probe, {
+        load: () => d.promise,
+        deps: [],
+        seen,
+        onRender: () => {
+          renders += 1;
+        },
+      }),
+    );
     const before = renders;
     view.unmount();
     await act(async () => d.resolve("late"));

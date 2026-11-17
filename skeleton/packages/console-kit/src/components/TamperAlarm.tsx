@@ -2,7 +2,7 @@ import type { ApiError } from "../api.js";
 import type { ReportJson } from "../api-types.js";
 import { LiveRegion } from "../lib/liveRegion.js";
 import { Card } from "../shapes/Card.js";
-import { HexValue, shortHash } from "../views/HexValue.js";
+import { HexValue } from "../views/HexValue.js";
 import { EmptyView, ErrorView, LoadingView } from "../views/StateViews.js";
 import { describeFinding, describeIncomplete } from "./findings.js";
 
@@ -44,18 +44,14 @@ export function TamperAlarm({ report, loading, error }: TamperAlarmProps) {
     <Card tone={hasFindings ? "alarm" : "paper"}>
       {hasFindings && (
         <>
-          <p className="status status-failed kk-alarm-title">
-            <span aria-hidden="true">{"\u26A0"}</span> Tamper detected
-          </p>
+          <p className="status status-failed kk-alarm-title">Tamper detected</p>
           <ul className="kk-findings">
-            {report.findings.map((finding, index) => (
-              <li key={index}>
+            {report.findings.map((finding) => (
+              <li key={JSON.stringify(finding)}>
                 {describeFinding(finding)}
                 {finding.kind === "revision_altered" && (
                   <span className="kk-leaves">
-                    <s className="kk-mark-tampered" title={finding.expected_leaf}>
-                      {shortHash(finding.expected_leaf)}
-                    </s>{" "}
+                    <HexValue name="expected_leaf" value={finding.expected_leaf} struck />{" "}
                     <HexValue name="actual_leaf" value={finding.actual_leaf} />{" "}
                     <span className="kk-hash-words">hash no longer fits</span>
                   </span>
@@ -71,8 +67,8 @@ export function TamperAlarm({ report, loading, error }: TamperAlarmProps) {
             <span aria-hidden="true">{"\u29D7"}</span> Verification incomplete
             {report.truncated ? ": the report was cut short." : "."}
           </p>
-          {report.incomplete.map((item, index) => (
-            <p key={index}>{describeIncomplete(item)}</p>
+          {report.incomplete.map((item) => (
+            <p key={JSON.stringify(item)}>{describeIncomplete(item)}</p>
           ))}
         </div>
       )}

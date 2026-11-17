@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { motionCss } from "../src/css/motion.js";
 import { styles } from "../src/styles.js";
+import { must } from "./must.js";
 
 const ALLOWED = ["kk-wobble", "kk-draw", "kk-spin"];
 
@@ -25,7 +26,7 @@ describe("reduced_motion_disables_animation", () => {
   it("ends the whole stylesheet with the reduce block", () => {
     const blocks = [...styles.matchAll(/@media\s*\(prefers-reduced-motion:\s*reduce\)/g)];
     expect(blocks).toHaveLength(1);
-    const tail = styles.slice(blocks[0]!.index).trim();
+    const tail = styles.slice(must(blocks[0]).index).trim();
     expect(tail).toBe(
       "@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}}",
     );

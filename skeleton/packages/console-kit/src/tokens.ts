@@ -11,7 +11,7 @@ export interface Tokens {
     successText: string;
     warning: string; // red
     warningText: string;
-    ghostBorder: string;
+    supersededBorder: string;
     // New keys.
     paperEdge: string;
     blue: string;
@@ -49,7 +49,7 @@ export const light: Tokens = {
     successText: "#2a55bd",
     warning: "#b8322a",
     warningText: "#a82c24",
-    ghostBorder: "#4a4d55",
+    supersededBorder: "#4a4d55",
     paperEdge: "#d3d5d3",
     blue: "#2a55bd", // 4.5:1 on the amber highlighter too
     red: "#b8322a",
@@ -74,7 +74,7 @@ export const dark: Tokens = {
     successText: "#8fb0ff",
     warning: "#e0574d",
     warningText: "#ff9a90",
-    ghostBorder: "#a9a49a",
+    supersededBorder: "#a9a49a",
     paperEdge: "#22252d",
     blue: "#8fb0ff",
     red: "#e0574d",

@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import type { MarkKind } from "../src/index.js";
 import * as kit from "../src/index.js";
 
+const exported: Record<string, unknown> = { ...kit };
+
 describe("console-kit index exports (D6.5)", () => {
   it("exports the shapes, marks, hex helpers and state views", () => {
     for (const name of [
@@ -20,7 +22,7 @@ describe("console-kit index exports (D6.5)", () => {
       "ErrorView",
       "SiteHeader",
     ] as const) {
-      expect(typeof kit[name], name).toBe("function");
+      expect(typeof exported[name], name).toBe("function");
     }
   });
 

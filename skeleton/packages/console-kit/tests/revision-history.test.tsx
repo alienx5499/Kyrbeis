@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-// proves C4 (rows), C13.5 (ghost rows), C8.1 (states)
+// proves C4 (rows), C13.5 (superseded rows), C8.1 (states)
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../src/api.js";
 import type { RevisionJson } from "../src/api-types.js";
 import { RevisionHistory } from "../src/components/RevisionHistory.js";
 import { ThemeScope } from "../src/theme.js";
+import { must } from "./must.js";
 
 afterEach(cleanup);
 
@@ -36,15 +37,15 @@ function rows(container: HTMLElement): HTMLElement[] {
 }
 
 describe("revision_history_fades_superseded_rows (C4.2, C13.5)", () => {
-  it("gives superseded rows class ghost and the current row class current", () => {
+  it("gives superseded rows class superseded and the current row class current", () => {
     const { container } = render(<RevisionHistory revisions={three} />);
     const byVersion = new Map(rows(container).map((li) => [li.textContent ?? "", li]));
     expect(byVersion.size).toBe(3);
     const [first, second, third] = rows(container);
-    expect(first!.classList.contains("current")).toBe(true);
-    expect(first!.classList.contains("ghost")).toBe(false);
-    for (const li of [second!, third!]) {
-      expect(li.classList.contains("ghost")).toBe(true);
+    expect(must(first).classList.contains("current")).toBe(true);
+    expect(must(first).classList.contains("superseded")).toBe(false);
+    for (const li of [must(second), must(third)]) {
+      expect(li.classList.contains("superseded")).toBe(true);
       expect(li.classList.contains("current")).toBe(false);
     }
   });
@@ -63,11 +64,11 @@ describe("RevisionHistory rows (C4.1, C4.3, C4.4)", () => {
   it("shows version, time, actor and reason on each row", () => {
     const { container } = render(<RevisionHistory revisions={[rev(2)]} />);
     const [row] = rows(container);
-    const text = row!.textContent ?? "";
+    const text = must(row).textContent ?? "";
     expect(text).toMatch(/\b2\b/);
     expect(text).toContain("actor-2");
     expect(text).toContain("reason-2");
-    const time = row!.querySelector("time");
+    const time = must(row).querySelector("time");
     expect(
       text.includes("2025-01-02T10:00:00Z") ||
         time?.getAttribute("datetime") === "2025-01-02T10:00:00Z",
@@ -92,8 +93,8 @@ describe("RevisionHistory rows (C4.1, C4.3, C4.4)", () => {
     const list = [rev(1, { superseded: true }), rev(2, { deleted: true })];
     const { container } = render(<RevisionHistory revisions={list} />);
     const [newest, older] = rows(container);
-    expect(newest!.textContent).toContain("Deleted");
-    expect(older!.textContent).not.toContain("Deleted");
+    expect(must(newest).textContent).toContain("Deleted");
+    expect(must(older).textContent).not.toContain("Deleted");
   });
 });
 
@@ -103,7 +104,7 @@ describe("RevisionHistory activation (C4.5)", () => {
     for (const li of rows(container)) {
       const button = li.querySelector("button");
       expect(button).not.toBeNull();
-      expect(button!.getAttribute("type")).toBe("button");
+      expect(must(button).getAttribute("type")).toBe("button");
     }
   });
 
@@ -111,7 +112,7 @@ describe("RevisionHistory activation (C4.5)", () => {
     const onSelect = vi.fn();
     const { container } = render(<RevisionHistory revisions={three} onSelect={onSelect} />);
     const buttons = container.querySelectorAll("li button");
-    fireEvent.click(buttons[1]!); // second row is version 2
+    fireEvent.click(must(buttons[1])); // second row is version 2
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith(three[2]);
   });
@@ -119,7 +120,7 @@ describe("RevisionHistory activation (C4.5)", () => {
   it("is reachable by keyboard: a native button takes focus and activates on Enter", () => {
     const onSelect = vi.fn();
     const { container } = render(<RevisionHistory revisions={three} onSelect={onSelect} />);
-    const button = container.querySelector<HTMLButtonElement>("li button")!;
+    const button = container.querySelector<HTMLButtonElement>("li button") as HTMLButtonElement;
     button.focus();
     expect(document.activeElement).toBe(button);
     // jsdom does not turn Enter into a click; browsers do for a native button,
@@ -132,7 +133,7 @@ describe("RevisionHistory activation (C4.5)", () => {
 
   it("does not throw when a row is clicked and no onSelect is given", () => {
     const { container } = render(<RevisionHistory revisions={three} />);
-    expect(() => fireEvent.click(container.querySelector("li button")!)).not.toThrow();
+    expect(() => fireEvent.click(must(container.querySelector("li button")))).not.toThrow();
   });
 });
 
@@ -173,8 +174,8 @@ describe("RevisionHistory look (D6.1)", () => {
       expect(container.querySelector(`[data-theme="${theme}"]`)).not.toBeNull();
       expect(container.querySelector("[style]")).toBeNull();
       const [first, second] = rows(container);
-      expect(first!.classList.contains("kk-rev-current")).toBe(true);
-      expect(second!.classList.contains("kk-rev-ghost")).toBe(true);
+      expect(must(first).classList.contains("kk-rev-current")).toBe(true);
+      expect(must(second).classList.contains("kk-rev-superseded")).toBe(true);
       unmount();
     }
   });

@@ -17,22 +17,22 @@ function listSources(dir: string): string[] {
   return out.sort();
 }
 
-export function hasAuthorization(text: string): boolean {
+function hasAuthorization(text: string): boolean {
   return /authorization/i.test(text);
 }
 
-export function hasDangerousHtml(text: string): boolean {
+function hasDangerousHtml(text: string): boolean {
   return text.includes("dangerouslySetInnerHTML");
 }
 
-export function importsFromNext(text: string): boolean {
+function importsFromNext(text: string): boolean {
   return (
     /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["']next(?:\/[^"']*)?["']/.test(text) ||
     /^\s*import\s+["']next(?:\/[^"']*)?["']/m.test(text)
   );
 }
 
-export function lineCount(text: string): number {
+function lineCount(text: string): number {
   if (text.length === 0) return 0;
   const lines = text.split("\n");
   return text.endsWith("\n") ? lines.length - 1 : lines.length;
@@ -47,7 +47,7 @@ const SECRET_PATTERNS: Array<[string, RegExp]> = [
   ["email", /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/],
 ];
 
-export function findSecrets(text: string): string[] {
+function findSecrets(text: string): string[] {
   const found: string[] = [];
   for (const [name, re] of SECRET_PATTERNS) if (re.test(text)) found.push(name);
   for (const m of text.matchAll(/[A-Za-z0-9+/=_-]{40,}/g)) {
@@ -122,8 +122,8 @@ describe("scanner functions can fail", () => {
   });
 
   it("detects secret-looking values", () => {
-    const sk = "sk" + "-" + "a".repeat(24);
-    const gh = "gh" + "p_" + "A".repeat(30);
+    const sk = `sk-${"a".repeat(24)}`;
+    const gh = `ghp_${"A".repeat(30)}`;
     const aws = "AK" + "IA" + "ABCDEFGHIJKLMNOP";
     const pem = "-----BEGIN " + "RSA PRIVATE KEY-----";
     const pg = "postgres" + "://user:hunter2@db.example.org/app";
@@ -136,11 +136,11 @@ describe("scanner functions can fail", () => {
     expect(findSecrets(pg)).toContain("url with credentials");
     expect(findSecrets(mail)).toContain("email");
     expect(findSecrets(longTok)).toContain("long token");
-    expect(findSecrets("a".repeat(63) + "0" + "b".repeat(10))).toContain("long token");
+    expect(findSecrets(`${"a".repeat(63)}0${"b".repeat(10)}`)).toContain("long token");
   });
 
   it("allows 64-hex digests and ordinary text", () => {
-    expect(findSecrets("const root = '" + "ab12".repeat(16) + "';")).toEqual([]);
+    expect(findSecrets(`const root = '${"ab12".repeat(16)}';`)).toEqual([]);
     expect(findSecrets("postgres://host/db and @kyrbeis/hash")).toEqual([]);
   });
 });

@@ -1,6 +1,8 @@
+"use client";
 import type { ApiError } from "../api.js";
 import type { RevisionJson } from "../api-types.js";
 import { EmptyView, ErrorView, LoadingView } from "../views/StateViews.js";
+import { Timestamp } from "./Timestamp.js";
 
 export interface RevisionHistoryProps {
   revisions?: RevisionJson[];
@@ -38,13 +40,15 @@ function Row({
   return (
     <li
       className={
-        revision.superseded ? "ghost kk-rev kk-rev-ghost" : "current kk-rev kk-rev-current"
+        revision.superseded
+          ? "superseded kk-rev kk-rev-superseded"
+          : "current kk-rev kk-rev-current"
       }
     >
       <button type="button" onClick={() => onSelect?.(revision)}>
         <span className="row">
           <strong>Version {revision.version}</strong>
-          {at === null ? <span className="muted">{UNKNOWN}</span> : <time dateTime={at}>{at}</time>}
+          {at === null ? <span className="muted">{UNKNOWN}</span> : <Timestamp iso={at} />}
           <span>{actor}</span>
           {revision.deleted && (
             <span className="status status-failed kk-mark-tampered">

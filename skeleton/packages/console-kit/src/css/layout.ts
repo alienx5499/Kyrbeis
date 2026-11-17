@@ -2,7 +2,7 @@
 export const layoutCss = `
 .kk-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);align-items:center;padding:var(--space-4) 0}
 .kk-hero-text,.kk-hero-art{min-width:0}
-@media (min-width:900px){.kk-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--space-5)}}
+@media (min-width:900px){.kk-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--space-5);padding:calc(var(--space-5) + var(--space-5)) 0 var(--space-4)}}
 .kk-hero-decor:empty{display:none}
 .kk-note{color:var(--color-blue);font-style:italic}
 .kk-stats{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-5);margin:var(--space-4) 0 0;padding:0}

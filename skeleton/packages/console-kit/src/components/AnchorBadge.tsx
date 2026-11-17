@@ -84,7 +84,12 @@ export function AnchorBadge({ anchor, loading, error, expected, seal }: AnchorBa
   return (
     <div className="kk-card kk-anchor">
       <div className="kk-seal">
-        {seal ?? <span className="kk-seal-circle" aria-hidden="true" />}
+        {seal ?? (
+          <span
+            className={waiting ? "kk-seal-circle kk-seal-pending" : "kk-seal-circle kk-seal-wax"}
+            aria-hidden="true"
+          />
+        )}
         {view.height !== null && <code className="kk-block">{view.height}</code>}
       </div>
       {waiting && view.tone === "neutral" && <p className="kk-mark-waiting">waiting for a seal</p>}

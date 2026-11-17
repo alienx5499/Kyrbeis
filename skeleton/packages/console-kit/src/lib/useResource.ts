@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+"use client";
+import { useEffect, useRef, useState } from "react";
 import { ApiError, FIXED_ERROR } from "../api.js";
 
 export type ResourceState<T> =
@@ -13,13 +14,16 @@ function toApiError(e: unknown): ApiError {
 /** Runs `load` whenever `deps` change; results of superseded or unmounted runs are ignored. */
 export function useResource<T>(load: () => Promise<T>, deps: readonly unknown[]): ResourceState<T> {
   const [state, setState] = useState<ResourceState<T>>({ status: "loading" });
+  // `load` is a fresh closure on every render; the caller's `deps` decide when to reload.
+  const loadRef = useRef(load);
+  loadRef.current = load;
 
   useEffect(() => {
     let live = true;
     setState({ status: "loading" });
     let pending: Promise<T>;
     try {
-      pending = load();
+      pending = loadRef.current();
     } catch (e) {
       pending = Promise.reject(e);
     }
@@ -34,8 +38,7 @@ export function useResource<T>(load: () => Promise<T>, deps: readonly unknown[])
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [...deps]);
 
   return state;
 }

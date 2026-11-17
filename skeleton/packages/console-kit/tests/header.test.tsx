@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { SiteHeader } from "../src/index.js";
 import { styles } from "../src/styles.js";
+import { ruleBody } from "./support/css.js";
 
 const NAV = [
   { label: "Record", href: "/" },
@@ -23,9 +24,10 @@ describe("SiteHeader", () => {
 
   it("is sticky through the kk-header class and the stylesheet", () => {
     expect(html()).toContain('class="kk-header"');
-    expect(styles).toMatch(/\.kk-header\{[^}]*position:sticky/);
-    expect(styles).toMatch(/\.kk-header\{[^}]*min-height:56px/);
-    expect(styles).toMatch(/\.kk-header\{[^}]*1\.5px solid/);
+    const header = ruleBody(styles, ".kk-header");
+    expect(header).toMatch(/position:sticky/);
+    expect(header).toMatch(/min-height:56px/);
+    expect(header).toMatch(/1\.5px solid/);
   });
 
   it("shows the logo slot, Kyrbeis and the app name", () => {
@@ -48,12 +50,14 @@ describe("SiteHeader", () => {
     expect(out.match(/aria-current="page"/g)?.length).toBe(2);
     expect(out).toMatch(/<a class="kk-nav-link kk-current" href="\/verify" aria-current="page">/);
     expect(out).toMatch(/<a class="kk-nav-link" href="\/">/);
-    expect(styles).toMatch(/\.kk-current[^{]*\{[^}]*text-decoration-style:wavy/);
+    expect(ruleBody(styles, ".kk-root .kk-nav-link.kk-current")).toMatch(
+      /text-decoration-style:wavy/,
+    );
   });
 
   // proves D7.1, D15.3
   it("header_fits_320", () => {
-    const rule = /\.kk-header\{([^}]*)\}/.exec(styles)?.[1] ?? "";
+    const rule = ruleBody(styles, ".kk-header");
     expect(rule).not.toMatch(/(^|;)height:/);
     expect(rule).toMatch(/min-height:56px/);
     expect(rule).toMatch(/flex-wrap:wrap/);
@@ -71,10 +75,7 @@ describe("SiteHeader", () => {
 
   // proves D7.4, D2
   it("nav_links_not_blue_or_underlined_except_current", () => {
-    const body = (sel: string) => {
-      const esc = sel.replace(/[.\\[\]()]/g, "\\$&");
-      return new RegExp(`(?:^|\\n)${esc}\\{([^}]*)\\}`).exec(styles)?.[1] ?? "";
-    };
+    const body = (sel: string) => ruleBody(styles, sel);
     // Scoped under .kk-root so they outrank `.kk-root a` (blue, underlined).
     const link = body(".kk-root .kk-nav-link");
     expect(link).toMatch(/(^|;)color:var\(--color-text\)/);

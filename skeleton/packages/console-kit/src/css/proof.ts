@@ -13,6 +13,8 @@ export const proofCss = `
 .kk-anchor{display:inline-block;text-align:center;min-width:180px}
 .kk-seal{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);margin-bottom:var(--space-2)}
 .kk-seal img{display:block;width:96px;height:96px;object-fit:contain}
-.kk-seal-circle{display:block;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--color-red),color-mix(in srgb,var(--color-red) 70%,var(--color-text)));border:3px solid var(--color-text);box-shadow:3px 3px 0 color-mix(in srgb,var(--color-text) 25%,transparent)}
+.kk-seal-circle{display:block;width:72px;height:72px;border-radius:50%;border:3px solid var(--color-text);box-shadow:3px 3px 0 color-mix(in srgb,var(--color-text) 25%,transparent)}
+.kk-seal-wax{background:radial-gradient(circle at 35% 30%,var(--color-red),color-mix(in srgb,var(--color-red) 70%,var(--color-text)))}
+.kk-seal-pending{background:var(--color-amber-soft);border-style:dashed}
 .kk-block{font-family:var(--font-mono,ui-monospace,monospace);font-size:0.95rem}
 `;

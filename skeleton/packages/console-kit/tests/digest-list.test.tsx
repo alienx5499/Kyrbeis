@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DigestJson } from "../src/api-types.js";
 import { DigestList } from "../src/components/DigestList.js";
 import { ThemeScope } from "../src/theme.js";
+import { must } from "./must.js";
 
 afterEach(cleanup);
 
@@ -33,7 +34,7 @@ describe("DigestList look (D6.1)", () => {
     const { container } = render(
       <DigestList digests={digests} selectedId="d2" onSelectDigest={onSelectDigest} />,
     );
-    fireEvent.change(container.querySelector("select")!, { target: { value: "d1" } });
+    fireEvent.change(must(container.querySelector("select")), { target: { value: "d1" } });
     expect(onSelectDigest).toHaveBeenCalledWith("d1");
   });
 });

@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { styles } from "../src/styles.js";
 import { dark, light, type Tokens } from "../src/tokens.js";
+import { must } from "./must.js";
 
 type Rgb = [number, number, number];
 
@@ -29,7 +30,7 @@ function over(rgba: string, ground: Rgb): Rgb {
   const m = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([0-9.]+)\)$/.exec(rgba);
   if (!m) throw new Error(`not an rgba colour: ${rgba}`);
   const a = Number(m[4]);
-  return [1, 2, 3].map((i) => Number(m[i]) * a + ground[i - 1]! * (1 - a)) as Rgb;
+  return [1, 2, 3].map((i) => Number(m[i]) * a + must(ground[i - 1]) * (1 - a)) as Rgb;
 }
 
 const themes: [string, Tokens][] = [
@@ -81,7 +82,7 @@ describe("tokens_meet_contrast", () => {
           expect(ratio(rgb(c[key]), rgb(g))).toBeGreaterThanOrEqual(4.5);
         });
       }
-      for (const key of ["border", "ghostBorder", "red"] as const) {
+      for (const key of ["border", "supersededBorder", "red"] as const) {
         it(`${name}: ${key} on ${gname} is at least 3:1 (UI marks)`, () => {
           expect(ratio(rgb(c[key]), rgb(g))).toBeGreaterThanOrEqual(3);
         });

@@ -27,8 +27,8 @@ export const ART = {
   },
   problem: {
     file: "problem.webp",
-    width: 1920,
-    height: 1081,
+    width: 2560,
+    height: 1442,
     alt: "A hand-drawn record book with pages torn out and rewritten",
   },
   tamper: {
@@ -51,8 +51,8 @@ export const ART = {
   },
   architecture: {
     file: "architecture.webp",
-    width: 1920,
-    height: 1280,
+    width: 2560,
+    height: 1707,
     alt: "A hand-drawn diagram of the ledger, the anchors and the public mirror",
   },
   seal: { file: "seal.webp", width: 640, height: 640, alt: "A round wax seal stamped on a page" },

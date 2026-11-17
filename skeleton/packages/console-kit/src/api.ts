@@ -2,6 +2,7 @@ import type {
   AnchorJson,
   ConsistencyJson,
   DigestJson,
+  HeadJson,
   InclusionJson,
   ReportJson,
   RevisionJson,
@@ -19,6 +20,7 @@ export const FIXED_ERROR = new ApiError("network", "Could not reach the ledger."
 export interface ApiClient {
   document(l: string, table: string, id: string): Promise<RevisionJson>;
   history(l: string, table: string, id: string): Promise<RevisionJson[]>;
+  head(l: string, table: string, id: string, digestId: string): Promise<HeadJson>;
   digests(l: string): Promise<DigestJson[]>;
   inclusionProof(l: string, seq: number, digestId: string): Promise<InclusionJson>;
   consistencyProof(l: string, from: string, to: string): Promise<ConsistencyJson>;
@@ -62,6 +64,7 @@ export function createApiClient(
   return {
     document: (l, t, id) => get(doc(l, t, id)),
     history: (l, t, id) => get(`${doc(l, t, id)}/history`),
+    head: (l, t, id, digestId) => get(`${doc(l, t, id)}/head?digest=${enc(digestId)}`),
     digests: (l) => get(`/ledgers/${enc(l)}/digests`),
     inclusionProof: (l, seq, digestId) =>
       get(`/ledgers/${enc(l)}/proofs/inclusion?seq=${enc(String(seq))}&digest=${enc(digestId)}`),

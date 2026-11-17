@@ -18,13 +18,18 @@ function Tick() {
   );
 }
 
-/** One pen mark with a word for screen readers, so colour is never the only signal (D3.5). */
+/**
+ * One pen mark with a word for screen readers, so colour is never the only signal (D3.5).
+ * When the visible text already holds the word, no second word is added (H15.4).
+ */
 export function Mark({ kind, children }: { kind: MarkKind; children?: ReactNode }) {
+  const saysWord =
+    typeof children === "string" && children.toLowerCase().includes(WORD[kind].toLowerCase());
   return (
     <span className={`kk-mark-${kind}`}>
       {kind === "verified" ? <Tick /> : null}
       {children}
-      <span className="sr-only"> ({WORD[kind]})</span>
+      {saysWord ? null : <span className="sr-only"> ({WORD[kind]})</span>}
     </span>
   );
 }

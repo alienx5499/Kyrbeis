@@ -1,3 +1,4 @@
+"use client";
 import type { PreimageInput } from "@kyrbeis/hash";
 import { canonicalPreimage, fromHex, leafHash, toHex, verifyInclusion } from "@kyrbeis/hash";
 import { useEffect, useState } from "react";
@@ -174,6 +175,7 @@ export function ProofPath({ revision, proof, digest, loading, error }: ProofPath
         <Step label="Leaf" name="leaf" value={normalized(proof.leaf_hash)} />
         {proof.path.map((node, i) => (
           <Step
+            // biome-ignore lint/suspicious/noArrayIndexKey: a path node's position is its identity, and the same hash can appear twice
             key={`${i}-${node}`}
             label={`Path node ${i + 1}`}
             side={`joined on the ${sides[i] ?? "right"}`}

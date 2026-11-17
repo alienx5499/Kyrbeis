@@ -18,5 +18,6 @@ export const headerCss = `
 .kk-menu-button{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;padding:0 var(--space-3);border:2px solid var(--color-border);border-radius:14px 4px 12px 6px / 6px 12px 4px 14px;list-style:none}
 .kk-menu-list{position:absolute;right:0;top:100%;display:flex;flex-direction:column;gap:var(--space-2);min-width:180px;padding:var(--space-3);background:var(--color-surface);border:2px solid var(--color-border)}
 .kk-header-decor:empty{display:none}
+.kk-theme-switch{border:0;margin:0;padding:0;min-width:0}
 @media (max-width: 639px){.kk-nav{display:none}.kk-header-theme{display:none}.kk-menu{display:block}}
 `;

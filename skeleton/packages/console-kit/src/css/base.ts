@@ -2,7 +2,7 @@
 export const baseCss = `
 body,.kk-root{background-color:var(--color-bg);background-image:radial-gradient(color-mix(in srgb,var(--color-text) 6%,transparent) 1px,transparent 1.6px),radial-gradient(color-mix(in srgb,var(--color-text) 4%,transparent) 1px,transparent 1.6px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px}
 body{margin:0}
-.kk-root{color:var(--color-text);font-family:var(--font-body,"Comic Sans MS",cursive);font-size:18px;line-height:1.5;padding:var(--space-4);min-height:100%}
+.kk-root{color:var(--color-text);font-family:var(--font-body,"Comic Sans MS",cursive);font-size:18px;line-height:1.5;min-height:100%}
 .kk-root *,.kk-root *::before,.kk-root *::after{box-sizing:border-box}
 .kk-root h1,.kk-root h2,.kk-root h3{font-family:var(--font-heading,"Comic Sans MS",cursive);font-weight:400;margin:0 0 var(--space-3);line-height:1.2}
 .kk-root h1{font-size:2.4rem}
@@ -19,5 +19,6 @@ body{margin:0}
 .kk-root .kk-skip{position:absolute;left:var(--space-2);top:-4rem;z-index:10;background:var(--color-surface);color:var(--color-text);border:2px solid var(--color-border);padding:var(--space-2) var(--space-3);text-decoration:none}
 .kk-root .kk-skip:focus{top:var(--space-2)}
 .kk-page{max-width:68rem;margin-inline:auto;width:100%}
+.kk-main{padding:var(--space-4)}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 `;

@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { ThemeSwitch } from "../theme/ThemeSwitch.js";
 
 export interface SiteHeaderProps {
-  app: string;
+  /** The app beside the brand; leave out when the page is the brand itself. */
+  app?: string;
   logo: ReactNode;
   nav: { label: string; href: string }[];
   /** Path of the current page; its link gets aria-current and the wavy red underline. */
@@ -41,7 +42,7 @@ export function SiteHeader({ app, logo, nav, current, decor }: SiteHeaderProps) 
       <div className="kk-header-brand">
         <span className="kk-header-logo">{logo}</span>
         <span className="kk-header-name">Kyrbeis</span>
-        <span className="kk-header-app">{app}</span>
+        {app === undefined ? null : <span className="kk-header-app">{app}</span>}
       </div>
       <nav className="kk-nav" aria-label="Main">
         <NavLinks nav={nav} current={current} />
