@@ -1,0 +1,675 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add the `test:scripts` script and a CI step (design departure)": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697164
+      },
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762706667
+      },
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762742539
+      }
+    ],
+    "1.2 Write `scripts/specs-hygiene.test.mjs` and watch it fail": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697187
+      },
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762747353
+      },
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762833014
+      }
+    ],
+    "1.3 Write property test for unique spec ids": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697212
+      },
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762843468
+      },
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794763012281
+      }
+    ],
+    "1.4 Gather evidence for the five open boxes, then fix hygiene": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697234
+      },
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762844030
+      },
+      {
+        "executionId": "9a98ce7b-5517-4221-baa5-5f2e3d09eae9",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794764958416
+      }
+    ],
+    "2.1 Probe and write the boundary tests first": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697257
+      },
+      {
+        "executionId": "9a98ce7b-5517-4221-baa5-5f2e3d09eae9",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794764966150
+      },
+      {
+        "executionId": "9a98ce7b-5517-4221-baa5-5f2e3d09eae9",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794765077443
+      }
+    ],
+    "2.2 Show the new tests can fail, with no product defect": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697280
+      },
+      {
+        "executionId": "9a98ce7b-5517-4221-baa5-5f2e3d09eae9",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794765077835
+      },
+      {
+        "executionId": "9a98ce7b-5517-4221-baa5-5f2e3d09eae9",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794765152344
+      }
+    ],
+    "2.3 Write the spec folder `.kiro/specs/fix-business-create-ledger/`": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697303
+      },
+      {
+        "executionId": "9a98ce7b-5517-4221-baa5-5f2e3d09eae9",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794765152820
+      },
+      {
+        "executionId": "9a98ce7b-5517-4221-baa5-5f2e3d09eae9",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794765311602
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794765979915
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794783885120
+      }
+    ],
+    "2.4 Run the full suites and record results": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697325
+      },
+      {
+        "executionId": "9a98ce7b-5517-4221-baa5-5f2e3d09eae9",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794765310898
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794765979833
+      }
+    ],
+    "3.1 Export guard for `secret_guard.js` (design departure)": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697346
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794783890449
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794804536986
+      }
+    ],
+    "3.2 Write the support tests, then `scripts/support/{scan,hooks,words,frontmatter}.mjs`": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697367
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794804537330
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794804701678
+      }
+    ],
+    "3.3 Write property tests for the shared checks": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697386
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794804701931
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794804765016
+      }
+    ],
+    "3.4 Write the Kit checks, then the Kit files": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697409
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794804765490
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794804915695
+      }
+    ],
+    "4.1 Write `scripts/scaffold-app.test.mjs` first and watch it fail": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697430
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794804915951
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794805151655
+      }
+    ],
+    "4.2 Implement the scaffold script and its modules": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697452
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794805152502
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794805608881
+      }
+    ],
+    "4.3 Write property tests for the scaffold": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697473
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794805609917
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794805773374
+      }
+    ],
+    "4.4 Write the hook tests, then the Scaffold_Hook, name script and steering file": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697492
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794805619034
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794806822397
+      }
+    ],
+    "5.1 Write `scripts/skills.test.mjs` first and watch it fail": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697514
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794806822453
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794806898957
+      }
+    ],
+    "5.2 Write the two skills": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697537
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794806899569
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794807040680
+      }
+    ],
+    "6.1 Write `scripts/power.test.mjs` first and watch it fail": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697558
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794807041439
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794807129952
+      }
+    ],
+    "6.2 Create the `power/` folder": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697578
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794807130825
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794807202354
+      }
+    ],
+    "7.1 Write `.kiro/hooks/scripts/tests/tests_after_task.test.js` first and watch it fail": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697605
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794807202835
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794808105990
+      }
+    ],
+    "7.2 Write `tests_after_task.js` and the `PostTaskExec` hook": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697623
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794808106352
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794808280486
+      }
+    ],
+    "7.3 Write property test for the crate mapping": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697642
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794808281295
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794808423514
+      }
+    ],
+    "7.4 Extend `scripts/hooks-config.test.mjs`, then edit config and steering": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697663
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794808424185
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794808608642
+      }
+    ],
+    "8.1 Write `scripts/tamper-hunt.test.mjs` first and watch it fail": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697681
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794808608704
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794808770288
+      }
+    ],
+    "8.2 Fix the Tamperer agent, then write the recipe and scripts": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697701
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794808771275
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794812105044
+      }
+    ],
+    "8.3 Start the Throwaway_Stack and save the baseline": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697720
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794812105631
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794812413297
+      }
+    ],
+    "8.4 Run the Tamper_Hunt once for real and write `last-run.md`": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697743
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794812414215
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794812665583
+      }
+    ],
+    "9.1 Write the `scripts/ci-config.test.mjs` tests first and watch them fail": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697767
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794812674802
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794812715452
+      }
+    ],
+    "9.2 Add the two jobs to `.github/workflows/ci.yml`": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697789
+      }
+    ],
+    "10. Checkpoint: stop and send the Report": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697813
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794812739017
+      }
+    ],
+    "11.1 Lint and full suites": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697837
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794812739043
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794813263126
+      }
+    ],
+    "11.2 Fire every new hook once": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697859
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794813265628
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794813400890
+      }
+    ],
+    "11.3 Check Last_Run, workflow and power": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697879
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794813401602
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794813925193
+      }
+    ],
+    "11.4 Line counts and secret grep": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697902
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794813924467
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794814144507
+      }
+    ],
+    "11.5 Reviewer agent": [
+      {
+        "executionId": "a59e2749-6286-43e9-a5d8-dfabc1d2b80f",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794762697924
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794814144475
+      },
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794814664943
+      }
+    ],
+    "1. K8 hygiene, spec ids and the `test:scripts` wiring": [
+      {
+        "executionId": "9a98ce7b-5517-4221-baa5-5f2e3d09eae9",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794764958440
+      }
+    ],
+    "2. K3 bugfix spec for the 2^53 seed": [
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794765979880
+      }
+    ],
+    "3. K1 template kit": [
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794804915719
+      }
+    ],
+    "4. K2 scaffold hook and script": [
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794806822425
+      }
+    ],
+    "5. K6 project skills": [
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794807040707
+      }
+    ],
+    "6. K5 Kyrbeis power": [
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794807202376
+      }
+    ],
+    "7. K7 hooks, MCP and steering includes": [
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794808608676
+      }
+    ],
+    "8. K4 tamper-hunt Workflow and the real run": [
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794812665615
+      }
+    ],
+    "11. Final checks": [
+      {
+        "executionId": "07f427c2-23c1-457c-b265-5a51d958576c",
+        "chatSessionId": "sess_e3b675b0-432c-4ae5-8495-a3e0d2db48a2",
+        "timestamp": 1794814664973
+      }
+    ]
+  }
+}

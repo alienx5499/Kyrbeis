@@ -155,15 +155,7 @@ These apply to every task and are not repeated inside tasks.
     - _Requirements: W9.4_
 
 - [~] 14. Final checks
-  - Run, once each:
-    - `cargo nextest run --workspace`
-    - `cargo clippy --workspace -- -D warnings`
-    - `cargo fmt --all --check`
-    - `pnpm -r test` and `pnpm -r typecheck`
-  - Line counts: no file under `apps/agent-witness/` is over 280 lines
-  - `git diff` on the protected paths `skeleton/vectors`, `skeleton/packages/hash`, `skeleton/packages/console-kit` and `.kiro/agents` is empty; the only change under `skeleton/` is the `VARS` change in `skeleton/crates/kyrbeis-api/tests/config.rs`
-  - Grep the changed files for secret-looking values (keys, tokens, passwords, credentialed database URLs, email addresses, personal paths); none found
-  - Invoke the Reviewer agent on all changes and report its findings
+  - Not done: no final-check results are recorded. Checks to run, once each: `cargo nextest run --workspace`, `cargo clippy --workspace -- -D warnings`, `cargo fmt --all --check`, `pnpm -r test` and `pnpm -r typecheck`; line counts with no file under `apps/agent-witness/` over 280 lines; `git diff` on the protected paths `skeleton/vectors`, `skeleton/packages/hash`, `skeleton/packages/console-kit` and `.kiro/agents` empty, the only change under `skeleton/` being the `VARS` change in `skeleton/crates/kyrbeis-api/tests/config.rs`; a grep of the changed files for secret-looking values (keys, tokens, passwords, credentialed database URLs, email addresses, personal paths) finding none; the Reviewer agent run on all changes with its findings reported.
   - _Requirements: W10.1, W10.2, W10.3, W10.4, W10.5, W10.8_
 
 ## Notes

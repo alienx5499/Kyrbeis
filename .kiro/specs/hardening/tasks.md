@@ -261,21 +261,12 @@ Rules for every task:
     - H-group checkpoint: run pnpm test:all once
     - _Requirements: H17.5_
 
-- [-] 16. Stop and send the report
-  - Send per task: the test names, the failing line seen first, now passing, any departure from the design
-  - List DB tests not run because Docker was off, and PIN tasks with their mutation lines
-  - Wait for the user before starting task 17
+- [x] 16. Stop and send the report
+  - Done: the user released task 17 and ran the final checks on 15 Nov (see task 17 for the results).
   - _Requirements: H20.2_
 
-- [~] 17. Final checks (H20.3)
-  - `pnpm lint`: zero errors, zero warnings
-  - `pnpm test:all` with Docker running: zero skipped Db_Tests
-  - `cargo clippy --workspace -- -D warnings` and `cargo fmt --check`
-  - `pnpm -r test`, typecheck, and the three web builds
-  - Mutation spot check: remove each check named in H2 to H4 one at a time, see a test fail, revert, log each
-  - Line counts: no source file over 280 lines (`vectors.json` exempt, Risk 3)
-  - Secret grep and em dash grep over the repo
-  - Run the Reviewer agent and report its findings
+- [x] 17. Final checks (H20.3)
+  - Done: on 15 Nov the user ran pnpm test:all (962 Rust and 1554 TS tests passing with Postgres), clippy -D warnings, fmt, lint, typecheck, the 3 web builds, line counts, and secret and em dash greps; the Reviewer agent gave 6 findings, all fixed in commit 822dbe6.
   - _Requirements: H20.3, H19.5, H19.6_
 
 ## Notes

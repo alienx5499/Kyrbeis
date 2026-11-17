@@ -65,7 +65,9 @@ Test-run rules for every task:
     - _Requirements: S9.4, S9.5, S9.6_
 
 - [ ] 7. Final checks
+  - Not done: only 7.1 below is open; it waits for the stop report and the user's go-ahead, and no final-check results are recorded.
   - [~] 7.1 STOP before this task. Report to the user: tasks done, tests per task with pass counts, anything that timed out without a result, and departures from the design. Then, with the user's go-ahead, run: workspace `cargo nextest run --workspace`, `cargo clippy --workspace -- -D warnings`, `cargo fmt --check`, `pnpm -r test`, `pnpm -r typecheck`; line counts (every file at most 280 lines); `git diff` on `skeleton/vectors`, `skeleton/packages/hash`, `skeleton/packages/console-kit` and `.kiro/agents` shows nothing; a grep that no secret value appears; S9 file review; then the Reviewer agent
+    - Not done: the stop report was not acknowledged by the user and the final checks were not recorded.
     - _Requirements: S9.1, S9.2, S9.3, S9.4, S9.5, S9.6, NFR-1.3, NFR-1.4, NFR-1.5_
 
 ## Notes

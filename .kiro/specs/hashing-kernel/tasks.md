@@ -172,8 +172,7 @@ Implement the cryptographic foundation of Kyrbeis: a pure Rust library for SHA-2
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 13. Create project documentation
-  - Create README.md at repository root describing Kyrbeis as tamper-evident ledger system built with Kiro for Kiroween 2026
-  - Include brief description of hashing kernel, example usage, build commands
+  - Not done: no README.md exists at the repository root (`git ls-files` lists none). Still to write: a README.md at the root describing Kyrbeis as a tamper-evident ledger system built with Kiro for Kiroween 2026, with a brief description of the hashing kernel, example usage and build commands.
   - _Requirements: HSH-9.17_
 
 - [x] 14. Final validation and quality checks
@@ -202,7 +201,7 @@ Implement the cryptographic foundation of Kyrbeis: a pure Rust library for SHA-2
     - _Requirements: HSH-10.1, HSH-10.2, HSH-10.3, HSH-10.4, HSH-10.5, HSH-10.6, HSH-10.7_
 
 - [ ] 15. Final checkpoint - Complete implementation
-  - Ensure all tests pass, ask the user if questions arise.
+  - Not done: it is a user checkpoint (ensure all tests pass, ask the user if questions arise) and no recorded user go-ahead exists; box 13 is also still open.
 
 ## Notes
 
@@ -236,3 +235,7 @@ Implement the cryptographic foundation of Kyrbeis: a pure Rust library for SHA-2
   ]
 }
 ```
+
+## Notes
+
+- The 2^53 boundary tests were added in kiro-kit task 2.1 (`data_integer_boundary_rejects_two_pow_53_and_accepts_one_less` in Rust, `rejects 2^53 and accepts 2^53 - 1 in one data object` in TypeScript); no defect was found.

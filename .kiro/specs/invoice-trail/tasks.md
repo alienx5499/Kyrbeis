@@ -180,24 +180,10 @@ These apply to every task and are not repeated inside tasks.
     - _Requirements: I9.4, I10.1, I14.3, I14.5_
 
 - [~] 16. Stop point: report to the user before "Final checks"
-  - Do not start "Final checks". Send the user a report with:
-    - the tasks done
-    - the tests of each task with pass counts
-    - anything that timed out without a result
-    - any departure from the design
-  - Wait for the user's reply before continuing.
+  - Not done: no report was sent and the user has not replied. Do not start "Final checks" until then. The report holds the tasks done, the tests of each task with pass counts, anything that timed out without a result and any departure from the design.
 
 - [~] 17. Final checks
-  - Run, once each:
-    - workspace nextest
-    - clippy
-    - fmt check
-    - `pnpm -r test` and `pnpm -r typecheck`
-    - a docker build of the API image
-  - Line counts: no file under `apps/invoice-trail/` is over 280 lines
-  - `git diff` is empty on `skeleton/`, `apps/agent-witness` and `.kiro/agents`, and shows only the edits of 1.2 on the shared files
-  - Grep the changed files for secret-looking values (keys, tokens, passwords, credentialed database URLs, email addresses, personal paths); none found
-  - Invoke the Reviewer agent on all changes and report its findings
+  - Not done: waits for task 16 and the user's reply, and no results are recorded. Checks to run, once each: workspace nextest, clippy, fmt check, `pnpm -r test` and `pnpm -r typecheck`, a docker build of the API image; line counts with no file under `apps/invoice-trail/` over 280 lines; `git diff` empty on `skeleton/`, `apps/agent-witness` and `.kiro/agents` and showing only the edits of 1.2 on the shared files; a grep of the changed files for secret-looking values (keys, tokens, passwords, credentialed database URLs, email addresses, personal paths) finding none; the Reviewer agent run on all changes with its findings reported.
   - _Requirements: I6.6, I15.1, I15.2, I15.3, I15.4, I15.5, I15.7, I15.8, I15.9_
 
 ## Notes
