@@ -143,6 +143,12 @@ describe("integers: the 2^53 boundary (HTS-4.2, HTS-4.3)", () => {
     expect(codeOf(withData({ n: -(2 ** 53) }))).toBe("IntegerOutOfRange");
   });
 
+  // proves HTS-4.2, HTS-4.3
+  it("rejects 2^53 and accepts 2^53 - 1 in one data object", () => {
+    expect(codeOf(withData({ n: 2 ** 53 }))).toBe("IntegerOutOfRange");
+    expect(textOf(withData({ n: 2 ** 53 - 1 }))).toContain('"data":{"n":9007199254740991}');
+  });
+
   it("rejects far larger integers with IntegerOutOfRange, not FloatNotAllowed", () => {
     expect(codeOf(withData({ n: 2 ** 53 + 2 }))).toBe("IntegerOutOfRange");
     expect(codeOf(withData({ n: 1e300 }))).toBe("IntegerOutOfRange");

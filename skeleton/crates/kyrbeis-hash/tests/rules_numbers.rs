@@ -112,6 +112,19 @@ fn integer_at_2_53_minus_1_accepted() {
     assert!(result.is_ok());
 }
 
+// proves HTS-4.2, HTS-4.3
+#[test]
+fn data_integer_boundary_rejects_two_pow_53_and_accepts_one_less() {
+    let at_limit = with_data(json!({"n": 9007199254740992i64}));
+    let below_limit = with_data(json!({"n": 9007199254740991i64}));
+    assert!(matches!(
+        canonical_preimage(&at_limit),
+        Err(HashError::IntegerOutOfRange)
+    ));
+    let text = String::from_utf8(canonical_preimage(&below_limit).unwrap()).unwrap();
+    assert!(text.contains("\"data\":{\"n\":9007199254740991}"));
+}
+
 #[test]
 fn data_negative_max_safe_accepted() {
     let input = with_data(json!({"n": -9007199254740991i64}));
