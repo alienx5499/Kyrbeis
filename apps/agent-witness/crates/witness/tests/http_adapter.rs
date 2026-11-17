@@ -29,9 +29,12 @@ async fn session_start_block_has_actions_session_and_index() {
     let w = s.block_writes();
     assert_eq!(w.len(), 4, "two actions, session, index");
     w.iter().for_each(assert_common);
-    for (i, (id, tool, path)) in [(A1, "read", json!("src/a.rs")), (A2, "write", Value::Null)]
-        .into_iter()
-        .enumerate()
+    for (i, (id, tool, path, state)) in [
+        (A1, "read", json!("src/a.rs"), None),
+        (A2, "write", Value::Null, Some(json!("redacted"))),
+    ]
+    .into_iter()
+    .enumerate()
     {
         assert_eq!(
             (w[i]["table"].as_str(), w[i]["document_id"].as_str()),
@@ -47,6 +50,7 @@ async fn session_start_block_has_actions_session_and_index() {
             (Some("action"), Some(tool))
         );
         assert_eq!(d["path"], path);
+        assert_eq!(d.get("path_state").cloned(), state);
         assert_eq!(d["line_id"], "c".repeat(64));
         assert_eq!(
             (d["args_hash"].clone(), d["result_hash"].clone()),

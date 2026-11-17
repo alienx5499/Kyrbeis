@@ -87,9 +87,9 @@ fn at_requires_utc_seconds_z() {
 
 // proves W1.7
 #[test]
-fn missing_path_is_redacted() {
+fn missing_path_is_no_file_and_marker_is_redacted() {
     let none = action_of(&line_json(None, GOOD, GOOD2, AT));
-    assert_eq!(none.path, PathField::Redacted);
+    assert_eq!(none.path, PathField::NoFile);
 
     let marked = action_of(&line_json(Some("[redacted]"), GOOD, GOOD2, AT));
     assert_eq!(marked.path, PathField::Redacted);
@@ -151,7 +151,7 @@ fn raw_args_never_stored() {
         a.tool.clone(),
         match &a.path {
             PathField::Repo(p) => p.clone(),
-            PathField::Redacted => "[redacted]".to_string(),
+            other => format!("{other:?}"),
         },
         a.args_hash.as_str().to_string(),
         a.result_hash.as_str().to_string(),

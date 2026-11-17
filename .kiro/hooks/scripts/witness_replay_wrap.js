@@ -2,9 +2,9 @@
 // Log: <WITNESS_REPLAY_LOG_DIR or cwd>/witness.replay.log, one JSON line per failure.
 // Never logs stderr text or env values. Always exits 0.
 
-const fs = require("fs");
-const path = require("path");
-const { spawnSync } = require("child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
 
 process.on("uncaughtException", () => process.exit(0));
 
@@ -17,7 +17,7 @@ function record(kind) {
     const dir = process.env.WITNESS_REPLAY_LOG_DIR || process.cwd();
     fs.appendFileSync(
       path.join(dir, "witness.replay.log"),
-      JSON.stringify({ kind, at: now() }) + "\n",
+      `${JSON.stringify({ kind, at: now() })}\n`,
     );
   } catch {}
 }

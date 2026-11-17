@@ -4,14 +4,15 @@ use serde_json::{Value, json};
 use crate::app::port::{ActionRecord, IndexDoc, SessionDoc};
 use crate::domain::{PathField, UtcSeconds};
 
-/// `actions/<uuid>` data. A redacted path is JSON null.
+/// `actions/<uuid>` data. A path that is not in the repo is JSON null, with
+/// `path_state` naming why; a repo path has no `path_state` key.
 pub fn action_data(r: &ActionRecord) -> Value {
     let a = &r.action;
     let path = match &a.path {
         PathField::Repo(p) => json!(p),
-        PathField::Redacted => Value::Null,
+        _ => Value::Null,
     };
-    json!({
+    let mut data = json!({
         "kind": "action",
         "line_id": r.line_id,
         "tool": a.tool,
@@ -20,7 +21,11 @@ pub fn action_data(r: &ActionRecord) -> Value {
         "result_hash": a.result_hash.as_str(),
         "status": a.status.as_str(),
         "at": a.at.as_str(),
-    })
+    });
+    if let Some(state) = a.path.state() {
+        data["path_state"] = json!(state);
+    }
+    data
 }
 
 /// `sessions/<uuid>` data for a freshly started session.

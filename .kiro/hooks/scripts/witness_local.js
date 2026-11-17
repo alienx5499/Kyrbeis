@@ -4,8 +4,9 @@
 // Appends one JSON line to witness.local.jsonl at the repo root.
 //
 // Fields (in order): tool, path?, input_sha256, output_sha256, at
-//   path          — repo-relative, "[redacted]" for secret/outside-repo, absent
+//   path          — repo-relative, or "[redacted]" for a secret path; absent
 //                   when no recognised path field exists in tool_input
+//   path_state    — "outside_repo" (instead of path) for a path outside the repo
 //   input_sha256  — SHA-256 of stableJson(tool_input)
 //   output_sha256 — SHA-256 of stableJson(tool_response)
 //   at            — UTC RFC 3339 with seconds, e.g. 2026-10-31T10:00:00Z
@@ -14,9 +15,9 @@
 // objects inside arrays, so the same logical value always hashes identically
 // regardless of key insertion order.
 
-const crypto = require("crypto");
-const fs = require("fs");
-const path = require("path");
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const PATH_KEYS = ["path", "file_path", "targetFile", "sourcePath", "destinationPath"];
 const SECRET_PATH_RE = /(^|[/\\])\.env[^/\\]*$|\.pem$|\.key$/i;
@@ -30,22 +31,27 @@ function repoRoot(event) {
 function stableJson(val) {
   if (val === null || typeof val !== "object") return JSON.stringify(val);
   if (Array.isArray(val)) {
-    return "[" + val.map(stableJson).join(",") + "]";
+    return `[${val.map(stableJson).join(",")}]`;
   }
   const keys = Object.keys(val).sort();
-  const pairs = keys.map((k) => JSON.stringify(k) + ":" + stableJson(val[k]));
-  return "{" + pairs.join(",") + "}";
+  const pairs = keys.map((k) => `${JSON.stringify(k)}:${stableJson(val[k])}`);
+  return `{${pairs.join(",")}}`;
 }
 
 function sha256(val) {
   return crypto.createHash("sha256").update(stableJson(val), "utf8").digest("hex");
 }
 
+const OUTSIDE = Symbol("outside_repo");
+
 function resolvePath(rawP, root) {
   if (!rawP) return null;
   const abs = path.isAbsolute(rawP) ? rawP : path.resolve(root, rawP);
   const rel = path.relative(root, abs);
-  if (rel.startsWith("..")) return "[redacted]"; // outside repo
+  if (rel.startsWith("..") || path.isAbsolute(rel)) {
+    // a secret name still wins; otherwise keep only the state, never the raw path
+    return SECRET_PATH_RE.test(path.basename(abs)) ? "[redacted]" : OUTSIDE;
+  }
   if (SECRET_PATH_RE.test(rel)) return "[redacted]";
   return realpathRule(abs, root) ? rel : "[redacted]";
 }
@@ -64,7 +70,7 @@ function realpathRule(abs, root) {
   }
   const real = path.join(fs.realpathSync(probe), tail);
   const rel = path.relative(realRoot, real);
-  if (rel === ".." || rel.startsWith(".." + path.sep) || path.isAbsolute(rel)) return false;
+  if (rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) return false;
   return !SECRET_PATH_RE.test(rel);
 }
 
@@ -107,13 +113,14 @@ function handle(raw) {
   } catch {
     p = "[redacted]";
   }
-  if (p !== undefined) record.path = p;
+  if (p === OUTSIDE) record.path_state = "outside_repo";
+  else if (p !== undefined) record.path = p;
 
   record.input_sha256 = sha256(toolInput);
   record.output_sha256 = sha256(toolResponse);
   record.at = utcNow();
 
-  fs.appendFileSync(path.join(root, "witness.local.jsonl"), JSON.stringify(record) + "\n", "utf8");
+  fs.appendFileSync(path.join(root, "witness.local.jsonl"), `${JSON.stringify(record)}\n`, "utf8");
 }
 
 let raw = "";

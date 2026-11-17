@@ -7,10 +7,10 @@
 //
 // Repo root: taken from event.cwd, falls back to process.cwd().
 
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
-const childProcess = require("child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const childProcess = require("node:child_process");
 
 const VECTORS_PATH = "skeleton/vectors/vectors.json";
 const MIGRATION_PREFIX = "skeleton/crates/kyrbeis-pg/migrations/";

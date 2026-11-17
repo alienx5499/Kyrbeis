@@ -60,7 +60,7 @@ fn repo_path_kept_in_clear() {
                 "'..' segment in {relative}"
             );
         }
-        PathField::Redacted => panic!("{} should be kept in clear", case.raw),
+        other => panic!("{} should be kept in clear, got {other:?}", case.raw),
     });
 }
 
@@ -73,7 +73,7 @@ fn path_traversal_is_redacted() {
     // Traversal out of the repo.
     let traversal = "../../.ssh/id_ed25519";
     let got = redact_path(traversal, &root);
-    assert!(matches!(got, PathField::Redacted));
+    assert!(matches!(got, PathField::OutsideRepo));
     assert_no_leak(&got, &["id_ed25519", ".ssh"]);
 
     // Absolute `.env` path outside the repo.
@@ -81,7 +81,7 @@ fn path_traversal_is_redacted() {
     fs::write(&env_file, "FAKE=1\n").expect("write fake env");
     let abs = env_file.to_string_lossy().into_owned();
     let got = redact_path(&abs, &root);
-    assert!(matches!(got, PathField::Redacted));
+    assert!(matches!(got, PathField::Redacted), "secret name wins");
     let outside_name = outside.file_name().unwrap().to_string_lossy().into_owned();
     assert_no_leak(&got, &[&outside_name, ".env"]);
 
@@ -93,22 +93,22 @@ fn path_traversal_is_redacted() {
         let link = root.join("linked-notes.txt");
         std::os::unix::fs::symlink(&target, &link).expect("create symlink");
         let got = redact_path("linked-notes.txt", &root);
-        assert!(matches!(got, PathField::Redacted));
+        assert!(matches!(got, PathField::OutsideRepo));
         assert_no_leak(&got, &["linked-notes", &outside_name, "notes.txt"]);
 
         let dir_link = root.join("linked-dir");
         std::os::unix::fs::symlink(&outside, &dir_link).expect("create dir symlink");
         let got = redact_path("linked-dir/notes.txt", &root);
-        assert!(matches!(got, PathField::Redacted));
+        assert!(matches!(got, PathField::OutsideRepo));
     }
 
-    for case in shared_cases().iter().filter(|c| c.expected == "Redacted") {
-        let got = redact_path(&case.raw, &root);
-        assert!(
-            matches!(got, PathField::Redacted),
-            "{} not redacted",
-            case.raw
-        );
+    for (expected, want) in [
+        ("Redacted", PathField::Redacted),
+        ("OutsideRepo", PathField::OutsideRepo),
+    ] {
+        for case in shared_cases().iter().filter(|c| c.expected == expected) {
+            assert_eq!(redact_path(&case.raw, &root), want, "{}", case.raw);
+        }
     }
 
     let _ = fs::remove_dir_all(&root);
@@ -155,7 +155,7 @@ fn secret_file_names_redacted() {
 fn assert_no_leak(got: &PathField, fragments: &[&str]) {
     let rendered = match got {
         PathField::Repo(s) => s.clone(),
-        PathField::Redacted => "Redacted".to_string(),
+        other => format!("{other:?}"),
     };
     for f in fragments {
         assert!(!rendered.contains(f), "result leaks {f:?}: {rendered}");

@@ -1,9 +1,9 @@
 // Stop hook: starts the Witness replay in a detached process and returns at once.
 // Reads event JSON from stdin (repo root = event.cwd). Always exits 0.
 
-const fs = require("fs");
-const path = require("path");
-const { spawn } = require("child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+const { spawn } = require("node:child_process");
 
 function repoRoot(raw) {
   try {

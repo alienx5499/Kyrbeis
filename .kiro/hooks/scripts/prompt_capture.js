@@ -6,9 +6,9 @@
 // Flag name includes the session ID so concurrent sessions don't collide.
 // Nothing from the prompt is written to disk.
 
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 
 function flagPath(sessionId) {
   return path.join(os.tmpdir(), `kiro_update_vectors_${sessionId}.flag`);

@@ -20,7 +20,11 @@ fn text<'a>(v: &'a Value, key: &str, field: &'static str) -> Result<&'a str, Dom
 
 fn path_of(v: &Value) -> Result<PathField, DomainError> {
     match v.get("path") {
-        None | Some(Value::Null) => Ok(PathField::Redacted),
+        None | Some(Value::Null) => Ok(v
+            .get("path_state")
+            .and_then(Value::as_str)
+            .and_then(PathField::from_state)
+            .unwrap_or(PathField::NoFile)),
         Some(Value::String(s)) if s == "[redacted]" => Ok(PathField::Redacted),
         Some(Value::String(s)) => Ok(PathField::Repo(s.clone())),
         Some(_) => Err(DomainError::new("path")),

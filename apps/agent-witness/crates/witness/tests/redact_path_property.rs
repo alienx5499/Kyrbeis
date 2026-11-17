@@ -72,7 +72,7 @@ proptest! {
     ) {
         let root = temp_repo_root();
         match redact_path(&raw, &root) {
-            PathField::Redacted => {}
+            PathField::Redacted | PathField::OutsideRepo | PathField::NoFile => {}
             PathField::Repo(p) => {
                 prop_assert!(!p.starts_with('/'), "rooted path leaked: {:?}", p);
                 prop_assert!(

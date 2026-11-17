@@ -6,6 +6,7 @@ mod domain_session;
 mod http_adapter;
 mod http_adapter_failures;
 mod init;
+mod path_state;
 mod redact_path;
 mod redact_path_property;
 mod replay;

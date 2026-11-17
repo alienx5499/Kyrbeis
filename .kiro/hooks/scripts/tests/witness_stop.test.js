@@ -4,9 +4,9 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
-const { execFileSync } = require("child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+const { execFileSync } = require("node:child_process");
 const { AT_RE, tmpRepo, rmrf, run, event, readLines, stub } = require("./helpers");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

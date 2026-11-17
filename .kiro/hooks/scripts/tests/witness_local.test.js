@@ -4,19 +4,23 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 const { REPO, AT_RE, tmpRepo, rmrf, run, event, readLines } = require("./helpers");
 
 const SCRIPT = "witness_local.js";
 
-async function pathFor(root, raw) {
+async function lineFor(root, raw) {
   const res = await run(SCRIPT, { cwd: root, stdin: event(root, { path: raw }) });
   assert.equal(res.code, 0);
   const lines = readLines(path.join(root, "witness.local.jsonl"));
   assert.equal(lines.length, 1);
-  return JSON.parse(lines[0]).path;
+  return JSON.parse(lines[0]);
+}
+
+async function pathFor(root, raw) {
+  return (await lineFor(root, raw)).path;
 }
 
 test("hook_appends_one_line", async () => {
@@ -81,11 +85,15 @@ test("hook_matches_redact_path_on_shared_cases", async () => {
   const root = tmpRepo();
   try {
     for (const { raw, expected } of cases) {
-      const got = await pathFor(root, raw);
+      const line = await lineFor(root, raw);
       fs.rmSync(path.join(root, "witness.local.jsonl"));
-      if (expected === "Redacted") assert.equal(got, "[redacted]", `raw=${raw}`);
-      else if (expected === "Repo") assert.equal(got, raw, `raw=${raw}`);
-      else assert.fail(`unknown expected ${expected}`);
+      if (expected === "Redacted") assert.equal(line.path, "[redacted]", `raw=${raw}`);
+      else if (expected === "Repo") assert.equal(line.path, raw, `raw=${raw}`);
+      else if (expected === "OutsideRepo") {
+        // only the state is kept, never the raw path (H12)
+        assert.equal(line.path, undefined, `raw=${raw}`);
+        assert.equal(line.path_state, "outside_repo", `raw=${raw}`);
+      } else assert.fail(`unknown expected ${expected}`);
     }
   } finally {
     rmrf(root);

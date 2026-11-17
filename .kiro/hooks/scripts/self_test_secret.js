@@ -6,25 +6,21 @@ const SK_ANT = ["sk", "ant", "api03", "abcdefghijklmnopqrstuvwxyz"].join("-");
 const AWS_KEY = "AK" + "IA" + "IOSFODNN7EXAMPLE";
 const PEM_HEAD = "-----BEGIN " + "RSA PRIVATE" + " KEY-----";
 
-module.exports = function secretGuardCases({
-  ok,
-  run,
-  mkEvent,
-  mkPostEvent,
-  assert,
-  SCRIPTS,
-  TMP,
-  SESSION,
-}) {
+// A literal dollar sign, so the placeholder text below is not read as a template slot.
+const DOLLAR = "$";
+module.exports = function secretGuardCases({ ok, run, mkEvent, assert }) {
   // ---------------------------------------------------------------------------
   // Secret Guard
   // ---------------------------------------------------------------------------
   console.log("\n=== Secret Guard ===");
 
-  ok("postgres URL with ${VAR} password is allowed", () => {
+  ok("postgres URL with a variable-placeholder password is allowed", () => {
     const r = run(
       "secret_guard.js",
-      mkEvent("fs_write", { path: "cfg.rs", text: "postgres://user:${DB_PASS}@host/db" }),
+      mkEvent("fs_write", {
+        path: "cfg.rs",
+        text: ["postgres://user:", DOLLAR, "{DB_PASS}", "@host/db"].join(""),
+      }),
     );
     assert.strictEqual(r.exit, 0);
   });
@@ -43,7 +39,7 @@ module.exports = function secretGuardCases({
   ok("sk-proj- key is blocked", () => {
     const r = run(
       "secret_guard.js",
-      mkEvent("fs_write", { path: "a.ts", text: "const k = '" + SK_PROJ + "'" }),
+      mkEvent("fs_write", { path: "a.ts", text: `const k = '${SK_PROJ}'` }),
     );
     assert.strictEqual(r.exit, 2);
     assert.match(r.stderr, /OpenAI/i);
@@ -60,7 +56,7 @@ module.exports = function secretGuardCases({
   ok("ghp_ GitHub token is blocked", () => {
     const r = run(
       "secret_guard.js",
-      mkEvent("fs_write", { path: "a.ts", text: "const t = 'ghp_" + "A".repeat(36) + "'" }),
+      mkEvent("fs_write", { path: "a.ts", text: `const t = 'ghp_${"A".repeat(36)}'` }),
     );
     assert.strictEqual(r.exit, 2);
     assert.match(r.stderr, /GitHub/i);
@@ -69,7 +65,7 @@ module.exports = function secretGuardCases({
   ok("github_pat_ fine-grained token is blocked", () => {
     const r = run(
       "secret_guard.js",
-      mkEvent("fs_write", { path: "a.ts", text: "github_pat_" + "x".repeat(22) }),
+      mkEvent("fs_write", { path: "a.ts", text: `github_pat_${"x".repeat(22)}` }),
     );
     assert.strictEqual(r.exit, 2);
     assert.match(r.stderr, /GitHub/i);
@@ -84,7 +80,7 @@ module.exports = function secretGuardCases({
   ok("PEM private key block is blocked", () => {
     const r = run(
       "secret_guard.js",
-      mkEvent("fs_write", { path: "a.pem", text: PEM_HEAD + "\nMIIE..." }),
+      mkEvent("fs_write", { path: "a.pem", text: `${PEM_HEAD}\nMIIE...` }),
     );
     assert.strictEqual(r.exit, 2);
     assert.match(r.stderr, /PEM/i);
@@ -123,7 +119,7 @@ module.exports = function secretGuardCases({
   });
 
   ok("stderr never contains the secret text (nested case)", () => {
-    const secret = "sk-proj-nestedSecretThatShouldNeverAppearInStderr";
+    const secret = [SK_PROJ, "nested", "case", "0123456789"].join("-");
     const r = run(
       "secret_guard.js",
       mkEvent("fs_write", { path: "a.ts", nested: { deep: { val: secret } } }),

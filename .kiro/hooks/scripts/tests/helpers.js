@@ -21,10 +21,10 @@
 //                    The log is <WITNESS_REPLAY_LOG_DIR or cwd>/witness.replay.log.
 //                    No stderr text or env value is ever logged. Always exits 0.
 
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
-const { spawn } = require("child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { spawn } = require("node:child_process");
 
 const SCRIPTS = path.resolve(__dirname, "..");
 const REPO = path.resolve(SCRIPTS, "..", "..", "..");
@@ -77,7 +77,7 @@ function readLines(file) {
 // Writes an executable shell stub and returns its path.
 function stub(dir, name, body) {
   const file = path.join(dir, name);
-  fs.writeFileSync(file, "#!/bin/sh\n" + body + "\n", { mode: 0o755 });
+  fs.writeFileSync(file, `#!/bin/sh\n${body}\n`, { mode: 0o755 });
   return file;
 }
 

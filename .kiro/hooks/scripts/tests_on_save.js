@@ -9,9 +9,9 @@
 // Cargo root: looks for Cargo.toml at repo root first, then skeleton/.
 // Repo root: taken from event.cwd, falls back to process.cwd().
 
-const childProcess = require("child_process");
-const fs = require("fs");
-const path = require("path");
+const childProcess = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const FAILURE_RE = /FAILED|^error(?:\[E\d+\])?:|panicked at|test result:.*failed [^0]/m;
 
@@ -67,6 +67,6 @@ process.stdin.on("end", () => {
     cargo,
   );
 
-  const failures = filterFailures(testOut + "\n" + clippyOut);
-  if (failures) process.stdout.write(failures + "\n");
+  const failures = filterFailures(`${testOut}\n${clippyOut}`);
+  if (failures) process.stdout.write(`${failures}\n`);
 });

@@ -3,19 +3,19 @@
 // Run: node .kiro/hooks/scripts/self_test.js
 // Uses only Node built-in modules. No test framework needed.
 
-const assert = require("assert");
-const cp = require("child_process");
-const crypto = require("crypto");
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
+const assert = require("node:assert");
+const cp = require("node:child_process");
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
 const SCRIPTS = path.resolve(__dirname);
-const SESSION = "self-test-" + crypto.randomBytes(4).toString("hex");
+const SESSION = `self-test-${crypto.randomBytes(4).toString("hex")}`;
 
 // Temp dir used as a fake repo root — cleaned up at the end.
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "kiro-self-test-"));
@@ -24,6 +24,9 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "kiro-self-test-"));
 fs.mkdirSync(path.join(TMP, "skeleton", "vectors"), { recursive: true });
 fs.mkdirSync(path.join(TMP, "skeleton", "crates", "my-crate", "src"), { recursive: true });
 fs.mkdirSync(path.join(TMP, "secrets"), { recursive: true });
+
+const { eventMakers, rmrf } = require("./self_test_helpers.js");
+const { mkEvent, mkPostEvent } = eventMakers(SESSION, TMP);
 
 let passed = 0;
 let failed = 0;
@@ -35,28 +38,6 @@ function run(script, eventObj) {
     stdio: "pipe",
   });
   return { exit: r.status, stdout: r.stdout || "", stderr: r.stderr || "" };
-}
-
-function mkEvent(toolName, toolInput, extra = {}) {
-  return {
-    hook_event_name: "PreToolUse",
-    session_id: SESSION,
-    cwd: TMP,
-    tool_name: toolName,
-    tool_input: toolInput,
-    ...extra,
-  };
-}
-
-function mkPostEvent(toolName, toolInput, toolResponse = {}) {
-  return {
-    hook_event_name: "PostToolUse",
-    session_id: SESSION,
-    cwd: TMP,
-    tool_name: toolName,
-    tool_input: toolInput,
-    tool_response: toolResponse,
-  };
 }
 
 function ok(label, fn) {
@@ -77,9 +58,6 @@ function clearFlag() {
   try {
     fs.unlinkSync(flagFile());
   } catch {}
-}
-function setFlag() {
-  fs.writeFileSync(flagFile(), "");
 }
 
 // ---------------------------------------------------------------------------
@@ -237,12 +215,13 @@ ok("a secret path is written as [redacted]", () => {
   assert.strictEqual(d.path, "[redacted]");
 });
 
-ok("a path outside repo is written as [redacted]", () => {
+ok("a path outside repo keeps only its state, never the path", () => {
   try {
     fs.unlinkSync(witnessFile);
   } catch {}
   const d = witnessLine({ path: "/etc/passwd" });
-  assert.strictEqual(d.path, "[redacted]");
+  assert.strictEqual(d.path, undefined);
+  assert.strictEqual(d.path_state, "outside_repo");
 });
 
 ok("same input with keys in different order gives same input_sha256", () => {
@@ -287,15 +266,6 @@ clearFlag();
 try {
   fs.unlinkSync(witnessFile);
 } catch {}
-function rmrf(p) {
-  if (!fs.existsSync(p)) return;
-  for (const e of fs.readdirSync(p)) rmrf(path.join(p, e));
-  try {
-    fs.rmdirSync(p);
-  } catch {
-    fs.unlinkSync(p);
-  }
-}
 rmrf(TMP);
 
 // ---------------------------------------------------------------------------
