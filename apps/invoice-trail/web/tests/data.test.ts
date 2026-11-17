@@ -29,6 +29,7 @@ import { changedFields } from "../src/lib/diff.js";
 import { indexId } from "../src/lib/index-id.js";
 import { loadInvoiceRows, toInvoiceRows, toInvoiceView } from "../src/lib/translate.js";
 import { BASE, docUrl, entry, fakeFetch, indexDoc, L, rev } from "./helpers.js";
+import { must } from "./must.js";
 
 const idsFile = JSON.parse(
   readFileSync(new URL("../../verifier/fixtures/ids.json", import.meta.url), "utf8"),
@@ -138,7 +139,7 @@ describe("translate", () => {
     const rows = await loadInvoiceRows(createClient(BASE, fetchImpl), L, 2025);
     expect(rows).toEqual([]);
     expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe(docUrl("index", await indexId(2025)));
+    expect(must(calls[0]).url).toBe(docUrl("index", await indexId(2025)));
   });
 
   it("loadInvoiceRows returns the rows of an existing index with one request", async () => {
@@ -178,7 +179,7 @@ describe("translate", () => {
       [5, 1, "ca", "fix amount", "2026-04-02T00:00:00Z"],
       [9, 2, "ca", "duplicate", "2026-04-03T00:00:00Z"],
     ]);
-    expect(view.revisions[1]!.data).toEqual(v1);
+    expect(must(view.revisions[1]).data).toEqual(v1);
   });
 
   it("rejects malformed data with an error", () => {

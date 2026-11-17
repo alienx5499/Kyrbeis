@@ -38,18 +38,53 @@ describe("layout_has_boot_header_and_main", () => {
     expect(dark).not.toContain("logo-mark-ink");
   });
 
-  it("lists only the links that have a target when no other app URL is set", () => {
-    expect(html).toContain(">Invoices</a>");
-    for (const label of ["Verify", "Be the DBA", "Agent Witness"]) {
-      expect(html).not.toContain(`>${label}</a>`);
+  it("lists the app links, the same-site links to Agent Witness, and no Verify off the invoice page", () => {
+    for (const label of ["Invoices", "Be the DBA", "Agent Witness"]) {
+      expect(html).toContain(`>${label}</a>`);
     }
+    expect(html).not.toContain(">Verify</a>");
   });
 
   it("declares favicons with colour-scheme media queries", () => {
     const icons = metadata.icons as { url: string; media: string }[];
     expect(icons).toEqual([
-      { url: "/art/logo-mark-ink-32.png", media: "(prefers-color-scheme: light)" },
-      { url: "/art/logo-mark-32.png", media: "(prefers-color-scheme: dark)" },
+      { url: "/invoices/art/logo-mark-ink-32.png", media: "(prefers-color-scheme: light)" },
+      { url: "/invoices/art/logo-mark-32.png", media: "(prefers-color-scheme: dark)" },
     ]);
+  });
+});
+
+// proves H21.1, H21.6
+const VOID = new Set(["img", "meta", "link", "br", "hr", "input", "source", "path"]);
+
+/** Class lists of the elements that enclose the first `<header>` in the body, outermost first. */
+function headerAncestors(markup: string): { tag: string; cls: string }[] {
+  const body = markup.slice(markup.indexOf("<body"));
+  const stack: { tag: string; cls: string }[] = [];
+  for (const m of body.matchAll(/<(\/?)([a-z][a-z0-9]*)([^>]*?)(\/?)>/g)) {
+    const [, closing, tag = "", attrs = "", selfClose] = m;
+    if (closing) {
+      stack.pop();
+      continue;
+    }
+    if (tag === "header") return stack;
+    if (selfClose || VOID.has(tag)) continue;
+    stack.push({ tag, cls: /class="([^"]*)"/.exec(attrs)?.[1] ?? "" });
+  }
+  throw new Error("no <header> in body");
+}
+
+describe("header_is_outside_padded_container", () => {
+  it("renders <header> outside main.kk-main and outside any padded wrapper", () => {
+    const ancestors = headerAncestors(html);
+    expect(ancestors.map((a) => a.tag)).not.toContain("main");
+    for (const a of ancestors) {
+      expect(a.cls).not.toMatch(/(^|\s)kk-main(\s|$)|pad/);
+    }
+  });
+
+  it("puts the page padding class kk-main on <main>", () => {
+    const main = /<main[^>]*>/.exec(html)?.[0] ?? "";
+    expect(main).toMatch(/class="[^"]*\bkk-main\b/);
   });
 });

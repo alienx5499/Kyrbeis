@@ -49,7 +49,7 @@ describe("lazy_proof_loads_on_click", () => {
     fireEvent.click(screen.getByRole("button", { name: /load proof/i }));
     await waitFor(() => expect(screen.getByLabelText("Inclusion proof")).toBeTruthy());
     expect(calls).toHaveLength(1);
-    expect(calls[0]?.url).toBe("/api/proof?seq=1&digest=dg-1");
+    expect(calls[0]?.url).toBe("/invoices/api/proof?seq=1&digest=dg-1");
     expect(calls[0]?.init?.method ?? "GET").toBe("GET");
     expect(calls[0]?.init?.body).toBeUndefined();
     expect(new Headers(calls[0]?.init?.headers).has("authorization")).toBe(false);

@@ -1,6 +1,7 @@
 "use client";
 import {
   ApiError,
+  Button,
   type DigestJson,
   FIXED_ERROR,
   type InclusionJson,
@@ -8,6 +9,7 @@ import {
   type RevisionJson,
 } from "@kyrbeis/console-kit";
 import { useState } from "react";
+import { withBase } from "../lib/basePath.js";
 
 type State =
   | { kind: "idle" }
@@ -16,7 +18,9 @@ type State =
   | { kind: "failed"; error: ApiError };
 
 async function fetchProof(seq: number, digestId: string): Promise<InclusionJson> {
-  const url = `/api/proof?seq=${encodeURIComponent(String(seq))}&digest=${encodeURIComponent(digestId)}`;
+  const url = withBase(
+    `/api/proof?seq=${encodeURIComponent(String(seq))}&digest=${encodeURIComponent(digestId)}`,
+  );
   let res: Response;
   let body: unknown;
   try {
@@ -27,8 +31,8 @@ async function fetchProof(seq: number, digestId: string): Promise<InclusionJson>
   }
   if (!res.ok) {
     const b = (body ?? {}) as Record<string, unknown>;
-    if (typeof b["error"] === "string" && typeof b["message"] === "string") {
-      throw new ApiError(b["error"], b["message"]);
+    if (typeof b.error === "string" && typeof b.message === "string") {
+      throw new ApiError(b.error, b.message);
     }
     throw FIXED_ERROR;
   }
@@ -47,9 +51,9 @@ export function LazyProof(props: { revision: RevisionJson; digest: DigestJson })
   };
   if (state.kind === "idle") {
     return (
-      <button type="button" onClick={load}>
+      <Button variant="secondary" onClick={load}>
         Load proof
-      </button>
+      </Button>
     );
   }
   return (

@@ -17,6 +17,9 @@ export interface Bundle {
   version: 1;
   ledger_id: string;
   document_id: string;
+  /** Claim: version and seq of the newest revision in the list (H2.1). */
+  newest_version: number;
+  newest_seq: number;
   number: string;
   current: Record<string, unknown>;
   revisions: BundleRevision[];
@@ -73,10 +76,10 @@ export function assembleBundle(input: BundleInput): Bundle {
           : { leaf_index: inc.leaf_index, tree_size: inc.tree_size, path: [...inc.path] },
     };
   });
-  const data = (newest.canonical as Record<string, unknown>)["data"];
+  const data = (newest.canonical as Record<string, unknown>).data;
   if (typeof data !== "object" || data === null) throw new Error("malformed revision data");
   const current = data as Record<string, unknown>;
-  const number = current["number"];
+  const number = current.number;
   if (typeof number !== "string") throw new Error("malformed revision data: number");
   const d = input.digest;
   return {
@@ -84,6 +87,8 @@ export function assembleBundle(input: BundleInput): Bundle {
     version: 1,
     ledger_id: input.ledgerId,
     document_id: input.documentId,
+    newest_version: newest.version,
+    newest_seq: newest.seq,
     number,
     current,
     revisions,

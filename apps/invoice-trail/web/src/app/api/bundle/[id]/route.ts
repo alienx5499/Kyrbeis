@@ -2,12 +2,10 @@ import { type AnchorJson, ApiError, type InclusionJson } from "@kyrbeis/console-
 import { assembleBundle } from "../../../../lib/bundle.js";
 import { createClient } from "../../../../lib/client.js";
 import { readConfig } from "../../../../lib/config.js";
-import { mapLimit, smallestCovering } from "../../../../lib/covering.js";
+import { IN_FLIGHT, mapLimit, smallestCovering } from "../../../../lib/covering.js";
 import { errorResponse } from "../../../../lib/http.js";
 
 export const dynamic = "force-dynamic";
-
-const IN_FLIGHT = 4;
 
 async function anchorOrNull(p: Promise<AnchorJson>): Promise<AnchorJson | null> {
   try {

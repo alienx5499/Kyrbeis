@@ -18,7 +18,16 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as bundleRoute from "../src/app/api/bundle/[id]/route.js";
 import * as proofRoute from "../src/app/api/proof/route.js";
-import { BASE, caRoutes, DOC, fakeFetch, inclusionFor, inclusionUrl, L } from "./helpers.js";
+import {
+  BASE,
+  caRoutes,
+  DOC,
+  fakeFetch,
+  inclusionFor,
+  inclusionUrl,
+  invoiceHistory,
+  L,
+} from "./helpers.js";
 
 beforeEach(() => {
   vi.stubEnv("KYRBEIS_API_URL", BASE);
@@ -34,6 +43,7 @@ function upstream(routes = caRoutes(3)) {
   vi.stubGlobal("fetch", fake.fetchImpl);
   return fake.calls;
 }
+const bundleLastSeq = async (n: number) => invoiceHistory(n)[n - 1]?.seq;
 const get = (path: string) => new Request(`http://localhost${path}`, { method: "GET" });
 
 describe("routes_issue_get_only_and_no_token", () => {
@@ -88,7 +98,12 @@ describe("routes_issue_get_only_and_no_token", () => {
       format: string;
       revisions: unknown[];
       ledger_id: string;
+      newest_version: unknown;
+      newest_seq: unknown;
     };
+    // proves H2.1: the claim names the last revision of the list
+    expect(bundle.newest_version).toBe(n - 1);
+    expect(bundle.newest_seq).toBe(await bundleLastSeq(n));
     expect(bundle.format).toBe("invoice-trail-bundle");
     expect(bundle.revisions).toHaveLength(n);
     expect(bundle.ledger_id).toBe(L);

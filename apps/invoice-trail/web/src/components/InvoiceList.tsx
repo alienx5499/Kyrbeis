@@ -1,4 +1,5 @@
 import { type ApiClient, ApiError, Card, EmptyView, ErrorView } from "@kyrbeis/console-kit";
+import { withBase } from "../lib/basePath.js";
 import { formatInr } from "../lib/inr.js";
 import { type InvoiceRow, loadInvoiceRows } from "../lib/translate.js";
 
@@ -10,7 +11,7 @@ function Status({ status }: { status: string }) {
 
 function InvoiceNumber({ row }: { row: InvoiceRow }) {
   if (row.kind === "credit_note") {
-    return <a href={`/invoices/${row.invoiceId}`}>{row.number}</a>;
+    return <a href={withBase(`/invoices/${row.invoiceId}`)}>{row.number}</a>;
   }
   return <strong>{row.number}</strong>;
 }

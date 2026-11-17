@@ -41,7 +41,7 @@ function str(r: Record<string, unknown>, key: string, what: string): string {
 }
 
 function dataOf(rev: RevisionJson): Record<string, unknown> {
-  return record(record(rev.canonical, "revision")["data"], "revision data");
+  return record(record(rev.canonical, "revision").data, "revision data");
 }
 
 function toRow(raw: unknown): InvoiceRow {
@@ -64,8 +64,8 @@ function compare(a: string, b: string): number {
 /** Index document -> rows, sorted once by date then number. */
 export function toInvoiceRows(indexDoc: RevisionJson): InvoiceRow[] {
   const data = dataOf(indexDoc);
-  if (data["kind"] !== "index") throw new Error("malformed index: kind");
-  const entries = data["entries"];
+  if (data.kind !== "index") throw new Error("malformed index: kind");
+  const entries = data.entries;
   if (!Array.isArray(entries)) throw new Error("malformed index: entries");
   return entries.map(toRow).sort((x, y) => compare(x.date, y.date) || compare(x.number, y.number));
 }
@@ -86,8 +86,8 @@ export async function loadInvoiceRows(
 
 function toRevisionView(rev: RevisionJson): RevisionView {
   const canonical = record(rev.canonical, "revision");
-  const meta = record(canonical["meta"], "revision meta");
-  const reason = meta["reason"];
+  const meta = record(canonical.meta, "revision meta");
+  const reason = meta.reason;
   if (reason !== null && typeof reason !== "string")
     throw new Error("malformed revision meta: reason");
   return {
@@ -104,7 +104,9 @@ function toRevisionView(rev: RevisionJson): RevisionView {
 export function toInvoiceView(history: RevisionJson[]): InvoiceView {
   if (history.length === 0) throw new Error("empty history");
   const revisions = history.map(toRevisionView);
-  const current = revisions[revisions.length - 1]!.data;
+  const newest = revisions[revisions.length - 1];
+  if (newest === undefined) throw new Error("empty history");
+  const current = newest.data;
   return {
     number: str(current, "number", "invoice"),
     status: str(current, "status", "invoice"),

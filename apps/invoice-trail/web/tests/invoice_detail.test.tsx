@@ -7,9 +7,9 @@
 //   src/components/InvoiceDetail.tsx
 //     export async function InvoiceDetail(props: { client: ApiClient; ledgerId: string; id: string }): Promise<JSX.Element>
 //   An async server component, rendered here as `render(await InvoiceDetail(props))`.
-//   Load = exactly 4 GET requests whatever the revision count: history("invoices", id),
+//   Load = exactly 5 GET requests whatever the revision count: history("invoices", id),
 //   digests, inclusionProof for the NEWEST revision against the smallest digest whose tip_seq
-//   covers it, and anchor(digest). unknown_anchor is not an error (AnchorBadge empty state).
+//   covers it, anchor(digest) and head(newest digest). unknown_anchor is not an error (AnchorBadge empty state).
 //   Without a covering digest only history and digests are requested.
 //   - empty (history 404 unknown_document): EmptyView (role="status"), no blocks.
 //   - error (other ApiError): ONLY ErrorView (role="alert" with the code), no invoice data.
@@ -20,7 +20,7 @@
 //   - the newest block renders console-kit ProofPath (aria-label "Inclusion proof") and one
 //     console-kit AnchorBadge ("Anchor pending") appears in the view; every older block
 //     renders LazyProof, a button named /load proof/i.
-//   - a link a[href="/api/bundle/<id>"] (Bundle download), no other method than GET.
+//   - a link a[href="/invoices/api/bundle/<id>"] (Bundle download), no other method than GET.
 
 import { ApiError } from "@kyrbeis/console-kit";
 import { cleanup, render, screen, within } from "@testing-library/react";
@@ -35,10 +35,10 @@ const view = (client: Parameters<typeof InvoiceDetail>[0]["client"]) =>
 
 describe("invoice_detail_fixed_request_count", () => {
   for (const n of [1, 2, 6]) {
-    it(`issues exactly 4 GET requests for ${n} revision(s)`, async () => {
+    it(`issues exactly 5 GET requests for ${n} revision(s)`, async () => {
       const { client, calls } = clientOver(caRoutes(n));
       render(await view(client));
-      expect(calls).toHaveLength(4);
+      expect(calls).toHaveLength(5);
       expect(calls.every((c) => c.method === "GET")).toBe(true);
       expect(calls.every((c) => !c.headers.has("authorization"))).toBe(true);
       const urls = calls.map((c) => c.url);
@@ -91,7 +91,7 @@ describe("invoice_detail_filled_state", () => {
     blocks.forEach((b, i) => {
       expect(b.textContent).toContain(`editor-${i}`);
       expect(b.textContent).toContain(`reason-${i}`);
-      expect(b.textContent).toContain(`2026-04-0${i + 1}T10:00:00Z`);
+      expect(b.textContent).toContain(`${i + 1} Apr 2026, 10:00 UTC`);
     });
     const changed = (i: number) =>
       within(blocks[i] as HTMLElement).getByTestId("changed-fields").textContent ?? "";
@@ -121,7 +121,9 @@ describe("invoice_detail_filled_state", () => {
   it("links the Bundle download to /api/bundle/[id]", async () => {
     const { client } = clientOver(caRoutes(2));
     const { container } = render(await view(client));
-    const link = container.querySelector<HTMLAnchorElement>(`a[href="/api/bundle/${DOC}"]`);
+    const link = container.querySelector<HTMLAnchorElement>(
+      `a[href="/invoices/api/bundle/${DOC}"]`,
+    );
     expect(link).not.toBeNull();
   });
 });
@@ -187,7 +189,7 @@ describe("invoice_detail_sketch_look", () => {
     const { client } = clientOver(caRoutes(2));
     render(await view(client));
     const link = screen.getByRole("link", { name: "Download proof bundle" });
-    expect(link.getAttribute("href")).toBe(`/api/bundle/${DOC}`);
+    expect(link.getAttribute("href")).toBe(`/invoices/api/bundle/${DOC}`);
     expect(link.className).toContain("kk-btn");
   });
 

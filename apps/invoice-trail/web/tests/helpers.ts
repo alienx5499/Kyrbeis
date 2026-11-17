@@ -100,7 +100,7 @@ export const digestFor = (id: string, tipSeq: number) => ({
   id,
   tip_seq: tipSeq,
   tree_size: tipSeq,
-  root: hexOf("cd"[0]!),
+  root: hexOf("c"),
   issued_at: "2026-04-10T10:00:00Z",
 });
 
@@ -126,6 +126,14 @@ export const historyUrl = (id = DOC) => `${docUrl("invoices", id)}/history`;
 export const digestsUrl = `${BASE}/ledgers/${L}/digests`;
 export const inclusionUrl = (seq: number, digest: string) =>
   `${BASE}/ledgers/${L}/proofs/inclusion?seq=${seq}&digest=${digest}`;
+export const headUrl = (digest: string, id = DOC) =>
+  `${docUrl("invoices", id)}/head?digest=${digest}`;
+export const headFor = (seq: number, version: number) => ({
+  version,
+  seq,
+  leaf_hash: hexOf("e"),
+  inclusion: inclusionFor(seq),
+});
 export const anchorUrl = (digest: string) => `${BASE}/ledgers/${L}/anchors/${digest}`;
 
 /**
@@ -142,5 +150,7 @@ export function caRoutes(n: number, withDigest = true): Record<string, Route> {
     routes[inclusionUrl(seq, "dg-1")] = { body: inclusionFor(seq) };
   }
   routes[anchorUrl("dg-1")] = { body: pendingAnchor("dg-1") };
+  // Head at the newest digest ("dg-2"): the last revision of invoiceHistory(n).
+  if (withDigest) routes[headUrl("dg-2")] = { body: headFor(n, n - 1) };
   return routes;
 }

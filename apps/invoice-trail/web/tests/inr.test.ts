@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { formatInr } from "../src/lib/inr.js";
 import { toInvoiceRows } from "../src/lib/translate.js";
 import { entry, indexDoc } from "./helpers.js";
+import { must } from "./must.js";
 
 describe("formatInr", () => {
   it("formats 12345678 paisa as ₹1,23,456.78", () => {
@@ -32,6 +33,39 @@ describe("formatInr", () => {
   });
 });
 
+describe("formatInr pins", () => {
+  // proves H7.3
+  it("formatInr_negative_zero_has_no_sign", () => {
+    expect(formatInr("-0")).toBe("₹0.00");
+    expect(formatInr("-000")).toBe("₹0.00");
+  });
+
+  it("formatInr_strips_leading_zeros", () => {
+    expect(formatInr("0005")).toBe("₹0.05");
+    expect(formatInr("000100000")).toBe("₹1,000.00");
+    expect(formatInr("-0012345678")).toBe("-₹1,23,456.78");
+  });
+
+  it("formatInr_rejects_malformed", () => {
+    for (const bad of [
+      "",
+      "-",
+      "--5",
+      "+5",
+      "1.5",
+      "12abc",
+      "abc12",
+      " 5",
+      "5 ",
+      "5\n",
+      "1e3",
+      "1,000",
+    ]) {
+      expect(() => formatInr(bad), JSON.stringify(bad)).toThrow("malformed paisa amount");
+    }
+  });
+});
+
 describe("Feature: invoice-trail, Property 9: Indian formatting groups correctly", () => {
   // proves I14.4
   it("groups digits as 2-digit groups ending in one 3-digit group with two fraction digits", () => {
@@ -51,8 +85,10 @@ describe("Feature: invoice-trail, Property 9: Indian formatting groups correctly
         expect(rest).toEqual([]);
         expect(fraction).toMatch(/^\d{2}$/);
         expect(whole).toMatch(/^(\d{1,3}|\d{1,2}(,\d{2})*,\d{3})$/);
-        expect(whole!.replaceAll(",", "") + fraction).toBe(digitsIn.replace(/^0+(?=\d{3})/, ""));
-        expect(whole!.replace(/^0+(?=\d)/, "")).toBe(whole);
+        expect(must(whole).replaceAll(",", "") + fraction).toBe(
+          digitsIn.replace(/^0+(?=\d{3})/, ""),
+        );
+        expect(must(whole).replace(/^0+(?=\d)/, "")).toBe(whole);
       }),
       { numRuns: 256 },
     );

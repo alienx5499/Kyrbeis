@@ -24,8 +24,8 @@ describe("fonts_loaded_as_variables", () => {
       expect(options.display).toBe("swap");
       expect(options.subsets).toEqual(["latin"]);
     }
-    expect(fontCalls["Caveat_Brush"]?.variable).toBe("--font-heading");
-    expect(fontCalls["Kalam"]?.variable).toBe("--font-body");
-    expect(fontCalls["IBM_Plex_Mono"]?.variable).toBe("--font-mono");
+    expect(fontCalls.Caveat_Brush?.variable).toBe("--font-heading");
+    expect(fontCalls.Kalam?.variable).toBe("--font-body");
+    expect(fontCalls.IBM_Plex_Mono?.variable).toBe("--font-mono");
   });
 });

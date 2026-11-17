@@ -12,6 +12,9 @@ export function smallestCovering(
   return best;
 }
 
+/** Most upstream proof requests the bundle route keeps in flight at once (H11.4). */
+export const IN_FLIGHT = 8;
+
 /** Maps with at most `limit` calls in flight; results keep the input order. */
 export async function mapLimit<T, R>(
   items: T[],

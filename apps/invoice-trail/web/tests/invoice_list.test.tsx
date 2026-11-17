@@ -26,6 +26,7 @@ import { InvoiceList } from "../src/components/InvoiceList.js";
 import { indexId } from "../src/lib/index-id.js";
 import { formatInr } from "../src/lib/inr.js";
 import { clientOver, docUrl, entry, FY, indexRoutes, L } from "./helpers.js";
+import { must } from "./must.js";
 
 afterEach(cleanup);
 
@@ -137,9 +138,9 @@ describe("invoice_list_status_variants", () => {
     const { client } = clientOver(await indexRoutes(entries));
     render(await InvoiceList({ client, ledgerId: L, fy: FY }));
     const [issued, edited, cancelled] = screen.getAllByTestId("invoice-row") as HTMLElement[];
-    expect(issued!.querySelector(".kk-note, .kk-struck")).toBeNull();
-    expect(edited!.querySelector(".kk-note")?.textContent).toContain("edited");
-    expect(cancelled!.querySelector(".kk-struck")?.textContent).toBe("cancelled");
+    expect(must(issued).querySelector(".kk-note, .kk-struck")).toBeNull();
+    expect(must(edited).querySelector(".kk-note")?.textContent).toContain("edited");
+    expect(must(cancelled).querySelector(".kk-struck")?.textContent).toBe("cancelled");
   });
 
   it("cancelled_invoice_shows_struck_status_with_word", async () => {
@@ -153,7 +154,7 @@ describe("invoice_list_status_variants", () => {
     const { client } = clientOver(await indexRoutes(entries));
     render(await InvoiceList({ client, ledgerId: L, fy: FY }));
     const link = screen.getByRole("link", { name: /CN-1/ });
-    expect(link.getAttribute("href")).toBe("/invoices/id-CN-1");
+    expect(link.getAttribute("href")).toBe("/invoices/invoices/id-CN-1");
   });
 
   it("amounts are Indian-format paisa in mono and no element has inline style", async () => {

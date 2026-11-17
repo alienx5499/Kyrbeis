@@ -1,5 +1,5 @@
 import type { AnchorJson, DigestJson, InclusionJson, RevisionJson } from "@kyrbeis/console-kit";
-import { Card, StepNumber } from "@kyrbeis/console-kit";
+import { Card, StepNumber, Timestamp } from "@kyrbeis/console-kit";
 import type { RevisionView } from "../lib/translate.js";
 import { ArtImage } from "./ArtImage.js";
 import { ChangedFields } from "./ChangedFields.js";
@@ -29,7 +29,7 @@ export function RevisionBlock(props: {
       <Card>
         <p className="kk-wrap">
           <StepNumber n={props.step} /> <strong>Version {view.version}</strong>{" "}
-          <span className="mono">{view.at}</span>
+          <Timestamp className="mono" iso={view.at} />
         </p>
         <p className="kk-wrap">Editor: {view.actor}</p>
         <p className="kk-wrap kk-note">Reason: {view.reason ?? "none"}</p>

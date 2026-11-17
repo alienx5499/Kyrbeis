@@ -20,7 +20,7 @@ export default async function Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const fy = parseFy((await searchParams)["fy"]);
+  const fy = parseFy((await searchParams).fy);
   const config = readConfig(process.env);
   const client = createClient(config.apiUrl, fetch);
   return (
