@@ -46,32 +46,37 @@ const OUTSIDE = Symbol("outside_repo");
 
 function resolvePath(rawP, root) {
   if (!rawP) return null;
+  if (rawP.includes("\\")) return "[redacted]"; // same rule as the Rust reader
   const abs = path.isAbsolute(rawP) ? rawP : path.resolve(root, rawP);
   const rel = path.relative(root, abs);
-  if (rel.startsWith("..") || path.isAbsolute(rel)) {
+  if (rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
     // a secret name still wins; otherwise keep only the state, never the raw path
     return SECRET_PATH_RE.test(path.basename(abs)) ? "[redacted]" : OUTSIDE;
   }
   if (SECRET_PATH_RE.test(rel)) return "[redacted]";
-  return realpathRule(abs, root) ? rel : "[redacted]";
+  const where = realpathRule(abs, root);
+  if (where === "outside") return OUTSIDE; // D3: a symlink out of the repo is outside_repo
+  return where === "inside" ? rel : "[redacted]";
 }
 
 // Symlink rule: resolve the path (or its nearest existing parent) and require
 // the real location to stay inside the real repo root and not be a secret.
+// Returns "inside", "outside" or "redacted". Only lstat/realpath are used; the
+// target is never read.
 function realpathRule(abs, root) {
   const realRoot = fs.realpathSync(root);
   let probe = abs;
   let tail = "";
   while (!fs.existsSync(probe) && !isLink(probe)) {
     const parent = path.dirname(probe);
-    if (parent === probe) return false;
+    if (parent === probe) return "redacted";
     tail = path.join(path.basename(probe), tail);
     probe = parent;
   }
   const real = path.join(fs.realpathSync(probe), tail);
   const rel = path.relative(realRoot, real);
-  if (rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) return false;
-  return !SECRET_PATH_RE.test(rel);
+  if (rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) return "outside";
+  return SECRET_PATH_RE.test(rel) ? "redacted" : "inside";
 }
 
 function isLink(p) {

@@ -173,7 +173,7 @@ fn adapters_built_only_in_main() {
         .filter(|p| !p.starts_with(&adapters_dir) && *p != adapters_file && *p != main_file)
         .collect();
     assert!(!files.is_empty(), "no source files scanned under src/");
-    let found = violations(&files, &["HttpPort::new", "FileSource::new", "Token::new"]);
+    let found = violations(&files, &["HttpPort::new", "FileSource::new"]);
     assert!(
         found.is_empty(),
         "adapter constructed outside main.rs: {found:?}"

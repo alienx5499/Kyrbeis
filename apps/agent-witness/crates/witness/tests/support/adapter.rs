@@ -2,7 +2,7 @@
 use super::http_server::{FakeServer, Reply};
 use serde_json::{Value, json};
 use witness::adapters::http_port::HttpPort;
-use witness::adapters::token::Token;
+use witness::app::config::Secret;
 use witness::app::port::{ActionRecord, SessionCommit};
 use witness::domain::{AgentAction, Hash64, PathField, Status, UtcSeconds};
 
@@ -17,7 +17,7 @@ pub const AT: &str = "2026-01-02T03:04:05Z";
 pub fn port(base: &str, ledger: Option<&str>) -> HttpPort {
     HttpPort::new(
         base,
-        Token::new(TOKEN.to_string()),
+        Secret::new(TOKEN.to_string()),
         ledger.map(String::from),
     )
 }

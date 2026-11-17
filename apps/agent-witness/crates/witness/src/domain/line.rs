@@ -54,6 +54,17 @@ impl Line {
         })
     }
 
+    /// The path as the journal line wrote it.
+    pub fn path(&self) -> &PathField {
+        &self.path
+    }
+
+    /// The same line with its path replaced (used after the path is re-checked).
+    pub fn with_path(mut self, path: PathField) -> Line {
+        self.path = path;
+        self
+    }
+
     /// The action this line records; status is always `recorded`.
     pub fn into_action(self) -> AgentAction {
         AgentAction {

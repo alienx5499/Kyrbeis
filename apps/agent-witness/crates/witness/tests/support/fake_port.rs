@@ -18,7 +18,7 @@
 //!   `commit_stop`, exactly as in the design. All derive Clone, Debug, PartialEq (Eq where possible).
 //!
 //! `witness::app::replay`:
-//! - `async fn replay(port: &impl Port, source: &impl LineSource, now: &dyn Fn() -> UtcSeconds)
+//! - `async fn replay(port: &impl Port, source: &impl LineSource, paths: &impl PathCheck, now: &dyn Fn() -> UtcSeconds)
 //!    -> Result<ReplayReport, ReplayFailure>`.
 //! - `ReplayReport { pub read, pub sent, pub present, pub invalid: usize }` (Clone, Debug, PartialEq, Eq).
 //!   `read` is every line the source returned, counted before any ledger call, so

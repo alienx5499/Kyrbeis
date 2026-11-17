@@ -11,6 +11,10 @@ pub const LEDGER_ID_VAR: &str = "AGENT_WITNESS_LEDGER_ID";
 pub struct Secret(String);
 
 impl Secret {
+    pub fn new(value: String) -> Self {
+        Secret(value)
+    }
+
     /// The raw value, handed by `main.rs` to the adapter that needs it.
     pub fn expose(&self) -> &str {
         &self.0
@@ -86,7 +90,7 @@ impl Config {
         match (url, token) {
             (Some(api_url), Some(token)) if missing.is_empty() => Ok(Config {
                 api_url,
-                token: Secret(token),
+                token: Secret::new(token),
                 ledger_id: ledger.unwrap_or_default(),
             }),
             _ => Err(ConfigError { missing }),
@@ -151,6 +155,13 @@ mod tests {
         assert_eq!(cfg.ledger_id, "id");
         assert_eq!(cfg.token.expose(), "tok-123");
         assert!(!format!("{cfg:?}").contains("tok-123"));
+    }
+
+    #[test]
+    fn debug_hides_value_and_expose_returns_it() {
+        let s = Secret::new("secret-abc".to_string());
+        assert_eq!(format!("{s:?}"), "[redacted]");
+        assert_eq!(s.expose(), "secret-abc");
     }
 
     #[test]

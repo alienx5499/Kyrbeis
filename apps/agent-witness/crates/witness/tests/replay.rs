@@ -2,6 +2,7 @@
 //! The contract these tests fix is documented in the header of `support/fake_port.rs`.
 
 use crate::support::fake_port::FakePort;
+use witness::adapters::repo_paths::RepoPaths;
 use witness::app::port::{
     ActionRecord, LineSource, Port, PortError, RawLine, SessionCommit, SourceError,
 };
@@ -11,7 +12,7 @@ use witness::domain::{Line, SessionState, UtcSeconds};
 
 const NOW: &str = "2026-03-01T12:00:00Z";
 
-struct VecSource(Vec<String>);
+pub(crate) struct VecSource(pub(crate) Vec<String>);
 
 impl LineSource for VecSource {
     fn lines(&self) -> Result<Vec<RawLine>, SourceError> {
@@ -19,7 +20,12 @@ impl LineSource for VecSource {
     }
 }
 
-fn clock() -> UtcSeconds {
+/// The real path check over the crate's own directory; every `src/f{i}.rs` is a plain repo path.
+pub(crate) fn paths() -> RepoPaths {
+    RepoPaths::new(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf())
+}
+
+pub(crate) fn clock() -> UtcSeconds {
     UtcSeconds::parse(NOW).unwrap()
 }
 
@@ -35,7 +41,7 @@ fn lines(n: usize) -> Vec<String> {
     (0..n).map(line).collect()
 }
 
-fn report(read: usize, sent: usize, present: usize, invalid: usize) -> ReplayReport {
+pub(crate) fn report(read: usize, sent: usize, present: usize, invalid: usize) -> ReplayReport {
     ReplayReport {
         read,
         sent,
@@ -49,12 +55,12 @@ fn report(read: usize, sent: usize, present: usize, invalid: usize) -> ReplayRep
 async fn replay_local_journal_is_idempotent() {
     let port = FakePort::new();
     let source = VecSource(lines(10));
-    let first = replay(&port, &source, &clock).await.unwrap();
+    let first = replay(&port, &source, &paths(), &clock).await.unwrap();
     assert_eq!(first, report(10, 10, 0, 0));
     // 10 actions + session + index, then one stop revision.
     assert_eq!(port.revisions(), 13);
     let before = port.snapshot();
-    let second = replay(&port, &source, &clock).await.unwrap();
+    let second = replay(&port, &source, &paths(), &clock).await.unwrap();
     assert_eq!(second, report(10, 0, 10, 0));
     assert_eq!(port.revisions(), 13);
     assert_eq!(port.snapshot(), before);
@@ -68,7 +74,9 @@ async fn replay_skips_invalid_lines_and_counts_them() {
     raw.insert(1, "this is not json".to_string());
     raw.insert(3, line(7).replace(&format!("{:064x}", 7), "XYZ")); // bad args hash
     let port = FakePort::new();
-    let r = replay(&port, &VecSource(raw), &clock).await.unwrap();
+    let r = replay(&port, &VecSource(raw), &paths(), &clock)
+        .await
+        .unwrap();
     assert_eq!(r, report(5, 3, 0, 2));
     let snap = port.snapshot();
     assert_eq!(snap.actions.len(), 3);
@@ -84,7 +92,7 @@ async fn replay_skips_invalid_lines_and_counts_them() {
 async fn replay_one_session_per_chunk_in_file_order() {
     let raw = lines(2500);
     let port = FakePort::new();
-    let r = replay(&port, &VecSource(raw.clone()), &clock)
+    let r = replay(&port, &VecSource(raw.clone()), &paths(), &clock)
         .await
         .unwrap();
     assert_eq!(r, report(2500, 2500, 0, 0));
@@ -140,7 +148,9 @@ async fn replay_stops_open_session_with_complete_actions() {
         SessionState::Started
     );
 
-    let r = replay(&port, &VecSource(raw), &clock).await.unwrap();
+    let r = replay(&port, &VecSource(raw), &paths(), &clock)
+        .await
+        .unwrap();
     assert_eq!(r, report(3, 1, 2, 0));
     let snap = port.snapshot();
     let old = &snap.sessions[&old_sid];
@@ -162,7 +172,7 @@ async fn replay_stops_open_session_with_complete_actions() {
 async fn commit_failure_leaves_ledger_unchanged() {
     let raw = lines(3);
     let port = FakePort::new();
-    replay(&port, &VecSource(raw[..1].to_vec()), &clock)
+    replay(&port, &VecSource(raw[..1].to_vec()), &paths(), &clock)
         .await
         .unwrap();
     let before = port.snapshot();
@@ -197,7 +207,7 @@ async fn commit_failure_leaves_ledger_unchanged() {
     // Injected failure during replay: first chunk stays, second chunk leaves nothing.
     let port = FakePort::new();
     port.fail_session_commits_after(1, PortError::Unreachable);
-    let err = replay(&port, &VecSource(lines(1500)), &clock)
+    let err = replay(&port, &VecSource(lines(1500)), &paths(), &clock)
         .await
         .unwrap_err();
     assert_eq!(err.cause, ReplayCause::Port(PortError::Unreachable));
@@ -213,10 +223,10 @@ async fn replay_prints_report_and_exits_zero() {
     let mut raw = lines(4);
     raw.push("garbage".to_string());
     let port = FakePort::new();
-    replay(&port, &VecSource(raw[..2].to_vec()), &clock)
+    replay(&port, &VecSource(raw[..2].to_vec()), &paths(), &clock)
         .await
         .unwrap();
-    let result = replay(&port, &VecSource(raw), &clock).await;
+    let result = replay(&port, &VecSource(raw), &paths(), &clock).await;
     assert_eq!(exit_code(&result), 0);
     let r = result.unwrap();
     assert_eq!(r, report(5, 2, 2, 1));
@@ -231,7 +241,7 @@ async fn replay_prints_report_and_exits_zero() {
 async fn replay_error_prints_partial_report() {
     let port = FakePort::new();
     port.fail_session_commits_after(1, PortError::Rejected("bad_request".to_string()));
-    let result = replay(&port, &VecSource(lines(2500)), &clock).await;
+    let result = replay(&port, &VecSource(lines(2500)), &paths(), &clock).await;
     assert_ne!(exit_code(&result), 0);
     let failure = result.unwrap_err();
     assert_eq!(failure.report, report(2500, 1000, 0, 0));
@@ -244,7 +254,7 @@ async fn replay_error_prints_partial_report() {
     // An unreachable ledger on the very first block sends nothing.
     let port = FakePort::new();
     port.fail_session_commits_after(0, PortError::Unreachable);
-    let failure = replay(&port, &VecSource(lines(5)), &clock)
+    let failure = replay(&port, &VecSource(lines(5)), &paths(), &clock)
         .await
         .unwrap_err();
     assert_eq!(failure.report, report(5, 0, 0, 0));

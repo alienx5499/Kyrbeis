@@ -199,7 +199,7 @@ fn token_never_in_output() {
 // proves W7.4
 #[test]
 fn token_debug_prints_redacted() {
-    let token = witness::adapters::token::Token::new(FAKE_TOKEN.to_string());
+    let token = witness::app::config::Secret::new(FAKE_TOKEN.to_string());
     let shown = format!("{token:?}");
     assert!(shown.contains("[redacted]"), "Debug output: {shown}");
     assert!(

@@ -1,7 +1,7 @@
 //! Path redaction examples. Requirements W4.1, W4.2, W4.3, W4.5.
 
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use witness::adapters::redact_path::redact_path;
@@ -22,6 +22,42 @@ fn unique_dir(label: &str) -> PathBuf {
 struct Case {
     raw: String,
     expected: String,
+    setup: Option<String>,
+}
+
+/// The directory a `symlink_outside` case links to: a sibling of the repo root.
+fn outside_of(root: &Path) -> PathBuf {
+    PathBuf::from(format!("{}-out", root.display()))
+}
+
+/// Applies a case's optional `setup` inside the temporary repo.
+fn prepare(root: &Path, case: &Case) {
+    match case.setup.as_deref() {
+        None => {}
+        Some("symlink_outside") => {
+            let outside = outside_of(root);
+            fs::create_dir_all(&outside).expect("create outside dir");
+            let link = root.join("link-out");
+            if link.symlink_metadata().is_err() {
+                #[cfg(unix)]
+                std::os::unix::fs::symlink(&outside, &link).expect("create symlink");
+            }
+        }
+        Some(other) => panic!("unknown setup {other}"),
+    }
+}
+
+fn cleanup(root: &Path) {
+    let _ = fs::remove_dir_all(root);
+    let _ = fs::remove_dir_all(outside_of(root));
+}
+
+fn want_of(expected: &str) -> PathField {
+    match expected {
+        "Redacted" => PathField::Redacted,
+        "OutsideRepo" => PathField::OutsideRepo,
+        other => panic!("not a state: {other}"),
+    }
 }
 
 fn shared_cases() -> Vec<Case> {
@@ -34,6 +70,7 @@ fn shared_cases() -> Vec<Case> {
         .map(|c| Case {
             raw: c["raw"].as_str().expect("raw").to_string(),
             expected: c["expected"].as_str().expect("expected").to_string(),
+            setup: c["setup"].as_str().map(str::to_string),
         })
         .collect()
 }
@@ -41,9 +78,29 @@ fn shared_cases() -> Vec<Case> {
 fn shared_case_check(expected: &str, check: impl Fn(&Case, PathField)) {
     let root = unique_dir("repo");
     for case in shared_cases().iter().filter(|c| c.expected == expected) {
+        prepare(&root, case);
         check(case, redact_path(&case.raw, &root));
     }
-    let _ = fs::remove_dir_all(&root);
+    cleanup(&root);
+}
+
+// proves T2.3, T2.4
+#[test]
+fn hook_and_rust_agree_on_shared_cases() {
+    let root = unique_dir("agree");
+    let cases = shared_cases();
+    for raw in ["link-out/notes.txt", "src\\main.rs", "..foo", "config/.ENV"] {
+        assert!(cases.iter().any(|c| c.raw == raw), "fixture lacks {raw}");
+    }
+    for case in &cases {
+        prepare(&root, case);
+        let got = redact_path(&case.raw, &root);
+        match case.expected.as_str() {
+            "Repo" => assert_eq!(got, PathField::Repo(case.raw.clone()), "{}", case.raw),
+            state => assert_eq!(got, want_of(state), "{}", case.raw),
+        }
+    }
+    cleanup(&root);
 }
 
 // proves W4.1
@@ -107,6 +164,7 @@ fn path_traversal_is_redacted() {
         ("OutsideRepo", PathField::OutsideRepo),
     ] {
         for case in shared_cases().iter().filter(|c| c.expected == expected) {
+            prepare(&root, case);
             assert_eq!(redact_path(&case.raw, &root), want, "{}", case.raw);
         }
     }

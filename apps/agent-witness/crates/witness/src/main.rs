@@ -7,7 +7,7 @@ use std::process::ExitCode;
 
 use witness::adapters::file_source::FileSource;
 use witness::adapters::http_port::HttpPort;
-use witness::adapters::token::Token;
+use witness::adapters::repo_paths::RepoPaths;
 use witness::app::config::{Config, ConfigError};
 use witness::app::init;
 use witness::app::replay::{self, exit_code};
@@ -39,11 +39,7 @@ fn load(result: Result<Config, ConfigError>) -> Result<Config, ExitCode> {
 }
 
 fn port(cfg: &Config) -> HttpPort {
-    HttpPort::new(
-        &cfg.api_url,
-        Token::new(cfg.token.expose().to_string()),
-        Some(cfg.ledger_id.clone()),
-    )
+    HttpPort::new(&cfg.api_url, cfg.token.clone(), Some(cfg.ledger_id.clone()))
 }
 
 async fn run_init() -> ExitCode {
@@ -70,7 +66,12 @@ async fn run_replay(file: &str) -> ExitCode {
         Err(code) => return code,
     };
     let now = || UtcSeconds::parse(&clock::now_utc()).expect("clock yields valid UTC seconds");
-    let result = replay::replay(&port(&cfg), &FileSource::new(file), &now).await;
+    let Ok(root) = std::env::current_dir() else {
+        eprintln!("cannot read the current directory");
+        return ExitCode::FAILURE;
+    };
+    let paths = RepoPaths::new(root);
+    let result = replay::replay(&port(&cfg), &FileSource::new(file), &paths, &now).await;
     match &result {
         Ok(report) => print!("{}", report.render()),
         Err(failure) => eprint!("{}", failure.render()),

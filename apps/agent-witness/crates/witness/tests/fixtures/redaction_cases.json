@@ -15,5 +15,9 @@
   { "raw": "config/.env.local", "expected": "Redacted" },
   { "raw": "a/b.pem", "expected": "Redacted" },
   { "raw": "k.key", "expected": "Redacted" },
-  { "raw": "deep/er/server.key", "expected": "Redacted" }
+  { "raw": "deep/er/server.key", "expected": "Redacted" },
+  { "raw": "link-out/notes.txt", "expected": "OutsideRepo", "setup": "symlink_outside" },
+  { "raw": "src\\main.rs", "expected": "Redacted" },
+  { "raw": "..foo", "expected": "Repo" },
+  { "raw": "config/.ENV", "expected": "Redacted" }
 ]

@@ -7,10 +7,10 @@ pub use report::{ReplayCause, ReplayFailure, ReplayReport, exit_code};
 use std::collections::BTreeSet;
 
 use crate::app::port::{
-    ActionRecord, LineSource, Port, PortError, SessionCommit, SessionDoc, StopCommit,
+    ActionRecord, LineSource, PathCheck, Port, PortError, SessionCommit, SessionDoc, StopCommit,
 };
 use crate::domain::ids::{action_uuid, line_id, session_uuid};
-use crate::domain::{AgentSession, Line, SessionState, UtcSeconds};
+use crate::domain::{AgentSession, Line, PathField, SessionState, UtcSeconds};
 
 /// Lines per session.
 const CHUNK: usize = 1000;
@@ -19,6 +19,7 @@ const CHUNK: usize = 1000;
 pub async fn replay(
     port: &impl Port,
     source: &impl LineSource,
+    paths: &impl PathCheck,
     now: &dyn Fn() -> UtcSeconds,
 ) -> Result<ReplayReport, ReplayFailure> {
     let mut report = ReplayReport::default();
@@ -27,7 +28,7 @@ pub async fn replay(
         report,
     })?;
     report.read = raw.len();
-    run(port, raw, now, &mut report)
+    run(port, raw, paths, now, &mut report)
         .await
         .map(|()| report)
         .map_err(|e| ReplayFailure {
@@ -39,6 +40,7 @@ pub async fn replay(
 async fn run(
     port: &impl Port,
     raw: Vec<crate::app::port::RawLine>,
+    paths: &impl PathCheck,
     now: &dyn Fn() -> UtcSeconds,
     report: &mut ReplayReport,
 ) -> Result<(), PortError> {
@@ -49,6 +51,7 @@ async fn run(
             report.invalid += 1;
             continue;
         };
+        let line = recheck(line, paths);
         let id = action_uuid(l.0.as_bytes());
         if queued.contains(&id) || port.has_action(&id).await? {
             report.present += 1;
@@ -71,6 +74,15 @@ async fn run(
         report.sent += chunk.len();
     }
     Ok(())
+}
+
+/// T2: a path read from the journal is checked again before it is published.
+fn recheck(line: Line, paths: &impl PathCheck) -> Line {
+    let checked = match line.path() {
+        PathField::Repo(p) => paths.check(p),
+        other => other.clone(),
+    };
+    line.with_path(checked)
 }
 
 /// W2.4: stop the last indexed session when it is started and all its actions exist.

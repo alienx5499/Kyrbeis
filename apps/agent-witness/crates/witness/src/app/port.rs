@@ -2,7 +2,7 @@
 //! Traits and plain data only. No IO, no HTTP types, no secrets (W10.1).
 use std::fmt;
 
-use crate::domain::{AgentAction, SessionState, UtcSeconds};
+use crate::domain::{AgentAction, PathField, SessionState, UtcSeconds};
 
 /// Identifier of the ledger this Witness writes to.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -108,4 +108,9 @@ pub trait Port {
     async fn commit_session(&self, c: SessionCommit) -> Result<(), PortError>;
     /// Command: stop a session (W6.5).
     async fn commit_stop(&self, s: StopCommit) -> Result<(), PortError>;
+}
+/// Re-checks a path read from the local journal before it is published (T2).
+/// The adapter reads the disk; the application layer only asks.
+pub trait PathCheck {
+    fn check(&self, raw: &str) -> PathField;
 }

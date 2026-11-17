@@ -3,5 +3,5 @@
 pub mod file_source;
 pub mod http_port;
 pub mod redact_path;
-pub mod token;
+pub mod repo_paths;
 pub mod wire;

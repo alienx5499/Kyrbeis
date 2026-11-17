@@ -51,6 +51,12 @@ test("hook_appends_one_line", async () => {
   }
 });
 
+async function stateFor(root, raw) {
+  const line = await lineFor(root, raw);
+  fs.rmSync(path.join(root, "witness.local.jsonl"));
+  return line;
+}
+
 test("hook_symlink_outside_repo_redacted", async () => {
   const root = tmpRepo();
   const outside = tmpRepo();
@@ -58,13 +64,12 @@ test("hook_symlink_outside_repo_redacted", async () => {
     fs.writeFileSync(path.join(outside, "target.txt"), "x");
     fs.symlinkSync(outside, path.join(root, "link"));
     fs.symlinkSync(path.join(outside, "target.txt"), path.join(root, "file-link.txt"));
-    assert.equal(await pathFor(root, "link/target.txt"), "[redacted]");
-    fs.rmSync(path.join(root, "witness.local.jsonl"));
-    assert.equal(await pathFor(root, "file-link.txt"), "[redacted]");
-    fs.rmSync(path.join(root, "witness.local.jsonl"));
-    // nearest existing parent is a symlink out of the repo; the file does not exist yet
-    assert.equal(await pathFor(root, "link/new/file.txt"), "[redacted]");
-    fs.rmSync(path.join(root, "witness.local.jsonl"));
+    // D3: a symlink that leaves the repo gives the state, never the raw path.
+    for (const raw of ["link/target.txt", "file-link.txt", "link/new/file.txt"]) {
+      const line = await stateFor(root, raw);
+      assert.equal(line.path, undefined, `raw=${raw}`);
+      assert.equal(line.path_state, "outside_repo", `raw=${raw}`);
+    }
     // a symlink that stays inside the repo is kept
     fs.mkdirSync(path.join(root, "real"));
     fs.symlinkSync(path.join(root, "real"), path.join(root, "inner"));
@@ -75,7 +80,7 @@ test("hook_symlink_outside_repo_redacted", async () => {
   }
 });
 
-test("hook_matches_redact_path_on_shared_cases", async () => {
+test("hook_and_rust_agree_on_shared_cases", async () => {
   const file = path.join(
     REPO,
     "apps/agent-witness/crates/witness/tests/fixtures/redaction_cases.json",
@@ -83,10 +88,15 @@ test("hook_matches_redact_path_on_shared_cases", async () => {
   const cases = JSON.parse(fs.readFileSync(file, "utf8"));
   assert.ok(cases.length > 0);
   const root = tmpRepo();
+  const outside = tmpRepo();
   try {
-    for (const { raw, expected } of cases) {
-      const line = await lineFor(root, raw);
-      fs.rmSync(path.join(root, "witness.local.jsonl"));
+    for (const { raw, expected, setup } of cases) {
+      if (setup === "symlink_outside") {
+        if (!fs.existsSync(path.join(root, "link-out"))) {
+          fs.symlinkSync(outside, path.join(root, "link-out"));
+        }
+      } else assert.equal(setup, undefined, `unknown setup ${setup}`);
+      const line = await stateFor(root, raw);
       if (expected === "Redacted") assert.equal(line.path, "[redacted]", `raw=${raw}`);
       else if (expected === "Repo") assert.equal(line.path, raw, `raw=${raw}`);
       else if (expected === "OutsideRepo") {
@@ -97,6 +107,7 @@ test("hook_matches_redact_path_on_shared_cases", async () => {
     }
   } finally {
     rmrf(root);
+    rmrf(outside);
   }
 });
 
