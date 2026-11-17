@@ -9,6 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
+import { must } from "./must.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const htmlPath = join(root, "verify.html");
@@ -25,7 +26,7 @@ async function builtHtml(): Promise<string> {
     buildHtml?: () => Promise<string>;
   };
   expect(typeof mod.buildHtml, "build.mjs must export buildHtml()").toBe("function");
-  return mod.buildHtml!();
+  return must(mod.buildHtml)();
 }
 
 function scriptBodies(html: string): string[] {
@@ -42,7 +43,7 @@ function kitColors(name: "light" | "dark"): Record<string, string> {
   const block = src.slice(start, src.indexOf("...shared", start));
   const out: Record<string, string> = {};
   for (const m of block.matchAll(/^\s+(\w+): "([^"]+)",/gm)) {
-    out[m[1]!.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)] = m[2]!;
+    out[must(m[1]).replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)] = must(m[2]);
   }
   return out;
 }
@@ -58,7 +59,8 @@ function normAll(map: Record<string, string>): Record<string, string> {
 
 function declared(css: string): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const m of css.matchAll(/--color-([a-z-]+)\s*:\s*([^;]+);/g)) out[m[1]!] = m[2]!.trim();
+  for (const m of css.matchAll(/--color-([a-z-]+)\s*:\s*([^;]+);/g))
+    out[must(m[1])] = must(m[2]).trim();
   return out;
 }
 
@@ -175,9 +177,9 @@ describe("verify.html (I11.1)", () => {
     const html = committedHtml();
     const meta = html.match(/<meta\b[^>]*http-equiv\s*=\s*["']Content-Security-Policy["'][^>]*>/i);
     expect(meta, "CSP meta element missing").not.toBeNull();
-    const content = meta![0].match(/\bcontent\s*=\s*"([^"]*)"/i);
+    const content = must(meta)[0].match(/\bcontent\s*=\s*"([^"]*)"/i);
     expect(content, "CSP meta has no content attribute").not.toBeNull();
-    const directives = (content![1] ?? "").split(";").map((d) => d.trim());
+    const directives = (must(content)[1] ?? "").split(";").map((d) => d.trim());
     expect(directives).toContain("default-src 'none'");
     for (const d of directives) {
       expect(/^(connect|img|frame|font|media|object)-src\b/.test(d), `CSP allows ${d}`).toBe(false);

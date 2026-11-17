@@ -40,11 +40,15 @@ function anchorState(anchor: unknown): string {
   return "";
 }
 
-function honestNote(anchor: unknown): string {
+const NEWEST_LIMIT =
+  " This check covers the newest version as of the Digest only. A file on its own cannot prove that no later revision exists, so use the online check in the CA view for that.";
+
+export function honestNote(anchor: unknown): string {
   const confirmed = anchorState(anchor) === "confirmed" && bitcoinBlock(anchor) !== null;
-  return confirmed
+  const base = confirmed
     ? "The anchor is reported as confirmed on Bitcoin. This check ran on your machine; the anchor itself is shown as the bundle reports it and is not checked here."
     : "No confirmed anchor is reported. Without a confirmed anchor, a change to the history is not detectable without the operator's help. Once an anchor is confirmed, tampering is detected without the operator's help.";
+  return base + NEWEST_LIMIT;
 }
 
 // The verified tick, drawn inline in the verified colour.

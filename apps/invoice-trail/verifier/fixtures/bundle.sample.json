@@ -47,6 +47,8 @@
   },
   "document_id": "3a6fb71e-391d-6856-4f9d-cb9040b4838b",
   "format": "invoice-trail-bundle",
+  "newest_seq": 6,
+  "newest_version": 2,
   "number": "INV/001",
   "revisions": [
     {

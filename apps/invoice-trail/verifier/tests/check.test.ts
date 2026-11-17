@@ -5,8 +5,13 @@ import { join } from "node:path";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { verifyBundle } from "../src/check.js";
+import { must } from "./must.js";
 
-type Obj = Record<string, any>;
+interface Rev {
+  canonical: { data: { totals: Record<string, string>; date: string }; meta: { reason: string } };
+}
+type Obj = { revisions: Rev[] } & Record<string, unknown>;
+const revOf = (b: Obj, i: number): Rev => must(b.revisions[i], `revision ${i}`);
 
 const root = join(import.meta.dirname, "..");
 const sampleText = readFileSync(join(root, "fixtures", "bundle.sample.json"), "utf8");
@@ -41,7 +46,7 @@ describe("verifyBundle", () => {
   // proves I11.4
   it("tampered_amount_fails", async () => {
     const b = sample();
-    b.revisions[1].canonical.data.totals.total = "1";
+    revOf(b, 1).canonical.data.totals.total = "1";
     const r = await run(b);
     expect(r.ok).toBe(false);
     expect(r.revisions[1]?.status).toBe("failed");
@@ -51,7 +56,7 @@ describe("verifyBundle", () => {
   // proves I11.4
   it("tampered_reason_fails", async () => {
     const b = sample();
-    b.revisions[2].canonical.meta.reason = "customer request";
+    revOf(b, 2).canonical.meta.reason = "customer request";
     const r = await run(b);
     expect(r.ok).toBe(false);
     expect(r.revisions[2]?.status).toBe("failed");
@@ -61,10 +66,50 @@ describe("verifyBundle", () => {
   // proves I11.4
   it("reordered_revisions_fail", async () => {
     const b = sample();
-    [b.revisions[0], b.revisions[1]] = [b.revisions[1], b.revisions[0]];
+    [b.revisions[0], b.revisions[1]] = [revOf(b, 1), revOf(b, 0)];
     const r = await run(b);
     expect(r.ok).toBe(false);
     expect(anyFailed(r)).toBe(true);
+  });
+
+  // proves H2.1, H2.2
+  it("tip_seq_must_match_tree_size", async () => {
+    const b = sample();
+    b.digest = { ...(b.digest as Record<string, unknown>), tip_seq: 4, tree_size: 9 };
+    const r = await run(b);
+    expect(r.ok).toBe(false);
+    expect(r.bundleErrors).toContain("digest tip_seq 4 does not match tree_size 9");
+  });
+
+  // proves H2.1, H2.2
+  describe("truncated_bundle_is_flagged", () => {
+    it("flags a bundle whose list ends before the claimed newest revision", async () => {
+      const b = sample();
+      b.revisions.pop(); // drop the newest revision; the claim still says version 2, seq 6
+      const r = await run(b);
+      expect(r.ok).toBe(false);
+      // The existing "current differs from the newest revision's data" error also mentions
+      // "newest", so the reason must name the claim itself.
+      expect(r.bundleErrors.some((e) => /claim/i.test(e))).toBe(true);
+    });
+
+    it("fails a bundle with no newest-version claim", async () => {
+      const b = sample();
+      delete b.newest_version;
+      delete b.newest_seq;
+      const r = await run(b);
+      expect(r.ok).toBe(false);
+      expect(r.bundleErrors).toContain("no newest-version claim");
+    });
+
+    it("passes a bundle whose list ends at the claim", async () => {
+      const b = sample();
+      expect(b.newest_version).toBe(2);
+      expect(b.newest_seq).toBe(6);
+      const r = await run(b);
+      expect(r.bundleErrors).toEqual([]);
+      expect(r.ok).toBe(true);
+    });
   });
 
   it("rejects input that is not a bundle", async () => {
@@ -121,16 +166,16 @@ const tamperArb: fc.Arbitrary<Tamper> = fc.oneof(
 
 function apply(b: Obj, t: Tamper): void {
   if (t.kind === "order") {
-    [b.revisions[t.a], b.revisions[t.b]] = [b.revisions[t.b], b.revisions[t.a]];
+    [b.revisions[t.a], b.revisions[t.b]] = [revOf(b, t.b), revOf(b, t.a)];
   } else if (t.kind === "amount") {
-    const totals = b.revisions[t.rev].canonical.data.totals;
+    const totals = revOf(b, t.rev).canonical.data.totals;
     const name = AMOUNT_FIELDS[t.field] as string;
     // Appending a digit always changes the string.
     totals[name] = `${totals[name]}${t.digit}`;
   } else if (t.kind === "reason") {
-    b.revisions[t.rev].canonical.meta.reason += t.suffix;
+    revOf(b, t.rev).canonical.meta.reason += t.suffix;
   } else {
-    b.revisions[t.rev].canonical.data.date += t.suffix;
+    revOf(b, t.rev).canonical.data.date += t.suffix;
   }
 }
 

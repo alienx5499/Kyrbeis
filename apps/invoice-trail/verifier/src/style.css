@@ -10,7 +10,7 @@
   --color-success-text: #2a55bd;
   --color-warning: #b8322a;
   --color-warning-text: #a82c24;
-  --color-ghost-border: #4a4d55;
+  --color-superseded-border: #4a4d55;
   --color-paper-edge: #d3d5d3;
   --color-blue: #2a55bd;
   --color-red: #b8322a;
@@ -32,7 +32,7 @@
     --color-success-text: #8fb0ff;
     --color-warning: #e0574d;
     --color-warning-text: #ff9a90;
-    --color-ghost-border: #a9a49a;
+    --color-superseded-border: #a9a49a;
     --color-paper-edge: #22252d;
     --color-blue: #8fb0ff;
     --color-red: #e0574d;

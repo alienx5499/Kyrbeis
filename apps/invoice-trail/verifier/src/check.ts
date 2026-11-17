@@ -29,6 +29,16 @@ function reject(error: string): BundleResult {
   return { ok: false, bundleErrors: [error], revisions: [], anchor: null };
 }
 
+/** Offline claim (H2): the list must end at the bundle's own newest version and seq. */
+function claimReason(input: Obj, newest: unknown): string | null {
+  const { newest_version: v, newest_seq: s } = input;
+  if (!Number.isSafeInteger(v) || !Number.isSafeInteger(s)) return "no newest-version claim";
+  if (!isObj(newest) || newest.version !== v || newest.seq !== s) {
+    return `revision list does not end at the newest-version claim (version ${String(v)}, seq ${String(s)})`;
+  }
+  return null;
+}
+
 export async function verifyBundle(input: unknown): Promise<BundleResult> {
   if (!isObj(input) || input.format !== "invoice-trail-bundle") {
     return reject("not an invoice-trail bundle");
@@ -40,6 +50,11 @@ export async function verifyBundle(input: unknown): Promise<BundleResult> {
   const bundleErrors: string[] = [];
   const digest = readDigest(input.digest);
   if (!digest) bundleErrors.push("bundle has no usable digest");
+  else if (digest.tree_size !== digest.tip_seq + 1) {
+    bundleErrors.push(
+      `digest tip_seq ${digest.tip_seq} does not match tree_size ${digest.tree_size}`,
+    );
+  }
 
   const results: RevisionResult[] = [];
   let prevSeq: number | null = null;
@@ -60,6 +75,8 @@ export async function verifyBundle(input: unknown): Promise<BundleResult> {
   if (stable(input.current) !== stable(data)) {
     bundleErrors.push("current differs from the newest revision's data");
   }
+  const claimError = claimReason(input, newest);
+  if (claimError) bundleErrors.push(claimError);
   const ok = bundleErrors.length === 0 && results.every((r) => r.status === "verified");
   return { ok, bundleErrors, revisions: results, anchor: input.anchor ?? null };
 }
