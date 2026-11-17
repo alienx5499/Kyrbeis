@@ -81,9 +81,7 @@ describe("console-kit source files", () => {
   });
 
   it(`keeps every file within ${MAX_LINES} lines`, () => {
-    expect(
-      files.filter((f) => lineCount(f.text) > MAX_LINES).map((f) => f.name),
-    ).toEqual([]);
+    expect(files.filter((f) => lineCount(f.text) > MAX_LINES).map((f) => f.name)).toEqual([]);
   });
 
   it("holds no secret-looking values", () => {

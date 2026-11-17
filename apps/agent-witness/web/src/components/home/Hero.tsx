@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
 import { Plate } from "@kyrbeis/console-kit";
+import type { ReactNode } from "react";
 import type { HomeStats } from "../../lib/home.js";
 import { ArtImage } from "../ArtImage.js";
 import { Stats } from "./Stats.js";
@@ -14,8 +14,8 @@ export function Hero({ stats, decor }: { stats: HomeStats; decor?: ReactNode }) 
         </h1>
         <p>
           Agent Witness writes down every tool a Kiro agent uses in this repository in a ledger
-          nobody can quietly rewrite, and seals it to Bitcoin. A rewrite cannot pass undetected once the
-          seal is confirmed.
+          nobody can quietly rewrite, and seals it to Bitcoin. A rewrite cannot pass undetected once
+          the seal is confirmed.
         </p>
         <p className="kk-note">
           Only tool names, repo paths and hashes are kept. Your code never leaves the machine.

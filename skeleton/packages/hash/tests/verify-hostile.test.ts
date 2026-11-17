@@ -7,20 +7,27 @@ import { describe, expect, it } from "vitest";
 import { expectFalse, outcome } from "./support/outcome.js";
 import { int, mulberry32, pick } from "./support/prng.js";
 import {
+  bytesOfLength,
   CON,
+  consistency,
   INC,
+  inclusion,
   NOT_HASHES,
   NOT_NUMBERS,
   NOT_OBJECTS,
   NOT_SAFE_NUMBERS,
-  bytesOfLength,
-  consistency,
-  inclusion,
   replaceEntry,
 } from "./support/proofs.js";
 
-interface Args { first: unknown; second: unknown; proof: unknown }
-interface Mutation { name: string; apply: (a: Args) => Args }
+interface Args {
+  first: unknown;
+  second: unknown;
+  proof: unknown;
+}
+interface Mutation {
+  name: string;
+  apply: (a: Args) => Args;
+}
 
 const HOSTILE_HASHES: readonly [string, unknown][] = [
   ...NOT_HASHES,
@@ -32,7 +39,9 @@ const HOSTILE_HASHES: readonly [string, unknown][] = [
   ["0 bytes", new Uint8Array(0)],
 ];
 const HOSTILE_SIZES: readonly [string, unknown][] = [
-  ...NOT_SAFE_NUMBERS, ...NOT_NUMBERS, ["-1", -1],
+  ...NOT_SAFE_NUMBERS,
+  ...NOT_NUMBERS,
+  ["-1", -1],
 ];
 const HOSTILE_PATHS: readonly [string, unknown][] = [
   ...NOT_OBJECTS,
@@ -48,7 +57,11 @@ function withField(proof: unknown, key: string, value: unknown): unknown {
 function withEntry(proof: unknown, last: boolean, value: unknown): unknown {
   const path = (proof as { path?: unknown } | null)?.path;
   if (!Array.isArray(path)) return proof;
-  return withField(proof, "path", replaceEntry(path as Uint8Array[], last ? path.length - 1 : 0, value));
+  return withField(
+    proof,
+    "path",
+    replaceEntry(path as Uint8Array[], last ? path.length - 1 : 0, value),
+  );
 }
 
 function mutations(sizeKeys: readonly [string, string]): Mutation[] {
@@ -60,22 +73,38 @@ function mutations(sizeKeys: readonly [string, string]): Mutation[] {
         ...a,
         proof: Object.defineProperty(withField(a.proof, "x", 0), "path", {
           enumerable: true,
-          get() { throw new Error("hostile getter"); },
+          get() {
+            throw new Error("hostile getter");
+          },
         }),
       }),
     },
   ];
-  for (const [n, v] of NOT_OBJECTS) out.push({ name: `proof is ${n}`, apply: (a) => ({ ...a, proof: v }) });
-  for (const [n, v] of HOSTILE_PATHS) out.push({ name: `path is ${n}`, apply: (a) => ({ ...a, proof: withField(a.proof, "path", v) }) });
+  for (const [n, v] of NOT_OBJECTS)
+    out.push({ name: `proof is ${n}`, apply: (a) => ({ ...a, proof: v }) });
+  for (const [n, v] of HOSTILE_PATHS)
+    out.push({
+      name: `path is ${n}`,
+      apply: (a) => ({ ...a, proof: withField(a.proof, "path", v) }),
+    });
   for (const [n, v] of HOSTILE_HASHES) {
     out.push({ name: `first hash is ${n}`, apply: (a) => ({ ...a, first: v }) });
     out.push({ name: `second hash is ${n}`, apply: (a) => ({ ...a, second: v }) });
-    out.push({ name: `first path entry is ${n}`, apply: (a) => ({ ...a, proof: withEntry(a.proof, false, v) }) });
-    out.push({ name: `last path entry is ${n}`, apply: (a) => ({ ...a, proof: withEntry(a.proof, true, v) }) });
+    out.push({
+      name: `first path entry is ${n}`,
+      apply: (a) => ({ ...a, proof: withEntry(a.proof, false, v) }),
+    });
+    out.push({
+      name: `last path entry is ${n}`,
+      apply: (a) => ({ ...a, proof: withEntry(a.proof, true, v) }),
+    });
   }
   for (const key of sizeKeys) {
     for (const [n, v] of HOSTILE_SIZES) {
-      out.push({ name: `${key} is ${n}`, apply: (a) => ({ ...a, proof: withField(a.proof, key, v) }) });
+      out.push({
+        name: `${key} is ${n}`,
+        apply: (a) => ({ ...a, proof: withField(a.proof, key, v) }),
+      });
     }
   }
   return out;
@@ -85,13 +114,24 @@ const HOSTILE_SEED = 0x686f7331;
 const HOSTILE_RANDOM_CASES = 128;
 
 describe("hostile non-typed inputs resolve to false", () => {
-  const cases: { name: string; run: (a: Args) => Promise<boolean>; valid: Args; list: Mutation[] }[] = [
-    { name: "verifyInclusion", run: (a: Args) => inclusion(a.first, a.proof, a.second),
+  const cases: {
+    name: string;
+    run: (a: Args) => Promise<boolean>;
+    valid: Args;
+    list: Mutation[];
+  }[] = [
+    {
+      name: "verifyInclusion",
+      run: (a: Args) => inclusion(a.first, a.proof, a.second),
       valid: { first: INC.leaf, second: INC.root, proof: INC.proof },
-      list: mutations(["leaf_index", "tree_size"]) },
-    { name: "verifyConsistency", run: (a: Args) => consistency(a.first, a.second, a.proof),
+      list: mutations(["leaf_index", "tree_size"]),
+    },
+    {
+      name: "verifyConsistency",
+      run: (a: Args) => consistency(a.first, a.second, a.proof),
       valid: { first: CON.oldRoot, second: CON.newRoot, proof: CON.proof },
-      list: mutations(["old_size", "new_size"]) },
+      list: mutations(["old_size", "new_size"]),
+    },
   ];
 
   for (const { name, run, valid, list } of cases) {

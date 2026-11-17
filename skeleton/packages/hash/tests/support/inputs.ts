@@ -1,8 +1,8 @@
 // Small builders shared by the canonical writer tests. They build inputs and
 // read results; none of them re-implements canonical writing.
 import {
-  HashError,
   canonicalPreimage,
+  HashError,
   type Json,
   type Meta,
   type PreimageInput,

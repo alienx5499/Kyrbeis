@@ -1,4 +1,10 @@
-import { AnchorBadge, anchorView, EmptyView, ProofPath, useInclusionVerdict } from "@kyrbeis/console-kit";
+import {
+  AnchorBadge,
+  anchorView,
+  EmptyView,
+  ProofPath,
+  useInclusionVerdict,
+} from "@kyrbeis/console-kit";
 import type { ActionDetail } from "../../lib/detail.js";
 import { ArtImage } from "../ArtImage.js";
 
@@ -46,12 +52,19 @@ export function ProofSection({ detail, number }: ProofSectionProps) {
         ) : null}
         <ProofPath revision={revision} proof={proof} digest={digest} />
         <p>
-          Your browser rebuilds the path from this action up to the top of the ledger, then checks it against the
-          {confirmed ? " root sealed in Bitcoin." : " root of the ledger, which is waiting for a Bitcoin seal."} No
-          server is trusted for the answer.
+          Your browser rebuilds the path from this action up to the top of the ledger, then checks
+          it against the
+          {confirmed
+            ? " root sealed in Bitcoin."
+            : " root of the ledger, which is waiting for a Bitcoin seal."}{" "}
+          No server is trusted for the answer.
         </p>
       </div>
-      <AnchorBadge anchor={anchor} expected={expected} seal={<ArtImage name="seal" sizes="160px" />} />
+      <AnchorBadge
+        anchor={anchor}
+        expected={expected}
+        seal={<ArtImage name="seal" sizes="160px" />}
+      />
     </section>
   );
 }

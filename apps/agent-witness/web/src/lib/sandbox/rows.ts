@@ -1,4 +1,4 @@
-import { ApiError, type ApiClient, type FindingJson } from "@kyrbeis/console-kit";
+import { type ApiClient, ApiError, type FindingJson } from "@kyrbeis/console-kit";
 
 /** Table of the demo data. See skeleton/crates/kyrbeis-sandbox/src/domain/demo.rs (TABLE). */
 export const DEMO_TABLE = "payments";
@@ -31,11 +31,18 @@ export interface RowRef {
 
 /** The row a finding names: only revision_altered names one. */
 export function findingRef(f: FindingJson): RowRef | null {
-  return f.kind === "revision_altered" ? { table: f.table, document_id: f.document_id, version: f.version } : null;
+  return f.kind === "revision_altered"
+    ? { table: f.table, document_id: f.document_id, version: f.version }
+    : null;
 }
 
 export function rowIs(row: SandboxRow, ref: RowRef | null): boolean {
-  return ref !== null && row.table === ref.table && row.documentId === ref.document_id && row.version === ref.version;
+  return (
+    ref !== null &&
+    row.table === ref.table &&
+    row.documentId === ref.document_id &&
+    row.version === ref.version
+  );
 }
 
 /** Findings that no listed row can host. They are shown at the top of the result, never dropped. */

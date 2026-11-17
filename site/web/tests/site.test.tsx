@@ -25,7 +25,9 @@ describe("site_home", () => {
     expect(html).not.toMatch(/prevent/i);
     expect(html).toContain("kk-plate");
     expect(html).toContain("hero.webp");
-    expect(html).toMatch(/<a[^>]*href="https:\/\/aw\.example\/dba"[^>]*kk-btn-danger[^>]*>Be the DBA<\/a>/);
+    expect(html).toMatch(
+      /<a[^>]*href="https:\/\/aw\.example\/dba"[^>]*kk-btn-danger[^>]*>Be the DBA<\/a>/,
+    );
   });
 
   it("shows two cards with a Plate, one line and a link each", async () => {

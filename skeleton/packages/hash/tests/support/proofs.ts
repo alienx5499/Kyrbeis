@@ -3,12 +3,12 @@
 // types on purpose (HTS-6.2: the verifiers must still answer false).
 import { verifyConsistency, verifyInclusion } from "../../src/index.js";
 import {
-  consistencyCase,
-  inclusionCase,
-  makeLeaves,
   type ConsistencyCase,
+  consistencyCase,
   type Hash,
   type InclusionCase,
+  inclusionCase,
+  makeLeaves,
 } from "./reference.js";
 
 export const LEAVES: Hash[] = await makeLeaves(16);
@@ -61,11 +61,7 @@ export function pathEntry(path: readonly Uint8Array[], i: number): Uint8Array {
 }
 
 /** The path with entry `i` replaced. */
-export function replaceEntry(
-  path: readonly Uint8Array[],
-  i: number,
-  value: unknown,
-): unknown[] {
+export function replaceEntry(path: readonly Uint8Array[], i: number, value: unknown): unknown[] {
   return path.map((entry, j) => (j === i ? value : entry));
 }
 

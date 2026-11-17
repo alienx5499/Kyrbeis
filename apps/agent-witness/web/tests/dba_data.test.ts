@@ -5,7 +5,7 @@ import { createClient } from "../src/lib/client.js";
 import { createSandbox } from "../src/lib/sandbox/create.js";
 import { parseSandboxId } from "../src/lib/sandbox/id.js";
 import { loadSandbox, MAX_PROOFS } from "../src/lib/sandbox/load.js";
-import { DEMO_TABLE, DEMO_ROW_IDS } from "../src/lib/sandbox/rows.js";
+import { DEMO_ROW_IDS, DEMO_TABLE } from "../src/lib/sandbox/rows.js";
 
 const BASE = "https://api.example.test";
 const SB = "sbx1";
@@ -50,7 +50,13 @@ const altered = {
   actual_leaf: hex("b"),
 };
 const inclusion = { leaf_index: 1, tree_size: 4, leaf_hash: hex("b"), path: [hex("f")] };
-const digest = { id: "g1", tip_seq: 3, tree_size: 4, root: hex("e"), issued_at: "2026-01-01T00:00:00Z" };
+const digest = {
+  id: "g1",
+  tip_seq: 3,
+  tree_size: 4,
+  root: hex("e"),
+  issued_at: "2026-01-01T00:00:00Z",
+};
 
 const rows: Record<string, Route> = {
   [docUrl(A1)]: { body: rev(3, A1, 2, "Asha Traders", "4750000") },
@@ -73,7 +79,9 @@ describe("createSandbox", () => {
     expect(out).toEqual({ id: SB });
     expect(calls).toHaveLength(1);
     expect(calls[0]?.method).toBe("POST");
-    expect(JSON.stringify(calls[0]?.init?.headers ?? {}).toLowerCase()).not.toContain("authorization");
+    expect(JSON.stringify(calls[0]?.init?.headers ?? {}).toLowerCase()).not.toContain(
+      "authorization",
+    );
   });
 
   it.each([
@@ -120,7 +128,9 @@ describe("loadSandbox", () => {
     const routes = {
       ...full,
       [verifyUrl]: { body: { ...clean, clean: false, findings: [altered, second] } },
-      [`${BASE}/ledgers/${SB}/proofs/inclusion?seq=2&digest=g1`]: { body: { ...inclusion, leaf_index: 2 } },
+      [`${BASE}/ledgers/${SB}/proofs/inclusion?seq=2&digest=g1`]: {
+        body: { ...inclusion, leaf_index: 2 },
+      },
     };
     const { fetchImpl } = fakeFetch(routes);
     const v = await loadSandbox(createClient(BASE, fetchImpl), SB);
@@ -130,7 +140,12 @@ describe("loadSandbox", () => {
 
   it("keeps the request count fixed and bounded (verify + 3 rows + digests + at most 3 proofs)", async () => {
     // Four altered findings: only the first MAX_PROOFS (3) get a proof request.
-    const many = [1, 2, 3, 4].map((seq) => ({ ...altered, seq, document_id: [A1, A2, A3, A1][seq - 1], version: seq }));
+    const many = [1, 2, 3, 4].map((seq) => ({
+      ...altered,
+      seq,
+      document_id: [A1, A2, A3, A1][seq - 1],
+      version: seq,
+    }));
     const routes: Record<string, Route> = {
       ...full,
       [verifyUrl]: { body: { ...clean, clean: false, findings: many } },

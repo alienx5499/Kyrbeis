@@ -12,7 +12,19 @@ export async function buildHtml() {
     entryPoints: [join(root, "src", "ui.ts")],
     bundle: true,
     // Resolve the shared hash code from its source in this repository.
-    alias: { "@kyrbeis/hash": join(root, "..", "..", "..", "skeleton", "packages", "hash", "src", "index.ts") },
+    alias: {
+      "@kyrbeis/hash": join(
+        root,
+        "..",
+        "..",
+        "..",
+        "skeleton",
+        "packages",
+        "hash",
+        "src",
+        "index.ts",
+      ),
+    },
     write: false,
     format: "iife",
     platform: "browser",
@@ -24,7 +36,9 @@ export async function buildHtml() {
   const script = result.outputFiles[0].text.replaceAll("</script", "<\\/script");
   const template = readFileSync(join(root, "src", "template.html"), "utf8");
   const style = readFileSync(join(root, "src", "style.css"), "utf8");
-  return template.replace("/*STYLE*/", () => style.trim()).replace("/*SCRIPT*/", () => script.trim());
+  return template
+    .replace("/*STYLE*/", () => style.trim())
+    .replace("/*SCRIPT*/", () => script.trim());
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

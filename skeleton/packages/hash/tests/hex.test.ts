@@ -5,9 +5,7 @@ import { bytesToHex, hexToBytes, utf8, vectors } from "./support/vectors.js";
 /** SHA-256 straight from WebCrypto, so the expected side does not use src. */
 async function sha256(bytes: Uint8Array): Promise<Uint8Array> {
   // Copy into a fresh ArrayBuffer-backed array so the BufferSource type matches.
-  return new Uint8Array(
-    await globalThis.crypto.subtle.digest("SHA-256", new Uint8Array(bytes)),
-  );
+  return new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", new Uint8Array(bytes)));
 }
 
 function withPrefix(prefix: number, ...parts: Uint8Array[]): Uint8Array {
@@ -105,9 +103,7 @@ describe("nodeHash (HTS-5.3, HTS-7.2)", () => {
   });
 
   it("depends on the order of its arguments", async () => {
-    expect(bytesToHex(await nodeHash(HASH_B, HASH_A))).not.toBe(
-      vectors.node_test.expected_hash,
-    );
+    expect(bytesToHex(await nodeHash(HASH_B, HASH_A))).not.toBe(vectors.node_test.expected_hash);
   });
 });
 

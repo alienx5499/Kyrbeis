@@ -14,7 +14,11 @@ export async function GET(request: Request): Promise<Response> {
   if (digest === "") return badRequest("digest is required");
   const config = readConfig(process.env);
   try {
-    const proof = await createClient(config.apiUrl, fetch).inclusionProof(config.ledgerId, seq, digest);
+    const proof = await createClient(config.apiUrl, fetch).inclusionProof(
+      config.ledgerId,
+      seq,
+      digest,
+    );
     return Response.json(proof);
   } catch (e) {
     return errorResponse(e);

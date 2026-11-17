@@ -3,20 +3,19 @@
 // Run: node .kiro/hooks/scripts/self_test.js
 // Uses only Node built-in modules. No test framework needed.
 
-"use strict";
 const assert = require("assert");
-const cp     = require("child_process");
+const cp = require("child_process");
 const crypto = require("crypto");
-const fs     = require("fs");
-const os     = require("os");
-const path   = require("path");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
 const SCRIPTS = path.resolve(__dirname);
-const SESSION  = "self-test-" + crypto.randomBytes(4).toString("hex");
+const SESSION = "self-test-" + crypto.randomBytes(4).toString("hex");
 
 // Temp dir used as a fake repo root — cleaned up at the end.
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "kiro-self-test-"));
@@ -74,8 +73,14 @@ function ok(label, fn) {
 function flagFile() {
   return path.join(os.tmpdir(), `kiro_update_vectors_${SESSION}.flag`);
 }
-function clearFlag() { try { fs.unlinkSync(flagFile()); } catch {} }
-function setFlag()   { fs.writeFileSync(flagFile(), ""); }
+function clearFlag() {
+  try {
+    fs.unlinkSync(flagFile());
+  } catch {}
+}
+function setFlag() {
+  fs.writeFileSync(flagFile(), "");
+}
 
 // ---------------------------------------------------------------------------
 // Block Dangerous Writes
@@ -83,82 +88,95 @@ function setFlag()   { fs.writeFileSync(flagFile(), ""); }
 console.log("\n=== Block Dangerous Writes ===");
 
 ok("absolute path to .env inside repo is blocked", () => {
-  const r = run("block_dangerous_writes.js",
-    mkEvent("fs_write", { path: path.join(TMP, ".env") }));
+  const r = run("block_dangerous_writes.js", mkEvent("fs_write", { path: path.join(TMP, ".env") }));
   assert.strictEqual(r.exit, 2, "expected exit 2");
   assert.match(r.stderr, /Rule 1/);
 });
 
 ok(".env.local is blocked", () => {
-  const r = run("block_dangerous_writes.js",
-    mkEvent("fs_write", { path: ".env.local" }));
+  const r = run("block_dangerous_writes.js", mkEvent("fs_write", { path: ".env.local" }));
   assert.strictEqual(r.exit, 2);
   assert.match(r.stderr, /Rule 1/);
 });
 
 ok(".env.example is allowed", () => {
-  const r = run("block_dangerous_writes.js",
-    mkEvent("fs_write", { path: ".env.example" }));
+  const r = run("block_dangerous_writes.js", mkEvent("fs_write", { path: ".env.example" }));
   assert.strictEqual(r.exit, 0);
 });
 
 ok("deleting key/a.key is blocked", () => {
-  const r = run("block_dangerous_writes.js",
-    mkEvent("delete_file", { targetFile: "key/a.key" }));
+  const r = run("block_dangerous_writes.js", mkEvent("delete_file", { targetFile: "key/a.key" }));
   assert.strictEqual(r.exit, 2);
   assert.match(r.stderr, /Rule 2/);
 });
 
 ok("file inside secrets folder is blocked", () => {
-  const r = run("block_dangerous_writes.js",
-    mkEvent("fs_write", { path: "secrets/config.txt" }));
+  const r = run("block_dangerous_writes.js", mkEvent("fs_write", { path: "secrets/config.txt" }));
   assert.strictEqual(r.exit, 2);
   assert.match(r.stderr, /Rule 3/);
 });
 
 ok("vectors file is blocked without flag", () => {
   clearFlag();
-  const r = run("block_dangerous_writes.js",
-    mkEvent("fs_write", { path: "skeleton/vectors/vectors.json" }));
+  const r = run(
+    "block_dangerous_writes.js",
+    mkEvent("fs_write", { path: "skeleton/vectors/vectors.json" }),
+  );
   assert.strictEqual(r.exit, 2);
   assert.match(r.stderr, /Rule 4/);
 });
 
 ok("after prompt-capture receives 'update vectors', vectors file is allowed", () => {
   // Simulate prompt-capture setting the flag.
-  const promptEvent = { hook_event_name: "UserPromptSubmit", session_id: SESSION,
-    cwd: TMP, prompt: "please update vectors now" };
+  const promptEvent = {
+    hook_event_name: "UserPromptSubmit",
+    session_id: SESSION,
+    cwd: TMP,
+    prompt: "please update vectors now",
+  };
   run("prompt_capture.js", promptEvent);
   assert.ok(fs.existsSync(flagFile()), "flag should exist");
-  const r = run("block_dangerous_writes.js",
-    mkEvent("fs_write", { path: "skeleton/vectors/vectors.json" }));
+  const r = run(
+    "block_dangerous_writes.js",
+    mkEvent("fs_write", { path: "skeleton/vectors/vectors.json" }),
+  );
   assert.strictEqual(r.exit, 0, "should be allowed with flag set");
 });
 
 ok("after message without 'update vectors', vectors file is blocked again", () => {
   // Simulate prompt-capture clearing the flag.
-  const promptEvent = { hook_event_name: "UserPromptSubmit", session_id: SESSION,
-    cwd: TMP, prompt: "just a regular message" };
+  const promptEvent = {
+    hook_event_name: "UserPromptSubmit",
+    session_id: SESSION,
+    cwd: TMP,
+    prompt: "just a regular message",
+  };
   run("prompt_capture.js", promptEvent);
   assert.ok(!fs.existsSync(flagFile()), "flag should be gone");
-  const r = run("block_dangerous_writes.js",
-    mkEvent("fs_write", { path: "skeleton/vectors/vectors.json" }));
+  const r = run(
+    "block_dangerous_writes.js",
+    mkEvent("fs_write", { path: "skeleton/vectors/vectors.json" }),
+  );
   assert.strictEqual(r.exit, 2);
   assert.match(r.stderr, /Rule 4/);
 });
 
 ok("normal Rust file under skeleton/crates is allowed", () => {
-  const r = run("block_dangerous_writes.js",
-    mkEvent("fs_write", { path: "skeleton/crates/my-crate/src/lib.rs" }));
+  const r = run(
+    "block_dangerous_writes.js",
+    mkEvent("fs_write", { path: "skeleton/crates/my-crate/src/lib.rs" }),
+  );
   assert.strictEqual(r.exit, 0);
 });
 
 ok("smart_relocate whose destinationPath is .env is blocked", () => {
-  const r = run("block_dangerous_writes.js",
+  const r = run(
+    "block_dangerous_writes.js",
     mkEvent("smart_relocate", {
       sourcePath: "docs/readme.md",
       destinationPath: ".env",
-    }));
+    }),
+  );
   assert.strictEqual(r.exit, 2);
   assert.match(r.stderr, /Rule 1/);
 });
@@ -180,7 +198,9 @@ function witnessLine(toolInput, toolResponse = {}, toolName = "fs_write") {
 }
 
 // Clear witness file before tests.
-try { fs.unlinkSync(witnessFile); } catch {}
+try {
+  fs.unlinkSync(witnessFile);
+} catch {}
 
 ok("each call appends exactly one line", () => {
   run("witness_local.js", mkPostEvent("fs_write", { path: "docs/x.md" }));
@@ -190,7 +210,9 @@ ok("each call appends exactly one line", () => {
 });
 
 // Reset for remaining tests.
-try { fs.unlinkSync(witnessFile); } catch {}
+try {
+  fs.unlinkSync(witnessFile);
+} catch {}
 
 ok("fields are tool, path, input_sha256, output_sha256, at — in order", () => {
   const d = witnessLine({ path: "docs/z.md", text: "hi" });
@@ -199,41 +221,58 @@ ok("fields are tool, path, input_sha256, output_sha256, at — in order", () => 
 });
 
 ok("path is absent when there is no path field", () => {
-  try { fs.unlinkSync(witnessFile); } catch {}
+  try {
+    fs.unlinkSync(witnessFile);
+  } catch {}
   const d = witnessLine({ command: "cargo test" }, {}, "execute_bash");
   assert.ok(!("path" in d), "path should be absent");
   assert.deepStrictEqual(Object.keys(d), ["tool", "input_sha256", "output_sha256", "at"]);
 });
 
 ok("a secret path is written as [redacted]", () => {
-  try { fs.unlinkSync(witnessFile); } catch {}
+  try {
+    fs.unlinkSync(witnessFile);
+  } catch {}
   const d = witnessLine({ path: path.join(TMP, ".env") });
   assert.strictEqual(d.path, "[redacted]");
 });
 
 ok("a path outside repo is written as [redacted]", () => {
-  try { fs.unlinkSync(witnessFile); } catch {}
+  try {
+    fs.unlinkSync(witnessFile);
+  } catch {}
   const d = witnessLine({ path: "/etc/passwd" });
   assert.strictEqual(d.path, "[redacted]");
 });
 
 ok("same input with keys in different order gives same input_sha256", () => {
-  try { fs.unlinkSync(witnessFile); } catch {}
+  try {
+    fs.unlinkSync(witnessFile);
+  } catch {}
   const d1 = witnessLine({ path: "a.rs", text: "hello", extra: { b: 2, a: 1 } });
-  try { fs.unlinkSync(witnessFile); } catch {}
+  try {
+    fs.unlinkSync(witnessFile);
+  } catch {}
   const d2 = witnessLine({ text: "hello", extra: { a: 1, b: 2 }, path: "a.rs" });
-  assert.strictEqual(d1.input_sha256, d2.input_sha256,
-    `hashes differ: ${d1.input_sha256} vs ${d2.input_sha256}`);
+  assert.strictEqual(
+    d1.input_sha256,
+    d2.input_sha256,
+    `hashes differ: ${d1.input_sha256} vs ${d2.input_sha256}`,
+  );
 });
 
 ok("at matches YYYY-MM-DDThh:mm:ssZ", () => {
-  try { fs.unlinkSync(witnessFile); } catch {}
+  try {
+    fs.unlinkSync(witnessFile);
+  } catch {}
   const d = witnessLine({ path: "src/lib.rs" });
   assert.match(d.at, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
 });
 
 ok("line never contains raw input text", () => {
-  try { fs.unlinkSync(witnessFile); } catch {}
+  try {
+    fs.unlinkSync(witnessFile);
+  } catch {}
   const secret = "this-is-raw-input-content";
   const d = witnessLine({ path: "src/lib.rs", text: secret });
   const lineStr = JSON.stringify(d);
@@ -245,11 +284,17 @@ ok("line never contains raw input text", () => {
 // ---------------------------------------------------------------------------
 clearFlag();
 // Remove temp witness files and dir.
-try { fs.unlinkSync(witnessFile); } catch {}
+try {
+  fs.unlinkSync(witnessFile);
+} catch {}
 function rmrf(p) {
   if (!fs.existsSync(p)) return;
   for (const e of fs.readdirSync(p)) rmrf(path.join(p, e));
-  try { fs.rmdirSync(p); } catch { fs.unlinkSync(p); }
+  try {
+    fs.rmdirSync(p);
+  } catch {
+    fs.unlinkSync(p);
+  }
 }
 rmrf(TMP);
 

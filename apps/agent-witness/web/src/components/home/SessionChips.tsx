@@ -10,7 +10,13 @@ export interface SessionChipsProps {
 }
 
 /** The Legend (shown once) and one chip per session, newest first (D8.4, D9.2). */
-export function SessionChips({ chips, selectedId, hasOlder, onSelect, onOlder }: SessionChipsProps) {
+export function SessionChips({
+  chips,
+  selectedId,
+  hasOlder,
+  onSelect,
+  onOlder,
+}: SessionChipsProps) {
   return (
     <div className="kk-chips">
       <Legend marks={["sealed", "waiting"]} />

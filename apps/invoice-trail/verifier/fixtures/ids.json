@@ -1,13 +1,37 @@
 {
   "note": "Expected UUIDs computed with shasum -a 256 (first 16 bytes, lowercase 8-4-4-4-12), not with the code under test. GSTINs are fake.",
   "invoices": [
-    {"gstin": "27AAAAA0000A1Z5", "fy": 2025, "number": "INV/001", "input": "27AAAAA0000A1Z5|2025|INV/001", "uuid": "3a6fb71e-391d-6856-4f9d-cb9040b4838b"},
-    {"gstin": "27AAAAA0000A1Z5", "fy": 2025, "number": "INV-2", "input": "27AAAAA0000A1Z5|2025|INV-2", "uuid": "a33fed63-55c2-6027-f6fc-cac93595c599"},
-    {"gstin": "29AAAAA0000A1Z5", "fy": 2024, "number": "A1", "input": "29AAAAA0000A1Z5|2024|A1", "uuid": "79238065-1122-e21d-54c2-a3f15d133cdd"},
-    {"gstin": "27AAAAA0000A1Z5", "fy": 2026, "number": "INV/001", "input": "27AAAAA0000A1Z5|2026|INV/001", "uuid": "ded0fa6d-3636-af57-12b4-381dbc2b050e"}
+    {
+      "gstin": "27AAAAA0000A1Z5",
+      "fy": 2025,
+      "number": "INV/001",
+      "input": "27AAAAA0000A1Z5|2025|INV/001",
+      "uuid": "3a6fb71e-391d-6856-4f9d-cb9040b4838b"
+    },
+    {
+      "gstin": "27AAAAA0000A1Z5",
+      "fy": 2025,
+      "number": "INV-2",
+      "input": "27AAAAA0000A1Z5|2025|INV-2",
+      "uuid": "a33fed63-55c2-6027-f6fc-cac93595c599"
+    },
+    {
+      "gstin": "29AAAAA0000A1Z5",
+      "fy": 2024,
+      "number": "A1",
+      "input": "29AAAAA0000A1Z5|2024|A1",
+      "uuid": "79238065-1122-e21d-54c2-a3f15d133cdd"
+    },
+    {
+      "gstin": "27AAAAA0000A1Z5",
+      "fy": 2026,
+      "number": "INV/001",
+      "input": "27AAAAA0000A1Z5|2026|INV/001",
+      "uuid": "ded0fa6d-3636-af57-12b4-381dbc2b050e"
+    }
   ],
   "indexes": [
-    {"fy": 2025, "input": "index|2025", "uuid": "c4224278-7926-cc9e-8d2c-223c98ab83ef"},
-    {"fy": 2024, "input": "index|2024", "uuid": "85124109-bb36-b5ab-a66a-94469de89aa9"}
+    { "fy": 2025, "input": "index|2025", "uuid": "c4224278-7926-cc9e-8d2c-223c98ab83ef" },
+    { "fy": 2024, "input": "index|2024", "uuid": "85124109-bb36-b5ab-a66a-94469de89aa9" }
   ]
 }

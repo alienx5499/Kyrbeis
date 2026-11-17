@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import type { ApiError } from "../api.js";
 import type { AnchorJson } from "../api-types.js";
 import { isHex64 } from "../lib/hex.js";
-import { LiveRegion } from "../lib/liveRegion.js";
 import { blockUrl } from "../lib/links.js";
+import { LiveRegion } from "../lib/liveRegion.js";
 import { EmptyView, ErrorView, LoadingView } from "../views/StateViews.js";
 
 export interface AnchorBadgeProps {
@@ -37,7 +37,10 @@ const OTHER_DIGEST = "Anchor failed: this anchor is for a different digest";
  * height is a safe integer and the block hash is 64 hex characters (C5.3 to C5.5).
  */
 export function anchorView(anchor: AnchorJson, expected?: ExpectedDigest): AnchorView {
-  if (expected !== undefined && (anchor.digest_id !== expected.id || anchor.root.toLowerCase() !== expected.root.toLowerCase())) {
+  if (
+    expected !== undefined &&
+    (anchor.digest_id !== expected.id || anchor.root.toLowerCase() !== expected.root.toLowerCase())
+  ) {
     return { tone: "failed", text: OTHER_DIGEST, href: null, height: null };
   }
   switch (anchor.state) {
@@ -49,12 +52,13 @@ export function anchorView(anchor: AnchorJson, expected?: ExpectedDigest): Ancho
       return { tone: "failed", text: "Anchor failed", href: null, height: null };
     case "confirmed": {
       const { bitcoin_height: height, bitcoin_block_hash: hash } = anchor;
-      if (
-        Number.isSafeInteger(height) &&
-        typeof hash === "string" &&
-        isHex64(hash)
-      ) {
-        return { tone: "success", text: `Confirmed at block ${height}`, href: blockUrl(hash), height };
+      if (Number.isSafeInteger(height) && typeof hash === "string" && isHex64(hash)) {
+        return {
+          tone: "success",
+          text: `Confirmed at block ${height}`,
+          href: blockUrl(hash),
+          height,
+        };
       }
       return { tone: "failed", text: BAD_RESULT, href: null, height: null };
     }

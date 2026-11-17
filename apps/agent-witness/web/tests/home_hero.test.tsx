@@ -29,9 +29,9 @@ describe("home_hero", () => {
 
   it("shows three mono stats from HomeData.stats", () => {
     const html = render();
-    const monos = [...html.matchAll(/<(?:dd|span|strong)[^>]*class="[^"]*\bmono\b[^"]*"[^>]*>([^<]*)</g)].map(
-      (m) => m[1],
-    );
+    const monos = [
+      ...html.matchAll(/<(?:dd|span|strong)[^>]*class="[^"]*\bmono\b[^"]*"[^>]*>([^<]*)</g),
+    ].map((m) => m[1]);
     expect(monos).toEqual(["345", "12", "900123"]);
     expect(html).toContain("actions written down");
     expect(html).toContain("sessions");

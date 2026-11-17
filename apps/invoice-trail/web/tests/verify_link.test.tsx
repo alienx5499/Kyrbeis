@@ -4,7 +4,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppHeader } from "../src/components/AppHeader.js";
 import { InvoiceDetail } from "../src/components/InvoiceDetail.js";
-import { DOC, L, caRoutes, clientOver } from "./helpers.js";
+import { caRoutes, clientOver, DOC, L } from "./helpers.js";
 
 const path = vi.hoisted(() => ({ value: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => path.value }));

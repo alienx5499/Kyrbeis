@@ -45,7 +45,9 @@ describe("ProofPath verified (C3.1, C3.2, C13.1)", () => {
     const c = base();
     const { container } = view(c);
     await waitFor(() => expect(region(container)).toContain(VERIFIED));
-    const hexes = Array.from(container.querySelectorAll("code.hex")).map((e) => e.getAttribute("title"));
+    const hexes = Array.from(container.querySelectorAll("code.hex")).map((e) =>
+      e.getAttribute("title"),
+    );
     for (const h of [c.proof.leaf_hash, ...c.proof.path, c.digest.root]) {
       expect(hexes).toContain(h);
     }
@@ -192,7 +194,9 @@ describe("ProofPath drawn path (D6.2)", () => {
       const c = inclusionCase(v);
       const { container } = view(c);
       await waitFor(() => expect(region(container)).toContain(VERIFIED));
-      const labels = Array.from(container.querySelectorAll(".kk-proof-side")).map((e) => e.textContent);
+      const labels = Array.from(container.querySelectorAll(".kk-proof-side")).map(
+        (e) => e.textContent,
+      );
       const expected = pathSides(c.proof.leaf_index, c.proof.tree_size, c.proof.path.length).map(
         (s) => `joined on the ${s}`,
       );
@@ -207,7 +211,9 @@ describe("ProofPath drawn path (D6.2)", () => {
     await waitFor(() => expect(region(container)).toContain(VERIFIED));
     const root = container.querySelector(".kk-proof-root");
     expect(root?.querySelector(".kk-proof-dot")).not.toBeNull();
-    expect(root?.querySelector(".kk-mark-sealed code.hex")?.getAttribute("title")).toBe(c.digest.root);
+    expect(root?.querySelector(".kk-mark-sealed code.hex")?.getAttribute("title")).toBe(
+      c.digest.root,
+    );
     const verdict = container.querySelector(".kk-proof-verdict");
     expect(verdict?.textContent).toContain(VERIFIED);
     const items = Array.from(container.querySelectorAll(".kk-proof-root, .kk-proof-verdict"));

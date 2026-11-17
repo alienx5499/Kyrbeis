@@ -7,13 +7,12 @@
 //
 // Repo root: taken from event.cwd, falls back to process.cwd().
 
-"use strict";
-const fs           = require("fs");
-const os           = require("os");
-const path         = require("path");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
 const childProcess = require("child_process");
 
-const VECTORS_PATH     = "skeleton/vectors/vectors.json";
+const VECTORS_PATH = "skeleton/vectors/vectors.json";
 const MIGRATION_PREFIX = "skeleton/crates/kyrbeis-pg/migrations/";
 
 // All path-like field names to inspect.
@@ -36,7 +35,8 @@ function toRel(abs, root) {
 function isCommitted(rel, root) {
   try {
     const r = childProcess.spawnSync("git", ["ls-files", "--error-unmatch", rel], {
-      cwd: root, stdio: "pipe",
+      cwd: root,
+      stdio: "pipe",
     });
     return r.status === 0;
   } catch {
@@ -45,8 +45,8 @@ function isCommitted(rel, root) {
 }
 
 function checkPath(rawP, root, sessionId) {
-  const abs  = path.isAbsolute(rawP) ? rawP : path.resolve(root, rawP);
-  const rel  = toRel(abs, root);
+  const abs = path.isAbsolute(rawP) ? rawP : path.resolve(root, rawP);
+  const rel = toRel(abs, root);
   // Messages show repo-relative paths only; a path outside the repo is never printed.
   const shown = path.isAbsolute(rel) ? "[redacted]" : rel;
   const base = path.basename(abs);
@@ -84,12 +84,18 @@ function checkPath(rawP, root, sessionId) {
 
 let raw = "";
 process.stdin.setEncoding("utf8");
-process.stdin.on("data", chunk => { raw += chunk; });
+process.stdin.on("data", (chunk) => {
+  raw += chunk;
+});
 process.stdin.on("end", () => {
   let event;
-  try { event = JSON.parse(raw); } catch { process.exit(0); }
+  try {
+    event = JSON.parse(raw);
+  } catch {
+    process.exit(0);
+  }
 
-  const root      = repoRoot(event);
+  const root = repoRoot(event);
   const toolInput = event.tool_input || {};
   const sessionId = event.session_id || "unknown";
 

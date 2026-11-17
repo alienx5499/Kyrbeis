@@ -5,7 +5,7 @@ import fc from "fast-check";
 import { afterEach, describe, it } from "vitest";
 import { ProofPath } from "../src/components/ProofPath.js";
 import { flipHexByte } from "./support/flip.js";
-import { inclusionCase, inclusionProofs, type InclusionCase } from "./support/vectors.js";
+import { type InclusionCase, inclusionCase, inclusionProofs } from "./support/vectors.js";
 
 afterEach(cleanup);
 
@@ -28,7 +28,10 @@ function flipped(
     };
   }
   if (target === "root") {
-    return { ...base, digest: { ...base.digest, root: flipHexByte(base.digest.root, offset, mask) } };
+    return {
+      ...base,
+      digest: { ...base.digest, root: flipHexByte(base.digest.root, offset, mask) },
+    };
   }
   const path = [...base.proof.path];
   const at = pathIndex % path.length;
@@ -56,7 +59,8 @@ describe("ProofPath property", () => {
           try {
             await waitFor(() => {
               const text = container.textContent ?? "";
-              if (!/fail|mismatch|does not match/i.test(text)) throw new Error("no failed state yet");
+              if (!/fail|mismatch|does not match/i.test(text))
+                throw new Error("no failed state yet");
             });
             if ((container.textContent ?? "").includes("Verified in your browser")) {
               throw new Error("showed Verified in your browser for a changed proof");

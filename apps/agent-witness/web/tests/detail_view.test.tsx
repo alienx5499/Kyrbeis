@@ -43,9 +43,7 @@ describe("detail_shows_history_proof_anchor", () => {
 
   it("shows the empty proof and anchor states when no digest covers the revision", () => {
     const base = detailWith();
-    render(
-      <ActionDetailView detail={{ history: base.history, revision: base.revision }} />,
-    );
+    render(<ActionDetailView detail={{ history: base.history, revision: base.revision }} />);
     expect(screen.getByLabelText("Revision history")).toBeTruthy();
     expect(screen.queryByLabelText("Inclusion proof")).toBeNull();
     expect(document.body.textContent).toContain("No proof to check.");

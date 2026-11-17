@@ -3,13 +3,7 @@
 // The generated, mutation-based property is a separate sub-task (4.2).
 import { describe, expect, it } from "vitest";
 import { verifyConsistency, verifyInclusion } from "../src/index.js";
-import {
-  consistencyCase,
-  inclusionCase,
-  makeLeaves,
-  mth,
-  type Hash,
-} from "./support/reference.js";
+import { consistencyCase, type Hash, inclusionCase, makeLeaves, mth } from "./support/reference.js";
 import { bytesToHex } from "./support/vectors.js";
 
 const MAX_SIZE = 16;

@@ -30,7 +30,10 @@ export async function postSandbox(fetchImpl: typeof fetch = fetch): Promise<{ id
 }
 
 /** Browser call: GET /api/sandbox/{id}, a query. */
-export async function getSandbox(id: string, fetchImpl: typeof fetch = fetch): Promise<SandboxView> {
+export async function getSandbox(
+  id: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<SandboxView> {
   let res: Response;
   try {
     res = await fetchImpl(`/api/sandbox/${encodeURIComponent(id)}`);
@@ -39,7 +42,10 @@ export async function getSandbox(id: string, fetchImpl: typeof fetch = fetch): P
   }
   const body = await readJson(res);
   if (!res.ok) {
-    throw new ApiError("network", typeof body["error"] === "string" ? body["error"] : FIXED_ERROR.message);
+    throw new ApiError(
+      "network",
+      typeof body["error"] === "string" ? body["error"] : FIXED_ERROR.message,
+    );
   }
   return body as unknown as SandboxView;
 }

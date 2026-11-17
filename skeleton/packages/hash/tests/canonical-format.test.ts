@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { canonicalPreimage } from "../src/index.js";
-import { hexToBytes } from "./support/vectors.js";
 import { basePreimage, textOf, withData, withMetaField } from "./support/inputs.js";
+import { hexToBytes } from "./support/vectors.js";
 
 // Hand-written pieces of the expected output for `basePreimage`. Only the
 // data text varies; field order is written out in full on purpose.

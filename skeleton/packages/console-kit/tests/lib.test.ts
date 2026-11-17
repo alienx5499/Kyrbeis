@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { createElement, type ReactNode } from "react";
+
 import { act, cleanup, render } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { ApiError, FIXED_ERROR } from "../src/api.js";
 import { isHex64, safeFromHex } from "../src/lib/hex.js";
 import { blockUrl } from "../src/lib/links.js";
-import { useResource, type ResourceState } from "../src/lib/useResource.js";
+import { type ResourceState, useResource } from "../src/lib/useResource.js";
 
 afterEach(cleanup);
 

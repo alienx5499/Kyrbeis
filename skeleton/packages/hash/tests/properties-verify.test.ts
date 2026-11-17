@@ -11,13 +11,23 @@
 import { describe, expect, it } from "vitest";
 import { verifyConsistency, verifyInclusion } from "../src/index.js";
 import { expectFalse, outcome } from "./support/outcome.js";
-import { bytes, int, mulberry32, pick, safeInt, type Rng } from "./support/prng.js";
+import { bytes, int, mulberry32, pick, type Rng, safeInt } from "./support/prng.js";
 import { bytesOfLength, fakePath, flipBit } from "./support/proofs.js";
 
 const CASES = 256;
 const MAX_SIZE = 2 ** 53 - 1;
 const MAX_PATH_LEN = 65; // HTS-6.6
-const EDGE_SIZES: readonly number[] = [0, 1, 2, 2 ** 32 - 1, 2 ** 32 + 1, MAX_SIZE, Number.NaN, -1, 1.5];
+const EDGE_SIZES: readonly number[] = [
+  0,
+  1,
+  2,
+  2 ** 32 - 1,
+  2 ** 32 + 1,
+  MAX_SIZE,
+  Number.NaN,
+  -1,
+  1.5,
+];
 
 // ---- generators -------------------------------------------------------------------
 
@@ -54,7 +64,11 @@ const isSize = (x: number): boolean => Number.isSafeInteger(x) && x >= 0;
 const anyBadHash = (hashes: readonly Uint8Array[]): boolean => hashes.some((h) => h.length !== 32);
 
 function inclusionReasons(
-  leaf: Uint8Array, root: Uint8Array, index: number, size: number, path: Uint8Array[],
+  leaf: Uint8Array,
+  root: Uint8Array,
+  index: number,
+  size: number,
+  path: Uint8Array[],
 ): string[] {
   const reasons: string[] = [];
   if (!isSize(size)) reasons.push("tree_size not a safe size");
@@ -67,7 +81,11 @@ function inclusionReasons(
 }
 
 function consistencyReasons(
-  oldRoot: Uint8Array, newRoot: Uint8Array, oldSize: number, newSize: number, path: Uint8Array[],
+  oldRoot: Uint8Array,
+  newRoot: Uint8Array,
+  oldSize: number,
+  newSize: number,
+  path: Uint8Array[],
 ): string[] {
   const reasons: string[] = [];
   if (!isSize(oldSize) || !isSize(newSize)) reasons.push("size not a safe size");
@@ -80,11 +98,19 @@ function consistencyReasons(
 
 /** Rules the main block must exercise at least once, for each verifier. */
 const INCLUSION_RULES = [
-  "tree_size not a safe size", "leaf_index not a safe size", "tree_size 0",
-  "leaf_index at or above tree_size", "path over 65", "hash not 32 bytes",
+  "tree_size not a safe size",
+  "leaf_index not a safe size",
+  "tree_size 0",
+  "leaf_index at or above tree_size",
+  "path over 65",
+  "hash not 32 bytes",
 ];
 const CONSISTENCY_RULES = [
-  "size not a safe size", "old_size 0", "old_size above new_size", "path over 65", "hash not 32 bytes",
+  "size not a safe size",
+  "old_size 0",
+  "old_size above new_size",
+  "path over 65",
+  "hash not 32 bytes",
 ];
 
 function expectCovered(counts: Map<string, number>, rules: readonly string[], seed: number): void {
@@ -112,7 +138,8 @@ describe("Property 6: verifyInclusion is total", () => {
       reasons.forEach((r) => counts.set(r, (counts.get(r) ?? 0) + 1));
       const where = `seed=${SEED} case=${i} tree_size=${size} leaf_index=${index} path_len=${path.length} reasons=[${reasons}]`;
       const result = await outcome(() =>
-        verifyInclusion(leaf, { leaf_index: index, tree_size: size, path }, root));
+        verifyInclusion(leaf, { leaf_index: index, tree_size: size, path }, root),
+      );
       expectFalse(result, where);
     }
     expectCovered(counts, INCLUSION_RULES, SEED);
@@ -127,7 +154,12 @@ describe("Property 6: verifyInclusion is total", () => {
       const path = Array.from({ length: int(rng, 0, 8) }, () => bytes(rng, 32));
       const where = `seed=${SEED + 1} case=${i} tree_size=${size} leaf_index=${index} path_len=${path.length}`;
       const result = await outcome(() =>
-        verifyInclusion(bytes(rng, 32), { leaf_index: index, tree_size: size, path }, bytes(rng, 32)));
+        verifyInclusion(
+          bytes(rng, 32),
+          { leaf_index: index, tree_size: size, path },
+          bytes(rng, 32),
+        ),
+      );
       expectFalse(result, where);
     }
   });
@@ -150,7 +182,8 @@ describe("Property 6: verifyConsistency is total", () => {
       reasons.forEach((r) => counts.set(r, (counts.get(r) ?? 0) + 1));
       const where = `seed=${SEED} case=${i} old_size=${oldSize} new_size=${newSize} path_len=${path.length} reasons=[${reasons}]`;
       const result = await outcome(() =>
-        verifyConsistency(oldRoot, newRoot, { old_size: oldSize, new_size: newSize, path }));
+        verifyConsistency(oldRoot, newRoot, { old_size: oldSize, new_size: newSize, path }),
+      );
       expectFalse(result, where);
     }
     expectCovered(counts, CONSISTENCY_RULES, SEED);
@@ -165,7 +198,12 @@ describe("Property 6: verifyConsistency is total", () => {
       const path = Array.from({ length: int(rng, 0, 8) }, () => bytes(rng, 32));
       const where = `seed=${SEED + 1} case=${i} old_size=${oldSize} new_size=${newSize} path_len=${path.length}`;
       const result = await outcome(() =>
-        verifyConsistency(bytes(rng, 32), bytes(rng, 32), { old_size: oldSize, new_size: newSize, path }));
+        verifyConsistency(bytes(rng, 32), bytes(rng, 32), {
+          old_size: oldSize,
+          new_size: newSize,
+          path,
+        }),
+      );
       expectFalse(result, where);
     }
   });
@@ -184,7 +222,9 @@ describe("Property 6: verifyConsistency is total", () => {
       expect(same, `equal roots, empty path, ${where}`).toBe(true);
       const other = await outcome(() => verifyConsistency(root, flipBit(root), proof([])));
       expectFalse(other, `different roots, empty path, ${where}`);
-      const extra = await outcome(() => verifyConsistency(root, new Uint8Array(root), proof([bytes(rng, 32)])));
+      const extra = await outcome(() =>
+        verifyConsistency(root, new Uint8Array(root), proof([bytes(rng, 32)])),
+      );
       expectFalse(extra, `equal roots, one path hash, ${where}`);
     }
   });
@@ -202,7 +242,8 @@ describe("edge sizes, every pair", () => {
       for (const index of EDGE_SIZES) {
         for (const path of [[], fakePath(1)]) {
           const result = await outcome(() =>
-            verifyInclusion(leaf, { leaf_index: index, tree_size: size, path }, other));
+            verifyInclusion(leaf, { leaf_index: index, tree_size: size, path }, other),
+          );
           expectFalse(result, `tree_size=${size} leaf_index=${index} path_len=${path.length}`);
         }
       }
@@ -215,11 +256,11 @@ describe("edge sizes, every pair", () => {
       for (const newSize of EDGE_SIZES) {
         for (const path of [[], fakePath(1)]) {
           const result = await outcome(() =>
-            verifyConsistency(leaf, other, { old_size: oldSize, new_size: newSize, path }));
+            verifyConsistency(leaf, other, { old_size: oldSize, new_size: newSize, path }),
+          );
           expectFalse(result, `old_size=${oldSize} new_size=${newSize} path_len=${path.length}`);
         }
       }
     }
   });
 });
-

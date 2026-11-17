@@ -11,7 +11,10 @@ const FAILED = "Could not reach the ledger.";
  * The one POST in this app, and it carries no credentials: `POST /sandbox` needs no token.
  * Returns only the new ledger id; a refusal throws an ApiError with a short message.
  */
-export async function createSandbox(baseUrl: string, fetchImpl: typeof fetch): Promise<{ id: string }> {
+export async function createSandbox(
+  baseUrl: string,
+  fetchImpl: typeof fetch,
+): Promise<{ id: string }> {
   let res: Response;
   let body: unknown;
   try {

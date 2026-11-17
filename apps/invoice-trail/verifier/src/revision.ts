@@ -1,6 +1,7 @@
 // Checks of one revision of a bundle against its digest. Returns a reason on failure, or null.
-import { canonicalPreimage, fromHex, leafHash, toHex, verifyInclusion } from "@kyrbeis/hash";
+
 import type { PreimageInput } from "@kyrbeis/hash";
+import { canonicalPreimage, fromHex, leafHash, toHex, verifyInclusion } from "@kyrbeis/hash";
 
 export type Obj = Record<string, unknown>;
 
@@ -16,7 +17,8 @@ export function isObj(x: unknown): x is Obj {
 
 /** Position checks that need the neighbouring revision: version order and seq order. */
 export function orderReason(rev: Obj, index: number, prevSeq: number | null): string | null {
-  if (rev.version !== index) return `version ${String(rev.version)} found where ${index} was expected`;
+  if (rev.version !== index)
+    return `version ${String(rev.version)} found where ${index} was expected`;
   if (typeof rev.seq !== "number") return "seq is missing";
   if (prevSeq !== null && rev.seq <= prevSeq) return "seq does not increase";
   return null;
@@ -33,7 +35,8 @@ export async function revisionReason(
   if (canonical.seq !== rev.seq) return "seq differs from the canonical preimage";
   if (canonical.version !== rev.version) return "version differs from the canonical preimage";
   if (!digest) return "no digest covers this revision";
-  if (typeof rev.seq !== "number" || rev.seq > digest.tip_seq) return "digest does not cover this seq";
+  if (typeof rev.seq !== "number" || rev.seq > digest.tip_seq)
+    return "digest does not cover this seq";
   const inclusion = rev.inclusion;
   if (!isObj(inclusion)) return "no inclusion proof";
   if (inclusion.leaf_index !== rev.seq) return "leaf_index differs from seq";

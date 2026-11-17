@@ -3,8 +3,8 @@
 // themselves live in properties-canonical.test.ts.
 
 import { describe, expect, it } from "vitest";
-import { canonicalPreimage } from "../src/index.js";
 import type { Json, PreimageInput } from "../src/index.js";
+import { canonicalPreimage } from "../src/index.js";
 import { genPreimage, shuffleKeys, toNfd } from "./support/gen.js";
 import { collectStrings, countChangedStrings, keyOrders } from "./support/inspect.js";
 import { mulberry32 } from "./support/prng.js";
@@ -63,9 +63,18 @@ describe("genPreimage", () => {
   it("covers both ops, a null reason and header integers above 2^32", () => {
     const values = generate(SEED);
     const where = `seed=${SEED}`;
-    expect(values.some((v) => v.op === "put"), `put, ${where}`).toBe(true);
-    expect(values.some((v) => v.op === "delete"), `delete, ${where}`).toBe(true);
-    expect(values.some((v) => v.meta.reason === null), `null reason, ${where}`).toBe(true);
+    expect(
+      values.some((v) => v.op === "put"),
+      `put, ${where}`,
+    ).toBe(true);
+    expect(
+      values.some((v) => v.op === "delete"),
+      `delete, ${where}`,
+    ).toBe(true);
+    expect(
+      values.some((v) => v.meta.reason === null),
+      `null reason, ${where}`,
+    ).toBe(true);
     const big = values.some((v) =>
       [v.v, v.seq, v.block_height, v.version].some((n) => n > 2 ** 32),
     );
@@ -149,7 +158,9 @@ describe("toNfd", () => {
         expect(s === s.normalize("NFD"), `not NFD, seed=${SEED} case=${i}`).toBe(true);
       }
     });
-    expect(changedCases, `seed=${SEED} cases changed of ${CASES}`).toBeGreaterThanOrEqual(CASES / 2);
+    expect(changedCases, `seed=${SEED} cases changed of ${CASES}`).toBeGreaterThanOrEqual(
+      CASES / 2,
+    );
   });
 
   it("leaves integers, booleans, null, op and document_id alone and keeps the input", () => {
@@ -158,9 +169,10 @@ describe("toNfd", () => {
       const converted = toNfd(v);
       const where = `seed=${SEED} case=${i}`;
       expect(JSON.stringify(v), `input unchanged, ${where}`).toBe(before);
-      expect([converted.v, converted.seq, converted.block_height, converted.version], where).toEqual(
-        [v.v, v.seq, v.block_height, v.version],
-      );
+      expect(
+        [converted.v, converted.seq, converted.block_height, converted.version],
+        where,
+      ).toEqual([v.v, v.seq, v.block_height, v.version]);
       expect(converted.op, where).toBe(v.op);
       expect(converted.document_id, where).toBe(v.document_id);
       expect(converted.meta.reason === null, where).toBe(v.meta.reason === null);
@@ -210,7 +222,12 @@ describe("shuffleKeys", () => {
       }
       if (dataThisCase) dataChanged++;
     });
-    expect(topChanged, `seed=${SEED + 1} top-level order changed of ${CASES}`).toBeGreaterThanOrEqual(250);
-    expect(dataChanged, `seed=${SEED + 1} data order changed of ${CASES}`).toBeGreaterThanOrEqual(20);
+    expect(
+      topChanged,
+      `seed=${SEED + 1} top-level order changed of ${CASES}`,
+    ).toBeGreaterThanOrEqual(250);
+    expect(dataChanged, `seed=${SEED + 1} data order changed of ${CASES}`).toBeGreaterThanOrEqual(
+      20,
+    );
   });
 });

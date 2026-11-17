@@ -1,7 +1,7 @@
 import type { ApiClient } from "@kyrbeis/console-kit";
-import { limiter, type Limited } from "./limit.js";
+import { type Limited, limiter } from "./limit.js";
 import { revisionData } from "./timeline.js";
-import { translateAction, type ActionView } from "./translate.js";
+import { type ActionView, translateAction } from "./translate.js";
 
 export const ACTION_PAGE_SIZE = 50;
 
@@ -30,10 +30,12 @@ export async function loadActionPage(
   const end = Math.min(actionIds.length, start + ACTION_PAGE_SIZE);
   const actions = await Promise.all(
     actionIds.slice(start, end).map((id) =>
-      run(async (): Promise<ActionRow> => ({
-        id,
-        ...translateAction(revisionData(await client.document(ledgerId, "actions", id))),
-      })),
+      run(
+        async (): Promise<ActionRow> => ({
+          id,
+          ...translateAction(revisionData(await client.document(ledgerId, "actions", id))),
+        }),
+      ),
     ),
   );
   return { actions, nextOffset: end < actionIds.length ? end : null };

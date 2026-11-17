@@ -3,8 +3,8 @@ import type { ApiClient } from "../api.js";
 import type { DigestJson, RevisionJson } from "../api-types.js";
 import { defaultDigest } from "../lib/digestPick.js";
 import { useResource } from "../lib/useResource.js";
-import { type ThemeName, ThemeScope } from "../theme.js";
 import { Button } from "../shapes/Button.js";
+import { type ThemeName, ThemeScope } from "../theme.js";
 import { EmptyView } from "../views/StateViews.js";
 import { AnchorBadge } from "./AnchorBadge.js";
 import { DigestList } from "./DigestList.js";
@@ -89,11 +89,21 @@ export function JournalExplorer({ client, ledger, theme }: JournalExplorerProps)
         <form onSubmit={open} className="row">
           <label className="kk-field">
             Table
-            <input className="kk-input" type="text" value={tableInput} onChange={(e) => setTableInput(e.target.value)} />
+            <input
+              className="kk-input"
+              type="text"
+              value={tableInput}
+              onChange={(e) => setTableInput(e.target.value)}
+            />
           </label>
           <label className="kk-field">
             Document id
-            <input className="kk-input" type="text" value={idInput} onChange={(e) => setIdInput(e.target.value)} />
+            <input
+              className="kk-input"
+              type="text"
+              value={idInput}
+              onChange={(e) => setIdInput(e.target.value)}
+            />
           </label>
           <Button type="submit">Show history</Button>
         </form>

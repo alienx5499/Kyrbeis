@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HashError, canonicalPreimage } from "../src/index.js";
+import { canonicalPreimage, HashError } from "../src/index.js";
 import {
   asJson,
   basePreimage,

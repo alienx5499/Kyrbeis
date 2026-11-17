@@ -3,8 +3,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../src/api.js";
 import { LiveRegion } from "../src/lib/liveRegion.js";
-import { EmptyView, ErrorView, LoadingView } from "../src/views/StateViews.js";
 import { HexValue } from "../src/views/HexValue.js";
+import { EmptyView, ErrorView, LoadingView } from "../src/views/StateViews.js";
 
 afterEach(() => {
   cleanup();

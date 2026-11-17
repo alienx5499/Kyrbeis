@@ -37,7 +37,10 @@ describe("Feature: invoice-trail, Property 9: Indian formatting groups correctly
   it("groups digits as 2-digit groups ending in one 3-digit group with two fraction digits", () => {
     const paisa = fc
       .tuple(fc.boolean(), fc.bigInt({ min: 0n, max: 10n ** 20n }))
-      .map(([neg, n]) => ({ neg: neg && n !== 0n, text: (neg && n !== 0n ? "-" : "") + n.toString() }));
+      .map(([neg, n]) => ({
+        neg: neg && n !== 0n,
+        text: (neg && n !== 0n ? "-" : "") + n.toString(),
+      }));
     fc.assert(
       fc.property(paisa, ({ neg, text }) => {
         const out = formatInr(text);

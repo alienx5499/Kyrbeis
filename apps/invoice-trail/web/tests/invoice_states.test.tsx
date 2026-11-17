@@ -7,8 +7,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import Loading from "../src/app/loading.js";
 import { InvoiceDetail } from "../src/components/InvoiceDetail.js";
 import { InvoiceList } from "../src/components/InvoiceList.js";
-import { DOC, FY, L, clientOver, docUrl, historyUrl } from "./helpers.js";
 import { indexId } from "../src/lib/index-id.js";
+import { clientOver, DOC, docUrl, FY, historyUrl, L } from "./helpers.js";
 
 afterEach(cleanup);
 

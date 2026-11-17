@@ -11,10 +11,25 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const row = (id: string) => ({ id, tool: "write", path: "src/a.rs", pathKind: "path" as const, at: "2026-01-01T10:00:00Z", status: "ok" });
+const row = (id: string) => ({
+  id,
+  tool: "write",
+  path: "src/a.rs",
+  pathKind: "path" as const,
+  at: "2026-01-01T10:00:00Z",
+  status: "ok",
+});
 const data = (): HomeData => ({
   stats: { sessions: 1, actions: 1, capped: false, lastBlock: null },
-  chips: [{ id: "s1", startedAt: "2026-01-01T10:00:00Z", stoppedAt: null, mark: "waiting", actionIds: ["a1"] }],
+  chips: [
+    {
+      id: "s1",
+      startedAt: "2026-01-01T10:00:00Z",
+      stoppedAt: null,
+      mark: "waiting",
+      actionIds: ["a1"],
+    },
+  ],
   olderIds: [],
   selected: { sessionId: "s1", actions: [row("a1")], nextOffset: 50 },
   detail: detailWith(),

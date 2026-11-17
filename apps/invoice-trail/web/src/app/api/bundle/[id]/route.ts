@@ -1,4 +1,4 @@
-import { ApiError, type AnchorJson, type InclusionJson } from "@kyrbeis/console-kit";
+import { type AnchorJson, ApiError, type InclusionJson } from "@kyrbeis/console-kit";
 import { assembleBundle } from "../../../../lib/bundle.js";
 import { createClient } from "../../../../lib/client.js";
 import { readConfig } from "../../../../lib/config.js";
@@ -41,7 +41,14 @@ export async function GET(
       inclusions = proofs;
       anchor = found;
     }
-    const bundle = assembleBundle({ ledgerId, documentId: id, history, inclusions, digest, anchor });
+    const bundle = assembleBundle({
+      ledgerId,
+      documentId: id,
+      history,
+      inclusions,
+      digest,
+      anchor,
+    });
     const name = id.replace(/[^A-Za-z0-9-]/g, "_");
     return new Response(JSON.stringify(bundle), {
       status: 200,

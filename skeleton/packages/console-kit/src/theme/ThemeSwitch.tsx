@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import type { ThemeName } from "../theme.js";
 import { Chip } from "../shapes/Chip.js";
+import type { ThemeName } from "../theme.js";
 import { readTheme, writeTheme } from "./storage.js";
 
 const CHOICES: ThemeName[] = ["light", "dark", "system"];

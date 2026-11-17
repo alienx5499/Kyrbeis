@@ -20,7 +20,7 @@
 //                    spawn itself fails it appends {"kind":"spawn_failed",...}.
 //                    The log is <WITNESS_REPLAY_LOG_DIR or cwd>/witness.replay.log.
 //                    No stderr text or env value is ever logged. Always exits 0.
-"use strict";
+
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -52,7 +52,8 @@ function run(script, { stdin = "", cwd, env = {} } = {}) {
     child.stdout.on("data", (d) => (stdout += d));
     child.stderr.on("data", (d) => (stderr += d));
     child.on("close", (code, signal) =>
-      resolve({ code, signal, stdout, stderr, ms: Date.now() - started, pid: child.pid }));
+      resolve({ code, signal, stdout, stderr, ms: Date.now() - started, pid: child.pid }),
+    );
     child.stdin.on("error", () => {});
     child.stdin.end(stdin);
   });

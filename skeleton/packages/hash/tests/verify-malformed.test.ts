@@ -3,15 +3,15 @@
 // The consistency counterpart is verify-malformed-consistency.test.ts.
 import { describe, expect, it } from "vitest";
 import {
+  bytesOfLength,
+  fakePath,
+  flipBit,
   INC,
+  inclusion,
   NOT_HASHES,
   NOT_NUMBERS,
   NOT_OBJECTS,
   NOT_SAFE_NUMBERS,
-  bytesOfLength,
-  fakePath,
-  flipBit,
-  inclusion,
   pathEntry,
   replaceEntry,
 } from "./support/proofs.js";
@@ -151,7 +151,10 @@ describe("verifyInclusion: hashes (HTS-6.3)", () => {
     await expectFalse(leaf, proofWith({ path }));
   });
 
-  for (const [name, value] of [["null", null], ["undefined", undefined]] as const) {
+  for (const [name, value] of [
+    ["null", null],
+    ["undefined", undefined],
+  ] as const) {
     it(`a leaf of ${name} returns false`, async () => {
       await expectFalse(value);
     });

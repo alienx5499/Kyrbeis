@@ -90,7 +90,13 @@ export function assembleBundle(input: BundleInput): Bundle {
     digest:
       d === null
         ? null
-        : { id: d.id, tip_seq: d.tip_seq, tree_size: d.tree_size, root: d.root, issued_at: d.issued_at },
+        : {
+            id: d.id,
+            tip_seq: d.tip_seq,
+            tree_size: d.tree_size,
+            root: d.root,
+            issued_at: d.issued_at,
+          },
     anchor: toAnchor(input.anchor),
   };
 }

@@ -14,8 +14,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createClient } from "../src/lib/client.js";
 import { readConfig } from "../src/lib/config.js";
-import { translateAction, translateSession } from "../src/lib/translate.js";
 import { readSessionIndex } from "../src/lib/sessions.js";
+import { translateAction, translateSession } from "../src/lib/translate.js";
 
 const BASE = "https://api.example.test";
 const L = "witness";
@@ -44,9 +44,7 @@ function fakeFetch(routes: Record<string, Route>) {
     inFlight -= 1;
     const route = routes[url];
     const status = route ? (route.status ?? 200) : 404;
-    const body = route
-      ? route.body
-      : { error: "unknown_document", message: "no such document" };
+    const body = route ? route.body : { error: "unknown_document", message: "no such document" };
     return new Response(JSON.stringify(body), { status });
   }) as typeof fetch;
   return { fetchImpl, calls, stats };
@@ -161,7 +159,12 @@ describe("translate", () => {
   it("rejects malformed data with an error", () => {
     const badActions: unknown[] = [null, "text", 42, [], {}, { ...actionData(1), tool: 7 }];
     for (const bad of badActions) expect(() => translateAction(bad)).toThrow(Error);
-    const badSessions: unknown[] = [null, {}, { ...sessionData([]), actions: "x" }, { ...sessionData([]), actions: [1] }];
+    const badSessions: unknown[] = [
+      null,
+      {},
+      { ...sessionData([]), actions: "x" },
+      { ...sessionData([]), actions: [1] },
+    ];
     for (const bad of badSessions) expect(() => translateSession(bad)).toThrow(Error);
   });
 });

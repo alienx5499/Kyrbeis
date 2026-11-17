@@ -3,8 +3,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../src/api.js";
-import { ThemeScope } from "../src/theme.js";
 import { styles } from "../src/styles.js";
+import { ThemeScope } from "../src/theme.js";
 import { HexValue, shortHash } from "../src/views/HexValue.js";
 import { EmptyView, ErrorView, LoadingView } from "../src/views/StateViews.js";
 
@@ -60,7 +60,8 @@ describe.each(["light", "dark"] as const)("HexValue in the %s theme (D6.6)", (th
 });
 
 describe.each(["light", "dark"] as const)("state views in the %s theme (D6.1, D15.2)", (theme) => {
-  const wrap = (node: React.ReactNode) => render(<ThemeScope theme={theme}>{node}</ThemeScope>).container;
+  const wrap = (node: React.ReactNode) =>
+    render(<ThemeScope theme={theme}>{node}</ThemeScope>).container;
 
   it("loading is a status card with the default label", () => {
     const c = wrap(<LoadingView />);

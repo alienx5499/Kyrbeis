@@ -1,7 +1,7 @@
 import {
-  ApiError,
   type AnchorJson,
   type ApiClient,
+  ApiError,
   type DigestJson,
   type InclusionJson,
   type RevisionJson,
@@ -36,11 +36,7 @@ export async function loadAction(
   ledgerId: string,
   actionId: string,
 ): Promise<ActionDetail>;
-export async function loadAction(
-  client: ApiClient,
-  a: string,
-  b?: string,
-): Promise<ActionDetail> {
+export async function loadAction(client: ApiClient, a: string, b?: string): Promise<ActionDetail> {
   const ledgerId = b === undefined ? DEFAULT_LEDGER : a;
   const actionId = b === undefined ? a : b;
 

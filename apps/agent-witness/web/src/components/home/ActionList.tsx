@@ -1,6 +1,6 @@
 import { Button, Card } from "@kyrbeis/console-kit";
 import type { ActionRow } from "../../lib/actions.js";
-import { pathLabel, type PathTone } from "../../lib/pathLabel.js";
+import { type PathTone, pathLabel } from "../../lib/pathLabel.js";
 
 export interface ActionListProps {
   sessionId: string;
@@ -11,7 +11,11 @@ export interface ActionListProps {
   onMore: () => void;
 }
 
-const TONE: Record<PathTone, string> = { default: "", "ink-soft": " kk-tone-soft", blue: " kk-tone-blue" };
+const TONE: Record<PathTone, string> = {
+  default: "",
+  "ink-soft": " kk-tone-soft",
+  blue: " kk-tone-blue",
+};
 
 /** The selected session's actions, one row each (D8.5), with the download link and the ghost link (D8.6). */
 export function ActionList({
@@ -29,8 +33,16 @@ export function ActionList({
           const label = pathLabel(a.pathKind, a.path);
           const selected = a.id === selectedActionId;
           return (
-            <li key={a.id} className={selected ? "kk-action-row kk-action-selected" : "kk-action-row"}>
-              <button type="button" className="kk-action-btn" aria-current={selected} onClick={() => onSelect(a.id)}>
+            <li
+              key={a.id}
+              className={selected ? "kk-action-row kk-action-selected" : "kk-action-row"}
+            >
+              <button
+                type="button"
+                className="kk-action-btn"
+                aria-current={selected}
+                onClick={() => onSelect(a.id)}
+              >
                 <span className="kk-seq">{i + 1}</span>
                 <strong>{a.tool}</strong>
                 <time className="mono" dateTime={a.at}>

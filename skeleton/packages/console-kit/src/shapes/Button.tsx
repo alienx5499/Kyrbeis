@@ -4,7 +4,10 @@ export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
 
 type Own = { variant?: ButtonVariant };
 export type ButtonProps = Own &
-  (({ href: string } & AnchorHTMLAttributes<HTMLAnchorElement>) | ({ href?: undefined } & ButtonHTMLAttributes<HTMLButtonElement>));
+  (
+    | ({ href: string } & AnchorHTMLAttributes<HTMLAnchorElement>)
+    | ({ href?: undefined } & ButtonHTMLAttributes<HTMLButtonElement>)
+  );
 
 /** A hand-drawn button; with an `href` it is a link that looks the same. */
 export function Button(props: ButtonProps) {

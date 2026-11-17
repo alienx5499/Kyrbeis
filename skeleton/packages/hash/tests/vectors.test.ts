@@ -1,20 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
-  HashError,
   canonicalPreimage,
+  HashError,
   leafHash,
+  type PreimageInput,
   verifyConsistency,
   verifyInclusion,
-  type PreimageInput,
 } from "../src/index.js";
-import {
-  bytesToHex,
-  hexToBytes,
-  utf8,
-  vectors,
-  type VectorPreimage,
-} from "./support/vectors.js";
 import { caught } from "./support/inputs.js";
+import { bytesToHex, hexToBytes, utf8, type VectorPreimage, vectors } from "./support/vectors.js";
 
 // The vector preimages use readonly types; at run time they are plain JSON.
 function asInput(preimage: VectorPreimage): PreimageInput {
@@ -134,8 +128,7 @@ describe("shared vectors: consistency_proofs (HTS-7.5)", () => {
     });
 
     it(`${name}: the stated roots are the roots listed for those tree sizes`, () => {
-      const rootOf = (size: number) =>
-        vectors.merkle.roots.find((r) => r.tree_size === size)?.root;
+      const rootOf = (size: number) => vectors.merkle.roots.find((r) => r.tree_size === size)?.root;
       expect(rootOf(v.old_size)).toBe(v.old_root);
       expect(rootOf(v.new_size)).toBe(v.new_root);
     });
@@ -143,11 +136,7 @@ describe("shared vectors: consistency_proofs (HTS-7.5)", () => {
     for (let i = 0; i < proof.path.length; i++) {
       it(`${name}: fails after bit 0 of byte 0 of path hash ${i} is flipped`, async () => {
         const flipped = { ...proof, path: flipPathBit(proof.path, i) };
-        const ok = await verifyConsistency(
-          hexToBytes(v.old_root),
-          hexToBytes(v.new_root),
-          flipped,
-        );
+        const ok = await verifyConsistency(hexToBytes(v.old_root), hexToBytes(v.new_root), flipped);
         expect(ok).toBe(false);
       });
     }

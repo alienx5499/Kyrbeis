@@ -3,17 +3,17 @@
 // CON is 3 into 7 (old size not a power of two, 4 hashes); CON_POW2 is 4 into 7.
 import { describe, expect, it } from "vitest";
 import {
+  bytesOfLength,
   CON,
   CON_POW2,
+  consistency,
+  fakePath,
+  flipBit,
   LEAVES,
   NOT_HASHES,
   NOT_NUMBERS,
   NOT_OBJECTS,
   NOT_SAFE_NUMBERS,
-  bytesOfLength,
-  consistency,
-  fakePath,
-  flipBit,
   pathEntry,
   replaceEntry,
 } from "./support/proofs.js";
@@ -193,7 +193,10 @@ describe("verifyConsistency: hashes (HTS-6.3)", () => {
     await expectFalse(oldRoot, newRoot, proofWith({ path }));
   });
 
-  for (const [name, value] of [["null", null], ["undefined", undefined]] as const) {
+  for (const [name, value] of [
+    ["null", null],
+    ["undefined", undefined],
+  ] as const) {
     it(`an old root of ${name} returns false`, async () => {
       await expectFalse(value);
     });

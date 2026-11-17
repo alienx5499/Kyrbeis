@@ -6,6 +6,7 @@ import { ApiError } from "../src/api.js";
 import type { RevisionJson } from "../src/api-types.js";
 import { RevisionHistory } from "../src/components/RevisionHistory.js";
 import { ThemeScope } from "../src/theme.js";
+
 afterEach(cleanup);
 
 function rev(version: number, over: Partial<RevisionJson> = {}): RevisionJson {
@@ -28,11 +29,7 @@ function rev(version: number, over: Partial<RevisionJson> = {}): RevisionJson {
   };
 }
 
-const three = [
-  rev(1, { superseded: true }),
-  rev(3),
-  rev(2, { superseded: true }),
-];
+const three = [rev(1, { superseded: true }), rev(3), rev(2, { superseded: true })];
 
 function rows(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>("li"));
@@ -41,9 +38,7 @@ function rows(container: HTMLElement): HTMLElement[] {
 describe("revision_history_fades_superseded_rows (C4.2, C13.5)", () => {
   it("gives superseded rows class ghost and the current row class current", () => {
     const { container } = render(<RevisionHistory revisions={three} />);
-    const byVersion = new Map(
-      rows(container).map((li) => [li.textContent ?? "", li]),
-    );
+    const byVersion = new Map(rows(container).map((li) => [li.textContent ?? "", li]));
     expect(byVersion.size).toBe(3);
     const [first, second, third] = rows(container);
     expect(first!.classList.contains("current")).toBe(true);
@@ -73,11 +68,16 @@ describe("RevisionHistory rows (C4.1, C4.3, C4.4)", () => {
     expect(text).toContain("actor-2");
     expect(text).toContain("reason-2");
     const time = row!.querySelector("time");
-    expect(text.includes("2025-01-02T10:00:00Z") || time?.getAttribute("datetime") === "2025-01-02T10:00:00Z").toBe(true);
+    expect(
+      text.includes("2025-01-02T10:00:00Z") ||
+        time?.getAttribute("datetime") === "2025-01-02T10:00:00Z",
+    ).toBe(true);
   });
 
   it('shows "No reason given" when the reason is null', () => {
-    const r = rev(1, { canonical: { meta: { actor: "ca", reason: null, at: "2025-01-01T00:00:00Z" } } });
+    const r = rev(1, {
+      canonical: { meta: { actor: "ca", reason: null, at: "2025-01-01T00:00:00Z" } },
+    });
     const { container } = render(<RevisionHistory revisions={[r]} />);
     expect(container.textContent).toContain("No reason given");
   });

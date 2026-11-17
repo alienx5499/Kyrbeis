@@ -2,8 +2,8 @@
 // Property 2 (key order) and Property 3 (Unicode form) live in this file.
 
 import { describe, expect, it } from "vitest";
-import { canonicalPreimage, leafHash, toHex } from "../src/index.js";
 import type { Json, PreimageInput } from "../src/index.js";
+import { canonicalPreimage, leafHash, toHex } from "../src/index.js";
 import { genPreimage, shuffleKeys, toNfd } from "./support/gen.js";
 import { countChangedStrings, keyOrders } from "./support/inspect.js";
 import { mulberry32, type Rng } from "./support/prng.js";
@@ -137,9 +137,10 @@ describe("Property 3: leaf hash ignores Unicode form", () => {
     }
 
     // Not vacuous: the transformations really changed strings or keys.
-    expect(nfdChanged, `seed=${SEED} cases where NFD changed a string, of ${CASES}`).toBeGreaterThanOrEqual(
-      Math.ceil(CASES * 0.75),
-    );
+    expect(
+      nfdChanged,
+      `seed=${SEED} cases where NFD changed a string, of ${CASES}`,
+    ).toBeGreaterThanOrEqual(Math.ceil(CASES * 0.75));
     expect(
       mixedChanged,
       `seed=${SEED} mix_seed=${MIX_SEED} cases where mixed form changed a string, of ${CASES}`,

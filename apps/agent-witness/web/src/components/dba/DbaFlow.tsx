@@ -1,6 +1,14 @@
 "use client";
+import {
+  ApiError,
+  Button,
+  EmptyView,
+  ErrorView,
+  FIXED_ERROR,
+  LoadingView,
+  TamperAlarm,
+} from "@kyrbeis/console-kit";
 import { useState } from "react";
-import { ApiError, Button, EmptyView, ErrorView, FIXED_ERROR, LoadingView, TamperAlarm } from "@kyrbeis/console-kit";
 import { getSandbox, postSandbox } from "../../lib/sandbox/client.js";
 import type { SandboxView } from "../../lib/sandbox/load.js";
 import { unhostedFindings } from "../../lib/sandbox/rows.js";
@@ -39,10 +47,13 @@ export function DbaFlow({ api = REAL }: { api?: DbaFetchers }) {
       <section className="kk-section" aria-labelledby="dba-title">
         <h1 id="dba-title">Be the DBA</h1>
         <p>
-          You are the database admin. The server has already changed one row on a throwaway ledger, straight in
-          Postgres. Nothing stopped it. The change is detected, not prevented, and it is shown at the exact row.
+          You are the database admin. The server has already changed one row on a throwaway ledger,
+          straight in Postgres. Nothing stopped it. The change is detected, not prevented, and it is
+          shown at the exact row.
         </p>
-        <p className="kk-note">Once an anchor is confirmed on Bitcoin, a rewrite cannot pass without being detected.</p>
+        <p className="kk-note">
+          Once an anchor is confirmed on Bitcoin, a rewrite cannot pass without being detected.
+        </p>
         <div>
           <Button variant="danger" onClick={() => void start()} disabled={state.kind === "busy"}>
             Create a sandbox
@@ -70,7 +81,11 @@ function Result({ view }: { view: SandboxView }) {
   return (
     <>
       {showTop ? <TamperAlarm report={{ ...report, findings: unhosted }} /> : null}
-      {rows.length === 0 ? <EmptyView message="The sandbox has no rows to show." /> : <SandboxRows view={view} />}
+      {rows.length === 0 ? (
+        <EmptyView message="The sandbox has no rows to show." />
+      ) : (
+        <SandboxRows view={view} />
+      )}
     </>
   );
 }

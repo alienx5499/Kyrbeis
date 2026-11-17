@@ -10,4 +10,15 @@ import { shapesCss } from "./css/shapes.js";
 import { themeBlocks } from "./tokens.js";
 
 /** One stylesheet: theme blocks first, then rules that use var(--…) only. The reduced-motion block stays last. */
-export const styles = [themeBlocks(), baseCss, marksCss, shapesCss, proofCss, componentsCss, headerCss, layoutCss, recordCss, motionCss].join("\n");
+export const styles = [
+  themeBlocks(),
+  baseCss,
+  marksCss,
+  shapesCss,
+  proofCss,
+  componentsCss,
+  headerCss,
+  layoutCss,
+  recordCss,
+  motionCss,
+].join("\n");

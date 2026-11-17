@@ -1,17 +1,19 @@
-import { canonicalPreimage, fromHex, leafHash, toHex, verifyInclusion } from "@kyrbeis/hash";
 import type { PreimageInput } from "@kyrbeis/hash";
+import { canonicalPreimage, fromHex, leafHash, toHex, verifyInclusion } from "@kyrbeis/hash";
 import { useEffect, useState } from "react";
 import type { ApiError } from "../api.js";
 import type { DigestJson, InclusionJson, RevisionJson } from "../api-types.js";
 import { LiveRegion } from "../lib/liveRegion.js";
-import { pathSides } from "../lib/pathSides.js";
 import { type FailedPart, failedMessage, findMismatch } from "../lib/mismatch.js";
-import { EmptyView, ErrorView, LoadingView } from "../views/StateViews.js";
+import { pathSides } from "../lib/pathSides.js";
 import { HexValue } from "../views/HexValue.js";
+import { EmptyView, ErrorView, LoadingView } from "../views/StateViews.js";
 
 export interface ProofPathProps {
   /** canonical is checked when present (the API always sends it); leave it out only for content-free demos. */
-  revision?: Pick<RevisionJson, "leaf_hash" | "seq"> & { canonical?: RevisionJson["canonical"] | PreimageInput };
+  revision?: Pick<RevisionJson, "leaf_hash" | "seq"> & {
+    canonical?: RevisionJson["canonical"] | PreimageInput;
+  };
   proof?: InclusionJson;
   digest?: Pick<DigestJson, "root" | "tree_size">;
   loading?: boolean;
@@ -37,10 +39,12 @@ async function check(
   digest: Pick<DigestJson, "root" | "tree_size">,
 ): Promise<State> {
   // The proof must be for this revision: same position, and the shown content must hash to its leaf.
-  if (proof.leaf_index !== revision.seq || proof.tree_size <= revision.seq) return { kind: "failed", part: "leaf" };
+  if (proof.leaf_index !== revision.seq || proof.tree_size <= revision.seq)
+    return { kind: "failed", part: "leaf" };
   if (revision.canonical !== undefined) {
     const leaf = await contentLeaf(revision.canonical);
-    if (leaf === null || leaf !== revision.leaf_hash.toLowerCase()) return { kind: "failed", part: "leaf" };
+    if (leaf === null || leaf !== revision.leaf_hash.toLowerCase())
+      return { kind: "failed", part: "leaf" };
   }
   const part = findMismatch({
     revisionLeaf: revision.leaf_hash,
@@ -87,7 +91,17 @@ function Verdict({ state }: { state: State }) {
   );
 }
 
-function Step({ label, side, name, value }: { label: string; side?: string; name: string; value: string }) {
+function Step({
+  label,
+  side,
+  name,
+  value,
+}: {
+  label: string;
+  side?: string;
+  name: string;
+  value: string;
+}) {
   return (
     <li className="kk-proof-step">
       <span className="kk-proof-dot" aria-hidden="true" />
@@ -147,7 +161,13 @@ export function ProofPath({ revision, proof, digest, loading, error }: ProofPath
   const sides = pathSides(proof.leaf_index, proof.tree_size, proof.path.length);
   return (
     <section className="kk-card kk-proof" aria-label="Inclusion proof">
-      <svg className="kk-proof-draw" viewBox="0 0 2 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <svg
+        className="kk-proof-draw"
+        viewBox="0 0 2 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+      >
         <path d="M1 0V100" pathLength="1" vectorEffect="non-scaling-stroke" />
       </svg>
       <ol className="kk-proof-steps">

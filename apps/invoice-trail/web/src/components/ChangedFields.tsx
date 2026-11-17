@@ -1,5 +1,5 @@
-import { formatInr } from "../lib/inr.js";
 import { fieldChanges } from "../lib/diff.js";
+import { formatInr } from "../lib/inr.js";
 
 const MONEY_FIELDS = new Set(["total"]);
 
@@ -28,7 +28,9 @@ export function ChangedFields(props: {
             <strong>{c.field}</strong>{" "}
             {c.hadBefore && (
               <>
-                <span className={before.mono ? "kk-struck mono" : "kk-struck"}>{before.text}</span>{" "}
+                <span className={before.mono ? "kk-struck mono" : "kk-struck"}>
+                  {before.text}
+                </span>{" "}
               </>
             )}
             <span className={after.mono ? "mono" : undefined}>{after.text}</span>

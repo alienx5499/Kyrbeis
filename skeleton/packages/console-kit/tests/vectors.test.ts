@@ -1,7 +1,7 @@
-import { toHex, leafHash } from "@kyrbeis/hash";
+import { leafHash, toHex } from "@kyrbeis/hash";
 import { describe, expect, it } from "vitest";
-import { flipHexByte } from "./support/flip.js";
 import { fakeFetch } from "./support/fakeFetch.js";
+import { flipHexByte } from "./support/flip.js";
 import { inclusionCase, inclusionProofs, leaves, utf8 } from "./support/vectors.js";
 
 describe("vectors support (C13.1)", () => {

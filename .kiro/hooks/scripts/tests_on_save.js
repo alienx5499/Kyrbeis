@@ -9,10 +9,9 @@
 // Cargo root: looks for Cargo.toml at repo root first, then skeleton/.
 // Repo root: taken from event.cwd, falls back to process.cwd().
 
-"use strict";
 const childProcess = require("child_process");
-const fs           = require("fs");
-const path         = require("path");
+const fs = require("fs");
+const path = require("path");
 
 const FAILURE_RE = /FAILED|^error(?:\[E\d+\])?:|panicked at|test result:.*failed [^0]/m;
 
@@ -22,7 +21,7 @@ function repoRoot(event) {
 }
 
 function cargoRoot(root) {
-  if (fs.existsSync(path.join(root, "Cargo.toml")))          return root;
+  if (fs.existsSync(path.join(root, "Cargo.toml"))) return root;
   if (fs.existsSync(path.join(root, "skeleton", "Cargo.toml"))) return path.join(root, "skeleton");
   return null; // no workspace yet
 }
@@ -39,24 +38,34 @@ function runQuiet(cmd, args, cwd) {
 function filterFailures(output) {
   return output
     .split("\n")
-    .filter(line => FAILURE_RE.test(line))
+    .filter((line) => FAILURE_RE.test(line))
     .join("\n")
     .trim();
 }
 
 let raw = "";
 process.stdin.setEncoding("utf8");
-process.stdin.on("data", chunk => { raw += chunk; });
+process.stdin.on("data", (chunk) => {
+  raw += chunk;
+});
 process.stdin.on("end", () => {
   let event = {};
-  try { event = JSON.parse(raw); } catch { /* PostFileSave may send no JSON */ }
+  try {
+    event = JSON.parse(raw);
+  } catch {
+    /* PostFileSave may send no JSON */
+  }
 
-  const root  = repoRoot(event);
+  const root = repoRoot(event);
   const cargo = cargoRoot(root);
   if (!cargo) process.exit(0); // no workspace yet — stay silent
 
-  const testOut   = runQuiet("cargo", ["test",   "--workspace", "--quiet"], cargo);
-  const clippyOut = runQuiet("cargo", ["clippy", "--workspace", "--quiet", "--", "-D", "warnings"], cargo);
+  const testOut = runQuiet("cargo", ["test", "--workspace", "--quiet"], cargo);
+  const clippyOut = runQuiet(
+    "cargo",
+    ["clippy", "--workspace", "--quiet", "--", "-D", "warnings"],
+    cargo,
+  );
 
   const failures = filterFailures(testOut + "\n" + clippyOut);
   if (failures) process.stdout.write(failures + "\n");

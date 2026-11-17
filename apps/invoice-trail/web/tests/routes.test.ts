@@ -16,9 +16,9 @@
 //   header or reads a token.
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import * as proofRoute from "../src/app/api/proof/route.js";
 import * as bundleRoute from "../src/app/api/bundle/[id]/route.js";
-import { BASE, DOC, L, caRoutes, fakeFetch, inclusionUrl, inclusionFor } from "./helpers.js";
+import * as proofRoute from "../src/app/api/proof/route.js";
+import { BASE, caRoutes, DOC, fakeFetch, inclusionFor, inclusionUrl, L } from "./helpers.js";
 
 beforeEach(() => {
   vi.stubEnv("KYRBEIS_API_URL", BASE);
@@ -84,7 +84,11 @@ describe("routes_issue_get_only_and_no_token", () => {
     expect(calls).toHaveLength(3 + n);
     expect(calls.every((c) => c.method === "GET")).toBe(true);
     expect(calls.every((c) => !c.headers.has("authorization"))).toBe(true);
-    const bundle = (await res.json()) as { format: string; revisions: unknown[]; ledger_id: string };
+    const bundle = (await res.json()) as {
+      format: string;
+      revisions: unknown[];
+      ledger_id: string;
+    };
     expect(bundle.format).toBe("invoice-trail-bundle");
     expect(bundle.revisions).toHaveLength(n);
     expect(bundle.ledger_id).toBe(L);

@@ -5,8 +5,8 @@
 // max-width over 320 px in the layout source or in the rendered inline styles.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { type ThemeName, ThemeScope } from "@kyrbeis/console-kit";
 import { cleanup, render } from "@testing-library/react";
-import { ThemeScope, type ThemeName } from "@kyrbeis/console-kit";
 import { afterEach, describe, expect, it } from "vitest";
 import { HomeView } from "../src/components/home/HomeView.js";
 import type { HomeData } from "../src/lib/home.js";
@@ -29,10 +29,12 @@ function sourceFiles(dir: string): string[] {
 function oversizedWidths(text: string): string[] {
   const hits: string[] = [];
   text = text.replace(/\(\s*(?:min|max)-width\s*:[^)]*\)/g, "");
-  const re = /\b(?:min-|max-)?width\s*["']?\s*[:=]\s*["']?\{?\s*["']?(\d+(?:\.\d+)?)\s*(px|rem|em)?/gi;
+  const re =
+    /\b(?:min-|max-)?width\s*["']?\s*[:=]\s*["']?\{?\s*["']?(\d+(?:\.\d+)?)\s*(px|rem|em)?/gi;
   for (const m of text.matchAll(re)) {
     const n = Number(m[1]);
-    const px = m[2] === "rem" || m[2] === "em" ? n * 16 : m[2] === "px" || m[2] === undefined ? n : 0;
+    const px =
+      m[2] === "rem" || m[2] === "em" ? n * 16 : m[2] === "px" || m[2] === undefined ? n : 0;
     if (px > VIEWPORT) hits.push(m[0]);
   }
   return hits;
@@ -62,11 +64,28 @@ describe("layout_fits_320px_both_themes", () => {
     it(`renders the home page in the ${theme} theme with no inline widths`, () => {
       const data: HomeData = {
         stats: { sessions: 1, actions: 1, capped: false, lastBlock: null },
-        chips: [{ id: "s1", startedAt: "2026-01-01T10:00:00Z", stoppedAt: null, mark: "waiting", actionIds: ["a1"] }],
+        chips: [
+          {
+            id: "s1",
+            startedAt: "2026-01-01T10:00:00Z",
+            stoppedAt: null,
+            mark: "waiting",
+            actionIds: ["a1"],
+          },
+        ],
         olderIds: [],
         selected: {
           sessionId: "s1",
-          actions: [{ id: "a1", tool: "write", path: longPath, pathKind: "path", at: "2026-01-01T10:00:00Z", status: "ok" }],
+          actions: [
+            {
+              id: "a1",
+              tool: "write",
+              path: longPath,
+              pathKind: "path",
+              at: "2026-01-01T10:00:00Z",
+              status: "ok",
+            },
+          ],
           nextOffset: null,
         },
         detail: detailWith(),

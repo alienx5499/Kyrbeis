@@ -34,7 +34,10 @@ function scriptBodies(html: string): string[] {
 
 // Kit colour tokens, read as text because the verifier must not import the Kit.
 function kitColors(name: "light" | "dark"): Record<string, string> {
-  const src = readFileSync(join(root, "..", "..", "..", "skeleton", "packages", "console-kit", "src", "tokens.ts"), "utf8");
+  const src = readFileSync(
+    join(root, "..", "..", "..", "skeleton", "packages", "console-kit", "src", "tokens.ts"),
+    "utf8",
+  );
   const start = src.indexOf(`export const ${name}: Tokens`);
   const block = src.slice(start, src.indexOf("...shared", start));
   const out: Record<string, string> = {};
@@ -42,6 +45,15 @@ function kitColors(name: "light" | "dark"): Record<string, string> {
     out[m[1]!.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)] = m[2]!;
   }
   return out;
+}
+
+// Formatting-proof value: no whitespace, and a bare ".28" equals "0.28".
+function norm(value: string): string {
+  return value.replace(/\s+/g, "").replace(/(^|[^\d])\.(\d)/g, "$10.$2");
+}
+
+function normAll(map: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(Object.entries(map).map(([k, v]) => [k, norm(v)]));
 }
 
 function declared(css: string): Record<string, string> {
@@ -63,21 +75,21 @@ describe("verify.html look (D12)", () => {
     const light = declared(css.slice(0, dark));
     const kit = kitColors("light");
     expect(Object.keys(kit).length).toBeGreaterThan(10);
-    expect(light).toEqual(kit);
+    expect(normAll(light)).toEqual(normAll(kit));
   });
 
   // proves D12.1
   it("verifier_tokens_match_kit dark", () => {
     const css = styleText(committedHtml());
     const dark = declared(css.slice(css.indexOf("prefers-color-scheme: dark")));
-    expect(dark).toEqual(kitColors("dark"));
+    expect(normAll(dark)).toEqual(normAll(kitColors("dark")));
   });
 
   // proves D12.2
   it("verifier_uses_kalam_stack_and_no_font_download", () => {
     const html = committedHtml();
     const css = styleText(html);
-    expect(css).toContain('Kalam, "Comic Sans MS", cursive');
+    expect(css.replace(/\s+/g, "")).toContain('Kalam,"ComicSansMS",cursive');
     expect(/@font-face/i.test(html)).toBe(false);
     expect(/url\(/i.test(css)).toBe(false);
     expect(/https?:|\/\//.test(css)).toBe(false);
@@ -107,9 +119,10 @@ describe("verify.html (I11.1)", () => {
     const built = await builtHtml();
     const committed = committedHtml();
     expect(built.length).toBeGreaterThan(0);
-    expect(committed === built, "verify.html differs from a fresh build; run `node build.mjs`").toBe(
-      true,
-    );
+    expect(
+      committed === built,
+      "verify.html differs from a fresh build; run `node build.mjs`",
+    ).toBe(true);
   });
 
   // proves I11.1
@@ -135,7 +148,8 @@ describe("verify.html (I11.1)", () => {
     expect(/https?:/i.test(html), "verify.html contains an http: or https: URL").toBe(false);
 
     // No src= or href= pointing to another host (absolute or protocol-relative).
-    const external = /\b(?:src|href|action|poster|data)\s*=\s*["']?\s*(?:[a-z][a-z0-9+.-]*:)?\/\//gi;
+    const external =
+      /\b(?:src|href|action|poster|data)\s*=\s*["']?\s*(?:[a-z][a-z0-9+.-]*:)?\/\//gi;
     expect(html.match(external), "external src/href found").toBeNull();
 
     // The inlined script is the only script: no <script src=>, no <link>, no CSS @import or url().

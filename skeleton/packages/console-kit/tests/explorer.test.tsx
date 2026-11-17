@@ -8,8 +8,8 @@ import { createApiClient } from "../src/api.js";
 import type { AnchorJson, DigestJson, RevisionJson } from "../src/api-types.js";
 import { JournalExplorer } from "../src/components/JournalExplorer.js";
 import { type FakeRoutes, fakeFetch } from "./support/fakeFetch.js";
-import { inclusionProofs } from "./support/vectors.js";
 import { preimage, realCase } from "./support/realTree.js";
+import { inclusionProofs } from "./support/vectors.js";
 
 afterEach(cleanup);
 
@@ -58,7 +58,10 @@ function rev(version: number, seq: number, leaf_hash: string, superseded: boolea
     canonical: preimage(seq, version) as unknown as RevisionJson["canonical"],
   };
 }
-const revisions = [rev(1, SEQ, good.revision.leaf_hash, true), rev(2, 5, await good.leafOf(5, 2), false)];
+const revisions = [
+  rev(1, SEQ, good.revision.leaf_hash, true),
+  rev(2, 5, await good.leafOf(5, 2), false),
+];
 
 const confirmed: AnchorJson = {
   digest_id: digestGood.id,
@@ -87,7 +90,9 @@ function routes(over: FakeRoutes = {}): FakeRoutes {
     [URL_HISTORY]: { body: revisions },
     [URL_INCLUSION]: { body: good.proof },
     [URL_ANCHOR]: { body: confirmed },
-    [URL_VERIFY]: { body: { findings: [], incomplete: [], truncated: false, clean: true, complete: true } },
+    [URL_VERIFY]: {
+      body: { findings: [], incomplete: [], truncated: false, clean: true, complete: true },
+    },
     ...over,
   };
 }
@@ -235,7 +240,12 @@ describe("JournalExplorer one failing route (C7.5)", () => {
     expect(screen.getAllByText(/History matches/).length).toBeGreaterThan(0);
     expect(screen.getByText(/actor-2/)).toBeTruthy();
     // still usable: another revision can be picked
-    fireEvent.click(screen.getByText(/actor-2/).closest("li")!.querySelector("button")!);
+    fireEvent.click(
+      screen
+        .getByText(/actor-2/)
+        .closest("li")!
+        .querySelector("button")!,
+    );
     expect(container.querySelector("li.current")).not.toBeNull();
   });
 
@@ -250,7 +260,9 @@ describe("JournalExplorer one failing route (C7.5)", () => {
   });
 
   it("shows the history error inside the history part only", async () => {
-    const { container } = setup({ [URL_HISTORY]: { status: 404, body: { error: "not_found", message: "no such document" } } });
+    const { container } = setup({
+      [URL_HISTORY]: { status: 404, body: { error: "not_found", message: "no such document" } },
+    });
     fireEvent.change(screen.getByLabelText(/^table$/i), { target: { value: "invoices" } });
     fireEvent.change(screen.getByLabelText(/document id/i), { target: { value: "doc-1" } });
     fireEvent.submit(screen.getByLabelText(/^table$/i).closest("form")!);
@@ -265,7 +277,9 @@ describe("JournalExplorer look (D6.1)", () => {
     for (const theme of ["light", "dark"] as const) {
       const fake = fakeFetch(routes());
       const client = createApiClient(BASE, fake.fetch);
-      const { container, unmount } = render(<JournalExplorer client={client} ledger={LEDGER} theme={theme} />);
+      const { container, unmount } = render(
+        <JournalExplorer client={client} ledger={LEDGER} theme={theme} />,
+      );
       expect(container.querySelector(`[data-theme="${theme}"]`)).not.toBeNull();
       expect(container.querySelector("[style]")).toBeNull();
       expect(container.querySelector("form button.kk-btn")).not.toBeNull();

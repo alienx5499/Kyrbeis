@@ -26,9 +26,11 @@ export interface ConsistencyJson {
 }
 
 // json/revision.rs (null when the stored bytes are not JSON)
-export type RevisionCanonical = ({
-  meta?: { actor: string; reason: string | null; at: string };
-} & Record<string, unknown>) | null;
+export type RevisionCanonical =
+  | ({
+      meta?: { actor: string; reason: string | null; at: string };
+    } & Record<string, unknown>)
+  | null;
 
 // json/revision.rs
 export interface RevisionJson {

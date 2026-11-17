@@ -2,9 +2,9 @@
 // proves D7.6, D7.7, D7.8
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ThemeSwitch } from "../src/theme/ThemeSwitch.js";
 import { THEME_KEY, themeBootScript } from "../src/theme/boot.js";
 import { readTheme, writeTheme } from "../src/theme/storage.js";
+import { ThemeSwitch } from "../src/theme/ThemeSwitch.js";
 
 afterEach(() => {
   cleanup();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ApiError, FIXED_ERROR, createApiClient, type ApiClient } from "../src/api.js";
-import { fakeFetch, type FakeRoutes } from "./support/fakeFetch.js";
+import { type ApiClient, ApiError, createApiClient, FIXED_ERROR } from "../src/api.js";
+import { type FakeRoutes, fakeFetch } from "./support/fakeFetch.js";
 
 const BASE = "https://api.example.test";
 const L = "acme";
@@ -10,10 +10,22 @@ type Call = (c: ApiClient) => Promise<unknown>;
 // Eight method-to-URL pairs, checked against skeleton/crates/kyrbeis-api/src/routes/table.rs.
 const PAIRS: ReadonlyArray<readonly [string, Call, string]> = [
   ["document", (c) => c.document(L, "invoices", "inv-1"), `/ledgers/${L}/documents/invoices/inv-1`],
-  ["history", (c) => c.history(L, "invoices", "inv-1"), `/ledgers/${L}/documents/invoices/inv-1/history`],
+  [
+    "history",
+    (c) => c.history(L, "invoices", "inv-1"),
+    `/ledgers/${L}/documents/invoices/inv-1/history`,
+  ],
   ["digests", (c) => c.digests(L), `/ledgers/${L}/digests`],
-  ["inclusionProof", (c) => c.inclusionProof(L, 7, "d1"), `/ledgers/${L}/proofs/inclusion?seq=7&digest=d1`],
-  ["consistencyProof", (c) => c.consistencyProof(L, "d1", "d2"), `/ledgers/${L}/proofs/consistency?from=d1&to=d2`],
+  [
+    "inclusionProof",
+    (c) => c.inclusionProof(L, 7, "d1"),
+    `/ledgers/${L}/proofs/inclusion?seq=7&digest=d1`,
+  ],
+  [
+    "consistencyProof",
+    (c) => c.consistencyProof(L, "d1", "d2"),
+    `/ledgers/${L}/proofs/consistency?from=d1&to=d2`,
+  ],
   ["anchor", (c) => c.anchor(L, "d1"), `/ledgers/${L}/anchors/d1`],
   ["verify", (c) => c.verify(L), `/ledgers/${L}/verify`],
   ["health", (c) => c.health(), `/health`],
@@ -51,7 +63,9 @@ describe("api client", () => {
         body: { error: "not_found", message: "No such ledger.", extra: "secret-detail" },
       },
     });
-    const err = await createApiClient(BASE, fetch).verify(L).catch((e: unknown) => e);
+    const err = await createApiClient(BASE, fetch)
+      .verify(L)
+      .catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);
     const api = err as ApiError;
     expect(api.code).toBe("not_found");
@@ -65,7 +79,9 @@ describe("api client", () => {
   });
 
   it("api_client_maps_error_body: non-JSON error body gives FIXED_ERROR", async () => {
-    const { fetch } = fakeFetch({ [`${BASE}/health`]: { status: 502, raw: "<html>Bad gateway</html>" } });
+    const { fetch } = fakeFetch({
+      [`${BASE}/health`]: { status: 502, raw: "<html>Bad gateway</html>" },
+    });
     await expect(createApiClient(BASE, fetch).health()).rejects.toBe(FIXED_ERROR);
   });
 
@@ -90,7 +106,8 @@ describe("api client", () => {
       expect(headers.has("authorization")).toBe(false);
       expect(headers.has("Authorization")).toBe(false);
       expect(headers.has("AUTHORIZATION")).toBe(false);
-      for (const key of Object.keys(init ?? {})) expect(key.toLowerCase()).not.toBe("authorization");
+      for (const key of Object.keys(init ?? {}))
+        expect(key.toLowerCase()).not.toBe("authorization");
     }
   });
 });

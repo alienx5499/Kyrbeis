@@ -5,9 +5,10 @@
 // indices only (RFC 6962 PATH and SUBPROOF with mth(slice) replaced by
 // rootOf(size)). A tree of 2^40 leaves costs about 80 digests.
 // Sizes reach 2^53 - 1, so only Math arithmetic is used: no bit operations.
-import { emptyRoot, nodeHash } from "../../src/index.js";
+
 import type { ConsistencyProof, InclusionProof } from "../../src/index.js";
-import { splitPoint, type Hash } from "./reference.js";
+import { emptyRoot, nodeHash } from "../../src/index.js";
+import { type Hash, splitPoint } from "./reference.js";
 
 export interface UniformTree {
   /** The one leaf hash every leaf of the tree equals. */

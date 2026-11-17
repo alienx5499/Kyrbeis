@@ -14,19 +14,13 @@
 // if they differ, the nodeHash inputs differ at some level and only a SHA-256
 // collision could give the same root.
 import { describe, expect, it } from "vitest";
-import {
-  emptyRoot,
-  leafHash,
-  toHex,
-  verifyConsistency,
-  verifyInclusion,
-} from "../src/index.js";
+import { emptyRoot, leafHash, toHex, verifyConsistency, verifyInclusion } from "../src/index.js";
 import { flipBit, pathEntry } from "./support/proofs.js";
 import {
+  type Hash,
+  mth,
   consistencyPath as refConsistencyPath,
   inclusionPath as refInclusionPath,
-  mth,
-  type Hash,
 } from "./support/reference.js";
 import { uniformTree } from "./support/uniform.js";
 import { utf8 } from "./support/vectors.js";
@@ -49,10 +43,9 @@ describe("uniform.ts agrees with reference.ts (HTS-8.4 helper check)", () => {
       const leaves = Array.from({ length: n }, () => L);
       expect(toHex(await tree.rootOf(n)), `root of ${n}`).toBe(toHex(await mth(leaves)));
       for (let m = 0; m < n; m++) {
-        expect(
-          hexes(await tree.inclusionPath(m, n)),
-          `inclusion path index ${m} of ${n}`,
-        ).toEqual(hexes(await refInclusionPath(m, leaves)));
+        expect(hexes(await tree.inclusionPath(m, n)), `inclusion path index ${m} of ${n}`).toEqual(
+          hexes(await refInclusionPath(m, leaves)),
+        );
       }
       for (let old = 1; old <= n; old++) {
         expect(
@@ -112,10 +105,9 @@ async function expectConsistencyHolds(old: number, n: number): Promise<void> {
   ).toBe(false);
   for (let i = 0; i < proof.path.length; i++) {
     const bad = { ...proof, path: withEntryFlipped(proof.path, i) };
-    expect(
-      await verifyConsistency(oldRoot, newRoot, bad),
-      `flipped path hash ${i}, ${where}`,
-    ).toBe(false);
+    expect(await verifyConsistency(oldRoot, newRoot, bad), `flipped path hash ${i}, ${where}`).toBe(
+      false,
+    );
   }
 }
 
@@ -129,9 +121,12 @@ describe("Property 7: huge identical-leaf trees verify (HTS-8.4, HTS-6.8)", () =
         await expectInclusionHolds(m, n);
       });
 
-      it.each(oldSizesOf(n))("consistency from old size %i verifies; one flipped bit fails", async (old) => {
-        await expectConsistencyHolds(old, n);
-      });
+      it.each(oldSizesOf(n))(
+        "consistency from old size %i verifies; one flipped bit fails",
+        async (old) => {
+          await expectConsistencyHolds(old, n);
+        },
+      );
 
       it("the proof path lengths stay within the cap of 65", async () => {
         for (const m of indicesOf(n)) {

@@ -26,7 +26,8 @@ export function fakeFetch(routes: Record<string, Route>) {
   return { fetchImpl, calls };
 }
 
-export const docUrl = (table: string, id: string) => `${BASE}/ledgers/${L}/documents/${table}/${id}`;
+export const docUrl = (table: string, id: string) =>
+  `${BASE}/ledgers/${L}/documents/${table}/${id}`;
 
 export const rev = (
   seq: number,

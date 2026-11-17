@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ActionList } from "../src/components/home/ActionList.js";
 import { SessionChips } from "../src/components/home/SessionChips.js";
-import { useHome, type HomeFetchers } from "../src/components/home/useHome.js";
+import { type HomeFetchers, useHome } from "../src/components/home/useHome.js";
 import type { ActionPage } from "../src/lib/actions.js";
 import type { HomeData } from "../src/lib/home.js";
 import type { SessionChip } from "../src/lib/sessions.js";
@@ -38,7 +38,13 @@ const page = (ids: string[], nextOffset: number | null): ActionPage => ({
 describe("session chips", () => {
   const html = (list = chips(10), selected = "s10", hasOlder = true) =>
     renderToStaticMarkup(
-      <SessionChips chips={list} selectedId={selected} hasOlder={hasOlder} onSelect={() => {}} onOlder={() => {}} />,
+      <SessionChips
+        chips={list}
+        selectedId={selected}
+        hasOlder={hasOlder}
+        onSelect={() => {}}
+        onOlder={() => {}}
+      />,
     );
 
   it("shows one chip per session with a mark word and only the newest pressed", () => {
@@ -161,8 +167,12 @@ describe("useHome behaviour", () => {
     fireEvent.click(screen.getByRole("button", { name: /2026-01-07/ }));
     await waitFor(() => expect(f.fetchActions).toHaveBeenCalledWith("s7", 0));
     await waitFor(() => expect(screen.getAllByText("write").length).toBe(2));
-    expect(screen.getByRole("button", { name: /2026-01-07/ }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("button", { name: /2026-01-10/ }).getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByRole("button", { name: /2026-01-07/ }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    expect(screen.getByRole("button", { name: /2026-01-10/ }).getAttribute("aria-pressed")).toBe(
+      "false",
+    );
   });
 
   it("show older calls fetchSessions with the index position and appends chips", async () => {

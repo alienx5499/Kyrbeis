@@ -1,7 +1,8 @@
 // Page script of the offline verifier (I11.1, I11.5). Reads a chosen file, runs verifyBundle and
 // shows the result. It touches no network: the file is read through the File API only.
-import { verifyBundle } from "./check.js";
+
 import type { BundleResult } from "./check.js";
+import { verifyBundle } from "./check.js";
 
 function el(tag: string, text: string, className?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -56,7 +57,9 @@ function renderRevisions(result: BundleResult, into: HTMLElement): void {
     const item = document.createElement("li");
     item.className = r.status;
     if (r.status === "verified") item.insertAdjacentHTML("afterbegin", TICK);
-    item.appendChild(el("span", `Revision ${r.version ?? "?"} (seq ${r.seq ?? "?"}): ${r.status}`, "label"));
+    item.appendChild(
+      el("span", `Revision ${r.version ?? "?"} (seq ${r.seq ?? "?"}): ${r.status}`, "label"),
+    );
     if (r.reason) item.appendChild(el("span", r.reason, "reason"));
     list.appendChild(item);
   }

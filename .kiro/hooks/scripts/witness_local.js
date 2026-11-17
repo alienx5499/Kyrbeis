@@ -14,12 +14,11 @@
 // objects inside arrays, so the same logical value always hashes identically
 // regardless of key insertion order.
 
-"use strict";
 const crypto = require("crypto");
-const fs     = require("fs");
-const path   = require("path");
+const fs = require("fs");
+const path = require("path");
 
-const PATH_KEYS      = ["path", "file_path", "targetFile", "sourcePath", "destinationPath"];
+const PATH_KEYS = ["path", "file_path", "targetFile", "sourcePath", "destinationPath"];
 const SECRET_PATH_RE = /(^|[/\\])\.env[^/\\]*$|\.pem$|\.key$/i;
 
 function repoRoot(event) {
@@ -34,7 +33,7 @@ function stableJson(val) {
     return "[" + val.map(stableJson).join(",") + "]";
   }
   const keys = Object.keys(val).sort();
-  const pairs = keys.map(k => JSON.stringify(k) + ":" + stableJson(val[k]));
+  const pairs = keys.map((k) => JSON.stringify(k) + ":" + stableJson(val[k]));
   return "{" + pairs.join(",") + "}";
 }
 
@@ -46,8 +45,8 @@ function resolvePath(rawP, root) {
   if (!rawP) return null;
   const abs = path.isAbsolute(rawP) ? rawP : path.resolve(root, rawP);
   const rel = path.relative(root, abs);
-  if (rel.startsWith(".."))       return "[redacted]"; // outside repo
-  if (SECRET_PATH_RE.test(rel))   return "[redacted]";
+  if (rel.startsWith("..")) return "[redacted]"; // outside repo
+  if (SECRET_PATH_RE.test(rel)) return "[redacted]";
   return realpathRule(abs, root) ? rel : "[redacted]";
 }
 
@@ -70,7 +69,11 @@ function realpathRule(abs, root) {
 }
 
 function isLink(p) {
-  try { return fs.lstatSync(p).isSymbolicLink(); } catch { return false; }
+  try {
+    return fs.lstatSync(p).isSymbolicLink();
+  } catch {
+    return false;
+  }
 }
 
 function extractPath(toolInput, root) {
@@ -90,29 +93,40 @@ function handle(raw) {
   const event = JSON.parse(raw);
   if (!event || typeof event !== "object" || Array.isArray(event)) return;
   if (typeof event.cwd !== "string" || !event.cwd) return; // repo root is event.cwd
-  const root         = repoRoot(event);
-  const toolName     = typeof event.tool_name === "string" && event.tool_name ? event.tool_name : "unknown";
-  const toolInput    = event.tool_input    || {};
+  const root = repoRoot(event);
+  const toolName =
+    typeof event.tool_name === "string" && event.tool_name ? event.tool_name : "unknown";
+  const toolInput = event.tool_input || {};
   const toolResponse = event.tool_response || {};
 
   const record = { tool: toolName };
 
   let p;
-  try { p = extractPath(toolInput, root); } catch { p = "[redacted]"; }
+  try {
+    p = extractPath(toolInput, root);
+  } catch {
+    p = "[redacted]";
+  }
   if (p !== undefined) record.path = p;
 
-  record.input_sha256  = sha256(toolInput);
+  record.input_sha256 = sha256(toolInput);
   record.output_sha256 = sha256(toolResponse);
-  record.at            = utcNow();
+  record.at = utcNow();
 
   fs.appendFileSync(path.join(root, "witness.local.jsonl"), JSON.stringify(record) + "\n", "utf8");
 }
 
 let raw = "";
 process.stdin.setEncoding("utf8");
-process.stdin.on("data", chunk => { raw += chunk; });
+process.stdin.on("data", (chunk) => {
+  raw += chunk;
+});
 process.stdin.on("error", () => process.exit(0));
 process.stdin.on("end", () => {
-  try { handle(raw); } catch { /* never block the agent; nothing is logged */ }
+  try {
+    handle(raw);
+  } catch {
+    /* never block the agent; nothing is logged */
+  }
   process.exit(0);
 });

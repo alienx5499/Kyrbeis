@@ -33,7 +33,8 @@ describe("Legend (D3.6)", () => {
     const { container } = render(<Legend marks={["sealed", "waiting", "tampered", "verified"]} />);
     expect(container.querySelectorAll(".kk-legend")).toHaveLength(1);
     expect(container.querySelectorAll("li")).toHaveLength(4);
-    for (const kind of Object.keys(WORDS)) expect(container.querySelector(`.kk-mark-${kind}`)).not.toBeNull();
+    for (const kind of Object.keys(WORDS))
+      expect(container.querySelector(`.kk-mark-${kind}`)).not.toBeNull();
   });
 });
 

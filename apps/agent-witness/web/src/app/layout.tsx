@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
 import { ThemeScope, themeBootScript } from "@kyrbeis/console-kit";
+import type { ReactNode } from "react";
 import { AppHeader } from "../components/AppHeader.js";
 import { body, heading, mono } from "./fonts";
 
@@ -13,7 +13,11 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${heading.variable} ${body.variable} ${mono.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${heading.variable} ${body.variable} ${mono.variable}`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

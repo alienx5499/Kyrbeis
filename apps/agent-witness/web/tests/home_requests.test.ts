@@ -2,8 +2,8 @@
 // Request-count tests for the Home loaders. No network: a counting fake fetch
 // builds every document from the URL, so 10,000 actions need no table.
 import { describe, expect, it } from "vitest";
-import { createClient } from "../src/lib/client.js";
 import { loadActionPage } from "../src/lib/actions.js";
+import { createClient } from "../src/lib/client.js";
 import { loadHome } from "../src/lib/home.js";
 import { loadOlderSessions } from "../src/lib/sessions.js";
 
@@ -55,7 +55,12 @@ function fakeLedger(newestCount: number) {
       return json({
         seq: 100,
         canonical: {
-          data: { tool: "fsWrite", path: "src/a.rs", at: "2026-01-01T10:01:00Z", status: "recorded" },
+          data: {
+            tool: "fsWrite",
+            path: "src/a.rs",
+            at: "2026-01-01T10:01:00Z",
+            status: "recorded",
+          },
         },
       });
     }
@@ -117,7 +122,11 @@ describe("actions_paged_by_50", () => {
     const last = await loadActionPage(client, L, ids, 100);
     expect(last.actions).toHaveLength(20);
     expect(last.nextOffset).toBeNull();
-    expect(second.actions[0]).toMatchObject({ tool: "fsWrite", pathKind: "path", path: "src/a.rs" });
+    expect(second.actions[0]).toMatchObject({
+      tool: "fsWrite",
+      pathKind: "path",
+      path: "src/a.rs",
+    });
   });
 });
 

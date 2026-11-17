@@ -21,12 +21,13 @@
 //     console-kit AnchorBadge ("Anchor pending") appears in the view; every older block
 //     renders LazyProof, a button named /load proof/i.
 //   - a link a[href="/api/bundle/<id>"] (Bundle download), no other method than GET.
+
+import { ApiError } from "@kyrbeis/console-kit";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { ApiError } from "@kyrbeis/console-kit";
-import { InvoiceDetail } from "../src/components/InvoiceDetail.js";
 import Loading from "../src/app/loading.js";
-import { DOC, L, caRoutes, clientOver, digestsUrl, hexOf, historyUrl } from "./helpers.js";
+import { InvoiceDetail } from "../src/components/InvoiceDetail.js";
+import { caRoutes, clientOver, DOC, digestsUrl, hexOf, historyUrl, L } from "./helpers.js";
 
 afterEach(cleanup);
 const view = (client: Parameters<typeof InvoiceDetail>[0]["client"]) =>
@@ -106,7 +107,9 @@ describe("invoice_detail_filled_state", () => {
     render(await view(client));
     const blocks = screen.getAllByTestId("revision-block");
     expect(within(blocks[2] as HTMLElement).getByLabelText("Inclusion proof")).toBeTruthy();
-    expect(within(blocks[2] as HTMLElement).queryByRole("button", { name: /load proof/i })).toBeNull();
+    expect(
+      within(blocks[2] as HTMLElement).queryByRole("button", { name: /load proof/i }),
+    ).toBeNull();
     for (const i of [0, 1]) {
       const block = within(blocks[i] as HTMLElement);
       expect(block.getByRole("button", { name: /load proof/i })).toBeTruthy();
@@ -162,7 +165,10 @@ describe("invoice_detail_sketch_look", () => {
     const second = within(screen.getAllByTestId("revision-block")[1] as HTMLElement);
     const struck = [...second.getByTestId("changed-fields").querySelectorAll(".kk-struck")];
     expect(struck.map((e) => e.textContent)).toEqual(["Asha Traders", "₹1,000.00"]);
-    expect(struck.map((e) => e.nextElementSibling?.textContent)).toEqual(["Bharat Stores", "₹1,500.00"]);
+    expect(struck.map((e) => e.nextElementSibling?.textContent)).toEqual([
+      "Bharat Stores",
+      "₹1,500.00",
+    ]);
     expect(struck[1]?.className).toContain("mono");
     const first = within(screen.getAllByTestId("revision-block")[0] as HTMLElement);
     expect(first.getByTestId("changed-fields").querySelector(".kk-struck")).toBeNull();

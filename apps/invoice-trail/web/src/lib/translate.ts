@@ -1,4 +1,4 @@
-import { ApiError, type ApiClient, type RevisionJson } from "@kyrbeis/console-kit";
+import { type ApiClient, ApiError, type RevisionJson } from "@kyrbeis/console-kit";
 import { indexId } from "./index-id.js";
 
 export interface InvoiceRow {
@@ -67,9 +67,7 @@ export function toInvoiceRows(indexDoc: RevisionJson): InvoiceRow[] {
   if (data["kind"] !== "index") throw new Error("malformed index: kind");
   const entries = data["entries"];
   if (!Array.isArray(entries)) throw new Error("malformed index: entries");
-  return entries
-    .map(toRow)
-    .sort((x, y) => compare(x.date, y.date) || compare(x.number, y.number));
+  return entries.map(toRow).sort((x, y) => compare(x.date, y.date) || compare(x.number, y.number));
 }
 
 /** One document() request; a missing index is the empty state. */
@@ -90,7 +88,8 @@ function toRevisionView(rev: RevisionJson): RevisionView {
   const canonical = record(rev.canonical, "revision");
   const meta = record(canonical["meta"], "revision meta");
   const reason = meta["reason"];
-  if (reason !== null && typeof reason !== "string") throw new Error("malformed revision meta: reason");
+  if (reason !== null && typeof reason !== "string")
+    throw new Error("malformed revision meta: reason");
   return {
     seq: rev.seq,
     version: rev.version,

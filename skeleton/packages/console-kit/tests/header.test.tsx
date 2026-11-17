@@ -57,7 +57,10 @@ describe("SiteHeader", () => {
     expect(rule).not.toMatch(/(^|;)height:/);
     expect(rule).toMatch(/min-height:56px/);
     expect(rule).toMatch(/flex-wrap:wrap/);
-    const narrow = /@media \(max-width:\s*639px\)\{(.*)\}/.exec(styles.split("\n").find((l) => l.includes("@media (max-width: 639px){.kk-nav")) ?? "")?.[1] ?? "";
+    const narrow =
+      /@media \(max-width:\s*639px\)\{(.*)\}/.exec(
+        styles.split("\n").find((l) => l.includes("@media (max-width: 639px){.kk-nav")) ?? "",
+      )?.[1] ?? "";
     expect(narrow).toMatch(/\.kk-header-theme\{display:none\}/);
     const out = html();
     const menu = /<details[\s\S]*<\/details>/.exec(out)?.[0] ?? "";
@@ -103,7 +106,9 @@ describe("SiteHeader", () => {
 
   it("has an empty decor slot by default and renders it when given", () => {
     expect(html()).toMatch(/<div class="kk-header-decor"><\/div>/);
-    expect(html({ decor: <b>spark</b> })).toContain('<div class="kk-header-decor"><b>spark</b></div>');
+    expect(html({ decor: <b>spark</b> })).toContain(
+      '<div class="kk-header-decor"><b>spark</b></div>',
+    );
   });
 
   it("uses no inline style", () => {

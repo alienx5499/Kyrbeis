@@ -36,15 +36,15 @@ function Row({
 }) {
   const { actor, reason, at } = rowMeta(revision);
   return (
-    <li className={revision.superseded ? "ghost kk-rev kk-rev-ghost" : "current kk-rev kk-rev-current"}>
+    <li
+      className={
+        revision.superseded ? "ghost kk-rev kk-rev-ghost" : "current kk-rev kk-rev-current"
+      }
+    >
       <button type="button" onClick={() => onSelect?.(revision)}>
         <span className="row">
           <strong>Version {revision.version}</strong>
-          {at === null ? (
-            <span className="muted">{UNKNOWN}</span>
-          ) : (
-            <time dateTime={at}>{at}</time>
-          )}
+          {at === null ? <span className="muted">{UNKNOWN}</span> : <time dateTime={at}>{at}</time>}
           <span>{actor}</span>
           {revision.deleted && (
             <span className="status status-failed kk-mark-tampered">
@@ -58,12 +58,7 @@ function Row({
   );
 }
 
-export function RevisionHistory({
-  revisions,
-  onSelect,
-  loading,
-  error,
-}: RevisionHistoryProps) {
+export function RevisionHistory({ revisions, onSelect, loading, error }: RevisionHistoryProps) {
   if (error !== undefined) return <ErrorView error={error} />;
   if (loading === true) return <LoadingView label="Loading revisions" />;
   if (revisions === undefined || revisions.length === 0) {

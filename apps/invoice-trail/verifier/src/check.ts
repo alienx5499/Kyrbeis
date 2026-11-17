@@ -1,6 +1,7 @@
 // Pure offline check of an invoice-trail bundle (I11.2 to I11.5). No IO, no network.
-import { isObj, orderReason, revisionReason } from "./revision.js";
+
 import type { DigestInfo, Obj } from "./revision.js";
+import { isObj, orderReason, revisionReason } from "./revision.js";
 import type { BundleResult, RevisionResult } from "./types.js";
 
 export type { BundleResult, RevisionResult } from "./types.js";
@@ -18,7 +19,9 @@ function stable(x: unknown): string {
 function readDigest(d: unknown): DigestInfo | null {
   if (!isObj(d)) return null;
   const ok =
-    typeof d.root === "string" && Number.isSafeInteger(d.tip_seq) && Number.isSafeInteger(d.tree_size);
+    typeof d.root === "string" &&
+    Number.isSafeInteger(d.tip_seq) &&
+    Number.isSafeInteger(d.tree_size);
   return ok ? (d as unknown as DigestInfo) : null;
 }
 
@@ -46,7 +49,9 @@ export async function verifyBundle(input: unknown): Promise<BundleResult> {
       orderReason(rev, index, prevSeq) ?? (await revisionReason(rev, input.document_id, digest));
     const seq = typeof rev.seq === "number" ? rev.seq : null;
     const version = typeof rev.version === "number" ? rev.version : null;
-    results.push(reason ? { seq, version, status: "failed", reason } : { seq, version, status: "verified" });
+    results.push(
+      reason ? { seq, version, status: "failed", reason } : { seq, version, status: "verified" },
+    );
     if (seq !== null) prevSeq = seq;
   }
 

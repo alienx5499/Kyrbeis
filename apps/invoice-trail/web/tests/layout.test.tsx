@@ -10,12 +10,12 @@
 // max-width over 320 px in the source (outside lib/) or in the rendered inline styles.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { type ThemeName, ThemeScope } from "@kyrbeis/console-kit";
 import { cleanup, render, screen } from "@testing-library/react";
-import { ThemeScope, type ThemeName } from "@kyrbeis/console-kit";
 import { afterEach, describe, expect, it } from "vitest";
 import { InvoiceDetail } from "../src/components/InvoiceDetail.js";
 import { InvoiceList } from "../src/components/InvoiceList.js";
-import { DOC, FY, L, caRoutes, clientOver, entry, indexRoutes } from "./helpers.js";
+import { caRoutes, clientOver, DOC, entry, FY, indexRoutes, L } from "./helpers.js";
 
 afterEach(cleanup);
 
@@ -34,10 +34,12 @@ function sourceFiles(dir: string): string[] {
 function oversizedWidths(text: string): string[] {
   const hits: string[] = [];
   text = text.replace(/\(\s*(?:min|max)-width\s*:[^)]*\)/g, "");
-  const re = /\b(?:min-|max-)?width\s*["']?\s*[:=]\s*["']?\{?\s*["']?(\d+(?:\.\d+)?)\s*(px|rem|em)?/gi;
+  const re =
+    /\b(?:min-|max-)?width\s*["']?\s*[:=]\s*["']?\{?\s*["']?(\d+(?:\.\d+)?)\s*(px|rem|em)?/gi;
   for (const m of text.matchAll(re)) {
     const n = Number(m[1]);
-    const px = m[2] === "rem" || m[2] === "em" ? n * 16 : m[2] === "px" || m[2] === undefined ? n : 0;
+    const px =
+      m[2] === "rem" || m[2] === "em" ? n * 16 : m[2] === "px" || m[2] === undefined ? n : 0;
     if (px > VIEWPORT) hits.push(m[0]);
   }
   return hits;
@@ -88,7 +90,9 @@ describe("layout_fits_320px_both_themes", () => {
     it(`renders the CA view in the ${theme} theme with wrapping blocks`, async () => {
       const { client } = clientOver(caRoutes(3));
       const { container } = render(
-        <ThemeScope theme={theme}>{await InvoiceDetail({ client, ledgerId: L, id: DOC })}</ThemeScope>,
+        <ThemeScope theme={theme}>
+          {await InvoiceDetail({ client, ledgerId: L, id: DOC })}
+        </ThemeScope>,
       );
       expect(container.querySelector(`[data-theme="${theme}"]`)).not.toBeNull();
       expectWrapping(screen.getAllByTestId("revision-block"));

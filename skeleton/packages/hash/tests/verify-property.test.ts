@@ -5,13 +5,8 @@
 // which bit change is drawn from a seeded generator, so a failure repeats.
 import { describe, expect, it } from "vitest";
 import { verifyConsistency, verifyInclusion } from "../src/index.js";
-import { int, mulberry32, bytes, type Rng } from "./support/prng.js";
-import {
-  consistencyCase,
-  inclusionCase,
-  makeLeaves,
-  type Hash,
-} from "./support/reference.js";
+import { bytes, int, mulberry32, type Rng } from "./support/prng.js";
+import { consistencyCase, type Hash, inclusionCase, makeLeaves } from "./support/reference.js";
 
 // proves HTS-6
 
@@ -63,7 +58,10 @@ async function failures(checks: readonly Check[], where: string): Promise<string
 }
 
 /** The valid proof plus every single change of an inclusion case. */
-async function inclusionChecks(size: number, index: number): Promise<{
+async function inclusionChecks(
+  size: number,
+  index: number,
+): Promise<{
   checks: Check[];
   where: string;
 }> {
@@ -112,7 +110,10 @@ async function inclusionChecks(size: number, index: number): Promise<{
 }
 
 /** The valid proof plus every single change of a consistency case. */
-async function consistencyChecks(oldSize: number, newSize: number): Promise<{
+async function consistencyChecks(
+  oldSize: number,
+  newSize: number,
+): Promise<{
   checks: Check[];
   where: string;
 }> {
@@ -140,14 +141,12 @@ async function consistencyChecks(oldSize: number, newSize: number): Promise<{
     {
       what: "one hash added at the end",
       expected: false,
-      run: () =>
-        verifyConsistency(oldRoot, newRoot, { ...proof, path: [...path, bytes(rng, 32)] }),
+      run: () => verifyConsistency(oldRoot, newRoot, { ...proof, path: [...path, bytes(rng, 32)] }),
     },
     {
       what: "one hash added at the front",
       expected: false,
-      run: () =>
-        verifyConsistency(oldRoot, newRoot, { ...proof, path: [bytes(rng, 32), ...path] }),
+      run: () => verifyConsistency(oldRoot, newRoot, { ...proof, path: [bytes(rng, 32), ...path] }),
     },
   ];
   for (let i = 0; i < path.length; i++) {
@@ -160,8 +159,7 @@ async function consistencyChecks(oldSize: number, newSize: number): Promise<{
     checks.push({
       what: `path hash ${i} removed`,
       expected: false,
-      run: () =>
-        verifyConsistency(oldRoot, newRoot, { ...proof, path: dropEntry(path, i) }),
+      run: () => verifyConsistency(oldRoot, newRoot, { ...proof, path: dropEntry(path, i) }),
     });
   }
   return { checks, where };
@@ -186,7 +184,9 @@ describe("Property 5, inclusion: valid proofs verify, any single change fails", 
 
 describe("Property 5, consistency: valid proofs verify, any single change fails", () => {
   for (let newSize = 1; newSize <= MAX_SIZE; newSize++) {
-    it(`every old size up to a new size of ${newSize} (seed base ${SEED})`, { timeout: SLOW_MS }, async () => {
+    it(`every old size up to a new size of ${newSize} (seed base ${SEED})`, {
+      timeout: SLOW_MS,
+    }, async () => {
       let total = 0;
       const wrong: string[] = [];
       for (let oldSize = 1; oldSize <= newSize; oldSize++) {

@@ -1,6 +1,6 @@
 "use client";
-import { usePathname } from "next/navigation";
 import { SiteHeader } from "@kyrbeis/console-kit";
+import { usePathname } from "next/navigation";
 import { NAV } from "../lib/nav.js";
 import { ArtImage } from "./ArtImage.js";
 

@@ -1,6 +1,6 @@
 import { FIXED_ERROR } from "@kyrbeis/console-kit";
-import type { ActionDetail } from "./detail.js";
 import type { ActionPage } from "./actions.js";
+import type { ActionDetail } from "./detail.js";
 import type { OlderSessions } from "./sessions.js";
 
 /** GET one of the app's own route handlers; any failure becomes the fixed error. */
@@ -22,7 +22,10 @@ export function fetchActions(
   return get(`/api/actions?session=${encodeURIComponent(sessionId)}&offset=${offset}`, fetchImpl);
 }
 
-export function fetchSessions(offset: number, fetchImpl: typeof fetch = fetch): Promise<OlderSessions> {
+export function fetchSessions(
+  offset: number,
+  fetchImpl: typeof fetch = fetch,
+): Promise<OlderSessions> {
   return get(`/api/sessions?offset=${offset}`, fetchImpl);
 }
 

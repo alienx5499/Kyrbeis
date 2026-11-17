@@ -6,9 +6,8 @@
 // Flag name includes the session ID so concurrent sessions don't collide.
 // Nothing from the prompt is written to disk.
 
-"use strict";
-const fs   = require("fs");
-const os   = require("os");
+const fs = require("fs");
+const os = require("os");
 const path = require("path");
 
 function flagPath(sessionId) {
@@ -17,18 +16,28 @@ function flagPath(sessionId) {
 
 let raw = "";
 process.stdin.setEncoding("utf8");
-process.stdin.on("data", chunk => { raw += chunk; });
+process.stdin.on("data", (chunk) => {
+  raw += chunk;
+});
 process.stdin.on("end", () => {
   let event;
-  try { event = JSON.parse(raw); } catch { process.exit(0); }
+  try {
+    event = JSON.parse(raw);
+  } catch {
+    process.exit(0);
+  }
 
   const sessionId = event.session_id || "unknown";
-  const prompt    = event.prompt      || "";
-  const flag      = flagPath(sessionId);
+  const prompt = event.prompt || "";
+  const flag = flagPath(sessionId);
 
   if (prompt.includes("update vectors")) {
     fs.writeFileSync(flag, "");
   } else {
-    try { fs.unlinkSync(flag); } catch { /* already absent — fine */ }
+    try {
+      fs.unlinkSync(flag);
+    } catch {
+      /* already absent — fine */
+    }
   }
 });

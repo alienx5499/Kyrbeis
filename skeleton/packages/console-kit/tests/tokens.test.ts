@@ -1,13 +1,13 @@
 // proves D1.2, D2.1, D2.3, D4.9, D4.10, NFR.2
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { dark, light, tokensToCss, type Tokens } from "../src/tokens.js";
 import { baseCss } from "../src/css/base.js";
 import { styles } from "../src/styles.js";
-import { renderToStaticMarkup } from "react-dom/server";
-import { createElement } from "react";
 import { ThemeScope } from "../src/theme.js";
+import { dark, light, type Tokens, tokensToCss } from "../src/tokens.js";
 
 // Tokens are hex colours "#rrggbb" or "#rgb".
 function rgb(hex: string): [number, number, number] {
@@ -86,7 +86,9 @@ describe("CSS variables only (C9.1)", () => {
   });
 
   it("the stylesheet outside the token blocks uses no literal colours", () => {
-    const rules = styles.replace(/\[data-theme[^{]*\{[^}]*\}/g, "").replace(/:root\s*\{[^}]*\}/g, "");
+    const rules = styles
+      .replace(/\[data-theme[^{]*\{[^}]*\}/g, "")
+      .replace(/:root\s*\{[^}]*\}/g, "");
     expect(rules).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(rules).not.toMatch(/\b(rgb|rgba|hsl|hsla)\(/i);
   });
@@ -129,7 +131,9 @@ describe("base styles and theme scope (D1.2, D2.3, D4.9)", () => {
     expect(styles).toContain(":root{");
     expect(styles).toContain('[data-theme="light"]{');
     expect(styles).toContain('[data-theme="dark"]{');
-    expect(styles).toMatch(/@media \(prefers-color-scheme: dark\)\{:root:not\(\[data-theme="light"\]\):not\(\[data-theme="dark"\]\)\{/);
+    expect(styles).toMatch(
+      /@media \(prefers-color-scheme: dark\)\{:root:not\(\[data-theme="light"\]\):not\(\[data-theme="dark"\]\)\{/,
+    );
   });
 
   it("tokensToCss emits the new colours and no font variables", () => {
@@ -150,7 +154,11 @@ describe("base styles and theme scope (D1.2, D2.3, D4.9)", () => {
 
   it("ThemeScope sets data-theme only when given one", () => {
     const open = (html: string) => /^<div[^>]*>/.exec(html)?.[0] ?? "";
-    expect(open(renderToStaticMarkup(createElement(ThemeScope, null, "x")))).not.toContain("data-theme");
-    expect(open(renderToStaticMarkup(createElement(ThemeScope, { theme: "dark" }, "x")))).toContain('data-theme="dark"');
+    expect(open(renderToStaticMarkup(createElement(ThemeScope, null, "x")))).not.toContain(
+      "data-theme",
+    );
+    expect(open(renderToStaticMarkup(createElement(ThemeScope, { theme: "dark" }, "x")))).toContain(
+      'data-theme="dark"',
+    );
   });
 });

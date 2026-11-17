@@ -2,7 +2,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, createApiClient } from "../src/api.js";
+import { type ApiError, createApiClient } from "../src/api.js";
 import type { AnchorJson, DigestJson, ReportJson, RevisionJson } from "../src/api-types.js";
 import { AnchorBadge } from "../src/components/AnchorBadge.js";
 import { JournalExplorer } from "../src/components/JournalExplorer.js";
@@ -10,8 +10,14 @@ import { ProofPath } from "../src/components/ProofPath.js";
 import { RevisionHistory } from "../src/components/RevisionHistory.js";
 import { TamperAlarm } from "../src/components/TamperAlarm.js";
 import { fakeFetch } from "./support/fakeFetch.js";
+import {
+  expectAccessibleNames,
+  expectCodeAndMessageOnly,
+  expectTabReachable,
+  FOCUSABLE,
+  leakyError,
+} from "./support/states.js";
 import { inclusionCase, inclusionProofs } from "./support/vectors.js";
-import { FOCUSABLE, expectAccessibleNames, expectCodeAndMessageOnly, expectTabReachable, leakyError } from "./support/states.js";
 
 afterEach(() => {
   cleanup();
@@ -173,7 +179,9 @@ describe("JournalExplorer empty, loading and error states", () => {
     expect(text).toContain("verify down");
     for (const leak of ["STACK-TRACE-LEAK", "SQL-LEAK"]) expect(text).not.toContain(leak);
     for (const alert of Array.from(container.querySelectorAll('[role="alert"]'))) {
-      const own = (alert.textContent ?? "").replace("internal", "").replace(/(digests|verify) down/, "");
+      const own = (alert.textContent ?? "")
+        .replace("internal", "")
+        .replace(/(digests|verify) down/, "");
       expect(own.trim()).toBe("");
     }
   });
@@ -226,7 +234,9 @@ describe("Tab reach and accessible names", () => {
       BASE,
       fakeFetch({
         [`${L}/digests`]: { body: [digest] },
-        [`${L}/verify`]: { body: { findings: [], incomplete: [], truncated: false, clean: true, complete: true } },
+        [`${L}/verify`]: {
+          body: { findings: [], incomplete: [], truncated: false, clean: true, complete: true },
+        },
       }).fetch,
     );
     const { container } = render(<JournalExplorer client={client} ledger="demo" />);

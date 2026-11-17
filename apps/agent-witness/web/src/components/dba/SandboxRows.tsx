@@ -15,14 +15,24 @@ export function SandboxRows({ view }: { view: SandboxView }) {
         const hits = report.findings.filter((f) => rowIs(row, findingRef(f)));
         const own = proofs.filter((p) => rowIs(row, p.ref));
         return (
-          <li key={`${row.table}/${row.documentId}/${row.version}`} data-row={row.documentId} className="kk-dba-row">
+          <li
+            key={`${row.table}/${row.documentId}/${row.version}`}
+            data-row={row.documentId}
+            className="kk-dba-row"
+          >
             <p className="kk-dba-values">
               <strong>{row.party}</strong> <span className="mono">amount: {row.amount} paisa</span>
             </p>
             {hits.map((f, i) => (
               <TamperAlarm
                 key={i}
-                report={{ findings: [f], incomplete: [], truncated: false, clean: false, complete: true }}
+                report={{
+                  findings: [f],
+                  incomplete: [],
+                  truncated: false,
+                  clean: false,
+                  complete: true,
+                }}
               />
             ))}
             {own.map((p) => (

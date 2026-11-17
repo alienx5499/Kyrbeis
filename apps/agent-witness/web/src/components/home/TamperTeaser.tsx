@@ -11,8 +11,8 @@ export function TamperTeaser() {
       <div>
         <h2 id="tamper-title">Try to rewrite history.</h2>
         <p>
-          Be the database admin. Change one row on a sandbox copy, straight in Postgres, the way a real insider
-          would.
+          Be the database admin. Change one row on a sandbox copy, straight in Postgres, the way a
+          real insider would.
         </p>
         <div className="kk-card kk-card-alarm kk-scar">
           <p className="kk-note">A sample scar</p>
@@ -24,7 +24,9 @@ export function TamperTeaser() {
           </p>
           <p className="kk-scar-row">hash no longer fits</p>
         </div>
-        <p>The record shows the scar at the exact line you changed, and every proof above it fails.</p>
+        <p>
+          The record shows the scar at the exact line you changed, and every proof above it fails.
+        </p>
         <Button variant="danger" href="/dba">
           Be the DBA
         </Button>

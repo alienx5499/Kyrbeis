@@ -20,12 +20,12 @@
 //     (role="status" holding a .spinner element).
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { InvoiceList } from "../src/components/InvoiceList.js";
-import { Hero } from "../src/components/Hero.js";
 import Loading from "../src/app/loading.js";
-import { formatInr } from "../src/lib/inr.js";
-import { FY, L, clientOver, docUrl, entry, indexRoutes } from "./helpers.js";
+import { Hero } from "../src/components/Hero.js";
+import { InvoiceList } from "../src/components/InvoiceList.js";
 import { indexId } from "../src/lib/index-id.js";
+import { formatInr } from "../src/lib/inr.js";
+import { clientOver, docUrl, entry, FY, indexRoutes, L } from "./helpers.js";
 
 afterEach(cleanup);
 
@@ -113,7 +113,9 @@ describe("invoice_list_hero", () => {
     expect(h1.textContent).toBe("Who changed this invoice?");
     const mark = h1.querySelector(".kk-mark-sealed");
     expect(mark?.textContent).toBe("this invoice?");
-    expect(container.querySelector("figure.kk-plate img")?.getAttribute("alt")).toContain("invoices");
+    expect(container.querySelector("figure.kk-plate img")?.getAttribute("alt")).toContain(
+      "invoices",
+    );
   });
 
   it("claims the Bitcoin seal only once it is confirmed", () => {

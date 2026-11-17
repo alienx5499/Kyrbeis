@@ -1,14 +1,9 @@
-import type {
-  AnchorJson,
-  DigestJson,
-  InclusionJson,
-  RevisionJson,
-} from "@kyrbeis/console-kit";
+import type { AnchorJson, DigestJson, InclusionJson, RevisionJson } from "@kyrbeis/console-kit";
 import { Card, StepNumber } from "@kyrbeis/console-kit";
-import { ArtImage } from "./ArtImage.js";
-import { AnchorBadge, ProofPath } from "./ClientKit.js";
-import { ChangedFields } from "./ChangedFields.js";
 import type { RevisionView } from "../lib/translate.js";
+import { ArtImage } from "./ArtImage.js";
+import { ChangedFields } from "./ChangedFields.js";
+import { AnchorBadge, ProofPath } from "./ClientKit.js";
 import { LazyProof } from "./LazyProof.js";
 
 export interface NewestProof {

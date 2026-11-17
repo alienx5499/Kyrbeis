@@ -6,7 +6,10 @@ export function Stats({ stats }: { stats: HomeStats }) {
   const items: { value: string; label: string }[] = [
     { value: String(stats.actions), label: actionsLabel },
     { value: String(stats.sessions), label: "sessions" },
-    { value: stats.lastBlock === null ? "none yet" : String(stats.lastBlock), label: "last Bitcoin block" },
+    {
+      value: stats.lastBlock === null ? "none yet" : String(stats.lastBlock),
+      label: "last Bitcoin block",
+    },
   ];
   return (
     <dl className="kk-stats">

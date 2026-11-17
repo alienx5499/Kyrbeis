@@ -1,8 +1,8 @@
 import type { ApiError } from "../api.js";
 import type { ReportJson } from "../api-types.js";
 import { LiveRegion } from "../lib/liveRegion.js";
-import { HexValue, shortHash } from "../views/HexValue.js";
 import { Card } from "../shapes/Card.js";
+import { HexValue, shortHash } from "../views/HexValue.js";
 import { EmptyView, ErrorView, LoadingView } from "../views/StateViews.js";
 import { describeFinding, describeIncomplete } from "./findings.js";
 

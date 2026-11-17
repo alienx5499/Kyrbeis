@@ -1,7 +1,7 @@
 // Tests for witness_local.js (W4.5, W8.1, W8.4).
 // Run: node --test .kiro/hooks/scripts/tests/
 // Interfaces are documented in helpers.js.
-"use strict";
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -72,7 +72,10 @@ test("hook_symlink_outside_repo_redacted", async () => {
 });
 
 test("hook_matches_redact_path_on_shared_cases", async () => {
-  const file = path.join(REPO, "apps/agent-witness/crates/witness/tests/fixtures/redaction_cases.json");
+  const file = path.join(
+    REPO,
+    "apps/agent-witness/crates/witness/tests/fixtures/redaction_cases.json",
+  );
   const cases = JSON.parse(fs.readFileSync(file, "utf8"));
   assert.ok(cases.length > 0);
   const root = tmpRepo();

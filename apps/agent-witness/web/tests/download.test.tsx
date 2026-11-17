@@ -10,7 +10,14 @@ import { detailWith } from "./support/fixtures.js";
 afterEach(cleanup);
 
 const LABEL = "Download this action's proof (JSON)";
-const row = (id: string) => ({ id, tool: "write", path: "src/a.rs", pathKind: "path" as const, at: "2026-01-01T10:00:00Z", status: "ok" });
+const row = (id: string) => ({
+  id,
+  tool: "write",
+  path: "src/a.rs",
+  pathKind: "path" as const,
+  at: "2026-01-01T10:00:00Z",
+  status: "ok",
+});
 const list = (selectedActionId: string | null) => (
   <ActionList
     sessionId="s1"
@@ -40,12 +47,22 @@ describe("download_points_to_selected_action", () => {
   it("in the home view follows the first action", () => {
     const data: HomeData = {
       stats: { sessions: 1, actions: 1, capped: false, lastBlock: null },
-      chips: [{ id: "s1", startedAt: "2026-01-01T10:00:00Z", stoppedAt: null, mark: "waiting", actionIds: ["a1"] }],
+      chips: [
+        {
+          id: "s1",
+          startedAt: "2026-01-01T10:00:00Z",
+          stoppedAt: null,
+          mark: "waiting",
+          actionIds: ["a1"],
+        },
+      ],
       olderIds: [],
       selected: { sessionId: "s1", actions: [row("a1")], nextOffset: null },
       detail: detailWith(),
     };
     render(<HomeView data={data} />);
-    expect(screen.getByRole("link", { name: LABEL }).getAttribute("href")).toBe("/api/action?id=a1");
+    expect(screen.getByRole("link", { name: LABEL }).getAttribute("href")).toBe(
+      "/api/action?id=a1",
+    );
   });
 });

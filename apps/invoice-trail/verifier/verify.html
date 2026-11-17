@@ -8,61 +8,114 @@
 <style>
 :root {
   color-scheme: light dark;
-  --color-bg:#e4e5e3;
-  --color-surface:#f4f5f4;
-  --color-text:#14161c;
-  --color-muted-text:#4a4d55;
-  --color-border:#14161c;
-  --color-focus:#2f5fd0;
-  --color-success:#2a55bd;
-  --color-success-text:#2a55bd;
-  --color-warning:#b8322a;
-  --color-warning-text:#a82c24;
-  --color-ghost-border:#4a4d55;
-  --color-paper-edge:#d3d5d3;
-  --color-blue:#2a55bd;
-  --color-red:#b8322a;
-  --color-red-text:#a82c24;
-  --color-amber:#f0c46e;
-  --color-amber-soft:rgba(224,164,58,.28);
-  --color-tape:rgba(224,164,58,.55);
-  --color-scar-bg:#f5e6e4;
+  --color-bg: #e4e5e3;
+  --color-surface: #f4f5f4;
+  --color-text: #14161c;
+  --color-muted-text: #4a4d55;
+  --color-border: #14161c;
+  --color-focus: #2f5fd0;
+  --color-success: #2a55bd;
+  --color-success-text: #2a55bd;
+  --color-warning: #b8322a;
+  --color-warning-text: #a82c24;
+  --color-ghost-border: #4a4d55;
+  --color-paper-edge: #d3d5d3;
+  --color-blue: #2a55bd;
+  --color-red: #b8322a;
+  --color-red-text: #a82c24;
+  --color-amber: #f0c46e;
+  --color-amber-soft: rgba(224, 164, 58, 0.28);
+  --color-tape: rgba(224, 164, 58, 0.55);
+  --color-scar-bg: #f5e6e4;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-  --color-bg:#14161c;
-  --color-surface:#1c1f26;
-  --color-text:#ece6d6;
-  --color-muted-text:#a9a49a;
-  --color-border:#ece6d6;
-  --color-focus:#8fb0ff;
-  --color-success:#8fb0ff;
-  --color-success-text:#8fb0ff;
-  --color-warning:#e0574d;
-  --color-warning-text:#ff9a90;
-  --color-ghost-border:#a9a49a;
-  --color-paper-edge:#22252d;
-  --color-blue:#8fb0ff;
-  --color-red:#e0574d;
-  --color-red-text:#ff9a90;
-  --color-amber:#e0a43a;
-  --color-amber-soft:rgba(224,164,58,.22);
-  --color-tape:rgba(224,164,58,.45);
-  --color-scar-bg:#3a1f1d;
+    --color-bg: #14161c;
+    --color-surface: #1c1f26;
+    --color-text: #ece6d6;
+    --color-muted-text: #a9a49a;
+    --color-border: #ece6d6;
+    --color-focus: #8fb0ff;
+    --color-success: #8fb0ff;
+    --color-success-text: #8fb0ff;
+    --color-warning: #e0574d;
+    --color-warning-text: #ff9a90;
+    --color-ghost-border: #a9a49a;
+    --color-paper-edge: #22252d;
+    --color-blue: #8fb0ff;
+    --color-red: #e0574d;
+    --color-red-text: #ff9a90;
+    --color-amber: #e0a43a;
+    --color-amber-soft: rgba(224, 164, 58, 0.22);
+    --color-tape: rgba(224, 164, 58, 0.45);
+    --color-scar-bg: #3a1f1d;
   }
 }
-body { font: 18px/1.5 Kalam, "Comic Sans MS", cursive; background: var(--color-bg); color: var(--color-text); max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
-h1 { font-size: 1.6rem; }
-a:focus-visible, input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
-pre, .hash { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9rem; overflow: auto; padding: .75rem; background: var(--color-surface); border: 2px solid var(--color-border); border-radius: 8px; }
-ul { list-style: none; padding: 0; }
-li { margin: .5rem 0; padding: .5rem .75rem; background: var(--color-surface); border: 2px solid var(--color-border); border-radius: 8px; }
-li svg { width: 1.2em; height: 1.2em; vertical-align: -.2em; margin-right: .4em; }
-.verified { color: var(--color-success-text); }
-.failed { color: var(--color-red-text); }
-li.failed .label { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--color-red); color: var(--color-red-text); }
-.reason { display: block; color: var(--color-red-text); }
-.note { color: var(--color-muted-text); }
+body {
+  font:
+    18px / 1.5 Kalam,
+    "Comic Sans MS",
+    cursive;
+  background: var(--color-bg);
+  color: var(--color-text);
+  max-width: 42rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+h1 {
+  font-size: 1.6rem;
+}
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+pre,
+.hash {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  overflow: auto;
+  padding: 0.75rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+}
+ul {
+  list-style: none;
+  padding: 0;
+}
+li {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+}
+li svg {
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.2em;
+  margin-right: 0.4em;
+}
+.verified {
+  color: var(--color-success-text);
+}
+.failed {
+  color: var(--color-red-text);
+}
+li.failed .label {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--color-red);
+  color: var(--color-red-text);
+}
+.reason {
+  display: block;
+  color: var(--color-red-text);
+}
+.note {
+  color: var(--color-muted-text);
+}
 </style>
 </head>
 <body>
@@ -71,7 +124,7 @@ li.failed .label { text-decoration: line-through; text-decoration-thickness: 2px
 <input type="file" id="bundle-file" accept=".json,application/json">
 <div id="result" aria-live="polite"></div>
 <script>
-"use strict";(()=>{var s=class extends Error{code;constructor(n,r){super(r??n),this.name="HashError",this.code=n}};var B=/^(?:[0-9a-fA-F]{2})*$/;function H(e){let n="";for(let r of e)n+=r.toString(16).padStart(2,"0");return n}function x(e){if(!B.test(e))throw new Error("invalid hex: expected an even number of 0-9a-fA-F characters");let n=new Uint8Array(e.length/2);for(let r=0;r<n.length;r++)n[r]=Number.parseInt(e.slice(r*2,r*2+2),16);return n}function O(...e){let n=0;for(let o of e)n+=o.length;let r=new Uint8Array(n),t=0;for(let o of e)r.set(o,t),t+=o.length;return r}function h(e){return e instanceof Uint8Array&&e.length===32}function T(e,n){if(e.length!==n.length)return!1;for(let r=0;r<e.length;r++)if(e[r]!==n[r])return!1;return!0}async function P(e){let n=await globalThis.crypto.subtle.digest("SHA-256",new Uint8Array(e));return new Uint8Array(n)}var L=new Uint8Array([0]),F=new Uint8Array([1]);function R(e){return P(O(L,e))}async function g(e,n){if(!h(e)||!h(n))throw new RangeError("nodeHash expects two 32-byte hashes");return P(O(F,e,n))}var K=2**53;function v(e){if(!Number.isInteger(e)||Object.is(e,-0))throw new s("FloatNotAllowed","numbers must be integers");if(Math.abs(e)>=K)throw new s("IntegerOutOfRange","integer must be below 2^53");return String(e)}function V(e){for(let n=0;n<e.length;n++){let r=e.charCodeAt(n);if(r>=55296&&r<=56319){let t=n+1<e.length?e.charCodeAt(n+1):0;if(t<56320||t>57343)throw new s("InvalidString","unpaired high surrogate");n++}else if(r>=56320&&r<=57343)throw new s("InvalidString","unpaired low surrogate")}}function _(e){return V(e),e.normalize("NFC")}function l(e){return JSON.stringify(_(e))}function k(e){if(e===null)return"null";switch(typeof e){case"boolean":return e?"true":"false";case"number":return v(e);case"string":return l(e);case"object":return Array.isArray(e)?W(e):G(e);default:throw new TypeError(`value of type ${typeof e} is not JSON`)}}function W(e){let n=[];for(let r of e)n.push(k(r));return`[${n.join(",")}]`}function G(e){let n=new Map,r=[];for(let o of Object.keys(e)){let i=_(o);r.push(i),n.set(i,o)}r.sort();for(let o=1;o<r.length;o++)if(r[o]===r[o-1])throw new s("DuplicateKeyAfterNormalization","keys collide after NFC");let t=[];for(let o of r){let i=n.get(o);t.push(`${JSON.stringify(o)}:${k(e[i])}`)}return`{${t.join(",")}}`}var Q=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/,Y=2**32-1,j=Number.MAX_SAFE_INTEGER;function E(e,n){let r=v(e);if(e<0||e>n)throw new s("IntegerOutOfRange","header integers are unsigned, as in Rust");return r}function $(e){if(typeof e.document_id!="string"||!Q.test(e.document_id))throw new s("InvalidDocumentId","document_id must be a lowercase UUID");if(e.op!=="put"&&e.op!=="delete")throw new TypeError('op must be "put" or "delete"');if(e.op==="delete"&&e.data!==null)throw new s("DataOnDelete","a delete carries no data");if(e.op==="put"&&e.data===null)throw new s("MissingDataOnPut","a put needs data");let n=E(e.v,Y),r=E(e.seq,j),t=E(e.block_height,j),o=E(e.version,j),i=e.data===null?"null":k(e.data),a=l(e.ledger),f=l(e.meta.actor),c=l(e.meta.at),u=e.meta.reason===null?"null":l(e.meta.reason),p=l(e.table),b=l(e.op),y=l(e.document_id),A=`{"block_height":${t},"data":${i},"document_id":${y},"ledger":${a},"meta":{"actor":${f},"at":${c},"reason":${u}},"op":${b},"seq":${r},"table":${p},"v":${n},"version":${o}}`;return new TextEncoder().encode(A)}function C(e){return typeof e=="number"&&Number.isSafeInteger(e)&&e>=0}function I(e){return e%2===1}function w(e){return Math.floor(e/2)}var Z=65;function ee(e){return Array.isArray(e)&&e.length<=Z&&e.every(h)}async function N(e,n,r){try{return await ne(e,n,r)}catch{return!1}}async function ne(e,n,r){let{leaf_index:t,tree_size:o,path:i}=n;if(!h(e)||!h(r)||!C(t)||!C(o)||t>=o||!ee(i))return!1;let a=t,f=o-1,c=e;for(let u of i){if(f===0)return!1;if(I(a)||a===f){if(c=await g(u,c),!I(a))for(;!I(a)&&a!==0;)a=w(a),f=w(f)}else c=await g(c,u);a=w(a),f=w(f)}return f===0&&T(c,r)}function d(e){return typeof e=="object"&&e!==null&&!Array.isArray(e)}function q(e,n,r){return e.version!==n?`version ${String(e.version)} found where ${n} was expected`:typeof e.seq!="number"?"seq is missing":r!==null&&e.seq<=r?"seq does not increase":null}async function D(e,n,r){let t=e.canonical;if(!d(t))return"canonical preimage is missing";if(t.document_id!==n)return"document_id differs from the bundle";if(t.seq!==e.seq)return"seq differs from the canonical preimage";if(t.version!==e.version)return"version differs from the canonical preimage";if(!r)return"no digest covers this revision";if(typeof e.seq!="number"||e.seq>r.tip_seq)return"digest does not cover this seq";let o=e.inclusion;if(!d(o))return"no inclusion proof";if(o.leaf_index!==e.seq)return"leaf_index differs from seq";if(o.tree_size!==r.tree_size)return"proof tree_size differs from the digest";try{let i=await R($(t));if(H(i)!==e.leaf_hash)return"leaf hash does not match the revision content";let a=o.path.map(u=>x(u)),f={leaf_index:e.seq,tree_size:r.tree_size,path:a};return await N(i,f,x(r.root))?null:"inclusion proof does not reach the digest root"}catch(i){return`revision cannot be checked: ${i instanceof Error?i.message:"invalid input"}`}}function U(e){return Array.isArray(e)?`[${e.map(U).join(",")}]`:d(e)?`{${Object.keys(e).sort().map(r=>`${JSON.stringify(r)}:${U(e[r])}`).join(",")}}`:JSON.stringify(e)??"null"}function re(e){return d(e)&&typeof e.root=="string"&&Number.isSafeInteger(e.tip_seq)&&Number.isSafeInteger(e.tree_size)?e:null}function S(e){return{ok:!1,bundleErrors:[e],revisions:[],anchor:null}}async function M(e){if(!d(e)||e.format!=="invoice-trail-bundle")return S("not an invoice-trail bundle");if(e.version!==1)return S(`unsupported bundle version ${String(e.version)}`);if(!Array.isArray(e.revisions)||e.revisions.length===0)return S("bundle holds no revisions");let n=[],r=re(e.digest);r||n.push("bundle has no usable digest");let t=[],o=null;for(let[c,u]of e.revisions.entries()){let p=d(u)?u:{},b=q(p,c,o)??await D(p,e.document_id,r),y=typeof p.seq=="number"?p.seq:null,A=typeof p.version=="number"?p.version:null;t.push(b?{seq:y,version:A,status:"failed",reason:b}:{seq:y,version:A,status:"verified"}),y!==null&&(o=y)}let i=e.revisions[e.revisions.length-1],a=d(i)&&d(i.canonical)?i.canonical.data:void 0;return U(e.current)!==U(a)&&n.push("current differs from the newest revision's data"),{ok:n.length===0&&t.every(c=>c.status==="verified"),bundleErrors:n,revisions:t,anchor:e.anchor??null}}function m(e,n,r){let t=document.createElement(e);return t.textContent=n,r&&(t.className=r),t}function z(e){return typeof e=="object"&&e!==null&&!Array.isArray(e)}function te(e){return e==null?"No anchor reported.":typeof e=="string"?e:JSON.stringify(e,null,2)}function J(e){if(!z(e))return null;let n=[];for(let[r,t]of Object.entries(e))/block|height/i.test(r)&&t!==null&&typeof t!="object"&&n.push(`${r}: ${String(t)}`);return n.length>0?n.join(", "):null}function oe(e){return typeof e=="string"?e:z(e)&&typeof e.state=="string"?e.state:""}function ie(e){return oe(e)==="confirmed"&&J(e)!==null?"The anchor is reported as confirmed on Bitcoin. This check ran on your machine; the anchor itself is shown as the bundle reports it and is not checked here.":"No confirmed anchor is reported. Without a confirmed anchor, a change to the history is not detectable without the operator's help. Once an anchor is confirmed, tampering is detected without the operator's help."}var se='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>';function ae(e,n){let r=document.createElement("ul");for(let t of e.revisions){let o=document.createElement("li");o.className=t.status,t.status==="verified"&&o.insertAdjacentHTML("afterbegin",se),o.appendChild(m("span",`Revision ${t.version??"?"} (seq ${t.seq??"?"}): ${t.status}`,"label")),t.reason&&o.appendChild(m("span",t.reason,"reason")),r.appendChild(o)}n.appendChild(r)}function fe(e,n){n.replaceChildren();let r=e.ok?"Every revision verified against the digest in this bundle.":"Verification failed. See the reasons below.";n.appendChild(m("h2",r,e.ok?"verified":"failed"));for(let o of e.bundleErrors)n.appendChild(m("p",o,"failed"));ae(e,n),n.appendChild(m("h3","Anchor, as reported"));let t=J(e.anchor);t&&n.appendChild(m("p",`Bitcoin block: ${t}`)),n.appendChild(m("pre",te(e.anchor))),n.appendChild(m("p",ie(e.anchor),"note"))}async function ce(e,n){let r=e.files?.[0];if(r)try{let t=JSON.parse(await r.text());fe(await M(t),n)}catch{n.replaceChildren(m("p","This file is not readable JSON.","failed"))}}if(typeof document<"u"){let e=document.getElementById("bundle-file"),n=document.getElementById("result");e instanceof HTMLInputElement&&n&&e.addEventListener("change",()=>{ce(e,n)})}})();
+"use strict";(()=>{var B=/^(?:[0-9a-fA-F]{2})*$/;function H(e){let n="";for(let r of e)n+=r.toString(16).padStart(2,"0");return n}function x(e){if(!B.test(e))throw new Error("invalid hex: expected an even number of 0-9a-fA-F characters");let n=new Uint8Array(e.length/2);for(let r=0;r<n.length;r++)n[r]=Number.parseInt(e.slice(r*2,r*2+2),16);return n}function O(...e){let n=0;for(let o of e)n+=o.length;let r=new Uint8Array(n),t=0;for(let o of e)r.set(o,t),t+=o.length;return r}function h(e){return e instanceof Uint8Array&&e.length===32}function T(e,n){if(e.length!==n.length)return!1;for(let r=0;r<e.length;r++)if(e[r]!==n[r])return!1;return!0}var s=class extends Error{code;constructor(n,r){super(r??n),this.name="HashError",this.code=n}};async function P(e){let n=await globalThis.crypto.subtle.digest("SHA-256",new Uint8Array(e));return new Uint8Array(n)}var L=new Uint8Array([0]),F=new Uint8Array([1]);function R(e){return P(O(L,e))}async function g(e,n){if(!h(e)||!h(n))throw new RangeError("nodeHash expects two 32-byte hashes");return P(O(F,e,n))}var K=2**53;function v(e){if(!Number.isInteger(e)||Object.is(e,-0))throw new s("FloatNotAllowed","numbers must be integers");if(Math.abs(e)>=K)throw new s("IntegerOutOfRange","integer must be below 2^53");return String(e)}function V(e){for(let n=0;n<e.length;n++){let r=e.charCodeAt(n);if(r>=55296&&r<=56319){let t=n+1<e.length?e.charCodeAt(n+1):0;if(t<56320||t>57343)throw new s("InvalidString","unpaired high surrogate");n++}else if(r>=56320&&r<=57343)throw new s("InvalidString","unpaired low surrogate")}}function _(e){return V(e),e.normalize("NFC")}function l(e){return JSON.stringify(_(e))}function k(e){if(e===null)return"null";switch(typeof e){case"boolean":return e?"true":"false";case"number":return v(e);case"string":return l(e);case"object":return Array.isArray(e)?W(e):G(e);default:throw new TypeError(`value of type ${typeof e} is not JSON`)}}function W(e){let n=[];for(let r of e)n.push(k(r));return`[${n.join(",")}]`}function G(e){let n=new Map,r=[];for(let o of Object.keys(e)){let i=_(o);r.push(i),n.set(i,o)}r.sort();for(let o=1;o<r.length;o++)if(r[o]===r[o-1])throw new s("DuplicateKeyAfterNormalization","keys collide after NFC");let t=[];for(let o of r){let i=n.get(o);t.push(`${JSON.stringify(o)}:${k(e[i])}`)}return`{${t.join(",")}}`}var Q=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/,Y=2**32-1,j=Number.MAX_SAFE_INTEGER;function E(e,n){let r=v(e);if(e<0||e>n)throw new s("IntegerOutOfRange","header integers are unsigned, as in Rust");return r}function $(e){if(typeof e.document_id!="string"||!Q.test(e.document_id))throw new s("InvalidDocumentId","document_id must be a lowercase UUID");if(e.op!=="put"&&e.op!=="delete")throw new TypeError('op must be "put" or "delete"');if(e.op==="delete"&&e.data!==null)throw new s("DataOnDelete","a delete carries no data");if(e.op==="put"&&e.data===null)throw new s("MissingDataOnPut","a put needs data");let n=E(e.v,Y),r=E(e.seq,j),t=E(e.block_height,j),o=E(e.version,j),i=e.data===null?"null":k(e.data),a=l(e.ledger),f=l(e.meta.actor),c=l(e.meta.at),u=e.meta.reason===null?"null":l(e.meta.reason),p=l(e.table),b=l(e.op),y=l(e.document_id),A=`{"block_height":${t},"data":${i},"document_id":${y},"ledger":${a},"meta":{"actor":${f},"at":${c},"reason":${u}},"op":${b},"seq":${r},"table":${p},"v":${n},"version":${o}}`;return new TextEncoder().encode(A)}function C(e){return typeof e=="number"&&Number.isSafeInteger(e)&&e>=0}function I(e){return e%2===1}function w(e){return Math.floor(e/2)}var Z=65;function ee(e){return Array.isArray(e)&&e.length<=Z&&e.every(h)}async function N(e,n,r){try{return await ne(e,n,r)}catch{return!1}}async function ne(e,n,r){let{leaf_index:t,tree_size:o,path:i}=n;if(!h(e)||!h(r)||!C(t)||!C(o)||t>=o||!ee(i))return!1;let a=t,f=o-1,c=e;for(let u of i){if(f===0)return!1;if(I(a)||a===f){if(c=await g(u,c),!I(a))for(;!I(a)&&a!==0;)a=w(a),f=w(f)}else c=await g(c,u);a=w(a),f=w(f)}return f===0&&T(c,r)}function d(e){return typeof e=="object"&&e!==null&&!Array.isArray(e)}function q(e,n,r){return e.version!==n?`version ${String(e.version)} found where ${n} was expected`:typeof e.seq!="number"?"seq is missing":r!==null&&e.seq<=r?"seq does not increase":null}async function D(e,n,r){let t=e.canonical;if(!d(t))return"canonical preimage is missing";if(t.document_id!==n)return"document_id differs from the bundle";if(t.seq!==e.seq)return"seq differs from the canonical preimage";if(t.version!==e.version)return"version differs from the canonical preimage";if(!r)return"no digest covers this revision";if(typeof e.seq!="number"||e.seq>r.tip_seq)return"digest does not cover this seq";let o=e.inclusion;if(!d(o))return"no inclusion proof";if(o.leaf_index!==e.seq)return"leaf_index differs from seq";if(o.tree_size!==r.tree_size)return"proof tree_size differs from the digest";try{let i=await R($(t));if(H(i)!==e.leaf_hash)return"leaf hash does not match the revision content";let a=o.path.map(u=>x(u)),f={leaf_index:e.seq,tree_size:r.tree_size,path:a};return await N(i,f,x(r.root))?null:"inclusion proof does not reach the digest root"}catch(i){return`revision cannot be checked: ${i instanceof Error?i.message:"invalid input"}`}}function U(e){return Array.isArray(e)?`[${e.map(U).join(",")}]`:d(e)?`{${Object.keys(e).sort().map(r=>`${JSON.stringify(r)}:${U(e[r])}`).join(",")}}`:JSON.stringify(e)??"null"}function re(e){return d(e)&&typeof e.root=="string"&&Number.isSafeInteger(e.tip_seq)&&Number.isSafeInteger(e.tree_size)?e:null}function S(e){return{ok:!1,bundleErrors:[e],revisions:[],anchor:null}}async function M(e){if(!d(e)||e.format!=="invoice-trail-bundle")return S("not an invoice-trail bundle");if(e.version!==1)return S(`unsupported bundle version ${String(e.version)}`);if(!Array.isArray(e.revisions)||e.revisions.length===0)return S("bundle holds no revisions");let n=[],r=re(e.digest);r||n.push("bundle has no usable digest");let t=[],o=null;for(let[c,u]of e.revisions.entries()){let p=d(u)?u:{},b=q(p,c,o)??await D(p,e.document_id,r),y=typeof p.seq=="number"?p.seq:null,A=typeof p.version=="number"?p.version:null;t.push(b?{seq:y,version:A,status:"failed",reason:b}:{seq:y,version:A,status:"verified"}),y!==null&&(o=y)}let i=e.revisions[e.revisions.length-1],a=d(i)&&d(i.canonical)?i.canonical.data:void 0;return U(e.current)!==U(a)&&n.push("current differs from the newest revision's data"),{ok:n.length===0&&t.every(c=>c.status==="verified"),bundleErrors:n,revisions:t,anchor:e.anchor??null}}function m(e,n,r){let t=document.createElement(e);return t.textContent=n,r&&(t.className=r),t}function z(e){return typeof e=="object"&&e!==null&&!Array.isArray(e)}function te(e){return e==null?"No anchor reported.":typeof e=="string"?e:JSON.stringify(e,null,2)}function J(e){if(!z(e))return null;let n=[];for(let[r,t]of Object.entries(e))/block|height/i.test(r)&&t!==null&&typeof t!="object"&&n.push(`${r}: ${String(t)}`);return n.length>0?n.join(", "):null}function oe(e){return typeof e=="string"?e:z(e)&&typeof e.state=="string"?e.state:""}function ie(e){return oe(e)==="confirmed"&&J(e)!==null?"The anchor is reported as confirmed on Bitcoin. This check ran on your machine; the anchor itself is shown as the bundle reports it and is not checked here.":"No confirmed anchor is reported. Without a confirmed anchor, a change to the history is not detectable without the operator's help. Once an anchor is confirmed, tampering is detected without the operator's help."}var se='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>';function ae(e,n){let r=document.createElement("ul");for(let t of e.revisions){let o=document.createElement("li");o.className=t.status,t.status==="verified"&&o.insertAdjacentHTML("afterbegin",se),o.appendChild(m("span",`Revision ${t.version??"?"} (seq ${t.seq??"?"}): ${t.status}`,"label")),t.reason&&o.appendChild(m("span",t.reason,"reason")),r.appendChild(o)}n.appendChild(r)}function fe(e,n){n.replaceChildren();let r=e.ok?"Every revision verified against the digest in this bundle.":"Verification failed. See the reasons below.";n.appendChild(m("h2",r,e.ok?"verified":"failed"));for(let o of e.bundleErrors)n.appendChild(m("p",o,"failed"));ae(e,n),n.appendChild(m("h3","Anchor, as reported"));let t=J(e.anchor);t&&n.appendChild(m("p",`Bitcoin block: ${t}`)),n.appendChild(m("pre",te(e.anchor))),n.appendChild(m("p",ie(e.anchor),"note"))}async function ce(e,n){let r=e.files?.[0];if(r)try{let t=JSON.parse(await r.text());fe(await M(t),n)}catch{n.replaceChildren(m("p","This file is not readable JSON.","failed"))}}if(typeof document<"u"){let e=document.getElementById("bundle-file"),n=document.getElementById("result");e instanceof HTMLInputElement&&n&&e.addEventListener("change",()=>{ce(e,n)})}})();
 </script>
 </body>
 </html>

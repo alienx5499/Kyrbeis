@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
 import { Button, Card, Plate } from "@kyrbeis/console-kit";
+import type { ReactNode } from "react";
 
 export interface AppCardProps {
   title: string;

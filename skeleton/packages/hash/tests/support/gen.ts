@@ -3,7 +3,7 @@
 // `Rng`, so a failing case repeats. This file only imports types from src.
 
 import type { Json, Meta, PreimageInput } from "../../src/index.js";
-import { int, pick, safeInt, type Rng } from "./prng.js";
+import { int, pick, type Rng, safeInt } from "./prng.js";
 
 const MAX_DEPTH = 4;
 const MAX_SAFE = Number.MAX_SAFE_INTEGER;
@@ -236,4 +236,3 @@ export function toNfd(input: PreimageInput): PreimageInput {
     data: input.data === null ? null : nfdJson(input.data),
   };
 }
-

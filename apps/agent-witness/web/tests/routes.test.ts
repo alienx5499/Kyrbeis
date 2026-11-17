@@ -1,8 +1,9 @@
 // proves D9.3, D9.4
 // Query validation and handlers of the three route handlers, run against a real
 // client over a fake fetch. No Next runtime is needed: the handlers are pure.
-import { describe, expect, it } from "vitest";
+
 import { FIXED_ERROR } from "@kyrbeis/console-kit";
+import { describe, expect, it } from "vitest";
 import { createClient } from "../src/lib/client.js";
 import {
   handleAction,
@@ -120,7 +121,11 @@ describe("handlers", () => {
   it("/api/action returns the loader result for a good id", async () => {
     const calls: string[] = [];
     const { api } = client();
-    const fake = { ...api, history: async (...a: unknown[]) => (calls.push(String(a[2])), [{ seq: 7 }]), digests: async () => [] };
+    const fake = {
+      ...api,
+      history: async (...a: unknown[]) => (calls.push(String(a[2])), [{ seq: 7 }]),
+      digests: async () => [],
+    };
     const r = await handleAction(fake as never, L, new URLSearchParams("id=act-1"));
     expect(r.status).toBe(200);
     expect((r.body as { revision: { seq: number } }).revision.seq).toBe(7);
@@ -129,7 +134,12 @@ describe("handlers", () => {
 
   it("an unexpected failure gives a fixed 502 text, not the raw message", async () => {
     const { api } = client();
-    const broken = { ...api, history: async () => { throw new Error("secret detail"); } };
+    const broken = {
+      ...api,
+      history: async () => {
+        throw new Error("secret detail");
+      },
+    };
     const r = await handleAction(broken as never, L, new URLSearchParams("id=act-1"));
     expect(r.status).toBe(502);
     expect(JSON.stringify(r.body)).not.toContain("secret");
@@ -139,7 +149,9 @@ describe("handlers", () => {
 describe("webFetch", () => {
   const ok = (body: unknown) => (async () => json(body)) as unknown as typeof fetch;
   const url = (calls: string[]) =>
-    (async (u: unknown) => (calls.push(String(u)), json({ actions: [], nextOffset: null }))) as unknown as typeof fetch;
+    (async (u: unknown) => (
+      calls.push(String(u)), json({ actions: [], nextOffset: null })
+    )) as unknown as typeof fetch;
 
   it("calls the app's own routes with encoded queries", async () => {
     const calls: string[] = [];
@@ -162,7 +174,9 @@ describe("webFetch", () => {
 
   it("throws the fixed error on a non-200 answer or a network failure", async () => {
     const bad = (async () => json({ error: "x" }, 400)) as unknown as typeof fetch;
-    const down = (async () => { throw new Error("boom"); }) as unknown as typeof fetch;
+    const down = (async () => {
+      throw new Error("boom");
+    }) as unknown as typeof fetch;
     await expect(fetchAction("a", bad)).rejects.toBe(FIXED_ERROR);
     await expect(fetchSessions(0, down)).rejects.toBe(FIXED_ERROR);
   });

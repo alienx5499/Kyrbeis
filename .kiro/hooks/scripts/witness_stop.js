@@ -1,6 +1,6 @@
 // Stop hook: starts the Witness replay in a detached process and returns at once.
 // Reads event JSON from stdin (repo root = event.cwd). Always exits 0.
-"use strict";
+
 const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
@@ -33,7 +33,9 @@ let done = false;
 function finish() {
   if (done) return;
   done = true;
-  try { launch(raw); } catch {}
+  try {
+    launch(raw);
+  } catch {}
   process.exit(0);
 }
 

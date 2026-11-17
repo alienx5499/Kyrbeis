@@ -1,6 +1,14 @@
 // A real ledger tree built from canonical preimages, so a revision's content hashes to its proved leaf.
-import { canonicalPreimage, fromHex, leafHash, merkleRoot, toHex, verifyInclusion } from "@kyrbeis/hash";
+
 import type { PreimageInput } from "@kyrbeis/hash";
+import {
+  canonicalPreimage,
+  fromHex,
+  leafHash,
+  merkleRoot,
+  toHex,
+  verifyInclusion,
+} from "@kyrbeis/hash";
 
 export function preimage(seq: number, version: number): PreimageInput {
   return {
@@ -35,12 +43,19 @@ export async function realCase(seq: number, size: number, version = 1) {
   const root = await merkleRoot(leaves);
   const path = await auditPath(seq, leaves);
   const leaf = leaves[seq] as Uint8Array;
-  if (!(await verifyInclusion(leaf, { leaf_index: seq, tree_size: size, path }, root))) throw new Error("bad test tree");
+  if (!(await verifyInclusion(leaf, { leaf_index: seq, tree_size: size, path }, root)))
+    throw new Error("bad test tree");
   const leafHex = toHex(leaf);
   return {
-    leafOf: async (i: number, v: number) => toHex(await leafHash(canonicalPreimage(preimage(i, v)))),
+    leafOf: async (i: number, v: number) =>
+      toHex(await leafHash(canonicalPreimage(preimage(i, v)))),
     revision: { seq, leaf_hash: leafHex, canonical: pre[seq] as PreimageInput },
-    proof: { leaf_index: seq, tree_size: size, leaf_hash: leafHex, path: path.map((p) => toHex(p)) },
+    proof: {
+      leaf_index: seq,
+      tree_size: size,
+      leaf_hash: leafHex,
+      path: path.map((p) => toHex(p)),
+    },
     digest: { id: `digest-${size}`, tip_seq: size - 1, tree_size: size, root: toHex(root) },
     fromHex,
   };

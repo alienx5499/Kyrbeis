@@ -1,7 +1,7 @@
 // Runs `witness replay` from the repo root (cwd) and records failures.
 // Log: <WITNESS_REPLAY_LOG_DIR or cwd>/witness.replay.log, one JSON line per failure.
 // Never logs stderr text or env values. Always exits 0.
-"use strict";
+
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
@@ -15,8 +15,10 @@ function now() {
 function record(kind) {
   try {
     const dir = process.env.WITNESS_REPLAY_LOG_DIR || process.cwd();
-    fs.appendFileSync(path.join(dir, "witness.replay.log"),
-      JSON.stringify({ kind, at: now() }) + "\n");
+    fs.appendFileSync(
+      path.join(dir, "witness.replay.log"),
+      JSON.stringify({ kind, at: now() }) + "\n",
+    );
   } catch {}
 }
 

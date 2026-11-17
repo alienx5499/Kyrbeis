@@ -48,7 +48,9 @@ describe("ProofPath binds the proof to the revision", () => {
 
   it("fails on the leaf when the content is not JSON", async () => {
     const c = await oneLeafCase();
-    render(<ProofPath revision={{ ...c.revision, canonical: null }} proof={c.proof} digest={c.digest} />);
+    render(
+      <ProofPath revision={{ ...c.revision, canonical: null }} proof={c.proof} digest={c.digest} />,
+    );
     expect((await screen.findAllByText(/leaf/i)).length).toBeGreaterThan(0);
     expect(screen.queryByText("Verified in your browser")).toBeNull();
   });
@@ -75,12 +77,16 @@ const confirmed = {
 
 describe("AnchorBadge binds the anchor to the digest", () => {
   it("confirms only when digest id and root match", () => {
-    expect(anchorView(confirmed, { id: "d1", root: ROOT.toUpperCase() }).text).toContain("Confirmed at block 850123");
+    expect(anchorView(confirmed, { id: "d1", root: ROOT.toUpperCase() }).text).toContain(
+      "Confirmed at block 850123",
+    );
   });
 
   it("does not confirm an anchor for another digest", () => {
     expect(anchorView(confirmed, { id: "d2", root: ROOT }).text).not.toContain("Confirmed");
-    expect(anchorView(confirmed, { id: "d1", root: "cd".repeat(32) }).text).not.toContain("Confirmed");
+    expect(anchorView(confirmed, { id: "d1", root: "cd".repeat(32) }).text).not.toContain(
+      "Confirmed",
+    );
     render(<AnchorBadge anchor={confirmed} expected={{ id: "d2", root: ROOT }} />);
     expect(screen.queryByText(/Confirmed/)).toBeNull();
   });

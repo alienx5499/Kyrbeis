@@ -2,10 +2,10 @@
 // proves D14.3, D14.4, D15.1, D15.2
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { ApiError } from "@kyrbeis/console-kit";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "@kyrbeis/console-kit";
-import { DbaFlow, type DbaFetchers } from "../src/components/dba/DbaFlow.js";
+import { type DbaFetchers, DbaFlow } from "../src/components/dba/DbaFlow.js";
 import type { SandboxView } from "../src/lib/sandbox/load.js";
 import { hex } from "./support/fixtures.js";
 
@@ -30,15 +30,28 @@ const altered = {
   actual_leaf: hex("2"),
 };
 const a2Ref = { table: "payments", document_id: "a2", version: 1 };
-const proofOf = (leaf: string, idx: number) => ({ leaf_index: idx, tree_size: 4, leaf_hash: leaf, path: [hex("3"), hex("4")] });
-const digest = { id: "d1", tip_seq: 3, tree_size: 4, root: hex("5"), issued_at: "2026-01-01T00:00:00Z" };
+const proofOf = (leaf: string, idx: number) => ({
+  leaf_index: idx,
+  tree_size: 4,
+  leaf_hash: leaf,
+  path: [hex("3"), hex("4")],
+});
+const digest = {
+  id: "d1",
+  tip_seq: 3,
+  tree_size: 4,
+  root: hex("5"),
+  issued_at: "2026-01-01T00:00:00Z",
+};
 const view = (over: Partial<SandboxView> = {}): SandboxView => ({
   rows,
   report: { findings: [altered], incomplete: [], truncated: false, clean: false, complete: true },
   proofs: [{ ref: a2Ref, seq: 1, actualLeaf: hex("2"), proof: proofOf(hex("2"), 1), digest }],
   ...over,
 });
-const api = (v: SandboxView = view()): DbaFetchers & { create: ReturnType<typeof vi.fn>; load: ReturnType<typeof vi.fn> } => ({
+const api = (
+  v: SandboxView = view(),
+): DbaFetchers & { create: ReturnType<typeof vi.fn>; load: ReturnType<typeof vi.fn> } => ({
   create: vi.fn(async () => ({ id: "sb1" })),
   load: vi.fn(async () => v),
 });
@@ -55,7 +68,11 @@ describe("be the DBA flow", () => {
     const hit = container.querySelector('[data-row="a2"]') as HTMLElement;
     expect(within(hit).getByText(/Tamper detected/)).toBeTruthy();
     expect(hit.querySelector(".kk-proof")).not.toBeNull();
-    await waitFor(() => expect(hit.querySelector(".status-failed.kk-alarm-title, .kk-proof-verdict .status-failed")).not.toBeNull());
+    await waitFor(() =>
+      expect(
+        hit.querySelector(".status-failed.kk-alarm-title, .kk-proof-verdict .status-failed"),
+      ).not.toBeNull(),
+    );
     for (const id of ["a1", "a3"]) {
       const other = container.querySelector(`[data-row="${id}"]`) as HTMLElement;
       expect(other.querySelector(".kk-proof")).toBeNull();
@@ -69,22 +86,30 @@ describe("be the DBA flow", () => {
     start();
     await waitFor(() => expect(container.querySelectorAll("[data-row]").length).toBe(3));
     const list = container.querySelector("[data-rows]") as HTMLElement;
-    const controls = list.querySelectorAll("button, a, input, select, textarea, [role=button], [tabindex]");
+    const controls = list.querySelectorAll(
+      "button, a, input, select, textarea, [role=button], [tabindex]",
+    );
     // Only the copy buttons inside hash values may exist; none may be row selectors.
-    for (const c of Array.from(controls)) expect(c.closest(".kk-proof, .kk-card-alarm")).not.toBeNull();
-    expect(container.querySelector('[aria-pressed], [role=radio], [role=option]')).toBeNull();
+    for (const c of Array.from(controls))
+      expect(c.closest(".kk-proof, .kk-card-alarm")).not.toBeNull();
+    expect(container.querySelector("[aria-pressed], [role=radio], [role=option]")).toBeNull();
   });
 
   it("shows one short line for rate limited, disabled and empty rows", async () => {
     const limited: DbaFetchers = {
       create: async () => {
-        throw new ApiError("sandbox_rate_limited", "Too many tries. Wait a little, then try again.");
+        throw new ApiError(
+          "sandbox_rate_limited",
+          "Too many tries. Wait a little, then try again.",
+        );
       },
       load: async () => view(),
     };
     const first = render(<DbaFlow api={limited} />);
     start();
-    await waitFor(() => expect(screen.getByText("Too many tries. Wait a little, then try again.")).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByText("Too many tries. Wait a little, then try again.")).toBeTruthy(),
+    );
     first.unmount();
     const off: DbaFetchers = {
       create: async () => {
@@ -94,7 +119,9 @@ describe("be the DBA flow", () => {
     };
     const second = render(<DbaFlow api={off} />);
     start();
-    await waitFor(() => expect(screen.getByText("The sandbox is switched off right now.")).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByText("The sandbox is switched off right now.")).toBeTruthy(),
+    );
     second.unmount();
     render(<DbaFlow api={api(view({ rows: [], proofs: [] }))} />);
     start();
@@ -140,11 +167,29 @@ describe("be the DBA flow", () => {
   });
 
   it("sandbox_shows_failed_proof_for_every_finding", async () => {
-    const second = { ...altered, seq: 0, document_id: "a1", expected_leaf: hex("6"), actual_leaf: hex("7") };
+    const second = {
+      ...altered,
+      seq: 0,
+      document_id: "a1",
+      expected_leaf: hex("6"),
+      actual_leaf: hex("7"),
+    };
     const v = view({
-      report: { findings: [second, altered], incomplete: [], truncated: false, clean: false, complete: true },
+      report: {
+        findings: [second, altered],
+        incomplete: [],
+        truncated: false,
+        clean: false,
+        complete: true,
+      },
       proofs: [
-        { ref: { ...a2Ref, document_id: "a1" }, seq: 0, actualLeaf: hex("7"), proof: proofOf(hex("7"), 0), digest },
+        {
+          ref: { ...a2Ref, document_id: "a1" },
+          seq: 0,
+          actualLeaf: hex("7"),
+          proof: proofOf(hex("7"), 0),
+          digest,
+        },
         { ref: a2Ref, seq: 1, actualLeaf: hex("2"), proof: proofOf(hex("2"), 1), digest },
       ],
     });
@@ -154,7 +199,9 @@ describe("be the DBA flow", () => {
     for (const id of ["a1", "a2"]) {
       const hit = container.querySelector(`[data-row="${id}"]`) as HTMLElement;
       expect(hit.querySelectorAll(".kk-proof").length).toBe(1);
-      await waitFor(() => expect(hit.querySelector(".kk-proof-verdict .status-failed")).not.toBeNull());
+      await waitFor(() =>
+        expect(hit.querySelector(".kk-proof-verdict .status-failed")).not.toBeNull(),
+      );
     }
     expect(container.querySelector('[data-row="a3"] .kk-proof')).toBeNull();
   });
@@ -163,7 +210,12 @@ describe("be the DBA flow", () => {
     const { container } = render(<DbaFlow api={api()} />);
     expect(container.innerHTML).not.toContain("style=");
     expect(container.textContent).not.toContain("\u2014");
-    for (const f of ["components/dba/DbaFlow.tsx", "components/dba/SandboxRows.tsx", "app/dba/page.tsx", "lib/sandbox/client.ts"]) {
+    for (const f of [
+      "components/dba/DbaFlow.tsx",
+      "components/dba/SandboxRows.tsx",
+      "app/dba/page.tsx",
+      "lib/sandbox/client.ts",
+    ]) {
       const src = readFileSync(join(process.cwd(), "src", f), "utf8");
       expect(src).not.toContain("\u2014");
       expect(src).not.toMatch(/style=\{/);

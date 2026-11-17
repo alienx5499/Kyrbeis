@@ -42,20 +42,29 @@ export const filledRoutes: Record<string, Route> = {
     }),
   },
   [docUrl("actions", "a1")]: {
-    body: rev({ tool: "fsWrite", path: "src/main.rs", at: "2026-01-01T10:01:00Z", status: "recorded" }),
+    body: rev({
+      tool: "fsWrite",
+      path: "src/main.rs",
+      at: "2026-01-01T10:01:00Z",
+      status: "recorded",
+    }),
   },
   [docUrl("actions", "a2")]: {
     body: rev({ tool: "readFile", path: null, at: "2026-01-01T10:02:00Z", status: "recorded" }),
   },
   [docUrl("actions", "a3")]: {
-    body: rev({ tool: "shell", path: "docs/notes.md", at: "2026-01-02T09:01:00Z", status: "recorded" }),
+    body: rev({
+      tool: "shell",
+      path: "docs/notes.md",
+      at: "2026-01-02T09:01:00Z",
+      status: "recorded",
+    }),
   },
 };
 
 export function clientFor(routes: Record<string, Route>) {
   return createClient(BASE, fakeFetch(routes));
 }
-
 
 const anchorBase = {
   digest_id: "d1",
@@ -87,7 +96,13 @@ export function detailWith(over: Partial<ActionDetail> = {}): ActionDetail {
   return {
     history: [first, revision],
     revision,
-    digest: { id: "d1", tip_seq: 6, tree_size: 7, root: hex("e"), issued_at: "2026-01-01T11:00:00Z" },
+    digest: {
+      id: "d1",
+      tip_seq: 6,
+      tree_size: 7,
+      root: hex("e"),
+      issued_at: "2026-01-01T11:00:00Z",
+    },
     proof: { leaf_index: 5, tree_size: 7, leaf_hash: hex("d"), path: [hex("f")] },
     anchor: { ...anchorBase, state: "pending" },
     ...over,

@@ -30,7 +30,9 @@ describe("DigestList look (D6.1)", () => {
   });
   it("keeps the select behaviour", () => {
     const onSelectDigest = vi.fn();
-    const { container } = render(<DigestList digests={digests} selectedId="d2" onSelectDigest={onSelectDigest} />);
+    const { container } = render(
+      <DigestList digests={digests} selectedId="d2" onSelectDigest={onSelectDigest} />,
+    );
     fireEvent.change(container.querySelector("select")!, { target: { value: "d1" } });
     expect(onSelectDigest).toHaveBeenCalledWith("d1");
   });

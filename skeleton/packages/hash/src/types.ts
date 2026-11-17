@@ -1,11 +1,5 @@
 /** Any JSON value the canonical writer accepts. Floats are rejected at run time. */
-export type Json =
-  | null
-  | boolean
-  | number
-  | string
-  | Json[]
-  | { [key: string]: Json };
+export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
 /** Who made a revision, why, and when. Rust field names. */
 export interface Meta {

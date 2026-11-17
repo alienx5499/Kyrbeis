@@ -69,7 +69,14 @@ describe("tokens_meet_contrast", () => {
     const grounds = { bg: c.bg, surface: c.surface } as const;
 
     for (const [gname, g] of Object.entries(grounds)) {
-      for (const key of ["text", "mutedText", "blue", "focus", "successText", "warningText"] as const) {
+      for (const key of [
+        "text",
+        "mutedText",
+        "blue",
+        "focus",
+        "successText",
+        "warningText",
+      ] as const) {
         it(`${name}: ${key} on ${gname} is at least 4.5:1 (body text)`, () => {
           expect(ratio(rgb(c[key]), rgb(g))).toBeGreaterThanOrEqual(4.5);
         });
@@ -114,9 +121,38 @@ describe("tokens_meet_contrast", () => {
     });
 
     it(`${name}: the set matches D1`, () => {
-      const want = name === "light"
-        ? { bg: "#e4e5e3", paperEdge: "#d3d5d3", surface: "#f4f5f4", text: "#14161c", mutedText: "#4a4d55", blue: "#2a55bd", red: "#b8322a", amber: "#f0c46e", amberSoft: "rgba(224,164,58,.28)", tape: "rgba(224,164,58,.55)", scarBg: "#f5e6e4", focus: "#2f5fd0", redText: "#a82c24" }
-        : { bg: "#14161c", paperEdge: "#22252d", surface: "#1c1f26", text: "#ece6d6", mutedText: "#a9a49a", blue: "#8fb0ff", red: "#e0574d", amber: "#e0a43a", amberSoft: "rgba(224,164,58,.22)", tape: "rgba(224,164,58,.45)", scarBg: "#3a1f1d", focus: "#8fb0ff", redText: "#ff9a90" };
+      const want =
+        name === "light"
+          ? {
+              bg: "#e4e5e3",
+              paperEdge: "#d3d5d3",
+              surface: "#f4f5f4",
+              text: "#14161c",
+              mutedText: "#4a4d55",
+              blue: "#2a55bd",
+              red: "#b8322a",
+              amber: "#f0c46e",
+              amberSoft: "rgba(224,164,58,.28)",
+              tape: "rgba(224,164,58,.55)",
+              scarBg: "#f5e6e4",
+              focus: "#2f5fd0",
+              redText: "#a82c24",
+            }
+          : {
+              bg: "#14161c",
+              paperEdge: "#22252d",
+              surface: "#1c1f26",
+              text: "#ece6d6",
+              mutedText: "#a9a49a",
+              blue: "#8fb0ff",
+              red: "#e0574d",
+              amber: "#e0a43a",
+              amberSoft: "rgba(224,164,58,.22)",
+              tape: "rgba(224,164,58,.45)",
+              scarBg: "#3a1f1d",
+              focus: "#8fb0ff",
+              redText: "#ff9a90",
+            };
       expect(c).toMatchObject(want);
     });
   }

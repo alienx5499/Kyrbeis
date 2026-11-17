@@ -114,7 +114,12 @@ describe("merkleRoot split rule, worked by hand with nodeHash (HTS-5.6)", () => 
   });
 
   it("n = 4: k = 2 (strictly less than 4), so node(node(l0, l1), node(l2, l3))", async () => {
-    const [l0, l1, l2, l3] = vectorLeafHashes(4) as [Uint8Array, Uint8Array, Uint8Array, Uint8Array];
+    const [l0, l1, l2, l3] = vectorLeafHashes(4) as [
+      Uint8Array,
+      Uint8Array,
+      Uint8Array,
+      Uint8Array,
+    ];
     const expected = await nodeHash(await nodeHash(l0, l1), await nodeHash(l2, l3));
     expect(bytesToHex(await merkleRoot([l0, l1, l2, l3]))).toBe(bytesToHex(expected));
   });

@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
 import { Button, Plate } from "@kyrbeis/console-kit";
+import type { ReactNode } from "react";
 import { ArtImage } from "./ArtImage.js";
 
 /** The hero: story text and the danger button, with the hero Plate (D13.2). */

@@ -1,13 +1,13 @@
 "use client";
-import { useState } from "react";
 import {
   ApiError,
-  FIXED_ERROR,
-  ProofPath,
   type DigestJson,
+  FIXED_ERROR,
   type InclusionJson,
+  ProofPath,
   type RevisionJson,
 } from "@kyrbeis/console-kit";
+import { useState } from "react";
 
 type State =
   | { kind: "idle" }

@@ -9,7 +9,7 @@
 // The seed and case index are in every assertion message.
 import { describe, expect, it } from "vitest";
 import { leafHash, verifyConsistency, verifyInclusion } from "../src/index.js";
-import { int, mulberry32, pick, safeInt, type Rng } from "./support/prng.js";
+import { int, mulberry32, pick, type Rng, safeInt } from "./support/prng.js";
 import type { Hash } from "./support/reference.js";
 import { uniformTree } from "./support/uniform.js";
 import { utf8 } from "./support/vectors.js";
@@ -132,7 +132,9 @@ async function checkConsistency(c: Case): Promise<void> {
   const oldRoot = await tree.rootOf(c.old);
   const newRoot = await tree.rootOf(c.n);
   expect(proof.path.length, `path length, ${where}`).toBeLessThanOrEqual(65);
-  expect(await verifyConsistency(oldRoot, newRoot, proof), `valid consistency, ${where}`).toBe(true);
+  expect(await verifyConsistency(oldRoot, newRoot, proof), `valid consistency, ${where}`).toBe(
+    true,
+  );
   const [oldFlip, newFlip, pathFlip] = c.consistencyFlips;
   expect(
     await verifyConsistency(flipAt(oldRoot, oldFlip), newRoot, proof),
@@ -158,10 +160,9 @@ async function checkConsistency(c: Case): Promise<void> {
     ).toBe(false);
   }
   const longer = { ...proof, path: [...proof.path, L] };
-  expect(
-    await verifyConsistency(oldRoot, newRoot, longer),
-    `added path hash, ${where}`,
-  ).toBe(false);
+  expect(await verifyConsistency(oldRoot, newRoot, longer), `added path hash, ${where}`).toBe(
+    false,
+  );
 }
 
 describe("the generator for Property 7", () => {
@@ -178,9 +179,16 @@ describe("the generator for Property 7", () => {
 
   it("keeps every size, index and old size inside its range", () => {
     for (const c of cases) {
-      expect(Number.isSafeInteger(c.n) && c.n >= 2 && c.n <= MAX, `size, case ${c.index}`).toBe(true);
-      expect(Number.isSafeInteger(c.m) && c.m >= 0 && c.m < c.n, `index, case ${c.index}`).toBe(true);
-      expect(Number.isSafeInteger(c.old) && c.old >= 1 && c.old <= c.n, `old, case ${c.index}`).toBe(true);
+      expect(Number.isSafeInteger(c.n) && c.n >= 2 && c.n <= MAX, `size, case ${c.index}`).toBe(
+        true,
+      );
+      expect(Number.isSafeInteger(c.m) && c.m >= 0 && c.m < c.n, `index, case ${c.index}`).toBe(
+        true,
+      );
+      expect(
+        Number.isSafeInteger(c.old) && c.old >= 1 && c.old <= c.n,
+        `old, case ${c.index}`,
+      ).toBe(true);
     }
   });
 

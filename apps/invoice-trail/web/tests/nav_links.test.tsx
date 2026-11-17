@@ -25,7 +25,9 @@ describe("dba_link_absent_without_witness_url", () => {
 
   it("links Be the DBA to the Agent Witness /dba page when the URL is set", async () => {
     const nav = await header("https://witness.example/");
-    expect(nav.getByRole("link", { name: "Be the DBA" }).getAttribute("href")).toBe("https://witness.example/dba");
+    expect(nav.getByRole("link", { name: "Be the DBA" }).getAttribute("href")).toBe(
+      "https://witness.example/dba",
+    );
   });
 });
 
@@ -40,6 +42,8 @@ describe("other_app_link_omitted_when_url_unset", () => {
 
   it("shows Agent Witness with its own URL when set", async () => {
     const nav = await header("https://witness.example");
-    expect(nav.getByRole("link", { name: "Agent Witness" }).getAttribute("href")).toBe("https://witness.example");
+    expect(nav.getByRole("link", { name: "Agent Witness" }).getAttribute("href")).toBe(
+      "https://witness.example",
+    );
   });
 });

@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { ART, type ArtName } from "@kyrbeis/console-kit";
+import Image from "next/image";
 
 export interface ArtImageProps {
   name: ArtName;

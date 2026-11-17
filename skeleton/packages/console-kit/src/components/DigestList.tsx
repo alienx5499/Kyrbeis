@@ -17,7 +17,13 @@ function label(d: DigestJson): string {
   return `Tip ${d.tip_seq}, size ${d.tree_size}, ${d.issued_at}`;
 }
 
-export function DigestList({ digests, loading, error, selectedId, onSelectDigest }: DigestListProps) {
+export function DigestList({
+  digests,
+  loading,
+  error,
+  selectedId,
+  onSelectDigest,
+}: DigestListProps) {
   if (error !== undefined) return <ErrorView error={error} />;
   if (loading === true) return <LoadingView label="Loading digests" />;
   if (digests === undefined || digests.length === 0) return <EmptyView message="No digests yet." />;
@@ -38,7 +44,11 @@ export function DigestList({ digests, loading, error, selectedId, onSelectDigest
       </ul>
       <label className="kk-field">
         Digest
-        <select className="kk-select" value={selectedId ?? ""} onChange={(e) => onSelectDigest?.(e.target.value)}>
+        <select
+          className="kk-select"
+          value={selectedId ?? ""}
+          onChange={(e) => onSelectDigest?.(e.target.value)}
+        >
           {sorted.map((d) => (
             <option key={d.id} value={d.id}>
               {label(d)}

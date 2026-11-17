@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HashError, canonicalPreimage } from "../src/index.js";
+import { canonicalPreimage, HashError } from "../src/index.js";
 import {
   basePreimage,
   caught,
@@ -48,9 +48,7 @@ describe("one test per error code (HTS-8.1)", () => {
   });
 
   it("DuplicateKeyAfterNormalization: precomposed and decomposed e-acute (HTS-3.4)", () => {
-    expect(codeOf(withData({ "\u00e9": 1, "e\u0301": 2 }))).toBe(
-      "DuplicateKeyAfterNormalization",
-    );
+    expect(codeOf(withData({ "\u00e9": 1, "e\u0301": 2 }))).toBe("DuplicateKeyAfterNormalization");
   });
 
   it("InvalidString: an unpaired high surrogate in a value (HTS-3.6)", () => {

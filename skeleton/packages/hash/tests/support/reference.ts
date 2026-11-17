@@ -2,8 +2,9 @@
 // 2.1.1 and 2.1.2). It shares no code with src/verify.ts: only the hash
 // functions from src are used. Leaf arrays are small, so plain recursion and
 // slices are fine. No bit operations.
-import { emptyRoot, leafHash, nodeHash } from "../../src/index.js";
+
 import type { ConsistencyProof, InclusionProof } from "../../src/index.js";
+import { emptyRoot, leafHash, nodeHash } from "../../src/index.js";
 import { utf8 } from "./vectors.js";
 
 export type Hash = Uint8Array;

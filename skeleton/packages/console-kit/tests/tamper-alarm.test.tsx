@@ -47,7 +47,12 @@ describe("tamper_alarm_names_each_finding_kind (C6.2, C6.3, C6.4, C13.6)", () =>
       },
       { kind: "revision_missing", seq: 8123 },
       { kind: "revision_injected", seq: 9234 },
-      { kind: "digest_mismatch", digest_id: "dig-mismatch", expected_root: "cc".repeat(32), actual_root: "dd".repeat(32) },
+      {
+        kind: "digest_mismatch",
+        digest_id: "dig-mismatch",
+        expected_root: "cc".repeat(32),
+        actual_root: "dd".repeat(32),
+      },
       { kind: "digest_missing", tree_size: 7345 },
       { kind: "tip_regressed", mirrored_size: 6456, stored_size: 5567 },
       { kind: "anchor_mismatch", digest_id: "anc-mismatch", bitcoin_height: 850_321 },
@@ -122,7 +127,11 @@ describe("tamper_alarm_clean_and_incomplete_states (C6.5, C6.6, C6.7, C8.3, C13.
     render(
       <TamperAlarm
         report={report({
-          incomplete: [incomplete("headers_disagree"), incomplete("headers_unavailable"), incomplete("header_not_found")],
+          incomplete: [
+            incomplete("headers_disagree"),
+            incomplete("headers_unavailable"),
+            incomplete("header_not_found"),
+          ],
           complete: false,
         })}
       />,
@@ -205,7 +214,9 @@ describe("TamperAlarm look (D6.1, D6.4)", () => {
     const { container } = render(<TamperAlarm report={withFindings([altered])} />);
     expect(container.querySelector(".kk-card.kk-card-alarm")).not.toBeNull();
     expect(componentsCss).toContain(".kk-card-alarm");
-    expect(shapesCss).toMatch(/\.kk-card-alarm\{[^}]*border-color:var\(--color-red\)[^}]*background:var\(--color-scar-bg\)/);
+    expect(shapesCss).toMatch(
+      /\.kk-card-alarm\{[^}]*border-color:var\(--color-red\)[^}]*background:var\(--color-scar-bg\)/,
+    );
   });
 
   it("strikes expected_leaf beside actual_leaf and says the hash no longer fits", () => {

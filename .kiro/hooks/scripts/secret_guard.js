@@ -13,8 +13,6 @@
 // Placeholders like ${DATABASE_URL} or $DATABASE_URL are stripped (replaced
 // with empty string) before scanning, so postgres://u:${PASS}@host is safe.
 
-"use strict";
-
 // $VAR or ${VAR} — removed before scanning.
 const PLACEHOLDER_RE = /\$\{?[A-Za-z_][A-Za-z0-9_]*\}?/g;
 
@@ -82,10 +80,16 @@ function scan(strings) {
 
 let raw = "";
 process.stdin.setEncoding("utf8");
-process.stdin.on("data", chunk => { raw += chunk; });
+process.stdin.on("data", (chunk) => {
+  raw += chunk;
+});
 process.stdin.on("end", () => {
   let event;
-  try { event = JSON.parse(raw); } catch { process.exit(0); }
+  try {
+    event = JSON.parse(raw);
+  } catch {
+    process.exit(0);
+  }
 
   const toolInput = event.tool_input || {};
 
@@ -97,7 +101,7 @@ process.stdin.on("end", () => {
   if (finding) {
     process.stderr.write(
       `Blocked by secret-guard: content appears to contain a ${finding}. ` +
-      `Store secrets in a local .env file and reference them by variable name.\n`
+        `Store secrets in a local .env file and reference them by variable name.\n`,
     );
     process.exit(2);
   }

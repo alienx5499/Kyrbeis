@@ -1,7 +1,7 @@
 // Tests for witness_stop.js and witness_replay_wrap.js (W8.2, W8.3, W8.4).
 // Run: node --test .kiro/hooks/scripts/tests/
 // Interfaces are documented in helpers.js (WITNESS_BIN, WITNESS_REPLAY_LOG_DIR, cwd).
-"use strict";
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -21,17 +21,26 @@ async function waitFor(file, ms = 5000) {
 }
 
 function alive(pid) {
-  try { process.kill(pid, 0); return true; } catch { return false; }
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // Node has no getpgid; read the process group with ps (POSIX only).
 function pgidOf(pid) {
-  return Number(execFileSync("ps", ["-o", "pgid=", "-p", String(pid)], { encoding: "utf8" }).trim());
+  return Number(
+    execFileSync("ps", ["-o", "pgid=", "-p", String(pid)], { encoding: "utf8" }).trim(),
+  );
 }
 
 const posix = process.platform !== "win32";
 
-test("stop_spawns_detached_and_returns", { skip: posix ? false : "process groups are read with ps, which needs a POSIX system" }, async () => {
+test("stop_spawns_detached_and_returns", {
+  skip: posix ? false : "process groups are read with ps, which needs a POSIX system",
+}, async () => {
   const root = tmpRepo();
   const bin = tmpRepo();
   const marker = path.join(bin, "marker");
@@ -43,7 +52,10 @@ test("stop_spawns_detached_and_returns", { skip: posix ? false : "process groups
     const res = await run("witness_stop.js", {
       cwd: root,
       stdin: event(root, {}, { hook_event_name: "stop" }),
-      env: { PATH: bin + path.delimiter + process.env.PATH, WITNESS_BIN: path.join(bin, "witness") },
+      env: {
+        PATH: bin + path.delimiter + process.env.PATH,
+        WITNESS_BIN: path.join(bin, "witness"),
+      },
     });
     assert.equal(res.code, 0);
     assert.ok(res.ms < 5000, `returned in ${res.ms} ms`);
@@ -57,7 +69,11 @@ test("stop_spawns_detached_and_returns", { skip: posix ? false : "process groups
     assert.notEqual(pgid, testPgid, "child is not in the test's process group");
     assert.notEqual(pgid, res.pid, "child is not in the stop script's process group");
   } finally {
-    if (stubPid) { try { process.kill(stubPid, "SIGKILL"); } catch {} }
+    if (stubPid) {
+      try {
+        process.kill(stubPid, "SIGKILL");
+      } catch {}
+    }
     rmrf(root);
     rmrf(bin);
   }
@@ -81,7 +97,10 @@ test("replay_failure_logged", async () => {
     assert.equal(entry.kind, "replay_failed");
     assert.match(entry.at, AT_RE);
 
-    lines = await wrap(root, { WITNESS_BIN: path.join(bin, "does-not-exist"), LEAK_ME: "ENV-SECRET-VALUE" });
+    lines = await wrap(root, {
+      WITNESS_BIN: path.join(bin, "does-not-exist"),
+      LEAK_ME: "ENV-SECRET-VALUE",
+    });
     assert.equal(lines.length, 2);
     entry = JSON.parse(lines[1]);
     assert.deepEqual(Object.keys(entry), ["kind", "at"]);
@@ -101,7 +120,10 @@ test("replay_failure_logged", async () => {
     // WITNESS_REPLAY_LOG_DIR redirects the log
     const logDir = path.join(bin, "logs");
     fs.mkdirSync(logDir);
-    await run("witness_replay_wrap.js", { cwd: root, env: { WITNESS_BIN: failing, WITNESS_REPLAY_LOG_DIR: logDir } });
+    await run("witness_replay_wrap.js", {
+      cwd: root,
+      env: { WITNESS_BIN: failing, WITNESS_REPLAY_LOG_DIR: logDir },
+    });
     assert.equal(readLines(path.join(logDir, "witness.replay.log")).length, 1);
   } finally {
     rmrf(root);
@@ -135,7 +157,11 @@ test("hook_always_exits_zero (witness_stop.js and witness_replay_wrap.js)", asyn
     });
     assert.equal(res2.code, 0);
     // stop with a repo root that does not exist
-    const res3 = await run("witness_stop.js", { cwd: root, stdin: event(path.join(bin, "nope"), {}), env: stopEnv });
+    const res3 = await run("witness_stop.js", {
+      cwd: root,
+      stdin: event(path.join(bin, "nope"), {}),
+      env: stopEnv,
+    });
     assert.equal(res3.code, 0);
   } finally {
     rmrf(root);

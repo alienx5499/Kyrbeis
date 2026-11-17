@@ -1,6 +1,6 @@
 import type { ApiClient, DigestJson, InclusionJson, ReportJson } from "@kyrbeis/console-kit";
 import { smallestCovering } from "../detail.js";
-import { findingRef, readRows, type RowRef, type SandboxRow } from "./rows.js";
+import { findingRef, type RowRef, readRows, type SandboxRow } from "./rows.js";
 
 /** At most this many revision_altered findings get an inclusion proof (D14.3). */
 export const MAX_PROOFS = 3;
@@ -30,7 +30,9 @@ export interface SandboxView {
 export async function loadSandbox(client: ApiClient, ledgerId: string): Promise<SandboxView> {
   const report = await client.verify(ledgerId);
   const rows = await readRows(client, ledgerId);
-  const altered = report.findings.flatMap((f) => (f.kind === "revision_altered" ? [f] : [])).slice(0, MAX_PROOFS);
+  const altered = report.findings
+    .flatMap((f) => (f.kind === "revision_altered" ? [f] : []))
+    .slice(0, MAX_PROOFS);
   if (altered.length === 0) return { rows, report, proofs: [] };
   const digests = await client.digests(ledgerId);
   const proofs: FindingProof[] = [];

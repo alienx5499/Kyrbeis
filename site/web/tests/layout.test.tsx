@@ -38,7 +38,12 @@ describe("site_layout", () => {
   });
 
   it("lists Home, Agent Witness, Invoice Trail and Be the DBA in the nav", () => {
-    expect(NAV.map((n) => n.label)).toEqual(["Home", "Agent Witness", "Invoice Trail", "Be the DBA"]);
+    expect(NAV.map((n) => n.label)).toEqual([
+      "Home",
+      "Agent Witness",
+      "Invoice Trail",
+      "Be the DBA",
+    ]);
     for (const n of NAV) expect(html).toContain(`>${n.label}</a>`);
   });
 });

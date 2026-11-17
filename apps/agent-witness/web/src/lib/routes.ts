@@ -1,4 +1,4 @@
-import { ApiError, type ApiClient } from "@kyrbeis/console-kit";
+import { type ApiClient, ApiError } from "@kyrbeis/console-kit";
 import { loadActionPage } from "./actions.js";
 import { loadAction } from "./detail.js";
 import { loadOlderSessions, readSessionIndex } from "./sessions.js";

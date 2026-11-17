@@ -28,6 +28,8 @@ describe("other_app_link_omitted_when_url_unset", () => {
 
   it("shows Invoice Trail with its own URL when set", async () => {
     const nav = await header("https://invoices.example");
-    expect(nav.getByRole("link", { name: "Invoice Trail" }).getAttribute("href")).toBe("https://invoices.example");
+    expect(nav.getByRole("link", { name: "Invoice Trail" }).getAttribute("href")).toBe(
+      "https://invoices.example",
+    );
   });
 });

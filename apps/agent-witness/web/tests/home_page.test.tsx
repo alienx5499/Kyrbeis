@@ -3,12 +3,12 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ActionDetail } from "../src/lib/detail.js";
+import Loading from "../src/app/loading.js";
+import Page from "../src/app/page.js";
 import { HomeView } from "../src/components/home/HomeView.js";
 import { ProofSection } from "../src/components/home/ProofSection.js";
 import { TamperTeaser } from "../src/components/home/TamperTeaser.js";
-import Page from "../src/app/page.js";
-import Loading from "../src/app/loading.js";
+import type { ActionDetail } from "../src/lib/detail.js";
 import type { HomeData } from "../src/lib/home.js";
 import { detailWith, hex } from "./support/fixtures.js";
 
@@ -24,11 +24,28 @@ const SENTENCE =
 
 const filled = (): HomeData => ({
   stats: { sessions: 1, actions: 1, capped: false, lastBlock: null },
-  chips: [{ id: "s1", startedAt: "2026-01-01T10:00:00Z", stoppedAt: null, mark: "waiting", actionIds: ["a1"] }],
+  chips: [
+    {
+      id: "s1",
+      startedAt: "2026-01-01T10:00:00Z",
+      stoppedAt: null,
+      mark: "waiting",
+      actionIds: ["a1"],
+    },
+  ],
   olderIds: [],
   selected: {
     sessionId: "s1",
-    actions: [{ id: "a1", tool: "write", path: "src/a.rs", pathKind: "path", at: "2026-01-01T10:00:00Z", status: "ok" }],
+    actions: [
+      {
+        id: "a1",
+        tool: "write",
+        path: "src/a.rs",
+        pathKind: "path",
+        at: "2026-01-01T10:00:00Z",
+        status: "ok",
+      },
+    ],
     nextOffset: null,
   },
   detail: detailWith(),
@@ -64,10 +81,17 @@ async function provableDetail(over: Partial<ActionDetail> = {}): Promise<ActionD
   data[0] = 1;
   data.set(bytes(sibling), 1);
   data.set(bytes(leaf), 33);
-  const root = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", data)), (b) => b.toString(16).padStart(2, "0")).join("");
+  const root = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", data)), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
   const base = detailWith();
   // No canonical content: the leaf check then rests on the proof alone, as for content-free demos.
-  const revision = { ...base.revision, seq: 1, leaf_hash: leaf, canonical: undefined } as unknown as ActionDetail["revision"];
+  const revision = {
+    ...base.revision,
+    seq: 1,
+    leaf_hash: leaf,
+    canonical: undefined,
+  } as unknown as ActionDetail["revision"];
   return {
     ...base,
     revision,
@@ -83,13 +107,23 @@ describe("proof section honesty", () => {
   it("proof_heading_matches_verdict", async () => {
     const good = await provableDetail();
     const first = render(<ProofSection detail={good} number={3} />);
-    await waitFor(() => expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Action 3 holds."));
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Action 3 holds."),
+    );
     first.unmount();
     // Same proof against a different root: the browser check fails, so the heading must not say "holds".
     const bad = await provableDetail();
-    const tampered = { ...bad, digest: { ...bad.digest!, root: hex("9") }, anchor: { ...bad.anchor!, root: hex("9") } };
+    const tampered = {
+      ...bad,
+      digest: { ...bad.digest!, root: hex("9") },
+      anchor: { ...bad.anchor!, root: hex("9") },
+    };
     const { container } = render(<ProofSection detail={tampered} number={3} />);
-    await waitFor(() => expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Action 3 does not match."));
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
+        "Action 3 does not match.",
+      ),
+    );
     expect(container.textContent).toContain("Tamper alarm");
     expect(container.textContent).not.toContain("holds.");
   });
@@ -100,8 +134,16 @@ describe("proof section honesty", () => {
     expect(pending.container.textContent).not.toContain("sealed in Bitcoin");
     pending.unmount();
     const base = await provableDetail();
-    const confirmed = { ...base.anchor!, state: "confirmed", bitcoin_height: 900000, bitcoin_block_hash: hex("a"), proof_hex: "00" };
-    const done = render(<ProofSection detail={{ ...base, anchor: confirmed as ActionDetail["anchor"] }} number={3} />);
+    const confirmed = {
+      ...base.anchor!,
+      state: "confirmed",
+      bitcoin_height: 900000,
+      bitcoin_block_hash: hex("a"),
+      proof_hex: "00",
+    };
+    const done = render(
+      <ProofSection detail={{ ...base, anchor: confirmed as ActionDetail["anchor"] }} number={3} />,
+    );
     expect(done.container.textContent).toContain("sealed in Bitcoin");
     expect(done.container.textContent).not.toContain("waiting for a Bitcoin seal");
   });
@@ -114,7 +156,9 @@ describe("tamper teaser", () => {
     expect(html).toContain(
       "Be the database admin. Change one row on a sandbox copy, straight in Postgres, the way a real insider would.",
     );
-    expect(html).toContain("The record shows the scar at the exact line you changed, and every proof above it fails.");
+    expect(html).toContain(
+      "The record shows the scar at the exact line you changed, and every proof above it fails.",
+    );
   });
   it("shows the tamper Plate and a sample scar with a struck old value", () => {
     expect(html).toContain("kk-plate");
@@ -124,7 +168,9 @@ describe("tamper teaser", () => {
     expect(html).toContain("hash no longer fits");
   });
   it("links the danger button to /dba", () => {
-    expect(html).toMatch(/<a [^>]*href="\/dba"[^>]*class="kk-btn kk-btn-danger"|<a [^>]*class="kk-btn kk-btn-danger"[^>]*href="\/dba"/);
+    expect(html).toMatch(
+      /<a [^>]*href="\/dba"[^>]*class="kk-btn kk-btn-danger"|<a [^>]*class="kk-btn kk-btn-danger"[^>]*href="\/dba"/,
+    );
     expect(html).toContain("Be the DBA");
   });
   it("uses no inline style and no em dash", () => {
@@ -148,7 +194,13 @@ describe("home view", () => {
     expect(out).not.toContain("\u2014");
   });
   it("shows the empty view and still offers the teaser when there are no sessions", () => {
-    const data: HomeData = { ...filled(), chips: [], selected: null, detail: null, stats: { sessions: 0, actions: 0, capped: false, lastBlock: null } };
+    const data: HomeData = {
+      ...filled(),
+      chips: [],
+      selected: null,
+      detail: null,
+      stats: { sessions: 0, actions: 0, capped: false, lastBlock: null },
+    };
     const out = renderToStaticMarkup(<HomeView data={data} />);
     expect(out).toContain("No sessions have been recorded yet.");
     expect(out).toContain('role="status"');
@@ -166,7 +218,13 @@ describe("home page states", () => {
   it("an API error shows the Kit error view", async () => {
     vi.stubEnv("KYRBEIS_API_URL", "https://api.example.test");
     vi.stubEnv("AGENT_WITNESS_LEDGER_ID", "witness");
-    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ error: "internal", message: "ledger is down" }), { status: 500 }));
+    vi.stubGlobal(
+      "fetch",
+      async () =>
+        new Response(JSON.stringify({ error: "internal", message: "ledger is down" }), {
+          status: 500,
+        }),
+    );
     const out = renderToStaticMarkup(await Page());
     expect(out).toContain('role="alert"');
     expect(out).toContain("ledger is down");
@@ -174,7 +232,13 @@ describe("home page states", () => {
   it("an empty ledger shows the empty view", async () => {
     vi.stubEnv("KYRBEIS_API_URL", "https://api.example.test");
     vi.stubEnv("AGENT_WITNESS_LEDGER_ID", "witness");
-    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ error: "unknown_document", message: "none" }), { status: 404 }));
+    vi.stubGlobal(
+      "fetch",
+      async () =>
+        new Response(JSON.stringify({ error: "unknown_document", message: "none" }), {
+          status: 404,
+        }),
+    );
     const out = renderToStaticMarkup(await Page());
     expect(out).toContain("No sessions have been recorded yet.");
   });

@@ -21,14 +21,14 @@
 //                            revisions: Array<{ seq, version, actor, reason, at, data }> in stored order }
 //                          empty history throws Error
 import { readFileSync } from "node:fs";
+import type { RevisionJson } from "@kyrbeis/console-kit";
 import { describe, expect, it } from "vitest";
 import { createClient } from "../src/lib/client.js";
 import { readConfig } from "../src/lib/config.js";
 import { changedFields } from "../src/lib/diff.js";
 import { indexId } from "../src/lib/index-id.js";
 import { loadInvoiceRows, toInvoiceRows, toInvoiceView } from "../src/lib/translate.js";
-import { BASE, L, docUrl, entry, fakeFetch, indexDoc, rev } from "./helpers.js";
-import type { RevisionJson } from "@kyrbeis/console-kit";
+import { BASE, docUrl, entry, fakeFetch, indexDoc, L, rev } from "./helpers.js";
 
 const idsFile = JSON.parse(
   readFileSync(new URL("../../verifier/fixtures/ids.json", import.meta.url), "utf8"),
@@ -40,7 +40,9 @@ describe("web_sends_only_get_and_holds_no_token", () => {
     const { fetchImpl, calls } = fakeFetch({
       [docUrl("index", id)]: { body: indexDoc([entry("A1", "2026-04-01", "100")]) },
       [docUrl("invoices", "d")]: { body: rev(1, 0, { number: "A1", status: "issued" }) },
-      [`${docUrl("invoices", "d")}/history`]: { body: [rev(1, 0, { number: "A1", status: "issued" })] },
+      [`${docUrl("invoices", "d")}/history`]: {
+        body: [rev(1, 0, { number: "A1", status: "issued" })],
+      },
       [`${BASE}/ledgers/${L}/digests`]: { body: [] },
       [`${BASE}/health`]: { body: { status: "ok" } },
     });
@@ -104,7 +106,9 @@ describe("indexId", () => {
   });
 
   it("is a lowercase hyphenated uuid", async () => {
-    expect(await indexId(2030)).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    expect(await indexId(2030)).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    );
   });
 });
 
@@ -178,7 +182,13 @@ describe("translate", () => {
   });
 
   it("rejects malformed data with an error", () => {
-    for (const bad of [null, {}, { kind: "index" }, { entries: "x" }, { entries: [{ number: 7 }] }]) {
+    for (const bad of [
+      null,
+      {},
+      { kind: "index" },
+      { entries: "x" },
+      { entries: [{ number: 7 }] },
+    ]) {
       const doc = { ...rev(1, 0, null), canonical: { data: bad } } as RevisionJson;
       expect(() => toInvoiceRows(doc)).toThrow(Error);
     }
