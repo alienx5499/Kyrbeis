@@ -17,6 +17,7 @@
 use crate::support::scan::{files_under, read, rel};
 use invoices::domain::error::DomainError;
 use invoices::domain::money::Paisa;
+use invoices::domain::tax::div_round_half_up;
 use proptest::prelude::*;
 use proptest::test_runner::FileFailurePersistence;
 use std::path::Path;
@@ -68,6 +69,39 @@ fn three_decimal_places_rejected() {
     );
     assert_eq!(Paisa::parse_rupees("1.5"), Ok(Paisa(150)));
     assert_eq!(Paisa::parse_rupees("12"), Ok(Paisa(1200)));
+}
+
+#[test]
+fn paisa_parse_rejects_malformed_forms() {
+    // proves H7.1
+    let forms = [
+        "",
+        "01",
+        "00.5",
+        "1.",
+        ".5",
+        "+1",
+        "1e3",
+        " 1",
+        "1,000",
+        "\u{20b9}1",
+    ];
+    for form in forms {
+        assert_eq!(
+            Paisa::parse_rupees(form),
+            Err(DomainError::MalformedAmount),
+            "form {form:?}"
+        );
+    }
+}
+
+#[test]
+fn div_round_half_up_table() {
+    // proves H7.2
+    let table = [(5, 10, 1), (15, 10, 2), (14, 10, 1), (-5, 10, 0)];
+    for (num, den, want) in table {
+        assert_eq!(div_round_half_up(num, den), want, "({num}, {den})");
+    }
 }
 
 #[test]

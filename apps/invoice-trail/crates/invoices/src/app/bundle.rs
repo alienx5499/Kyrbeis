@@ -56,6 +56,9 @@ pub struct Bundle {
     pub format: &'static str,
     pub version: u32,
     pub document_id: String,
+    /// Claim: version and seq of the newest revision of this invoice (H2.1).
+    pub newest_version: u64,
+    pub newest_seq: u64,
     pub number: Value,
     pub current: Value,
     pub revisions: Vec<RevisionJson>,
@@ -72,6 +75,7 @@ pub fn build_bundle(
     anchor: Option<AnchorView>,
 ) -> Result<Bundle, AppError> {
     let newest = history.last().ok_or(AppError::NotFound)?;
+    let (newest_version, newest_seq) = (newest.version, newest.seq);
     let current = newest.canonical["data"].clone();
     let number = current["number"].clone();
     let revisions = history
@@ -93,6 +97,8 @@ pub fn build_bundle(
         format: "invoice-trail-bundle",
         version: 1,
         document_id: document_id.to_owned(),
+        newest_version,
+        newest_seq,
         number,
         current,
         revisions,

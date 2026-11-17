@@ -131,6 +131,9 @@ async fn bundle_holds_every_revision_and_proof() {
         (Some("invoice-trail-bundle"), Some(1))
     );
     assert_eq!(text(&bundle["document_id"]), one.0);
+    // The claim names the newest revision of the invoice (H2.1); version stays 1.
+    assert_eq!(bundle["newest_version"], 2);
+    assert_eq!(bundle["newest_seq"], 6);
     let stored = spy
         .read("invoices", &one.0)
         .await
