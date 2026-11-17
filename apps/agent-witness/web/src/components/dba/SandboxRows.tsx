@@ -23,9 +23,9 @@ export function SandboxRows({ view }: { view: SandboxView }) {
             <p className="kk-dba-values">
               <strong>{row.party}</strong> <span className="mono">amount: {row.amount} paisa</span>
             </p>
-            {hits.map((f, i) => (
+            {hits.map((f) => (
               <TamperAlarm
-                key={i}
+                key={JSON.stringify(f)}
                 report={{
                   findings: [f],
                   incomplete: [],

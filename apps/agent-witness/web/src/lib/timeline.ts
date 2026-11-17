@@ -11,5 +11,5 @@ export function revisionData(rev: RevisionJson): unknown {
   if (typeof canonical !== "object" || canonical === null) {
     throw new Error("malformed revision: canonical");
   }
-  return (canonical as Record<string, unknown>)["data"];
+  return (canonical as Record<string, unknown>).data;
 }

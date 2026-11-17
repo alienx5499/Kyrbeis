@@ -1,5 +1,6 @@
-import { Button, Card } from "@kyrbeis/console-kit";
+import { Button, Card, Timestamp } from "@kyrbeis/console-kit";
 import type { ActionRow } from "../../lib/actions.js";
+import { withBase } from "../../lib/basePath.js";
 import { type PathTone, pathLabel } from "../../lib/pathLabel.js";
 
 export interface ActionListProps {
@@ -17,9 +18,8 @@ const TONE: Record<PathTone, string> = {
   blue: " kk-tone-blue",
 };
 
-/** The selected session's actions, one row each (D8.5), with the download link and the ghost link (D8.6). */
+/** The selected session's actions, one row each (D8.5), with the download link and the quiet link (D8.6). */
 export function ActionList({
-  sessionId,
   actions,
   selectedActionId,
   hasMore,
@@ -45,9 +45,7 @@ export function ActionList({
               >
                 <span className="kk-seq">{i + 1}</span>
                 <strong>{a.tool}</strong>
-                <time className="mono" dateTime={a.at}>
-                  {a.at}
-                </time>
+                <Timestamp className="mono" iso={a.at} />
                 <span className={`mono kk-action-path${TONE[label.tone]}`}>{label.text}</span>
               </button>
             </li>
@@ -63,13 +61,13 @@ export function ActionList({
         {selectedActionId === null ? null : (
           <Button
             variant="primary"
-            href={`/api/action?id=${encodeURIComponent(selectedActionId)}`}
+            href={withBase(`/api/action?id=${encodeURIComponent(selectedActionId)}`)}
             download="action-proof.json"
           >
             {"Download this action's proof (JSON)"}
           </Button>
         )}
-        <Button variant="ghost" href="#record">
+        <Button variant="quiet" href="#record">
           All of this session&apos;s actions
         </Button>
       </div>

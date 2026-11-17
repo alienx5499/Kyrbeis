@@ -58,14 +58,14 @@ export async function readRows(client: ApiClient, ledgerId: string): Promise<San
   for (const id of DEMO_ROW_IDS) {
     try {
       const r = await client.document(ledgerId, DEMO_TABLE, id);
-      const data = (r.canonical?.["data"] ?? {}) as Record<string, unknown>;
+      const data = (r.canonical?.data ?? {}) as Record<string, unknown>;
       out.push({
         table: r.table,
         documentId: r.document_id,
         version: r.version,
         seq: r.seq,
-        party: text(data["party"]),
-        amount: text(data["amount"]),
+        party: text(data.party),
+        amount: text(data.amount),
       });
     } catch (e) {
       if (e instanceof ApiError && e.code === "unknown_document") continue;

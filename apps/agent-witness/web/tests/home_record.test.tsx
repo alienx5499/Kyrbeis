@@ -88,7 +88,7 @@ describe("action list", () => {
     expect(out).toContain('<span class="kk-seq">1</span>');
     expect(out).toContain('<span class="kk-seq">2</span>');
     expect(out).toContain("<strong>write</strong>");
-    expect(out).toMatch(/<time class="mono"[^>]*>2026-01-01T10:00:00Z<\/time>/);
+    expect(out).toMatch(/<time class="mono"[^>]*>1 Jan 2026, 10:00 UTC<\/time>/);
     expect(out).toMatch(/<span class="mono kk-action-path[^"]*">src\/a\.rs<\/span>/);
     expect(out).toMatch(/kk-action-path[^>]*>redacted</);
   });
@@ -104,10 +104,10 @@ describe("action list", () => {
     expect(list({ hasMore: true })).toContain("show more");
   });
 
-  it("offers the download link and a ghost link to all actions", () => {
+  it("offers the download link and a quiet link to all actions", () => {
     const out = list();
     expect(out).toContain("Download this action&#x27;s proof (JSON)");
-    expect(out).toMatch(/<a [^>]*class="kk-btn kk-btn-ghost"/);
+    expect(out).toMatch(/<a [^>]*class="kk-btn kk-btn-quiet"/);
     expect(out).not.toContain("style=");
     expect(out).not.toContain("\u2014");
   });
@@ -164,13 +164,13 @@ describe("useHome behaviour", () => {
   it("choosing a chip loads its actions and selects it", async () => {
     const f = fetchers();
     render(<Harness initial={initial()} fetchers={f} />);
-    fireEvent.click(screen.getByRole("button", { name: /2026-01-07/ }));
+    fireEvent.click(screen.getByRole("button", { name: /7 Jan 2026/ }));
     await waitFor(() => expect(f.fetchActions).toHaveBeenCalledWith("s7", 0));
     await waitFor(() => expect(screen.getAllByText("write").length).toBe(2));
-    expect(screen.getByRole("button", { name: /2026-01-07/ }).getAttribute("aria-pressed")).toBe(
+    expect(screen.getByRole("button", { name: /7 Jan 2026/ }).getAttribute("aria-pressed")).toBe(
       "true",
     );
-    expect(screen.getByRole("button", { name: /2026-01-10/ }).getAttribute("aria-pressed")).toBe(
+    expect(screen.getByRole("button", { name: /10 Jan 2026/ }).getAttribute("aria-pressed")).toBe(
       "false",
     );
   });

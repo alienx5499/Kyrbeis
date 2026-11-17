@@ -29,7 +29,7 @@ export async function readSessionIndex(
     const data = revisionData(await run(() => client.document(ledgerId, "sessions", INDEX_ID)));
     const sessions =
       typeof data === "object" && data !== null
-        ? (data as Record<string, unknown>)["sessions"]
+        ? (data as Record<string, unknown>).sessions
         : undefined;
     if (!Array.isArray(sessions) || !sessions.every((s) => typeof s === "string")) {
       throw new Error("malformed index: sessions");
@@ -69,8 +69,10 @@ export async function loadChips(
   const chips = docs.map((doc, i): SessionChip => {
     const s = translateSession(revisionData(doc));
     const digest = covering[i];
+    const id = ids[i];
+    if (id === undefined) throw new Error("session id missing for document");
     return {
-      id: ids[i]!,
+      id,
       startedAt: s.startedAt,
       stoppedAt: s.stoppedAt,
       mark: digest !== undefined && confirmed.has(digest.id) ? "sealed" : "waiting",

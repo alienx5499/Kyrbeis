@@ -33,8 +33,9 @@ function fakeLedger(newestCount: number) {
     if (path === `/ledgers/${L}/documents/sessions/${INDEX}`) {
       return json({ seq: 0, canonical: { data: { sessions: SESSIONS } } });
     }
-    if ((m = path.match(/^\/ledgers\/witness\/documents\/sessions\/(s\d+)$/))) {
-      const sid = m[1]!;
+    m = path.match(/^\/ledgers\/witness\/documents\/sessions\/(s\d+)$/);
+    if (m) {
+      const sid = m[1] ?? "";
       const seq = SESSIONS.indexOf(sid) + 1;
       return json({
         seq,
@@ -48,10 +49,12 @@ function fakeLedger(newestCount: number) {
         },
       });
     }
-    if ((m = path.match(/^\/ledgers\/witness\/documents\/actions\/([^/]+)\/history$/))) {
+    m = path.match(/^\/ledgers\/witness\/documents\/actions\/([^/]+)\/history$/);
+    if (m) {
       return json([{ seq: 100, version: 1, canonical: { data: {} } }]);
     }
-    if ((m = path.match(/^\/ledgers\/witness\/documents\/actions\/([^/]+)$/))) {
+    m = path.match(/^\/ledgers\/witness\/documents\/actions\/([^/]+)$/);
+    if (m) {
       return json({
         seq: 100,
         canonical: {
@@ -78,7 +81,8 @@ function fakeLedger(newestCount: number) {
     if (path.startsWith(`/ledgers/${L}/proofs/inclusion`)) {
       return json({ leaf_index: 99, tree_size: 1000, leaf_hash: hex("c"), path: [] });
     }
-    if ((m = path.match(/^\/ledgers\/witness\/anchors\/d(\d+)$/))) {
+    m = path.match(/^\/ledgers\/witness\/anchors\/d(\d+)$/);
+    if (m) {
       const k = Number(m[1]);
       if (k % 2 === 1 && k !== 99) return missing("unknown_anchor");
       return json({

@@ -25,10 +25,10 @@ export async function createSandbox(
   }
   const rec = (body ?? {}) as Record<string, unknown>;
   if (!res.ok) {
-    const code = typeof rec["error"] === "string" ? rec["error"] : "error";
+    const code = typeof rec.error === "string" ? rec.error : "error";
     throw new ApiError(code, MESSAGES[code] ?? FAILED);
   }
-  const id = rec["sandbox_ledger_id"];
+  const id = rec.sandbox_ledger_id;
   if (typeof id !== "string") throw new ApiError("network", FAILED);
   return { id };
 }

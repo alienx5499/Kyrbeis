@@ -123,7 +123,10 @@ describe("handlers", () => {
     const { api } = client();
     const fake = {
       ...api,
-      history: async (...a: unknown[]) => (calls.push(String(a[2])), [{ seq: 7 }]),
+      history: async (...a: unknown[]) => {
+        calls.push(String(a[2]));
+        return [{ seq: 7 }];
+      },
       digests: async () => [],
     };
     const r = await handleAction(fake as never, L, new URLSearchParams("id=act-1"));
@@ -149,9 +152,10 @@ describe("handlers", () => {
 describe("webFetch", () => {
   const ok = (body: unknown) => (async () => json(body)) as unknown as typeof fetch;
   const url = (calls: string[]) =>
-    (async (u: unknown) => (
-      calls.push(String(u)), json({ actions: [], nextOffset: null })
-    )) as unknown as typeof fetch;
+    (async (u: unknown) => {
+      calls.push(String(u));
+      return json({ actions: [], nextOffset: null });
+    }) as unknown as typeof fetch;
 
   it("calls the app's own routes with encoded queries", async () => {
     const calls: string[] = [];
@@ -159,9 +163,9 @@ describe("webFetch", () => {
     await fetchSessions(20, url(calls));
     await fetchAction("a&b", url(calls));
     expect(calls).toEqual([
-      "/api/actions?session=s%201&offset=50",
-      "/api/sessions?offset=20",
-      "/api/action?id=a%26b",
+      "/witness/api/actions?session=s%201&offset=50",
+      "/witness/api/sessions?offset=20",
+      "/witness/api/action?id=a%26b",
     ]);
   });
 

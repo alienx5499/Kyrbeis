@@ -1,9 +1,9 @@
-// Public URL of the other app; empty or unset means its link is left out.
-const invoiceTrail = process.env.NEXT_PUBLIC_INVOICE_TRAIL_URL ?? "";
+import { BASE_PATH } from "./basePath.js";
 
+/** Same-site paths: this app under its Base_Path, the other app by its own (H13.5). */
 export const NAV = [
-  { label: "Record", href: "/" },
-  { label: "Verify", href: "/#verify" },
-  { label: "Be the DBA", href: "/dba" },
-  ...(invoiceTrail === "" ? [] : [{ label: "Invoice Trail", href: invoiceTrail }]),
+  { label: "Record", href: BASE_PATH },
+  { label: "Verify", href: `${BASE_PATH}#verify` },
+  { label: "Be the DBA", href: `${BASE_PATH}/dba` },
+  { label: "Invoice Trail", href: "/invoices" },
 ];

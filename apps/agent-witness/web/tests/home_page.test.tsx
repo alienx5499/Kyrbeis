@@ -11,6 +11,7 @@ import { TamperTeaser } from "../src/components/home/TamperTeaser.js";
 import type { ActionDetail } from "../src/lib/detail.js";
 import type { HomeData } from "../src/lib/home.js";
 import { detailWith, hex } from "./support/fixtures.js";
+import { must } from "./support/must.js";
 
 afterEach(() => {
   cleanup();
@@ -62,7 +63,7 @@ describe("proof section", () => {
   it("draws the ProofPath and the AnchorBadge with the seal picture", () => {
     expect(html).toContain("kk-proof");
     expect(html).toContain("kk-anchor");
-    expect(html).toContain("/_next/image?url=%2Fart%2Fseal.webp");
+    expect(html).toContain("/_next/image?url=%2Fwitness%2Fart%2Fseal.webp");
     expect(html).toContain("waiting for a seal");
   });
   it("shows an empty view without a detail", () => {
@@ -76,7 +77,7 @@ describe("proof section", () => {
 async function provableDetail(over: Partial<ActionDetail> = {}): Promise<ActionDetail> {
   const leaf = hex("d");
   const sibling = hex("f");
-  const bytes = (h: string) => Uint8Array.from(h.match(/../g)!.map((b) => parseInt(b, 16)));
+  const bytes = (h: string) => Uint8Array.from(must(h.match(/../g)).map((b) => parseInt(b, 16)));
   const data = new Uint8Array(65);
   data[0] = 1;
   data.set(bytes(sibling), 1);
@@ -98,7 +99,7 @@ async function provableDetail(over: Partial<ActionDetail> = {}): Promise<ActionD
     history: [revision],
     digest: { id: "d1", tip_seq: 1, tree_size: 2, root, issued_at: "2026-01-01T11:00:00Z" },
     proof: { leaf_index: 1, tree_size: 2, leaf_hash: leaf, path: [sibling] },
-    anchor: { ...base.anchor!, root },
+    anchor: { ...must(base.anchor), root },
     ...over,
   };
 }
@@ -115,8 +116,8 @@ describe("proof section honesty", () => {
     const bad = await provableDetail();
     const tampered = {
       ...bad,
-      digest: { ...bad.digest!, root: hex("9") },
-      anchor: { ...bad.anchor!, root: hex("9") },
+      digest: { ...must(bad.digest), root: hex("9") },
+      anchor: { ...must(bad.anchor), root: hex("9") },
     };
     const { container } = render(<ProofSection detail={tampered} number={3} />);
     await waitFor(() =>
@@ -135,7 +136,7 @@ describe("proof section honesty", () => {
     pending.unmount();
     const base = await provableDetail();
     const confirmed = {
-      ...base.anchor!,
+      ...must(base.anchor),
       state: "confirmed",
       bitcoin_height: 900000,
       bitcoin_block_hash: hex("a"),
@@ -162,14 +163,14 @@ describe("tamper teaser", () => {
   });
   it("shows the tamper Plate and a sample scar with a struck old value", () => {
     expect(html).toContain("kk-plate");
-    expect(html).toContain("%2Fart%2Ftamper.webp");
+    expect(html).toContain("%2Fwitness%2Fart%2Ftamper.webp");
     expect(html).toContain("kk-scar");
     expect(html).toContain("kk-mark-tampered");
     expect(html).toContain("hash no longer fits");
   });
   it("links the danger button to /dba", () => {
     expect(html).toMatch(
-      /<a [^>]*href="\/dba"[^>]*class="kk-btn kk-btn-danger"|<a [^>]*class="kk-btn kk-btn-danger"[^>]*href="\/dba"/,
+      /<a [^>]*href="\/witness\/dba"[^>]*class="kk-btn kk-btn-danger"|<a [^>]*class="kk-btn kk-btn-danger"[^>]*href="\/witness\/dba"/,
     );
     expect(html).toContain("Be the DBA");
   });
@@ -188,7 +189,7 @@ describe("home view", () => {
     expect(at("The record")).toBeGreaterThan(at("carved in stone"));
     expect(at("Checking action 1.")).toBeGreaterThan(at("The record"));
     expect(at("Try to rewrite history.")).toBeGreaterThan(at("Checking action 1."));
-    expect(out).toContain('href="/api/action?id=a1"');
+    expect(out).toContain('href="/witness/api/action?id=a1"');
     expect(out).toContain("download=");
     expect(out.replace(/<img[^>]*>/g, "")).not.toContain("style=");
     expect(out).not.toContain("\u2014");

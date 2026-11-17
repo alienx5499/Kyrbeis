@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { type DbaFetchers, DbaFlow } from "../src/components/dba/DbaFlow.js";
 import type { SandboxView } from "../src/lib/sandbox/load.js";
 import { hex } from "./support/fixtures.js";
+import { must } from "./support/must.js";
 
 afterEach(cleanup);
 
@@ -143,7 +144,7 @@ describe("be the DBA flow", () => {
   it("sandbox_alarm_shows_when_finding_row_missing", async () => {
     // The altered row was dropped (unknown_document), so only a1 and a3 are listed.
     // As the loader does: finding and proof stay set even though the row is gone.
-    const v = view({ rows: [rows[0]!, rows[2]!] });
+    const v = view({ rows: [must(rows[0]), must(rows[2])] });
     const { container } = render(<DbaFlow api={api(v)} />);
     start();
     await waitFor(() => expect(container.querySelectorAll("[data-row]").length).toBe(2));

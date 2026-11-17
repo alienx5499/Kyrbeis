@@ -1,4 +1,4 @@
-import { Button, Chip, Legend, Mark } from "@kyrbeis/console-kit";
+import { Button, Chip, Legend, Mark, Timestamp } from "@kyrbeis/console-kit";
 import type { SessionChip } from "../../lib/sessions.js";
 
 export interface SessionChipsProps {
@@ -24,9 +24,7 @@ export function SessionChips({
         {chips.map((c) => (
           <Chip key={c.id} pressed={c.id === selectedId} onClick={() => onSelect(c.id)}>
             <Mark kind={c.mark}>
-              <time className="mono" dateTime={c.startedAt}>
-                {c.startedAt}
-              </time>
+              <Timestamp className="mono" iso={c.startedAt} />
             </Mark>
           </Chip>
         ))}

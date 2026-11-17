@@ -1,4 +1,5 @@
 import { Button, Mark, Plate } from "@kyrbeis/console-kit";
+import { withBase } from "../../lib/basePath.js";
 import { ArtImage } from "../ArtImage.js";
 
 /** Section 3: invites the visitor to the sandbox flow (D8.8). No data; every word is fixed copy. */
@@ -27,7 +28,7 @@ export function TamperTeaser() {
         <p>
           The record shows the scar at the exact line you changed, and every proof above it fails.
         </p>
-        <Button variant="danger" href="/dba">
+        <Button variant="danger" href={withBase("/dba")}>
           Be the DBA
         </Button>
       </div>

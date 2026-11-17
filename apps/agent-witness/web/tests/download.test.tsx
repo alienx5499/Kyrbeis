@@ -41,7 +41,7 @@ describe("download_points_to_selected_action", () => {
   it("links to the selected action's JSON", () => {
     render(list("a 2"));
     const link = screen.getByRole("link", { name: LABEL });
-    expect(link.getAttribute("href")).toBe("/api/action?id=a%202");
+    expect(link.getAttribute("href")).toBe("/witness/api/action?id=a%202");
   });
 
   it("in the home view follows the first action", () => {
@@ -62,7 +62,7 @@ describe("download_points_to_selected_action", () => {
     };
     render(<HomeView data={data} />);
     expect(screen.getByRole("link", { name: LABEL }).getAttribute("href")).toBe(
-      "/api/action?id=a1",
+      "/witness/api/action?id=a1",
     );
   });
 });

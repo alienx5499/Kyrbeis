@@ -1,35 +1,29 @@
 // @vitest-environment jsdom
-// proves D7.4, D13.6
+// proves D7.4, D13.6, H13.5
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { AppHeader } from "../src/components/AppHeader.js";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
-beforeEach(() => vi.resetModules());
-afterEach(() => {
-  cleanup();
-  vi.unstubAllEnvs();
-});
+afterEach(cleanup);
 
-async function header(url: string) {
-  vi.stubEnv("NEXT_PUBLIC_INVOICE_TRAIL_URL", url);
-  const { AppHeader } = await import("../src/components/AppHeader.js");
+function header() {
   render(<AppHeader />);
   return within(screen.getByRole("navigation", { name: "Main" }));
 }
 
-describe("other_app_link_omitted_when_url_unset", () => {
-  it("leaves Invoice Trail out and marks exactly one link current on /", async () => {
-    const nav = await header("");
-    expect(nav.queryByRole("link", { name: "Invoice Trail" })).toBeNull();
-    const current = nav.getAllByRole("link").filter((a) => a.hasAttribute("aria-current"));
+describe("header_links_are_same_site_paths", () => {
+  it("marks exactly one link current on / and it is the app root under the Base_Path", () => {
+    const current = header()
+      .getAllByRole("link")
+      .filter((a) => a.hasAttribute("aria-current"));
     expect(current).toHaveLength(1);
-    expect(current[0]?.getAttribute("href")).toBe("/");
+    expect(current[0]?.getAttribute("href")).toBe("/witness");
   });
 
-  it("shows Invoice Trail with its own URL when set", async () => {
-    const nav = await header("https://invoices.example");
-    expect(nav.getByRole("link", { name: "Invoice Trail" }).getAttribute("href")).toBe(
-      "https://invoices.example",
+  it("links Invoice Trail by its same-site path, with no env URL", () => {
+    expect(header().getByRole("link", { name: "Invoice Trail" }).getAttribute("href")).toBe(
+      "/invoices",
     );
   });
 });
