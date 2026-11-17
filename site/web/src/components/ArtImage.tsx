@@ -16,7 +16,7 @@ export function ArtImage({ name, sizes, className }: ArtImageProps) {
       width={art.width}
       height={art.height}
       alt={art.alt}
-      quality={90}
+      quality={95}
       sizes={sizes}
       className={className}
     />

@@ -1,0 +1,67 @@
+// proves H13.1, H13.2, H13.5
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import config from "../next.config.js";
+import Home from "../src/app/page.js";
+import { NAV } from "../src/lib/nav.js";
+
+const AW = "NEXT_PUBLIC_AGENT_WITNESS_URL";
+const IT = "NEXT_PUBLIC_INVOICE_TRAIL_URL";
+
+async function rewritesWith(aw: string | undefined, it: string | undefined) {
+  const saved = { aw: process.env[AW], it: process.env[IT] };
+  try {
+    if (aw === undefined) delete process.env[AW];
+    else process.env[AW] = aw;
+    if (it === undefined) delete process.env[IT];
+    else process.env[IT] = it;
+    return await config.rewrites?.();
+  } finally {
+    if (saved.aw === undefined) delete process.env[AW];
+    else process.env[AW] = saved.aw;
+    if (saved.it === undefined) delete process.env[IT];
+    else process.env[IT] = saved.it;
+  }
+}
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe("site_rewrites_both_zones", () => {
+  it("points both zones at the origins from the environment", async () => {
+    expect(await rewritesWith("https://aw.example", "https://it.example")).toEqual([
+      { source: "/witness/:path*", destination: "https://aw.example/witness/:path*" },
+      { source: "/invoices/:path*", destination: "https://it.example/invoices/:path*" },
+    ]);
+  });
+
+  it("falls back to the local origins when the variables are unset", async () => {
+    expect(await rewritesWith(undefined, undefined)).toEqual([
+      { source: "/witness/:path*", destination: "http://localhost:3001/witness/:path*" },
+      { source: "/invoices/:path*", destination: "http://localhost:3002/invoices/:path*" },
+    ]);
+  });
+
+  it("keeps the environment as it was", async () => {
+    const before = { aw: process.env[AW], it: process.env[IT] };
+    await rewritesWith("https://aw.example", undefined);
+    expect({ aw: process.env[AW], it: process.env[IT] }).toEqual(before);
+  });
+});
+
+describe("site_links_are_same_site_paths", () => {
+  it("renders the home with hrefs that hold no origin", () => {
+    vi.stubEnv(AW, "https://aw.example");
+    vi.stubEnv(IT, "https://it.example");
+    const hrefs = [...renderToStaticMarkup(<Home />).matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
+    expect(hrefs).toContain("/witness");
+    expect(hrefs).toContain("/invoices");
+    expect(hrefs).toContain("/witness/dba");
+    for (const h of hrefs) expect(h).not.toMatch(/^https?:/);
+  });
+
+  it("gives the header same-site paths", () => {
+    vi.stubEnv(AW, "https://aw.example");
+    vi.stubEnv(IT, "https://it.example");
+    expect(NAV.map((n) => n.href)).toEqual(["/", "/witness", "/invoices", "/witness/dba"]);
+  });
+});

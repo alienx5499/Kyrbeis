@@ -1,9 +1,21 @@
 import type { NextConfig } from "next";
 
+const origin = (url: string) => url.trim().replace(/\/+$/, "");
+
 const config: NextConfig = {
-  images: { qualities: [90] },
+  images: { qualities: [75, 95] },
   transpilePackages: ["@kyrbeis/console-kit", "@kyrbeis/hash"],
   experimental: { optimizePackageImports: ["@kyrbeis/console-kit"] },
+  // The Site is the one public address (H13.1). Each Zone serves its pages, its /_next assets
+  // and its images under its own basePath, so these two rewrites carry them too.
+  async rewrites() {
+    const witness = process.env.NEXT_PUBLIC_AGENT_WITNESS_URL || "http://localhost:3001";
+    const invoices = process.env.NEXT_PUBLIC_INVOICE_TRAIL_URL || "http://localhost:3002";
+    return [
+      { source: "/witness/:path*", destination: `${origin(witness)}/witness/:path*` },
+      { source: "/invoices/:path*", destination: `${origin(invoices)}/invoices/:path*` },
+    ];
+  },
   // Sources import with ".js" specifiers (NodeNext style) that point at ".ts"/".tsx" files.
   webpack(webpackConfig) {
     webpackConfig.resolve.extensionAlias = {

@@ -16,5 +16,5 @@ function Logo() {
 
 export function AppHeader() {
   const current = usePathname() ?? undefined;
-  return <SiteHeader app="Kyrbeis" logo={<Logo />} nav={NAV} current={current} />;
+  return <SiteHeader logo={<Logo />} nav={NAV} current={current} />;
 }
