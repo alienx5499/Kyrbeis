@@ -63,4 +63,5 @@ jobs:
       - run: pnpm -r test
       - run: pnpm test:vectors
       - run: pnpm test:hooks
+      - run: pnpm test:scripts
       - run: pnpm -r typecheck

@@ -16,3 +16,6 @@ dist/
 witness.local.jsonl
 *.dump
 *.sql.gz
+fixtures/api/
+witness.replay.log
+skeleton/fixtures/api/
