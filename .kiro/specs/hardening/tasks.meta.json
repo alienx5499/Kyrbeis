@@ -1,0 +1,1425 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Check `@biomejs/biome@2.6.6` exists on npm; STOP and tell the user if not (Risk 9)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728775797
+      },
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728785225
+      },
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728814422
+      },
+      {
+        "executionId": "7d41b505-606b-41d1-b3bd-b9f380d85f91",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794730168963
+      },
+      {
+        "executionId": "7d41b505-606b-41d1-b3bd-b9f380d85f91",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794730321351
+      }
+    ],
+    "1.2 Add `pnpm lint` to `.github/workflows/ci.yml`; one Biome line each in `tech.md` and `testing.md`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728775829
+      },
+      {
+        "executionId": "7d41b505-606b-41d1-b3bd-b9f380d85f91",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794730324736
+      },
+      {
+        "executionId": "7d41b505-606b-41d1-b3bd-b9f380d85f91",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794730361844
+      }
+    ],
+    "2.1 Run `pnpm check` once over existing code; commit only that result": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728775853
+      },
+      {
+        "executionId": "7d41b505-606b-41d1-b3bd-b9f380d85f91",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794730365411
+      },
+      {
+        "executionId": "7d41b505-606b-41d1-b3bd-b9f380d85f91",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794730408801
+      },
+      {
+        "executionId": "c6ca4b92-e132-486f-8760-a2a7ad41c789",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794739041560
+      },
+      {
+        "executionId": "dce57b82-cf75-4581-8a65-58bf40b6c8d5",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794739540396
+      }
+    ],
+    "2.2 Fix remaining lint errors by hand, no rule switched off": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728775880
+      },
+      {
+        "executionId": "dce57b82-cf75-4581-8a65-58bf40b6c8d5",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794739545386
+      },
+      {
+        "executionId": "dce57b82-cf75-4581-8a65-58bf40b6c8d5",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794740094333
+      }
+    ],
+    "2.3 Run the existing tests once (`pnpm -r test`, `cargo test --workspace` without DB tests) and see them pass": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728775905
+      },
+      {
+        "executionId": "dce57b82-cf75-4581-8a65-58bf40b6c8d5",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794740099300
+      },
+      {
+        "executionId": "dce57b82-cf75-4581-8a65-58bf40b6c8d5",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794740443877
+      }
+    ],
+    "3.1 Write `scripts/test-all.test.mjs`, then `scripts/test-all.sh` and root `\"test:all\"`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728775929
+      },
+      {
+        "executionId": "dce57b82-cf75-4581-8a65-58bf40b6c8d5",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794740447872
+      },
+      {
+        "executionId": "dce57b82-cf75-4581-8a65-58bf40b6c8d5",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794740528802
+      }
+    ],
+    "3.2 Run `pnpm test:all` once; report the result": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728775954
+      },
+      {
+        "executionId": "dce57b82-cf75-4581-8a65-58bf40b6c8d5",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794740534201
+      },
+      {
+        "executionId": "dce57b82-cf75-4581-8a65-58bf40b6c8d5",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794740692608
+      }
+    ],
+    "4.1 `tip_seq_must_match_tree_size` (TS, `apps/invoice-trail/verifier/tests`)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728775979
+      },
+      {
+        "executionId": "dce57b82-cf75-4581-8a65-58bf40b6c8d5",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794740697791
+      },
+      {
+        "executionId": "dce57b82-cf75-4581-8a65-58bf40b6c8d5",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794740764501
+      }
+    ],
+    "4.2 STOP. Tell the user per H19.2 and H2.4, using design \"Decision needed: H2\", and wait for option 1, 2 or 3": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776002
+      },
+      {
+        "executionId": "9abc325a-cad7-46bd-8285-5815be84c91f",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794740969335
+      }
+    ],
+    "4.3 After the answer: `truncated_bundle_is_flagged`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776024
+      },
+      {
+        "executionId": "9abc325a-cad7-46bd-8285-5815be84c91f",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794740974153
+      },
+      {
+        "executionId": "9abc325a-cad7-46bd-8285-5815be84c91f",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794741069331
+      }
+    ],
+    "4.4 Implement the chosen option in Verifier and in the web bundle assembly (option 1: `newest_version`, `newest_seq`; old bundles fail with \"no newest-version claim\")": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776047
+      },
+      {
+        "executionId": "9abc325a-cad7-46bd-8285-5815be84c91f",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794741070387
+      },
+      {
+        "executionId": "9abc325a-cad7-46bd-8285-5815be84c91f",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794741248067
+      }
+    ],
+    "4.5 Run `truncated_bundle_is_flagged` once and see it pass": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776069
+      },
+      {
+        "executionId": "9abc325a-cad7-46bd-8285-5815be84c91f",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794741248708
+      },
+      {
+        "executionId": "9abc325a-cad7-46bd-8285-5815be84c91f",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794741995668
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794743711327
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794743812986
+      }
+    ],
+    "4.6 Verifier note states the check covers the newest version as of the Digest only": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776089
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794743814129
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794743889314
+      }
+    ],
+    "5.1 PIN `inclusion_rejects_short_path_against_inner_node_root` (`skeleton/packages/hash/tests`)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776112
+      }
+    ],
+    "5.2 PIN `inclusion_rejects_extra_hash_with_recomputed_root`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776135
+      }
+    ],
+    "5.3 PIN `consistency_rejects_short_path_against_inner_node_root`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776158
+      }
+    ],
+    "5.4 Property 1: `consistency_rejects_each_flipped_path_hash_up_to_64` (Rust, `kyrbeis-ledger/tests`, 256 cases, `// proves MRK-5`)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776180
+      }
+    ],
+    "5.5 PIN `check.test.ts`, one test per check, exact reason text: `wrong_document_id_fails_with_reason`, `forged_leaf_hash_matching_tampered_content_fails_on_inclusion`, `stale_leaf_hash_with_valid_proof_fails`, `leaf_index_not_seq_fails`, `proof_tree_size_not_digest_fails`, `seq_beyond_tip_fails`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776219
+      }
+    ],
+    "5.6 PIN `equal_seq_twice_fails` (mutation: `<=` to `<`), `version_gap_fails`, `current_differs_from_newest_fails`, `wrong_digest_root_fails`, `bundle_error_alone_makes_ok_false`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776243
+      }
+    ],
+    "5.7 Property 2: `malformed_bundle_json_shapes_never_throw` (fast-check, 256 runs, includes null, numbers, `__proto__` keys)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776269
+      }
+    ],
+    "5.8 Verifier UI (jsdom, `ui.test.ts`): `render_reason_is_text_not_html`, `anchor_confirmed_shows_bitcoin_block`, `anchor_string_shown_verbatim`, `honest_note_requires_block_for_confirmed`, `unreadable_json_shows_message`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776291
+      }
+    ],
+    "6.1 Property 3: extend `tests/sandbox_ip.rs` with a `trusted` input and an oracle (`// proves` the sandbox requirement)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776318
+      }
+    ],
+    "6.2 `sandbox_spoofed_client_ip_header_cannot_bypass_limit` (needs 6.3 memory backend; write it with 6.3)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776364
+      }
+    ],
+    "6.3 `sandbox_http_rate_limit_without_postgres`: add `memory_sandbox.rs` and `MemoryWiring::with_sandbox()` per design \"H5 design\"": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776392
+      }
+    ],
+    "6.4 `render.yaml` sets `KYRBEIS_TRUSTED_PROXY` to `1`; `.env.example` lists the name empty": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776421
+      }
+    ],
+    "6.5 `content_length_over_cap_rejected_before_body_read`: `Content-Length` 1048577, stalled body, 413 within a timeout": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776450
+      }
+    ],
+    "6.6 `sandbox_is_not_anchored_after_real_digest_and_anchor_pass` using the memory sandbox": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776477
+      }
+    ],
+    "7.1 PIN `token_compare_is_constant_time` (`kyrbeis-api/tests/auth.rs`, source grep with a negative case on an in-memory string)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776502
+      }
+    ],
+    "7.2 PIN `paisa_parse_rejects_malformed_forms` (all ten forms) and `div_round_half_up_table`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776524
+      }
+    ],
+    "7.3 PIN `formatInr_negative_zero_has_no_sign`, `formatInr_strips_leading_zeros`, `formatInr_rejects_malformed`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776546
+      }
+    ],
+    "8.1 `pg_tests_fail_when_required_db_missing`: add `skeleton/test-support/require_db.rs`, take `(lookup, names)`, panic when Require_Db_Mode is on and a name is unset": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776568
+      }
+    ],
+    "8.2 CI sets `KYRBEIS_REQUIRE_DB` and both URLs; `fixtures_must_exist` asserts `pending.ots` and `confirmed.ots`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776590
+      }
+    ],
+    "8.3 `app_service_each_read_port_failure_returns_error_and_no_report`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776612
+      }
+    ],
+    "8.4 Db tests (run via `pnpm test:all`): `migrate_twice_changes_nothing`, `read_methods_write_no_row`, `journal_and_digest_store_errors_have_no_sql_or_url`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776634
+      }
+    ],
+    "8.5 `issue_digest_uses_clock_and_id_generator` with fixed clock and id generator": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776656
+      }
+    ],
+    "9.1 `config_secrets_never_in_tracing_output`: 20-line capture subscriber, plus the binary run through `CARGO_BIN_EXE_kyrbeis-api` with fake secrets": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776679
+      }
+    ],
+    "9.2 `sandbox_secret_url_read_only_in_config_and_compose` (source scan with a negative case)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776713
+      }
+    ],
+    "9.3 `no_secret_like_values_in_repo` (scan with a negative case; allowed forms from `security.md`)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776731
+      }
+    ],
+    "10.1 Rust reject test maps each `HashError` code to its own name, no `Other`, no `_` arm": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776752
+      }
+    ],
+    "10.2 Guard test pins SHA-256 of the existing entries; add the new vectors (H10.2, one reject per code, `only: \"ts\"` for `InvalidString`); Rust and TS count loaded vectors against the file keys": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776773
+      }
+    ],
+    "10.3 Property 4: `canonical_top_level_keys_appear_in_utf16_order` (replaces `rules.rs:151`) and `escaping_property_forbids_raw_control_bytes`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776794
+      }
+    ],
+    "10.4 `leaf_vector_prefixes_match_the_spec` and `canonical_object_with___proto___key_hashes_as_own_key` (Hash_Package)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776815
+      }
+    ],
+    "10.5 `web_fixtures.rs`: write `skeleton/fixtures/api/*.json` with `UPDATE_FIXTURES=1`; a second test fails on drift": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776836
+      }
+    ],
+    "10.6 `api_types_match_rust_json_fixture` (`satisfies Record<keyof T, ...>` for `RevisionJson`, `DigestJson`, `InclusionJson`) and `web_bundle_verifies_offline`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776854
+      }
+    ],
+    "10.7 `limiter_caps_in_flight_at_8`: move `IN_FLIGHT` to `lib/covering.ts`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776878
+      }
+    ],
+    "10.8 Property 5: `changedFields_missing_equals_null`, `changedFields_ignores_nested_key_order`, `changedFields_handles_toString_key`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776902
+      }
+    ],
+    "11.1 `missing_path_is_no_file`, `outside_path_is_kept_only_as_hash`, `old_redacted_row_reads_as_redacted` (witness crate)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776924
+      }
+    ],
+    "11.2 `path_label_shows_each_state` (web)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776947
+      }
+    ],
+    "12.1 `every_href_stays_inside_base_path` plus a test that both `basePath.ts` files match their configs and a `fetch` stub test for the three fetch callers": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776969
+      }
+    ],
+    "12.2 Site rewrites for `/witness/:path*` and `/invoices/:path*`; header and card links are same-site paths": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728776989
+      }
+    ],
+    "12.3 Copy the new art into each `public/art`; update the Kit `ART` manifest from real file sizes": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728777010
+      }
+    ],
+    "12.4 `images.qualities` `[75, 95]` in three configs; `quality={95}` in the three `ArtImage.tsx`; every image has `sizes`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728777041
+      }
+    ],
+    "13.1 Brand once (`brand_shown_once`); superseded naming (`no_ghost_in_code_or_css`, copy exempt)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728777061
+      }
+    ],
+    "13.2 `expected_leaf_has_sr_word_and_is_copyable`; `legend_and_chips_announce_once`; `warning_glyph_is_mark_or_text`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728777083
+      }
+    ],
+    "13.3 `iso_shown_as_readable_time_element`; `lazy_proof_uses_kit_button`; `pending_seal_fallback_not_red`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728777106
+      }
+    ],
+    "13.4 `sandbox_client_validates_reply_shape` (malformed reply is refused, not cast); `ruleBody(css, selector)` helper and stylesheet tests use it (mutate a value outside the rule; test must still pass)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728777128
+      }
+    ],
+    "13.5 `two_theme_switches_stay_in_sync` (mount two); `no_em_dash_in_user_text`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728777152
+      }
+    ],
+    "14.1 `src_has_no_node_imports_or_any` and `hash_and_merkle_sources_have_no_unwrap_unsafe_float_or_io`, each with a negative case on an in-memory string": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728777175
+      }
+    ],
+    "14.2 `kyrbeis_pg_layering`, `verification_files_are_at_most_280_lines`, `http_deps_are_optional_behind_feature`": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728777213
+      }
+    ],
+    "15. Stop and send the report": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728777234
+      }
+    ],
+    "16. Final checks (H20.3)": [
+      {
+        "executionId": "06b5e999-f711-4071-b14d-421ede3186b9",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794728777254
+      }
+    ],
+    "1. Add Biome (H1), its own task and commit": [
+      {
+        "executionId": "7d41b505-606b-41d1-b3bd-b9f380d85f91",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794730361871
+      }
+    ],
+    "2. One-time format pass (H1), reported separately, own commit": [
+      {
+        "executionId": "dce57b82-cf75-4581-8a65-58bf40b6c8d5",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794740443900
+      }
+    ],
+    "3. Test command with Docker (H16)": [
+      {
+        "executionId": "dce57b82-cf75-4581-8a65-58bf40b6c8d5",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794740692644
+      }
+    ],
+    "4. H2: STOP POINT before any Bundle design": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794743889341
+      }
+    ],
+    "5.1 Hash_Package proof tests (`skeleton/packages/hash/tests`, PIN): `inclusion_rejects_short_path_against_inner_node_root`, `inclusion_rejects_extra_hash_with_recomputed_root`, `consistency_rejects_short_path_against_inner_node_root`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744129672
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744137652
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744240749
+      }
+    ],
+    "5.2 Rust proof property test (`skeleton/crates/kyrbeis-ledger/tests/merkle_properties.rs`, PIN): `consistency_rejects_each_flipped_path_hash_up_to_64` (256 cases, `// proves MRK-5`)": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744129698
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744246075
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744796437
+      }
+    ],
+    "5.3 Verifier `check.test.ts` (`apps/invoice-trail/verifier/tests`): one test per check, exact reason text": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744129724
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744802266
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744934471
+      }
+    ],
+    "5.4 Verifier UI `ui.test.ts` (jsdom): `render_reason_is_text_not_html`, `anchor_confirmed_shows_bitcoin_block`, `anchor_string_shown_verbatim`, `honest_note_requires_block_for_confirmed`, `unreadable_json_shows_message`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744129752
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744936000
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794745074963
+      }
+    ],
+    "6.1 `skeleton/crates/kyrbeis-api/tests/sandbox_ip.rs`: Property 3 with a `trusted` input and an oracle (`// proves` the sandbox requirement)": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744129779
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794745075035
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794745375885
+      }
+    ],
+    "6.2 Render config test `scripts/render-config.test.mjs`: `render_sets_trusted_proxy` (text read)": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744129812
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794745376968
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794745462889
+      }
+    ],
+    "6.3 Body cap test (`kyrbeis-api/tests`): `content_length_over_cap_rejected_before_body_read`: `Content-Length` 1048577, stalled body, 413 within a timeout": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744129850
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794745463863
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794745621049
+      }
+    ],
+    "6.4 Sandbox HTTP test file (`kyrbeis-api/tests/sandbox_http.rs`, memory sandbox, no Postgres): `sandbox_http_rate_limit_without_postgres`, `sandbox_spoofed_client_ip_header_cannot_bypass_limit`, `sandbox_is_not_anchored_after_real_digest_and_anchor_pass`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744129878
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794745622413
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794746572059
+      }
+    ],
+    "7.1 `skeleton/crates/kyrbeis-api/tests/auth.rs` (PIN): `token_compare_is_constant_time` (source grep with a negative case on an in-memory string)": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744129904
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794746573202
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794746792253
+      }
+    ],
+    "7.2 `apps/invoice-trail/crates/invoices/tests/money.rs` (PIN): `paisa_parse_rejects_malformed_forms` (all ten forms) and `div_round_half_up_table`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744129930
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794746793261
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794746937671
+      }
+    ],
+    "7.3 Web `inr.test.ts` (PIN): `formatInr_negative_zero_has_no_sign`, `formatInr_strips_leading_zeros`, `formatInr_rejects_malformed`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744129957
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794746939037
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794747182175
+      }
+    ],
+    "8.1 Require-Db helper test (`skeleton/test-support`, run from the `kyrbeis-pg` tests): `pg_tests_fail_when_required_db_missing`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744129985
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794747183223
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794747531735
+      }
+    ],
+    "8.2 Anchoring fixture test (`kyrbeis-anchoring/tests`): `fixtures_must_exist` asserts `pending.ots` and `confirmed.ots`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130013
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794747532965
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794747645840
+      }
+    ],
+    "8.3 Verification service test (`kyrbeis-verification/tests`): `app_service_each_read_port_failure_returns_error_and_no_report`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130040
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794747646823
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794747960390
+      }
+    ],
+    "8.4 Digest issue test (`kyrbeis-ledger/tests`): `issue_digest_uses_clock_and_id_generator` with fixed clock and id generator": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130067
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794747961389
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794748162827
+      }
+    ],
+    "8.5 `kyrbeis-pg` Db tests (run via `pnpm test:all`): `migrate_twice_changes_nothing`, `read_methods_write_no_row`, `journal_and_digest_store_errors_have_no_sql_or_url`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130092
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794748164224
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794748817347
+      }
+    ],
+    "9.1 Tracing test (`kyrbeis-api/tests`): `config_secrets_never_in_tracing_output`: 20-line capture subscriber, plus the binary run through `CARGO_BIN_EXE_kyrbeis-api` with fake secrets": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130120
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794748818133
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794749086782
+      }
+    ],
+    "9.2 Source scan test (`kyrbeis-api/tests`): `sandbox_secret_url_read_only_in_config_and_compose` (source scan with a negative case)": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130147
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794749087851
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794749199072
+      }
+    ],
+    "9.3 Repo scan test (`scripts/secret-scan.test.mjs`): `no_secret_like_values_in_repo` (scan with a negative case; allowed forms from `security.md`)": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130178
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794749200220
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794749459766
+      }
+    ],
+    "10.1 Vectors guard test (Node, `skeleton/vectors`) and generator block: pin SHA-256 of the existing entries, then add the new vectors (H10.2, one reject per code, `only: \"ts\"` for `InvalidString`)": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130204
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794749460382
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794749719515
+      }
+    ],
+    "10.2 Rust vectors test (`kyrbeis-hash/tests`): map each `HashError` code to its own name, no `Other`, no `_` arm; Rust counts loaded vectors against the file keys": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130239
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794749720587
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794749888731
+      }
+    ],
+    "10.3 Hash_Package vectors test (`skeleton/packages/hash/tests`): TS counts loaded vectors against the file keys; `leaf_vector_prefixes_match_the_spec` and `canonical_object_with___proto___key_hashes_as_own_key`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130262
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794749889974
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794750051391
+      }
+    ],
+    "10.4 `kyrbeis-hash` canonical tests (replaces `rules.rs:151`): `canonical_top_level_keys_appear_in_utf16_order` and `escaping_property_forbids_raw_control_bytes`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130287
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794750052312
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794750295883
+      }
+    ],
+    "10.5 Rust fixture test `kyrbeis-api/tests/web_fixtures.rs`: write `skeleton/fixtures/api/*.json` with `UPDATE_FIXTURES=1`; a second test fails on drift": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130311
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794750296984
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794750633146
+      }
+    ],
+    "10.6 Web types test (Kit or app tests, one file): `api_types_match_rust_json_fixture` (`satisfies Record<keyof T, ...>` for `RevisionJson`, `DigestJson`, `InclusionJson`)": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130335
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794750634477
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794750798789
+      }
+    ],
+    "10.7 Invoice Trail web bundle test file: `web_bundle_verifies_offline` and `limiter_caps_in_flight_at_8` (move `IN_FLIGHT` to `lib/covering.ts`)": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130365
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794750800139
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794751372259
+      }
+    ],
+    "10.8 Invoice Trail `changedFields` test file: `changedFields_missing_equals_null`, `changedFields_ignores_nested_key_order`, `changedFields_handles_toString_key`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130394
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794751373544
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794751656571
+      }
+    ],
+    "11.1 Witness crate tests (`apps/agent-witness/crates/witness/tests`): `missing_path_is_no_file`, `outside_path_is_kept_only_as_hash`, `old_redacted_row_reads_as_redacted`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130423
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794751657622
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794751856650
+      }
+    ],
+    "11.2 Web `path_label.test.ts`: `path_label_shows_each_state`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130451
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794751857244
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794752027885
+      }
+    ],
+    "12.1 Base path tests (`base_path.test.tsx` in each Zone app): `every_href_stays_inside_base_path`, both `basePath.ts` files match their configs, and a `fetch` stub test for the three fetch callers": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130480
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794752028461
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794752327132
+      }
+    ],
+    "12.2 Site rewrites test (`site/web/tests`): `site_rewrites_both_zones` reads `rewrites()`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130509
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794752327962
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794752451718
+      }
+    ],
+    "12.3 Images test (Kit tests): `images_have_sizes_and_quality` (manifest against files on disk, configs, `sizes`)": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130537
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794752451985
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794752896091
+      }
+    ],
+    "13.1 Kit tests (`skeleton/packages/console-kit/tests`): `legend_and_chips_announce_once`, `warning_glyph_is_mark_or_text`, `expected_leaf_has_sr_word_and_is_copyable`, `pending_seal_fallback_not_red`, `two_theme_switches_stay_in_sync` (mount two), `no_ghost_in_code_or_css` (code and CSS of the Kit and the apps, copy exempt), and stylesheet tests that use `ruleBody(css, selector)`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130564
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794752897649
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794753420418
+      }
+    ],
+    "13.2 Web app tests (test files of the three web apps): `brand_shown_once` (Site), `iso_shown_as_readable_time_element`, `lazy_proof_uses_kit_button`, `sandbox_client_validates_reply_shape` (malformed reply is refused, not cast), `no_em_dash_in_user_text` (all three apps and the Kit)": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130590
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794753421410
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794753994106
+      }
+    ],
+    "14.1 Kit layout CSS tests (`skeleton/packages/console-kit/tests/layout.test.ts`, uses `ruleBody(css, selector)`): `header_is_flush_to_viewport`, `section_gaps_use_only_space_tokens`, `header_to_hero_gap_at_least_32_on_phones`, `header_to_hero_gap_at_least_64_on_desktop`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130618
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794753999365
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794754163405
+      }
+    ],
+    "14.2 App layout tests (`app_layout.test.tsx` in each of the three web apps): `header_is_outside_padded_container`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130646
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794754164202
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794754337232
+      }
+    ],
+    "14.3 Kit theme switch test (`skeleton/packages/console-kit/tests/shapes.test.tsx`): `theme_switch_unselected_is_plain_ink_outline`, plus `theme_switch_selected_keeps_amber_fill`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130673
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794754338334
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794754809876
+      }
+    ],
+    "15.1 Hash_Package source test (`skeleton/packages/hash/tests`): `src_has_no_node_imports_or_any`, with a negative case on an in-memory string": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130703
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794754810462
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794754923716
+      }
+    ],
+    "15.2 `kyrbeis-hash` source test: `hash_and_merkle_sources_have_no_unwrap_unsafe_float_or_io`, also reading `kyrbeis-ledger/src/domain/merkle`, with a negative case on an in-memory string": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130728
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794754924891
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794755092273
+      }
+    ],
+    "15.3 `kyrbeis-pg` layering test: `kyrbeis_pg_layering`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130756
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794755093149
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794755357288
+      }
+    ],
+    "15.4 `kyrbeis-verification` test: `verification_files_are_at_most_280_lines`": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130782
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794755356508
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794755616634
+      }
+    ],
+    "15.5 `kyrbeis-api/tests/layering.rs`: `http_deps_are_optional_behind_feature` (reads both `Cargo.toml` files)": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130811
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794755617398
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794756033121
+      }
+    ],
+    "16. Stop and send the report": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130843
+      },
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794756038770
+      }
+    ],
+    "17. Final checks (H20.3)": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794744130869
+      }
+    ],
+    "5. H3 and H4: proof and Verifier pins": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794745074997
+      }
+    ],
+    "6. H5: sandbox limits": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794746572093
+      }
+    ],
+    "7. H6 and H7: pins": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794747182215
+      }
+    ],
+    "8. H8: Db tests cannot pass by skipping": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794748817383
+      }
+    ],
+    "9. H9: secrets stay out": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794749459788
+      }
+    ],
+    "10. H10 and H11: vectors and web contracts": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794751656613
+      }
+    ],
+    "11. H12: no file in Agent Witness": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794752027925
+      }
+    ],
+    "12. H13 and H14: one address, images": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794752896137
+      }
+    ],
+    "13. H15: web leftovers": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794753994135
+      }
+    ],
+    "14. H21: website polish (user reviews screenshots afterwards; no browser task)": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794754809906
+      }
+    ],
+    "15. H17: source rules as tests (departure from H20.1 order, placed after H21)": [
+      {
+        "executionId": "f5b00e33-531f-4929-a1b1-41714da4b4b3",
+        "chatSessionId": "sess_216b7fbc-336a-4286-997a-43e7173416d4",
+        "timestamp": 1794756033160
+      }
+    ]
+  }
+}
