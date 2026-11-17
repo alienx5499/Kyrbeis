@@ -139,3 +139,5 @@ witness.replay.log
 apps/agent-witness/web/AGENTS.md
 
 commit.txt
+.kiro/workflows/tamper-hunt/status.json
+.kiro/workflows/tamper-hunt/evidence.json

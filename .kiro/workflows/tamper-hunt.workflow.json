@@ -1,0 +1,67 @@
+{
+  "name": "tamper-hunt",
+  "description": "Five attacks on a throwaway ledger, then two independent checks of what verification reported. The Reviewer has no MCP access, so its branch checks the recorded evidence and not the live ledger.",
+  "inputs": {},
+  "modelId": "claude-sonnet-4.6",
+  "effortLevel": "medium",
+  "steps": [
+    {
+      "id": "preflight",
+      "type": "step",
+      "agent": "Tamperer",
+      "modelId": "claude-haiku-4.5",
+      "effortLevel": "low",
+      "prompt": "Run `node scripts/tamper-hunt/preflight.mjs`. If it exits non-zero, apply no attack and stop with its message. Then call verify on the untouched ledger through the API route; it must be Clean.\nWhy this model: it only checks one variable and a Clean baseline, so the cheap model with low effort is enough."
+    },
+    {
+      "id": "attack-loop",
+      "type": "repeat",
+      "maxIterations": 3,
+      "onMaxIterations": "abort",
+      "stopCondition": {
+        "fileCheck": {
+          "path": ".kiro/workflows/tamper-hunt/status.json",
+          "jsonPath": "$.all_detected",
+          "value": true
+        }
+      },
+      "steps": [
+        {
+          "id": "attack",
+          "type": "step",
+          "agent": "Tamperer",
+          "modelId": "claude-sonnet-4.6",
+          "effortLevel": "medium",
+          "artifacts": {
+            "evidence": ".kiro/workflows/tamper-hunt/evidence.json",
+            "status": ".kiro/workflows/tamper-hunt/status.json"
+          },
+          "prompt": "Follow your instructions. Apply exactly five attacks to the ledger in the throwaway database, in this order: edit a row, delete a row, reorder two rows, insert a fake revision, change a digest. After each attack call verify through the API route, record what it reported, restore the baseline with `scripts/tamper-hunt/baseline.sh restore`, and confirm verify is Clean before the next attack. Write the evidence and status artifacts. Refer to the database only as $TAMPER_DATABASE_URL.\nWhy this model: exact SQL and shell work with no deep reasoning, so the mid model at medium effort."
+        }
+      ]
+    },
+    {
+      "id": "judge",
+      "type": "parallel",
+      "joinPolicy": "allSettled",
+      "branches": [
+        {
+          "id": "auditor-verify",
+          "type": "step",
+          "agent": "Auditor",
+          "modelId": "claude-sonnet-4.6",
+          "effortLevel": "low",
+          "prompt": "Call verify on the ledger through the Kyrbeis MCP server and report the result verbatim, with no added interpretation.\nWhy this model: it calls one tool and copies the result, so low effort is enough."
+        },
+        {
+          "id": "reviewer-compare",
+          "type": "step",
+          "agent": "Reviewer",
+          "modelId": "claude-opus-4.6",
+          "effortLevel": "high",
+          "prompt": "The Reviewer has no MCP access, so this branch checks the recorded evidence and not the live ledger. Read {{artifacts.evidence}}. For each of the five attacks (edit a row, delete a row, reorder two rows, insert a fake revision, change a digest) say whether the claimed verify result matches what that attack should produce, as matching or not matching.\nWhy this model: it judges five claims independently against the evidence, which needs the strongest reasoning."
+        }
+      ]
+    }
+  ]
+}
