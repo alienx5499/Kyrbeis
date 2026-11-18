@@ -3,4 +3,5 @@ mod dual_stub;
 mod e2e_upgrade;
 mod esplora_stub;
 mod live_headers;
+mod oversize_body;
 mod stub;

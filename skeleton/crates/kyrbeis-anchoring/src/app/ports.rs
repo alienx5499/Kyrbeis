@@ -2,9 +2,9 @@
 //! queue and Bitcoin headers. `Calendar` is `kyrbeis_ots::calendar::Calendar`
 //! and `Clock` is `kyrbeis_ledger::Clock`.
 #![allow(async_fn_in_trait)]
+use super::error::AnchoringError;
 use crate::domain::anchor::Anchor;
 use crate::domain::state::BlockHeader;
-use kyrbeis_ledger::AppError;
 use kyrbeis_ledger::domain::journal::{Digest, DigestId, LedgerId};
 
 /// One digest waiting to be anchored, with the outbox event that announced it.
@@ -18,26 +18,26 @@ pub struct DigestWork {
 
 /// Queue of unacknowledged digest events, oldest first.
 pub trait AnchorOutbox {
-    async fn poll(&self, limit: u32) -> Result<Vec<DigestWork>, AppError>;
+    async fn poll(&self, limit: u32) -> Result<Vec<DigestWork>, AnchoringError>;
     /// Idempotent.
-    async fn ack(&self, outbox_id: i64) -> Result<(), AppError>;
+    async fn ack(&self, outbox_id: i64) -> Result<(), AnchoringError>;
 }
 
 /// Storage of anchors with optimistic versioning.
 pub trait AnchorStore {
-    async fn get(&self, id: &DigestId) -> Result<Option<Anchor>, AppError>;
+    async fn get(&self, id: &DigestId) -> Result<Option<Anchor>, AnchoringError>;
     /// `None` inserts and requires `a.version == 0`. `Some(v)` updates only a
     /// row whose stored version is `v`. A mismatch or an existing row returns
-    /// `AppError::Journal(JournalError::VersionConflict)` and stores nothing.
-    async fn save(&self, a: &Anchor, expected_version: Option<u64>) -> Result<(), AppError>;
+    /// `AnchoringError::StoreConflict` and stores nothing.
+    async fn save(&self, a: &Anchor, expected_version: Option<u64>) -> Result<(), AnchoringError>;
     /// Anchors in `Pending`, ordered by digest id.
-    async fn list_pending(&self, limit: u32) -> Result<Vec<Anchor>, AppError>;
+    async fn list_pending(&self, limit: u32) -> Result<Vec<Anchor>, AnchoringError>;
     /// Latest `submitted_at` among the ledger's anchors, if any.
-    async fn last_submitted_at(&self, ledger: &LedgerId) -> Result<Option<u64>, AppError>;
+    async fn last_submitted_at(&self, ledger: &LedgerId) -> Result<Option<u64>, AnchoringError>;
 }
 
 /// Source of Bitcoin block headers.
 pub trait BitcoinHeaders {
     /// `Ok(None)` when the source has no block at `height`.
-    async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AppError>;
+    async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AnchoringError>;
 }

@@ -21,6 +21,8 @@ pub enum AnchorError {
     BadTime,
     /// Stored receipt bytes are truncated, have trailing bytes or bad text.
     BadReceipts,
+    /// A receipt count or field is longer than `u32::MAX` bytes.
+    FieldTooLong,
 }
 
 impl AnchorError {
@@ -35,6 +37,7 @@ impl AnchorError {
             Self::BadProof => "anchor: proof does not parse or verify",
             Self::BadTime => "anchor: time is not YYYY-MM-DDTHH:MM:SSZ",
             Self::BadReceipts => "anchor: stored receipts are malformed",
+            Self::FieldTooLong => "anchor: receipt field is too long to store",
         }
     }
 }

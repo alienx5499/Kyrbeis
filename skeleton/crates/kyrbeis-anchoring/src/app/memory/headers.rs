@@ -1,8 +1,8 @@
 //! In-memory `BitcoinHeaders`.
 use super::lock;
+use crate::app::error::AnchoringError;
 use crate::app::ports::BitcoinHeaders;
 use crate::domain::state::BlockHeader;
-use kyrbeis_ledger::AppError;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
@@ -21,7 +21,7 @@ impl MemoryHeaders {
 }
 
 impl BitcoinHeaders for MemoryHeaders {
-    async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AppError> {
+    async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AnchoringError> {
         Ok(lock(&self.0)?.get(&height).copied())
     }
 }

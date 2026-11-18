@@ -2,6 +2,8 @@
 //! submission per ledger, for its oldest `Requested` anchor, once the gap since
 //! the ledger's last submission has passed.
 use super::config::{SUBMISSION_GAP_SECS, WorkerConfig};
+use super::error::AnchoringError;
+use super::fault::UpgradeFault;
 use super::ports::{AnchorOutbox, AnchorStore, DigestWork};
 use super::report::TickReport;
 use crate::domain::anchor::Anchor;
@@ -9,13 +11,9 @@ use crate::domain::failure::{mark_failed, record_attempt_failure};
 use crate::domain::state::AnchorState;
 use crate::domain::submission::{SubmissionResult, record_submission};
 use crate::domain::time::parse_utc;
-use kyrbeis_ledger::domain::journal::{JournalError, LedgerId};
-use kyrbeis_ledger::{AppError, Clock};
+use kyrbeis_ledger::Clock;
+use kyrbeis_ledger::domain::journal::LedgerId;
 use kyrbeis_ots::calendar::Calendar;
-
-fn is_conflict(e: &AppError) -> bool {
-    matches!(e, AppError::Journal(JournalError::VersionConflict))
-}
 
 /// Submit for every ledger that is allowed one. Per-anchor problems go into
 /// `report.errors`; only a failed ack or a non-conflict store error aborts.
@@ -27,11 +25,11 @@ pub async fn run<S: AnchorStore, O: AnchorOutbox, C: Calendar, K: Clock>(
     config: &WorkerConfig,
     mut works: Vec<DigestWork>,
     report: &mut TickReport,
-) -> Result<(), AppError> {
+) -> Result<(), AnchoringError> {
     let now = match parse_utc(&clock.now()) {
         Ok(t) => t,
         Err(e) => {
-            report.errors.push(format!("submit clock: {e}"));
+            report.errors.push(UpgradeFault::Domain(e));
             return Ok(());
         }
     };
@@ -45,7 +43,7 @@ pub async fn run<S: AnchorStore, O: AnchorOutbox, C: Calendar, K: Clock>(
             Ok(Some(a)) if matches!(a.state, AnchorState::Requested) => a,
             Ok(_) => continue,
             Err(e) => {
-                report.errors.push(format!("submit get: {e}"));
+                report.errors.push(UpgradeFault::Store(e));
                 continue;
             }
         };
@@ -54,7 +52,7 @@ pub async fn run<S: AnchorStore, O: AnchorOutbox, C: Calendar, K: Clock>(
         let last = match store.last_submitted_at(&work.ledger).await {
             Ok(l) => l,
             Err(e) => {
-                report.errors.push(format!("submit last_submitted_at: {e}"));
+                report.errors.push(UpgradeFault::Store(e));
                 continue;
             }
         };
@@ -85,16 +83,16 @@ async fn submit_one<S: AnchorStore, O: AnchorOutbox, C: Calendar>(
     work: &DigestWork,
     anchor: Anchor,
     report: &mut TickReport,
-) -> Result<(), AppError> {
+) -> Result<(), AnchoringError> {
     let outcome = match calendar.submit(&anchor.root).await {
         Ok(receipts) => {
             let result = SubmissionResult {
                 root: anchor.root,
                 receipts,
             };
-            record_submission(&anchor, result, ctx.now).map_err(|e| e.to_string())
+            record_submission(&anchor, result, ctx.now).map_err(UpgradeFault::Domain)
         }
-        Err(e) => Err(e.to_string()),
+        Err(_) => Err(UpgradeFault::Calendar),
     };
     match outcome {
         Ok((next, event)) => {
@@ -103,10 +101,9 @@ async fn submit_one<S: AnchorStore, O: AnchorOutbox, C: Calendar>(
                 ctx.outbox.ack(work.outbox_id).await?;
             }
         }
-        Err(text) => {
-            report
-                .errors
-                .push(format!("submit {}: {text}", work.digest_id.as_str()));
+        Err(fault) => {
+            let text = fault.to_string();
+            report.errors.push(fault);
             fail_attempt(ctx, work, &anchor, text, report).await?;
         }
     }
@@ -120,7 +117,7 @@ async fn fail_attempt<S: AnchorStore, O: AnchorOutbox>(
     anchor: &Anchor,
     text: String,
     report: &mut TickReport,
-) -> Result<(), AppError> {
+) -> Result<(), AnchoringError> {
     let Ok(counted) = record_attempt_failure(anchor, text) else {
         return Ok(());
     };
@@ -144,13 +141,15 @@ async fn save<S: AnchorStore>(
     prev: &Anchor,
     next: &Anchor,
     report: &mut TickReport,
-) -> Result<bool, AppError> {
+) -> Result<bool, AnchoringError> {
     match store.save(next, Some(prev.version)).await {
         Ok(()) => Ok(true),
-        Err(e) if is_conflict(&e) => {
-            report.errors.push(format!("submit save: {e}"));
+        Err(AnchoringError::StoreConflict) => {
+            report
+                .errors
+                .push(UpgradeFault::Store(AnchoringError::StoreConflict));
             if let Err(e) = store.get(&prev.digest_id).await {
-                report.errors.push(format!("submit reload: {e}"));
+                report.errors.push(UpgradeFault::Store(e));
             }
             Ok(false)
         }

@@ -1,14 +1,14 @@
 //! Stale versions conflict on the memory anchor store.
+use kyrbeis_anchoring::app::error::AnchoringError;
 use kyrbeis_anchoring::app::memory::store::MemoryAnchorStore;
 use kyrbeis_anchoring::app::ports::AnchorStore;
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::state::AnchorState;
-use kyrbeis_ledger::AppError;
-use kyrbeis_ledger::domain::journal::{DigestId, JournalError, LedgerId};
+use kyrbeis_ledger::domain::journal::{DigestId, LedgerId};
 use proptest::prelude::*;
 use proptest::test_runner::FileFailurePersistence;
 
-const CONFLICT: AppError = AppError::Journal(JournalError::VersionConflict);
+const CONFLICT: AnchoringError = AnchoringError::StoreConflict;
 
 fn config() -> ProptestConfig {
     ProptestConfig {

@@ -3,12 +3,12 @@
 use std::time::Duration;
 
 use crate::stub::{Reply, Stub, start};
+use kyrbeis_anchoring::app::error::AnchoringError;
 use kyrbeis_anchoring::app::ports::BitcoinHeaders;
 use kyrbeis_btc_headers::dual::DualSourceHeaders;
 use kyrbeis_btc_headers::esplora::EsploraSource;
 use kyrbeis_btc_headers::header::block_hash;
 use kyrbeis_btc_headers::hexutil;
-use kyrbeis_ledger::AppError;
 
 const HEADER_HEX: &str = include_str!("fixtures/block-358391.hex");
 const HASH: &str = "000000000000000003e892881a8cdcdc117c06d444057c98b6f04a9ee75a2319";
@@ -96,13 +96,13 @@ async fn both_missing_gives_none() {
 async fn one_missing_is_a_disagreement() {
     let (a, b) = (fixture_stub().await, missing_stub().await);
     let e = dual(&a, &b).header(358391).await.unwrap_err();
-    assert_eq!(e, AppError::HeaderDisagreement);
+    assert_eq!(e, AnchoringError::HeaderDisagreement);
     // The missing source was still asked.
     assert_eq!(b.hits.lock().unwrap().len(), 1);
 
     let (a, b) = (missing_stub().await, fixture_stub().await);
     let e = dual(&a, &b).header(358391).await.unwrap_err();
-    assert_eq!(e, AppError::HeaderDisagreement);
+    assert_eq!(e, AnchoringError::HeaderDisagreement);
 }
 
 // proves HDR-5.1, HDR-5.7, TST-1.4 (different headers)
@@ -117,7 +117,7 @@ async fn different_valid_headers_are_a_disagreement() {
     );
     let a = fixture_stub().await;
     let e = dual(&a, &b).header(358391).await.unwrap_err();
-    assert_eq!(e, AppError::HeaderDisagreement);
+    assert_eq!(e, AnchoringError::HeaderDisagreement);
 }
 
 // proves HDR-5.1, HDR-5.7, TST-1.4 (one erroring)
@@ -126,12 +126,12 @@ async fn one_erroring_source_is_a_source_failure() {
     let a = fixture_stub().await;
     let b = start(|_, _, _| Reply::status(500)).await;
     let e = dual(&a, &b).header(358391).await.unwrap_err();
-    assert_eq!(e, AppError::HeaderUnavailable);
+    assert_eq!(e, AnchoringError::HeaderUnavailable);
     // The healthy source was still asked.
     assert_eq!(a.hits.lock().unwrap().len(), 2);
 
     let e = dual(&b, &a).header(358391).await.unwrap_err();
-    assert_eq!(e, AppError::HeaderUnavailable);
+    assert_eq!(e, AnchoringError::HeaderUnavailable);
 }
 
 // proves HDR-5.1, HDR-5.7, TST-1.4 (named hash mismatch)
@@ -141,7 +141,7 @@ async fn a_header_not_matching_its_named_hash_is_a_source_failure() {
     let wrong = format!("11{}", &HASH[2..]);
     let b = serving(HEADER_HEX.trim().to_owned(), wrong).await;
     let e = dual(&a, &b).header(358391).await.unwrap_err();
-    assert_eq!(e, AppError::HeaderUnavailable);
+    assert_eq!(e, AnchoringError::HeaderUnavailable);
 }
 
 // proves HDR-5.7
@@ -151,8 +151,8 @@ async fn disagreement_and_source_failure_are_distinct_variants() {
     let disagreement = dual(&a, &b).header(1).await.unwrap_err();
     let c = start(|_, _, _| Reply::status(500)).await;
     let failure = dual(&a, &c).header(1).await.unwrap_err();
-    assert_eq!(disagreement, AppError::HeaderDisagreement);
-    assert_eq!(failure, AppError::HeaderUnavailable);
+    assert_eq!(disagreement, AnchoringError::HeaderDisagreement);
+    assert_eq!(failure, AnchoringError::HeaderUnavailable);
     assert_ne!(disagreement, failure);
     for t in [disagreement.to_string(), failure.to_string()] {
         assert!(!t.contains("127.0.0.1") && !t.contains(HASH));

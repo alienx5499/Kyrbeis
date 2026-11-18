@@ -1,14 +1,12 @@
 //! In-memory `AnchorStore`.
 use super::lock;
+use crate::app::error::AnchoringError;
 use crate::app::ports::AnchorStore;
 use crate::domain::anchor::Anchor;
 use crate::domain::state::AnchorState;
-use kyrbeis_ledger::AppError;
-use kyrbeis_ledger::domain::journal::{DigestId, JournalError, LedgerId};
+use kyrbeis_ledger::domain::journal::{DigestId, LedgerId};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
-
-const CONFLICT: AppError = AppError::Journal(JournalError::VersionConflict);
 
 /// Anchors keyed by digest id.
 #[derive(Debug, Clone, Default)]
@@ -21,22 +19,22 @@ impl MemoryAnchorStore {
 }
 
 impl AnchorStore for MemoryAnchorStore {
-    async fn get(&self, id: &DigestId) -> Result<Option<Anchor>, AppError> {
+    async fn get(&self, id: &DigestId) -> Result<Option<Anchor>, AnchoringError> {
         Ok(lock(&self.0)?.get(id).cloned())
     }
 
-    async fn save(&self, a: &Anchor, expected_version: Option<u64>) -> Result<(), AppError> {
+    async fn save(&self, a: &Anchor, expected_version: Option<u64>) -> Result<(), AnchoringError> {
         let mut map = lock(&self.0)?;
         match (expected_version, map.get(&a.digest_id)) {
             (None, None) if a.version == 0 => {}
             (Some(v), Some(stored)) if stored.version == v => {}
-            _ => return Err(CONFLICT),
+            _ => return Err(AnchoringError::StoreConflict),
         }
         map.insert(a.digest_id.clone(), a.clone());
         Ok(())
     }
 
-    async fn list_pending(&self, limit: u32) -> Result<Vec<Anchor>, AppError> {
+    async fn list_pending(&self, limit: u32) -> Result<Vec<Anchor>, AnchoringError> {
         let map = lock(&self.0)?;
         Ok(map
             .values()
@@ -46,7 +44,7 @@ impl AnchorStore for MemoryAnchorStore {
             .collect())
     }
 
-    async fn last_submitted_at(&self, ledger: &LedgerId) -> Result<Option<u64>, AppError> {
+    async fn last_submitted_at(&self, ledger: &LedgerId) -> Result<Option<u64>, AnchoringError> {
         let map = lock(&self.0)?;
         Ok(map
             .values()

@@ -1,7 +1,7 @@
 //! In-memory `AnchorOutbox`.
 use super::lock;
+use crate::app::error::AnchoringError;
 use crate::app::ports::{AnchorOutbox, DigestWork};
-use kyrbeis_ledger::AppError;
 use kyrbeis_ledger::domain::journal::{Digest, DigestId, LedgerId};
 use std::sync::{Arc, Mutex};
 
@@ -46,7 +46,7 @@ impl MemoryAnchorOutbox {
 }
 
 impl AnchorOutbox for MemoryAnchorOutbox {
-    async fn poll(&self, limit: u32) -> Result<Vec<DigestWork>, AppError> {
+    async fn poll(&self, limit: u32) -> Result<Vec<DigestWork>, AnchoringError> {
         let inner = lock(&self.0)?;
         Ok(inner
             .entries
@@ -57,7 +57,7 @@ impl AnchorOutbox for MemoryAnchorOutbox {
             .collect())
     }
 
-    async fn ack(&self, outbox_id: i64) -> Result<(), AppError> {
+    async fn ack(&self, outbox_id: i64) -> Result<(), AnchoringError> {
         let mut inner = lock(&self.0)?;
         for (w, acked) in inner.entries.iter_mut() {
             if w.outbox_id == outbox_id {

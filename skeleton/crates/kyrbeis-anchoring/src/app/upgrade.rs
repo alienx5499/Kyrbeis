@@ -7,6 +7,8 @@
 //! The outbox event of a settled anchor is acknowledged by the next intake,
 //! which acknowledges every anchor that is no longer `Requested`.
 use super::config::WorkerConfig;
+use super::error::AnchoringError;
+use super::fault::UpgradeFault;
 use super::ports::{AnchorStore, BitcoinHeaders};
 use super::report::TickReport;
 use crate::domain::anchor::Anchor;
@@ -14,8 +16,7 @@ use crate::domain::failure::{mark_failed, record_attempt_failure};
 use crate::domain::state::{AnchorState, BlockHeader};
 use crate::domain::time::parse_utc;
 use crate::domain::upgrade::{UpgradeResult, upgrade};
-use kyrbeis_ledger::domain::journal::JournalError;
-use kyrbeis_ledger::{AppError, Clock};
+use kyrbeis_ledger::Clock;
 use kyrbeis_ots::calendar::Calendar;
 use kyrbeis_ots::proof::Attestation;
 use std::collections::BTreeMap;
@@ -27,7 +28,7 @@ enum Answer {
     /// The first proof any calendar returned.
     Proof(Vec<u8>),
     /// A calendar failed and none returned a proof.
-    Failed(String),
+    Failed(UpgradeFault),
 }
 
 /// Run the upgrade step over every pending anchor. Per-anchor problems go into
@@ -40,18 +41,18 @@ pub async fn run<S: AnchorStore, C: Calendar, H: BitcoinHeaders, K: Clock>(
     clock: &K,
     config: &WorkerConfig,
     report: &mut TickReport,
-) -> Result<(), AppError> {
+) -> Result<(), AnchoringError> {
     let now = match parse_utc(&clock.now()) {
         Ok(t) => t,
         Err(e) => {
-            report.errors.push(format!("upgrade clock: {e}"));
+            report.errors.push(UpgradeFault::Domain(e));
             return Ok(());
         }
     };
     for anchor in store.list_pending(config.poll_limit).await? {
         let outcome = match ask(calendar, &anchor).await {
             Answer::NotYet => continue,
-            Answer::Failed(text) => Err(text),
+            Answer::Failed(fault) => Err(fault),
             Answer::Proof(bytes) => confirm(headers, &anchor, bytes).await,
         };
         match outcome {
@@ -60,10 +61,9 @@ pub async fn run<S: AnchorStore, C: Calendar, H: BitcoinHeaders, K: Clock>(
                     report.events.push(event);
                 }
             }
-            Err(text) => {
-                report
-                    .errors
-                    .push(format!("upgrade {}: {text}", anchor.digest_id.as_str()));
+            Err(fault) => {
+                let text = fault.to_string();
+                report.errors.push(fault);
                 fail_attempt(store, config, now, &anchor, text, report).await?;
             }
         }
@@ -81,7 +81,7 @@ async fn ask<C: Calendar>(calendar: &C, anchor: &Anchor) -> Answer {
         match calendar.upgrade(&anchor.root, receipt).await {
             Ok(Some(bytes)) => return Answer::Proof(bytes),
             Ok(None) => {}
-            Err(e) => failure = Some(e.to_string()),
+            Err(_) => failure = Some(UpgradeFault::Calendar),
         }
     }
     failure.map_or(Answer::NotYet, Answer::Failed)
@@ -93,9 +93,10 @@ async fn confirm<H: BitcoinHeaders>(
     headers: &H,
     anchor: &Anchor,
     proof_bytes: Vec<u8>,
-) -> Result<(Anchor, crate::domain::events::AnchorEvent), String> {
-    let proof = kyrbeis_ots::parse::parse(&proof_bytes).map_err(|e| e.to_string())?;
-    let reached = kyrbeis_ots::verify::verify(&proof, &anchor.root).map_err(|e| e.to_string())?;
+) -> Result<(Anchor, crate::domain::events::AnchorEvent), UpgradeFault> {
+    let proof = kyrbeis_ots::parse::parse(&proof_bytes).map_err(|_| UpgradeFault::Parse)?;
+    let reached =
+        kyrbeis_ots::verify::verify(&proof, &anchor.root).map_err(|_| UpgradeFault::Verify)?;
     let mut found: BTreeMap<u64, BlockHeader> = BTreeMap::new();
     for r in &reached {
         let Attestation::Bitcoin { height } = r.attestation else {
@@ -112,7 +113,7 @@ async fn confirm<H: BitcoinHeaders>(
         root: anchor.root,
         proof_bytes,
     };
-    upgrade(anchor, result, &found).map_err(|e| e.to_string())
+    upgrade(anchor, result, &found).map_err(UpgradeFault::Domain)
 }
 
 /// ANC-6.3: count the attempt, then try to give up. `BudgetNotReached` is the
@@ -124,7 +125,7 @@ async fn fail_attempt<S: AnchorStore>(
     anchor: &Anchor,
     text: String,
     report: &mut TickReport,
-) -> Result<(), AppError> {
+) -> Result<(), AnchoringError> {
     let Ok(counted) = record_attempt_failure(anchor, text) else {
         return Ok(());
     };
@@ -146,15 +147,15 @@ async fn save<S: AnchorStore>(
     prev: &Anchor,
     next: &Anchor,
     report: &mut TickReport,
-) -> Result<bool, AppError> {
+) -> Result<bool, AnchoringError> {
     match store.save(next, Some(prev.version)).await {
         Ok(()) => Ok(true),
-        Err(AppError::Journal(JournalError::VersionConflict)) => {
+        Err(AnchoringError::StoreConflict) => {
             report
                 .errors
-                .push("upgrade save: version conflict".to_string());
+                .push(UpgradeFault::Store(AnchoringError::StoreConflict));
             if let Err(e) = store.get(&prev.digest_id).await {
-                report.errors.push(format!("upgrade reload: {e}"));
+                report.errors.push(UpgradeFault::Store(e));
             }
             Ok(false)
         }

@@ -5,18 +5,19 @@
 use super::error::AnchorError;
 use kyrbeis_ots::proof::Receipt;
 
-/// Encode receipts. Panics only if a field exceeds `u32::MAX` bytes, which the
-/// calendar size limits rule out.
-pub fn encode_receipts(receipts: &[Receipt]) -> Vec<u8> {
+/// Encode receipts. A count or field longer than `u32::MAX` bytes is
+/// `AnchorError::FieldTooLong`; every length is checked before bytes are copied.
+pub fn encode_receipts(receipts: &[Receipt]) -> Result<Vec<u8>, AnchorError> {
     let mut out = Vec::new();
-    out.extend_from_slice(&len32(receipts.len()));
+    out.extend_from_slice(&len32(receipts.len())?);
     for r in receipts {
-        out.extend_from_slice(&len32(r.calendar.len()));
+        let (url, data) = (len32(r.calendar.len())?, len32(r.bytes.len())?);
+        out.extend_from_slice(&url);
         out.extend_from_slice(r.calendar.as_bytes());
-        out.extend_from_slice(&len32(r.bytes.len()));
+        out.extend_from_slice(&data);
         out.extend_from_slice(&r.bytes);
     }
-    out
+    Ok(out)
 }
 
 /// Decode receipts; truncation, trailing bytes and non-UTF-8 URLs are
@@ -42,8 +43,10 @@ pub fn decode_receipts(bytes: &[u8]) -> Result<Vec<Receipt>, AnchorError> {
     }
 }
 
-fn len32(n: usize) -> [u8; 4] {
-    u32::try_from(n).expect("field fits in u32").to_be_bytes()
+fn len32(n: usize) -> Result<[u8; 4], AnchorError> {
+    u32::try_from(n)
+        .map(u32::to_be_bytes)
+        .map_err(|_| AnchorError::FieldTooLong)
 }
 
 fn take_len(rest: &mut &[u8]) -> Result<usize, AnchorError> {

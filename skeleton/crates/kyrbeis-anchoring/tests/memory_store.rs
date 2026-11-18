@@ -1,10 +1,10 @@
 //! Memory anchor store (ANC-12.1, ANC-12.2, ANC-12.3).
+use kyrbeis_anchoring::app::error::AnchoringError;
 use kyrbeis_anchoring::app::memory::store::MemoryAnchorStore;
 use kyrbeis_anchoring::app::ports::AnchorStore;
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::state::AnchorState;
-use kyrbeis_ledger::AppError;
-use kyrbeis_ledger::domain::journal::{DigestId, JournalError, LedgerId};
+use kyrbeis_ledger::domain::journal::{DigestId, LedgerId};
 use kyrbeis_ots::proof::Receipt;
 
 fn anchor(id: &str, ledger: &str, state: AnchorState, submitted: Option<u64>) -> Anchor {
@@ -34,7 +34,7 @@ fn pending(id: &str, ledger: &str, submitted: u64) -> Anchor {
     )
 }
 
-const CONFLICT: AppError = AppError::Journal(JournalError::VersionConflict);
+const CONFLICT: AnchoringError = AnchoringError::StoreConflict;
 
 #[tokio::test]
 async fn round_trip_insert_get_update() {

@@ -5,11 +5,11 @@ pub mod headers;
 pub mod outbox;
 pub mod store;
 
-use kyrbeis_ledger::AppError;
+use crate::app::error::AnchoringError;
 use std::sync::{Mutex, MutexGuard};
 
 /// Locks a mutex; a poisoned lock becomes `Store`.
-pub(crate) fn lock<T>(m: &Mutex<T>) -> Result<MutexGuard<'_, T>, AppError> {
+pub(crate) fn lock<T>(m: &Mutex<T>) -> Result<MutexGuard<'_, T>, AnchoringError> {
     m.lock()
-        .map_err(|_| AppError::Store("lock poisoned".to_string()))
+        .map_err(|_| AnchoringError::Port("lock poisoned".to_string()))
 }

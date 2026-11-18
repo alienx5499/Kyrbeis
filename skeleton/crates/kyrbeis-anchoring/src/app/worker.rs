@@ -1,12 +1,13 @@
 //! The anchoring worker. `tick` runs the steps in order; the upgrade step
 //! runs from `upgrade.rs`.
 use super::config::WorkerConfig;
+use super::error::AnchoringError;
 use super::intake;
 use super::ports::{AnchorOutbox, AnchorStore, BitcoinHeaders};
 use super::report::TickReport;
 use super::submit;
 use super::upgrade;
-use kyrbeis_ledger::{AppError, Clock};
+use kyrbeis_ledger::Clock;
 use kyrbeis_ots::calendar::Calendar;
 
 pub struct AnchorWorker<S, O, C, H, K> {
@@ -45,7 +46,7 @@ where
     }
 
     /// One pass: intake, submit, then upgrade and fail.
-    pub async fn tick(&self) -> Result<TickReport, AppError> {
+    pub async fn tick(&self) -> Result<TickReport, AnchoringError> {
         let mut report = TickReport::default();
         let works = intake::run(
             &self.store,

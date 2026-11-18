@@ -30,14 +30,14 @@ proptest! {
     // Feature: anchoring, Property 12 (receipts part): Storage round trip
     #[test]
     fn receipts_round_trip(list in receipts()) {
-        prop_assert_eq!(decode_receipts(&encode_receipts(&list)), Ok(list));
+        prop_assert_eq!(decode_receipts(&encode_receipts(&list).unwrap()), Ok(list));
     }
 
     // proves ANC-14.3
     // Feature: anchoring, Property 12 (receipts part): Storage round trip
     #[test]
     fn every_strict_prefix_is_rejected(list in receipts(), cut in any::<prop::sample::Index>()) {
-        let bytes = encode_receipts(&list);
+        let bytes = encode_receipts(&list).unwrap();
         let at = cut.index(bytes.len());
         prop_assert_eq!(decode_receipts(&bytes[..at]), Err(AnchorError::BadReceipts));
     }
@@ -45,7 +45,7 @@ proptest! {
 
 #[test]
 fn empty_list_is_four_zero_bytes() {
-    assert_eq!(encode_receipts(&[]), vec![0, 0, 0, 0]);
+    assert_eq!(encode_receipts(&[]), Ok(vec![0, 0, 0, 0]));
     assert_eq!(decode_receipts(&[0, 0, 0, 0]), Ok(vec![]));
 }
 
@@ -57,7 +57,9 @@ fn layout_is_big_endian_length_prefixed() {
     };
     assert_eq!(
         encode_receipts(&[r]),
-        vec![0, 0, 0, 1, 0, 0, 0, 2, b'a', b'b', 0, 0, 0, 3, 9, 8, 7]
+        Ok(vec![
+            0, 0, 0, 1, 0, 0, 0, 2, b'a', b'b', 0, 0, 0, 3, 9, 8, 7
+        ])
     );
 }
 

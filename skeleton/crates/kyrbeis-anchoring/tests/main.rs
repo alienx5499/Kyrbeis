@@ -1,4 +1,5 @@
 //! One test binary for the crate: each file in tests/ is a module here.
+mod app_lookup;
 mod docs;
 mod domain_failure;
 mod domain_request;
@@ -21,6 +22,8 @@ mod props_receipts;
 mod props_reject;
 mod props_store;
 mod props_terminal;
+mod props_time;
+mod typed_errors;
 mod worker_intake;
 mod worker_submit;
 mod worker_upgrade;

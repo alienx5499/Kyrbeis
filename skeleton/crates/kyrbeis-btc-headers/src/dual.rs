@@ -2,6 +2,7 @@
 
 use crate::agree::agree;
 use crate::source::HeaderSource;
+use kyrbeis_anchoring::app::error::AnchoringError;
 use kyrbeis_anchoring::app::ports::BitcoinHeaders;
 use kyrbeis_anchoring::domain::state::BlockHeader;
 use kyrbeis_ledger::AppError;
@@ -19,9 +20,9 @@ impl<A, B> DualSourceHeaders<A, B> {
 }
 
 impl<A: HeaderSource, B: HeaderSource> BitcoinHeaders for DualSourceHeaders<A, B> {
-    async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AppError> {
+    async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AnchoringError> {
         let ra = self.a.header(height).await;
         let rb = self.b.header(height).await;
-        agree(ra, rb).map_err(AppError::from)
+        agree(ra, rb).map_err(|e| AnchoringError::from(AppError::from(e)))
     }
 }

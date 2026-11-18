@@ -1,5 +1,8 @@
 pub mod config;
+pub mod error;
+pub mod fault;
 pub mod intake;
+pub mod lookup;
 pub mod memory;
 pub mod mirror;
 pub mod ports;

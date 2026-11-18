@@ -1,5 +1,6 @@
 //! Worker intake (ANC-11.1, ANC-11.2, ANC-11.4, ANC-16.4).
 use kyrbeis_anchoring::app::config::WorkerConfig;
+use kyrbeis_anchoring::app::error::AnchoringError;
 use kyrbeis_anchoring::app::memory::calendar::MemoryCalendar;
 use kyrbeis_anchoring::app::memory::clock::ManualClock;
 use kyrbeis_anchoring::app::memory::headers::MemoryHeaders;
@@ -10,11 +11,10 @@ use kyrbeis_anchoring::app::worker::AnchorWorker;
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::events::AnchorEvent;
 use kyrbeis_anchoring::domain::state::{AnchorState, RetryBudget};
-use kyrbeis_ledger::AppError;
-use kyrbeis_ledger::domain::journal::{Digest, DigestId, JournalError, LedgerId, RevisionSeq};
+use kyrbeis_ledger::domain::journal::{Digest, DigestId, LedgerId, RevisionSeq};
 use std::sync::{Arc, Mutex};
 
-const CONFLICT: AppError = AppError::Journal(JournalError::VersionConflict);
+const CONFLICT: AnchoringError = AnchoringError::StoreConflict;
 // 2026-01-01T00:00:00Z
 const NOW: u64 = 1_767_225_600;
 
@@ -141,10 +141,10 @@ struct SpyOutbox {
     seen: Arc<Mutex<Vec<(i64, bool)>>>,
 }
 impl AnchorOutbox for SpyOutbox {
-    async fn poll(&self, limit: u32) -> Result<Vec<DigestWork>, AppError> {
+    async fn poll(&self, limit: u32) -> Result<Vec<DigestWork>, AnchoringError> {
         self.inner.poll(limit).await
     }
-    async fn ack(&self, outbox_id: i64) -> Result<(), AppError> {
+    async fn ack(&self, outbox_id: i64) -> Result<(), AnchoringError> {
         let works = self.inner.poll(100).await?;
         let work = works.iter().find(|w| w.outbox_id == outbox_id).unwrap();
         let present = self.store.get(&work.digest_id).await?.is_some();
@@ -182,10 +182,10 @@ struct RacyStore {
     raced: Arc<Mutex<bool>>,
 }
 impl AnchorStore for RacyStore {
-    async fn get(&self, id: &DigestId) -> Result<Option<Anchor>, AppError> {
+    async fn get(&self, id: &DigestId) -> Result<Option<Anchor>, AnchoringError> {
         self.inner.get(id).await
     }
-    async fn save(&self, a: &Anchor, expected: Option<u64>) -> Result<(), AppError> {
+    async fn save(&self, a: &Anchor, expected: Option<u64>) -> Result<(), AnchoringError> {
         let first = !std::mem::replace(&mut *self.raced.lock().unwrap(), true);
         if first {
             self.inner.save(a, expected).await?;
@@ -193,10 +193,10 @@ impl AnchorStore for RacyStore {
         }
         self.inner.save(a, expected).await
     }
-    async fn list_pending(&self, limit: u32) -> Result<Vec<Anchor>, AppError> {
+    async fn list_pending(&self, limit: u32) -> Result<Vec<Anchor>, AnchoringError> {
         self.inner.list_pending(limit).await
     }
-    async fn last_submitted_at(&self, l: &LedgerId) -> Result<Option<u64>, AppError> {
+    async fn last_submitted_at(&self, l: &LedgerId) -> Result<Option<u64>, AnchoringError> {
         self.inner.last_submitted_at(l).await
     }
 }
@@ -229,22 +229,25 @@ async fn store_failure_aborts_the_tick_without_ack() {
     #[derive(Clone)]
     struct Broken(MemoryAnchorStore);
     impl AnchorStore for Broken {
-        async fn get(&self, id: &DigestId) -> Result<Option<Anchor>, AppError> {
+        async fn get(&self, id: &DigestId) -> Result<Option<Anchor>, AnchoringError> {
             self.0.get(id).await
         }
-        async fn save(&self, _: &Anchor, _: Option<u64>) -> Result<(), AppError> {
-            Err(AppError::Store("down".to_string()))
+        async fn save(&self, _: &Anchor, _: Option<u64>) -> Result<(), AnchoringError> {
+            Err(AnchoringError::Port("down".to_string()))
         }
-        async fn list_pending(&self, l: u32) -> Result<Vec<Anchor>, AppError> {
+        async fn list_pending(&self, l: u32) -> Result<Vec<Anchor>, AnchoringError> {
             self.0.list_pending(l).await
         }
-        async fn last_submitted_at(&self, l: &LedgerId) -> Result<Option<u64>, AppError> {
+        async fn last_submitted_at(&self, l: &LedgerId) -> Result<Option<u64>, AnchoringError> {
             self.0.last_submitted_at(l).await
         }
     }
     let outbox = MemoryAnchorOutbox::new();
     let id = outbox.push(&ledger(), &did("d-1"), &digest(7));
     let w = worker(Broken(MemoryAnchorStore::new()), outbox.clone());
-    assert_eq!(w.tick().await, Err(AppError::Store("down".to_string())));
+    assert_eq!(
+        w.tick().await,
+        Err(AnchoringError::Port("down".to_string()))
+    );
     assert!(!outbox.is_acked(id));
 }
