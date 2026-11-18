@@ -12,7 +12,7 @@ pub async fn issue_digest(
     State(s): State<AppState>,
     Path(l): Path<String>,
 ) -> Result<(StatusCode, Json<Value>), ApiError> {
-    let id = s.backend.issue_digest(&ledger_id(l)).await?;
+    let id = s.writes().issue_digest(&ledger_id(l)).await?;
     Ok((StatusCode::CREATED, Json(json!({ "id": id.as_str() }))))
 }
 
@@ -20,7 +20,7 @@ pub async fn list_digests(
     State(s): State<AppState>,
     Path(l): Path<String>,
 ) -> Result<Json<Vec<DigestJson>>, ApiError> {
-    let rows = s.backend.list_digests(&ledger_id(l)).await?;
+    let rows = s.reads().list_digests(&ledger_id(l)).await?;
     Ok(Json(
         rows.iter().map(|(id, d)| digest_json(id, d)).collect(),
     ))

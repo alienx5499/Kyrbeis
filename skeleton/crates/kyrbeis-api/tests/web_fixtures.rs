@@ -6,7 +6,7 @@ use crate::support::fixture_rig::{DOC, get, post, router_for, write};
 use crate::support::synthetic::receipts;
 use axum::http::StatusCode;
 use kyrbeis_anchoring::app::memory::calendar::MemoryCalendar;
-use kyrbeis_api::backend::Backend;
+use kyrbeis_api::backend::{LedgerReads, LoopPasses};
 use kyrbeis_api::memory_wiring::MemoryWiring;
 use kyrbeis_ledger::domain::journal::LedgerId;
 use serde_json::{Value, json};

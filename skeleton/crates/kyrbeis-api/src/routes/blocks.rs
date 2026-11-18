@@ -14,6 +14,6 @@ pub async fn commit_block(
     Path(l): Path<String>,
     JsonBody(req): JsonBody<BlockRequest>,
 ) -> Result<(StatusCode, Json<Value>), ApiError> {
-    let height = s.backend.commit_block(&ledger_id(l), req).await?;
+    let height = s.writes().commit_block(&ledger_id(l), req).await?;
     Ok((StatusCode::CREATED, Json(json!({ "height": height.0 }))))
 }

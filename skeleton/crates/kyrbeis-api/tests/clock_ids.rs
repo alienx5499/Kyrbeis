@@ -1,6 +1,7 @@
 // proves API-2.4: the production clock writes RFC 3339 UTC text and the
 // production id generator writes fresh UUIDs.
-use kyrbeis_api::clock::{SystemClock, rfc3339_from_epoch};
+use kyrbeis_anchoring::domain::time::rfc3339_from_epoch;
+use kyrbeis_api::clock::SystemClock;
 use kyrbeis_api::ids::UuidIds;
 use kyrbeis_ledger::{Clock, IdGenerator};
 use std::collections::BTreeSet;

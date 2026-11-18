@@ -10,7 +10,7 @@ pub async fn get_document(
     State(s): State<AppState>,
     Path((l, t, id)): Path<(String, String, String)>,
 ) -> Result<Json<RevisionJson>, ApiError> {
-    match s.backend.get_document(&ledger_id(l), &t, &id).await? {
+    match s.reads().get_document(&ledger_id(l), &t, &id).await? {
         Some(r) => Ok(Json(revision_json(&r, false))),
         None => Err(ApiError::unknown_document()),
     }
@@ -20,6 +20,6 @@ pub async fn get_history(
     State(s): State<AppState>,
     Path((l, t, id)): Path<(String, String, String)>,
 ) -> Result<Json<Vec<RevisionJson>>, ApiError> {
-    let rows = s.backend.get_history(&ledger_id(l), &t, &id).await?;
+    let rows = s.reads().get_history(&ledger_id(l), &t, &id).await?;
     Ok(Json(history_json(&rows)))
 }

@@ -1,5 +1,5 @@
 //! Shared state of the router and the HTTP part of the configuration.
-use crate::backend::Backend;
+use crate::backend::{Backend, LedgerReads, LedgerWrites, Verify};
 use crate::sandbox::SandboxGate;
 use std::fmt;
 use std::sync::Arc;
@@ -29,4 +29,19 @@ pub struct AppState {
     pub backend: Arc<dyn Backend>,
     pub gate: Arc<SandboxGate>,
     pub trusted_proxy: bool,
+}
+
+impl AppState {
+    /// The read side of the backend, so a handler names only what it uses.
+    pub fn reads(&self) -> &dyn LedgerReads {
+        &*self.backend
+    }
+
+    pub fn writes(&self) -> &dyn LedgerWrites {
+        &*self.backend
+    }
+
+    pub fn verifier(&self) -> &dyn Verify {
+        &*self.backend
+    }
 }

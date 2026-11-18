@@ -3,7 +3,7 @@
 use kyrbeis_anchoring::app::ports::AnchorStore;
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::state::AnchorState;
-use kyrbeis_api::backend::Backend;
+use kyrbeis_api::backend::{Backend, LedgerReads, LedgerWrites, LoopPasses, Verify};
 use kyrbeis_api::memory_wiring::MemoryWiring;
 use kyrbeis_api::requests::{BlockRequest, WriteRequest};
 use kyrbeis_ledger::domain::journal::{DigestId, JournalError, LedgerId, Version};

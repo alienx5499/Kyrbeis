@@ -1,12 +1,15 @@
-//! `impl_backend!` expands `Backend` for one concrete wiring struct, so `Send`
-//! is checked on concrete types and not on generics (design D1).
+//! `impl_backend!` expands the narrow traits of `Backend` for one concrete
+//! wiring struct, so `Send` is checked on concrete types and not on generics
+//! (design D1). `Backend` itself follows from the blanket impl.
 //! The wiring must have the fields `journal`, `digests`, `anchors`, `mirror`,
 //! `headers`, `clock`, `ids`, `catalog` and `worker` (an `AnchorWorker`).
 
 #[macro_export]
 macro_rules! impl_backend {
     ($wiring:ty) => {
-        impl $crate::backend::Backend for $wiring {
+        $crate::impl_ledger_reads!($wiring);
+
+        impl $crate::backend::LedgerWrites for $wiring {
             fn create_ledger<'a>(
                 &'a self,
                 name: String,
@@ -76,108 +79,19 @@ macro_rules! impl_backend {
                     .await
                 })
             }
+        }
 
-            fn get_document<'a>(
-                &'a self,
-                ledger: &'a kyrbeis_ledger::domain::journal::LedgerId,
-                table: &'a str,
-                document: &'a str,
-            ) -> $crate::backend::BoxFut<
-                'a,
-                Option<kyrbeis_ledger::domain::journal::RevisionRecord>,
-            > {
-                Box::pin(async move {
-                    let table = kyrbeis_ledger::domain::journal::TableName::new(table)?;
-                    let doc = kyrbeis_ledger::domain::journal::DocumentId::new(document)?;
-                    kyrbeis_ledger::get_document(&self.journal, ledger, &table, &doc).await
-                })
-            }
-
-            fn get_history<'a>(
-                &'a self,
-                ledger: &'a kyrbeis_ledger::domain::journal::LedgerId,
-                table: &'a str,
-                document: &'a str,
-            ) -> $crate::backend::BoxFut<
-                'a,
-                Vec<kyrbeis_ledger::domain::journal::RevisionRecord>,
-            > {
-                Box::pin(async move {
-                    let table = kyrbeis_ledger::domain::journal::TableName::new(table)?;
-                    let doc = kyrbeis_ledger::domain::journal::DocumentId::new(document)?;
-                    kyrbeis_ledger::get_history(&self.journal, ledger, &table, &doc).await
-                })
-            }
-
-            fn list_digests<'a>(
-                &'a self,
-                ledger: &'a kyrbeis_ledger::domain::journal::LedgerId,
-            ) -> $crate::backend::BoxFut<
-                'a,
-                Vec<(
-                    kyrbeis_ledger::domain::journal::DigestId,
-                    kyrbeis_ledger::domain::journal::Digest,
-                )>,
-            > {
-                Box::pin(async move {
-                    // An unknown ledger is an error, not an empty list.
-                    kyrbeis_ledger::JournalStore::load_tip(&self.journal, ledger).await?;
-                    kyrbeis_ledger::DigestStore::list(&self.digests, ledger).await
-                })
-            }
-
-            fn prove_inclusion<'a>(
-                &'a self,
-                ledger: &'a kyrbeis_ledger::domain::journal::LedgerId,
-                seq: u64,
-                digest: &'a kyrbeis_ledger::domain::journal::DigestId,
-            ) -> $crate::backend::BoxFut<
-                'a,
-                (kyrbeis_ledger::InclusionProof, kyrbeis_ledger::Hash),
-            > {
-                Box::pin(async move {
-                    kyrbeis_ledger::prove_inclusion(
-                        &self.journal,
-                        &self.digests,
-                        ledger,
-                        seq,
-                        digest,
-                    )
-                    .await
-                })
-            }
-
-            fn prove_consistency<'a>(
-                &'a self,
-                ledger: &'a kyrbeis_ledger::domain::journal::LedgerId,
-                old: &'a kyrbeis_ledger::domain::journal::DigestId,
-                new: &'a kyrbeis_ledger::domain::journal::DigestId,
-            ) -> $crate::backend::BoxFut<'a, kyrbeis_ledger::ConsistencyProof> {
-                Box::pin(async move {
-                    kyrbeis_ledger::prove_consistency(
-                        &self.journal,
-                        &self.digests,
-                        ledger,
-                        old,
-                        new,
-                    )
-                    .await
-                })
-            }
-
+        impl $crate::backend::Verify for $wiring {
             fn get_anchor<'a>(
                 &'a self,
                 ledger: &'a kyrbeis_ledger::domain::journal::LedgerId,
                 digest: &'a kyrbeis_ledger::domain::journal::DigestId,
-            ) -> $crate::backend::BoxFut<
-                'a,
-                Option<kyrbeis_anchoring::domain::anchor::Anchor>,
-            > {
+            ) -> $crate::backend::BoxFut<'a, Option<kyrbeis_anchoring::domain::anchor::Anchor>>
+            {
                 Box::pin(async move {
-                    let found =
-                        kyrbeis_anchoring::app::ports::AnchorStore::get(&self.anchors, digest)
-                            .await?;
-                    Ok(found.filter(|a| &a.ledger == ledger))
+                    kyrbeis_anchoring::app::lookup::anchor_for_ledger(&self.anchors, ledger, digest)
+                        .await
+                        .map_err(kyrbeis_ledger::AppError::from)
                 })
             }
 
@@ -206,7 +120,9 @@ macro_rules! impl_backend {
                     .await
                 })
             }
+        }
 
+        impl $crate::backend::LoopPasses for $wiring {
             fn digest_pass<'a>(
                 &'a self,
             ) -> $crate::backend::BoxFut<'a, Vec<kyrbeis_ledger::domain::journal::DigestId>> {
@@ -222,7 +138,9 @@ macro_rules! impl_backend {
                 })
             }
 
-            fn anchor_pass<'a>(&'a self) -> $crate::backend::BoxFut<'a, $crate::backend::AnchorPass> {
+            fn anchor_pass<'a>(
+                &'a self,
+            ) -> $crate::backend::BoxFut<'a, $crate::backend::AnchorPass> {
                 Box::pin(async move {
                     let tick = self.worker.tick().await?;
                     let published = $crate::loops::mirror_sync::sync(
@@ -242,5 +160,7 @@ macro_rules! impl_backend {
                 Box::pin(async move { $crate::catalog::Catalog::ledger_ids(&self.catalog).await })
             }
         }
+
+        impl $crate::backend::SandboxOps for $wiring {}
     };
 }

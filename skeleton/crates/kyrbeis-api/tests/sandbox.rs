@@ -9,7 +9,7 @@ use crate::support::sandbox_rig::{database_url, new_sandbox, rig, sqlstate, visi
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
 use http_body_util::BodyExt;
-use kyrbeis_api::backend::Backend;
+use kyrbeis_api::backend::{LoopPasses, SandboxOps};
 use kyrbeis_api::clock::SystemClock;
 use kyrbeis_api::http::state::HttpConfig;
 use kyrbeis_api::ids::UuidIds;

@@ -159,3 +159,18 @@ async fn error_body_has_no_sql() {
         assert!(text.contains("internal error"));
     }
 }
+
+// proves S5.1: an anchor-store conflict keeps the status, code and message of
+// the journal version conflict it replaces.
+#[test]
+fn anchor_conflict_is_typed() {
+    use kyrbeis_anchoring::app::error::AnchoringError;
+    let typed = ApiError::from(AnchoringError::StoreConflict);
+    let before = ApiError::from(JournalError::VersionConflict);
+    check(
+        ApiError::from(AnchoringError::StoreConflict),
+        409,
+        "version_conflict",
+    );
+    assert_eq!(typed.message, before.message);
+}

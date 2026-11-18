@@ -4,7 +4,7 @@ use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_anchoring::app::ports::AnchorStore;
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::state::AnchorState;
-use kyrbeis_api::backend::Backend;
+use kyrbeis_api::backend::{Backend, LedgerReads};
 use kyrbeis_api::loops::mirror_sync::sync;
 use kyrbeis_api::memory_wiring::MemoryWiring;
 use kyrbeis_api::requests::BlockRequest;

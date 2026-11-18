@@ -1,7 +1,10 @@
 //! `RoutedBackend` (design D1): writes and passes go to the real side; read
 //! methods for `sandbox-` ids go to the sandbox side, so a sandbox id never
 //! reaches the real stores, mirror or anchors (S3.2, S3.3, S5).
-use crate::backend::{AnchorPass, Backend, BoxFut, SandboxFut, VerifyFut};
+use crate::backend::{
+    AnchorPass, Backend, BoxFut, LedgerReads, LedgerWrites, LoopPasses, SandboxFut, SandboxOps,
+    Verify, VerifyFut,
+};
 use crate::requests::BlockRequest;
 use crate::sandbox_part::SandboxPart;
 use kyrbeis_anchoring::domain::anchor::Anchor;
@@ -27,7 +30,7 @@ fn is_sandbox(ledger: &LedgerId) -> bool {
     ledger.as_str().starts_with(ID_PREFIX)
 }
 
-impl Backend for RoutedBackend {
+impl LedgerWrites for RoutedBackend {
     fn create_ledger<'a>(&'a self, name: String) -> BoxFut<'a, LedgerId> {
         self.real.create_ledger(name)
     }
@@ -44,6 +47,8 @@ impl Backend for RoutedBackend {
     fn issue_digest<'a>(&'a self, ledger: &'a LedgerId) -> BoxFut<'a, DigestId> {
         self.real.issue_digest(ledger)
     }
+}
+impl LedgerReads for RoutedBackend {
     fn get_document<'a>(
         &'a self,
         ledger: &'a LedgerId,
@@ -72,6 +77,18 @@ impl Backend for RoutedBackend {
             false => self.real.list_digests(ledger),
         }
     }
+    fn get_head<'a>(
+        &'a self,
+        ledger: &'a LedgerId,
+        table: &'a str,
+        document: &'a str,
+        digest: &'a DigestId,
+    ) -> BoxFut<'a, Option<RevisionRecord>> {
+        match is_sandbox(ledger) {
+            true => self.sandbox.get_head(ledger, table, document, digest),
+            false => self.real.get_head(ledger, table, document, digest),
+        }
+    }
     fn prove_inclusion<'a>(
         &'a self,
         ledger: &'a LedgerId,
@@ -94,6 +111,8 @@ impl Backend for RoutedBackend {
             false => self.real.prove_consistency(ledger, old, new),
         }
     }
+}
+impl Verify for RoutedBackend {
     /// A sandbox ledger is never anchored, so there is nothing to look up.
     fn get_anchor<'a>(
         &'a self,
@@ -111,6 +130,8 @@ impl Backend for RoutedBackend {
             false => self.real.verify(ledger),
         }
     }
+}
+impl LoopPasses for RoutedBackend {
     fn ledger_ids<'a>(&'a self) -> BoxFut<'a, Vec<LedgerId>> {
         self.real.ledger_ids()
     }
@@ -120,6 +141,8 @@ impl Backend for RoutedBackend {
     fn anchor_pass<'a>(&'a self) -> BoxFut<'a, AnchorPass> {
         self.real.anchor_pass()
     }
+}
+impl SandboxOps for RoutedBackend {
     fn sandbox_enabled(&self) -> bool {
         true
     }

@@ -3,6 +3,7 @@
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
+use kyrbeis_anchoring::app::error::AnchoringError;
 use kyrbeis_ledger::AppError;
 use kyrbeis_ledger::domain::journal::JournalError;
 use kyrbeis_sandbox::domain::error::SandboxError;
@@ -184,6 +185,20 @@ impl From<AppError> for ApiError {
     }
 }
 
+/// The one mapping of anchoring faults. A store conflict answers as the journal
+/// version conflict it replaces; every other fault is an internal error, as
+/// `AppError::Store` and the header errors were.
+impl From<AnchoringError> for ApiError {
+    fn from(err: AnchoringError) -> Self {
+        match err {
+            AnchoringError::StoreConflict => JournalError::VersionConflict.into(),
+            AnchoringError::Anchor(_)
+            | AnchoringError::HeaderDisagreement
+            | AnchoringError::HeaderUnavailable
+            | AnchoringError::Port(_) => Self::internal(),
+        }
+    }
+}
 impl From<VerifyError> for ApiError {
     fn from(err: VerifyError) -> Self {
         match err {

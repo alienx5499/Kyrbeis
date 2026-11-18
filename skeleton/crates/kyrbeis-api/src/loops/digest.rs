@@ -3,9 +3,7 @@
 use crate::backend::Backend;
 use crate::catalog::Catalog;
 use kyrbeis_ledger::domain::journal::DigestId;
-use kyrbeis_ledger::{
-    AppError, Clock, DigestStore, IdGenerator, IssueDigest, JournalStore, issue_digest,
-};
+use kyrbeis_ledger::{AppError, Clock, DigestStore, IdGenerator, JournalStore, digest_if_behind};
 
 /// The pass over ports; `impl_backend!` instantiates it on concrete types.
 pub async fn run<J, D, K, I, C>(
@@ -24,16 +22,7 @@ where
 {
     let mut issued = Vec::new();
     for ledger in catalog.ledger_ids().await? {
-        let next_seq = journal.load_tip(&ledger).await?.next_seq();
-        let covered = digests
-            .list(&ledger)
-            .await?
-            .iter()
-            .map(|(_, d)| d.tip_seq.0 + 1)
-            .max()
-            .unwrap_or(0);
-        if next_seq > covered {
-            let id = issue_digest(journal, digests, clock, ids, IssueDigest { ledger }).await?;
+        if let Some(id) = digest_if_behind(journal, digests, clock, ids, &ledger).await? {
             issued.push(id);
         }
     }

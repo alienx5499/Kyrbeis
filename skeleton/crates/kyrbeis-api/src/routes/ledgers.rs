@@ -13,7 +13,7 @@ pub async fn create_ledger(
     State(s): State<AppState>,
     JsonBody(req): JsonBody<CreateLedgerRequest>,
 ) -> Result<(StatusCode, Json<Value>), ApiError> {
-    let id = s.backend.create_ledger(req.name).await?;
+    let id = s.writes().create_ledger(req.name).await?;
     Ok((StatusCode::CREATED, Json(json!({ "id": id.as_str() }))))
 }
 
@@ -23,6 +23,6 @@ pub async fn create_table(
     JsonBody(req): JsonBody<CreateTableRequest>,
 ) -> Result<(StatusCode, Json<Value>), ApiError> {
     let name = req.name.clone();
-    s.backend.create_table(&ledger_id(l), req.name).await?;
+    s.writes().create_table(&ledger_id(l), req.name).await?;
     Ok((StatusCode::CREATED, Json(json!({ "name": name }))))
 }

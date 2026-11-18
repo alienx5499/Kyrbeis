@@ -12,7 +12,7 @@ pub async fn verify(
     State(s): State<AppState>,
     Path(l): Path<String>,
 ) -> Result<Json<ReportJson>, ApiError> {
-    let report = s.backend.verify(&ledger_id(l)).await?;
+    let report = s.verifier().verify(&ledger_id(l)).await?;
     Ok(Json(report_json(&report)))
 }
 
@@ -21,7 +21,7 @@ pub async fn anchor(
     Path((l, digest)): Path<(String, String)>,
 ) -> Result<Json<AnchorJson>, ApiError> {
     match s
-        .backend
+        .verifier()
         .get_anchor(&ledger_id(l), &DigestId::new(digest))
         .await?
     {

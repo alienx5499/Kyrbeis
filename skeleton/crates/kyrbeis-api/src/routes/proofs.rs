@@ -28,7 +28,7 @@ pub async fn inclusion(
 ) -> Result<Json<InclusionJson>, ApiError> {
     let Query(q) = q.map_err(|_| ApiError::bad_request())?;
     let (proof, leaf) = s
-        .backend
+        .reads()
         .prove_inclusion(&ledger_id(l), q.seq, &DigestId::new(q.digest))
         .await?;
     Ok(Json(inclusion_json(&proof, &leaf)))
@@ -41,7 +41,7 @@ pub async fn consistency(
 ) -> Result<Json<ConsistencyJson>, ApiError> {
     let Query(q) = q.map_err(|_| ApiError::bad_request())?;
     let proof = s
-        .backend
+        .reads()
         .prove_consistency(&ledger_id(l), &DigestId::new(q.from), &DigestId::new(q.to))
         .await?;
     Ok(Json(consistency_json(&proof)))

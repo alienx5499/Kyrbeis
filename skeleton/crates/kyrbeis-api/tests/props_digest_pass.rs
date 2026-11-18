@@ -1,6 +1,6 @@
 // Property 5: a digest pass is idempotent without writes.
 // proves LOOP-1.1, LOOP-1.2
-use kyrbeis_api::backend::Backend;
+use kyrbeis_api::backend::{Backend, LedgerReads, LoopPasses};
 use kyrbeis_api::memory_wiring::MemoryWiring;
 use kyrbeis_api::requests::BlockRequest;
 use kyrbeis_ledger::domain::journal::LedgerId;

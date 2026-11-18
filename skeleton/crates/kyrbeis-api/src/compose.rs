@@ -7,6 +7,7 @@ use crate::config::{Config, MirrorConfig};
 use crate::ids::UuidIds;
 use crate::sandbox_routed::RoutedBackend;
 use kyrbeis_anchoring::app::config::WorkerConfig;
+use kyrbeis_anchoring::app::error::AnchoringError;
 use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_anchoring::app::ports::BitcoinHeaders;
 use kyrbeis_anchoring::app::worker::AnchorWorker;
@@ -81,7 +82,7 @@ impl Mirror for AnyMirror {
 pub struct SharedHeaders(Arc<DualSourceHeaders<EsploraSource, EsploraSource>>);
 
 impl BitcoinHeaders for SharedHeaders {
-    async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AppError> {
+    async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AnchoringError> {
         self.0.header(height).await
     }
 }
