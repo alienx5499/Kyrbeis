@@ -19,7 +19,7 @@ const STEPS = [
 /** The how-it-works Plate with three numbered steps (D13.4). */
 export function HowItWorks() {
   return (
-    <section className="kk-section">
+    <section className="kk-section" id="how-it-works">
       <h2>How it works</h2>
       <Plate caption="A record, a digest, a seal.">
         <ArtImage name="how-it-works" sizes="(min-width: 900px) 1000px, 100vw" />

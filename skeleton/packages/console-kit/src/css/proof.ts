@@ -10,6 +10,10 @@ export const proofCss = `
 .kk-proof-label{font-weight:700;margin-right:var(--space-2)}
 .kk-proof-side{color:var(--color-blue);font-style:italic}
 .kk-proof-verdict{margin-top:var(--space-3);padding-left:34px;font-family:var(--font-heading,"Comic Sans MS",cursive);font-size:1.15rem}
+@media (min-width:900px){.kk-split.kk-split-stretch{align-items:stretch}}
+.kk-split-stretch>div{display:flex;flex-direction:column;min-width:0}
+.kk-split-stretch>div>.kk-proof{flex:1}
+.kk-split-stretch>.kk-anchor{margin-bottom:var(--space-3)}
 .kk-anchor{display:inline-block;text-align:center;min-width:180px}
 .kk-seal{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);margin-bottom:var(--space-2)}
 .kk-seal img{display:block;width:96px;height:96px;object-fit:contain}

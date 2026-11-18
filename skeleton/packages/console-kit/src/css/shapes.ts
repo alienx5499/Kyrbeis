@@ -14,13 +14,23 @@ export const shapesCss = `
 [data-theme="light"] .kk-chip{--kk-on-amber:var(--color-text)}
 .kk-root .kk-chip[aria-pressed="false"]{border-style:dashed;background:var(--color-amber-soft);color:var(--color-text)}
 .kk-root .kk-chip:hover,.kk-root .kk-chip[aria-pressed="true"]{background:var(--color-amber);color:var(--kk-on-amber)}
-.kk-theme-switch .kk-chip[aria-pressed="false"]{border:2px solid var(--color-text);background:var(--color-surface);color:var(--color-text)}
-.kk-theme-switch .kk-chip[aria-pressed="false"]:hover{background:var(--color-amber);color:var(--kk-on-amber)}
+.kk-chip[aria-pressed="true"] .kk-mark-sealed,.kk-chip[aria-pressed="true"] .kk-mark-waiting,.kk-chip[aria-pressed="true"] .kk-mark-tampered{color:var(--color-text)}
+[data-theme="dark"] .kk-chip[aria-pressed="true"] .kk-mark-sealed,[data-theme="dark"] .kk-chip[aria-pressed="true"] .kk-mark-waiting,[data-theme="dark"] .kk-chip[aria-pressed="true"] .kk-mark-tampered{color:var(--color-bg)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kk-chip[aria-pressed="true"] .kk-mark-sealed,:root:not([data-theme="light"]) .kk-chip[aria-pressed="true"] .kk-mark-waiting,:root:not([data-theme="light"]) .kk-chip[aria-pressed="true"] .kk-mark-tampered{color:var(--color-bg)}}
+.kk-theme-button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:2px solid var(--color-text);border-radius:6px 12px 8px 10px / 10px 6px 12px 8px;background:var(--color-surface);color:var(--color-text);cursor:pointer}
+.kk-theme-button{--kk-on-amber:var(--color-text)}
+[data-theme="dark"] .kk-theme-button{--kk-on-amber:var(--color-bg)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kk-theme-button{--kk-on-amber:var(--color-bg)}}
+.kk-theme-button:hover{background:var(--color-amber);color:var(--kk-on-amber)}
 .kk-plate{position:relative;margin:var(--space-4) 0;padding:10px;background:var(--color-surface);border:2px solid var(--color-border);border-radius:6px 14px 8px 12px / 12px 6px 14px 8px;box-shadow:4px 5px 0 color-mix(in srgb,var(--color-text) 18%,transparent);transform:rotate(-1deg)}
 .kk-plate-right{transform:rotate(1deg)}
 .kk-plate::before,.kk-plate::after{content:"";position:absolute;top:-10px;width:54px;height:18px;background:var(--color-tape)}
 .kk-plate::before{left:-12px;transform:rotate(-35deg)}
 .kk-plate::after{right:-12px;transform:rotate(35deg)}
+@media (max-width:640px){.kk-plate{max-width: calc(100% - 8px);transform:rotate(-0.5deg)}
+.kk-plate-right{transform:rotate(0.5deg)}
+.kk-plate::before{left:-4px}
+.kk-plate::after{right:-4px}}
 .kk-plate img{display:block;max-width:100%;height:auto}
 .kk-plate figcaption{margin-top:var(--space-2);font-family:var(--font-heading,"Comic Sans MS",cursive);font-size:1.1rem;text-align:center}
 .kk-step{display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;border:2px solid var(--color-border);border-radius:52% 48% 55% 45% / 47% 56% 44% 53%;background:var(--color-surface);font-family:var(--font-heading,"Comic Sans MS",cursive);font-size:1.3rem;line-height:1}

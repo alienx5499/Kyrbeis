@@ -166,20 +166,6 @@ describe("shapes css (D4.1 to D4.8, D4.10, NFR.2)", () => {
     );
     expect(html).not.toMatch(/\sstyle=/);
   });
-  const SWITCH_OFF = '.kk-theme-switch .kk-chip[aria-pressed="false"]';
-  it("theme_switch_unselected_is_plain_ink_outline (H21.7)", () => {
-    const off = ruleBody(shapesCss, SWITCH_OFF);
-    expect(off).toContain("border:2px solid var(--color-text)");
-    expect(off).not.toContain("dashed");
-    expect(off).not.toMatch(/blue|link/);
-    expect(off).toContain("background:var(--color-surface)");
-    expect(off).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-    // the shared chip keeps its own look; the rule is scoped to the switch
-    expect(ruleBody(shapesCss, '.kk-root .kk-chip[aria-pressed="false"]')).toContain("dashed");
-    expect(shapesCss.indexOf(SWITCH_OFF)).toBeGreaterThan(
-      shapesCss.indexOf('.kk-root .kk-chip[aria-pressed="false"]'),
-    );
-  });
   it("theme_switch_selected_keeps_amber_fill (H21.8)", () => {
     const on = ruleBody(
       shapesCss,
@@ -187,6 +173,5 @@ describe("shapes css (D4.1 to D4.8, D4.10, NFR.2)", () => {
     );
     expect(on).toContain("background:var(--color-amber)");
     expect(on).toContain("color:var(--kk-on-amber)");
-    expect(ruleBody(shapesCss, SWITCH_OFF)).not.toContain("--color-amber");
   });
 });

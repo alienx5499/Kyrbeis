@@ -5,7 +5,10 @@ export const recordCss = `
 .kk-actions{list-style:none;margin:0 0 var(--space-3);padding:0;min-width:0}
 .kk-action-row{border-bottom:1px dashed var(--color-border)}
 .kk-action-row:last-child{border-bottom:0}
-.kk-action-btn{display:grid;grid-template-columns:2.5rem minmax(0,1fr) auto;grid-template-areas:"seq tool time" ". path path";gap:0 var(--space-3);width:100%;min-height:44px;padding:var(--space-2);font:inherit;text-align:left;color:var(--color-text);background:transparent;border:0;cursor:pointer;overflow-wrap:anywhere}
+.kk-action-btn{display:grid;grid-template-columns:2.5rem minmax(0,1fr) auto;grid-template-areas:"seq tool time" ". path path";gap:0 var(--space-3);width:100%;min-height:44px;padding:var(--space-2);font:inherit;text-align:left;color:var(--color-text);background:transparent;border:0;cursor:pointer;overflow-wrap:break-word;word-break:normal}
+.kk-root .kk-action-btn{border:0;background:transparent;border-radius:0}
+.kk-root .kk-action-btn:hover{background:var(--color-amber-soft)}
+@media (max-width:480px){.kk-action-btn{grid-template-areas:"seq tool" ". time" ". path"}}
 .kk-action-btn .kk-seq{grid-area:seq;color:var(--color-muted-text)}
 .kk-action-btn strong{grid-area:tool}
 .kk-action-btn time{grid-area:time;font-size:0.85rem}
