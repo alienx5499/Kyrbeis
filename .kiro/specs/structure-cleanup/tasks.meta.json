@@ -1,0 +1,730 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Write `hooks_share_one_secret_rule`, `secret_name_table`, run once, record the failing line in the Task_Report. Also run jscpd once and record the 'before' duplication percentage.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841418868
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841426868
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841520013
+      }
+    ],
+    "1.2 Change the code until the tests can pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841418904
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841524805
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794843035030
+      }
+    ],
+    "1.3 Run the same tests once and record the pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841418927
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794843044727
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794843065731
+      }
+    ],
+    "2.1 Write `sandbox_and_backend_share_reads`, `handlers_take_narrow_traits`, run once, record the failing line in the Task_Report.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841418947
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794843071119
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794843219125
+      }
+    ],
+    "2.2 Change the code until the tests can pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841418969
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794843264951
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794844124116
+      }
+    ],
+    "2.3 Run the same tests once and record the pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841418991
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794844183708
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794844211284
+      }
+    ],
+    "3.1 Write `get_head_respects_tip_seq`, `digest_if_behind_skips_when_current`, `unknown_ledger_is_not_empty`, `foreign_anchor_filtered`, run once, record the failing line in the Task_Report.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419013
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794844216371
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794844416720
+      }
+    ],
+    "3.2 Change the code until the tests can pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419036
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794844435015
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794844745409
+      }
+    ],
+    "3.3 Run the same tests once and record the pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419057
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794844808668
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794844838700
+      }
+    ],
+    "4.1 Write `get_history_reads_only_the_document`, `document_revisions_matches_full_scan`, run once, record the failing line in the Task_Report.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419078
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794844902552
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794845285829
+      }
+    ],
+    "4.2 Change the code until the tests can pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419100
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794845315871
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794845614968
+      }
+    ],
+    "4.3 Run the same tests once and record the pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419121
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794845678503
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794845777401
+      }
+    ],
+    "5.1 Ask the user to approve the new `AnchorError::FieldTooLong` variant (design S5); stop and ask if not approved.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419142
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794846254030
+      }
+    ],
+    "5.2 Write `anchor_conflict_is_typed`, `upgrade_fault_is_typed`, `receipt_length_overflow_is_error`, run once, record the failing line in the Task_Report.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419167
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794846321572
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794846534365
+      }
+    ],
+    "5.3 Change the code until the tests can pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419192
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794846598723
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794847559500
+      }
+    ],
+    "5.4 Run the same tests once and record the pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419218
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794847623592
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794847694698
+      }
+    ],
+    "5.5 `pnpm test:all` (needs Docker) to end Group A.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419245
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794847759344
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794847969386
+      }
+    ],
+    "6.1 Write `invoice_domain_has_no_serde_json`, `document_bytes_unchanged`, run once, record the failing line in the Task_Report.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419269
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794848034802
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794848200801
+      }
+    ],
+    "6.2 Change the code until the tests can pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419292
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794848264639
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794848471114
+      }
+    ],
+    "6.3 Run the same tests once and record the pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419315
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794848535368
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794848561692
+      }
+    ],
+    "7.1 Write `rust_and_web_bundles_identical`, run once, record the failing line in the Task_Report.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419337
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794848625690
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794848775626
+      }
+    ],
+    "7.2 Change the code until the tests can pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419358
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794848839669
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794851463202
+      }
+    ],
+    "7.3 Run the same tests once and record the pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419380
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794851529103
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794851577131
+      }
+    ],
+    "8.1 Write `witness_domain_has_no_wire_names`, run once, record the failing line in the Task_Report.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419402
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794851643291
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794851726614
+      }
+    ],
+    "8.2 Change the code until the tests can pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419424
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794851791161
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794851978489
+      }
+    ],
+    "8.3 Run the same tests once and record the pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419457
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794852042888
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794852070547
+      }
+    ],
+    "8.4 `pnpm test:all` (needs Docker) to end Group B.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419477
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794852135371
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794852352079
+      }
+    ],
+    "9.1 Write `components_define_no_fetch`, `status_badge_single_source`, `smallest_covering_table`, run once, record the failing line in the Task_Report.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419496
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794852418478
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794852482284
+      }
+    ],
+    "9.2 Change the code until the tests can pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419513
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794852547390
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794852746807
+      }
+    ],
+    "9.3 Run the same tests once and record the pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419531
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794852812557
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794852846318
+      }
+    ],
+    "9.4 `pnpm test:all` (needs Docker) to end Group C.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419549
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794852912605
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794853118336
+      }
+    ],
+    "10.1 Write `rfc3339_round_trip`, `hex_encode_matches_vectors`, run once, record the failing line in the Task_Report.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419568
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794853183225
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794853374551
+      }
+    ],
+    "10.2 Change the code until the tests can pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419586
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794853440481
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794853861337
+      }
+    ],
+    "10.3 Run the same tests once and record the pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419605
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794853926160
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794853985224
+      }
+    ],
+    "11.1 Write `oversize_body_without_length_rejected`, `fake_jcs_matches_leaf_tests`, `sandbox layering tests`, run once, record the failing line in the Task_Report.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419627
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794854049248
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794854665254
+      }
+    ],
+    "11.2 Change the code until the tests can pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419650
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794854730691
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794855006217
+      }
+    ],
+    "11.3 Run the same tests once and record the pass.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419672
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794855071869
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794855108004
+      }
+    ],
+    "11.4 `pnpm test:all` (needs Docker) to end Group D.": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419695
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794855174587
+      },
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794855441453
+      }
+    ],
+    "12. Final checks": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794841419718
+      }
+    ],
+    "1. S1: Hooks share one secret rule": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794843065770
+      }
+    ],
+    "2. S2: Ledger reads are one trait": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794844211326
+      }
+    ],
+    "3. S3: Use cases leave the HTTP crate": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794844838747
+      }
+    ],
+    "4. S4: History reads one document": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794845777437
+      }
+    ],
+    "5. S5: Anchoring has its own errors": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794847969416
+      }
+    ],
+    "6. S7: Invoice document layout leaves the domain": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794848561735
+      }
+    ],
+    "7. S8: One proof-bundle contract": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794851577171
+      }
+    ],
+    "8. S9: Witness domain has no wire names": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794852352112
+      }
+    ],
+    "9. S10: Web components only render": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794853118368
+      }
+    ],
+    "10. S12: Shared helpers": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794853985262
+      }
+    ],
+    "11. S13: Pins and notes": [
+      {
+        "executionId": "1fb96427-5d82-465b-87d1-af21bf8482bc",
+        "chatSessionId": "sess_2cb20ec0-f894-4809-a6f3-4e3f0cae03b1",
+        "timestamp": 1794855441486
+      }
+    ]
+  }
+}
