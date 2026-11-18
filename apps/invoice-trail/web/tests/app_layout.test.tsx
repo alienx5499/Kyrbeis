@@ -12,8 +12,8 @@ const head = /<head>(.*?)<\/head>/s.exec(html)?.[1] ?? "";
 
 describe("layout_has_boot_header_and_main", () => {
   it("puts the theme boot script first in <head>", () => {
-    // React hoists <meta> tags to the start of <head>; the script is the first other element.
-    const first = /^(?:<meta[^>]*>)*(<[a-z]+)/.exec(head)?.[1];
+    // React hoists <meta> tags and image preload <link> tags to the start of <head>; the script is the first other element.
+    const first = /^(?:<(?:meta|link)[^>]*>)*(<[a-z]+)/.exec(head)?.[1];
     expect(first).toBe("<script");
     expect(head).toContain("kyrbeis-theme");
   });
@@ -28,14 +28,18 @@ describe("layout_has_boot_header_and_main", () => {
     expect(html.indexOf('href="#main"')).toBeLessThan(html.indexOf('<main id="main"'));
   });
 
-  it("renders one logo per theme, ink mark for light and plain mark for dark", () => {
-    const logos = [...html.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
+  it("renders one 40px header mark per theme, ink mark for light and plain mark for dark", () => {
+    const logos = [...html.matchAll(/<img[^>]*>/g)]
+      .map((m) => m[0])
+      .filter((l) => !l.includes("kk-loader-layer"));
     expect(logos).toHaveLength(2);
-    const light = logos.find((l) => l.includes("kk-logo-light")) ?? "";
-    const dark = logos.find((l) => l.includes("kk-logo-dark")) ?? "";
-    expect(decodeURIComponent(light)).toContain("logo-mark-ink-32.png");
-    expect(decodeURIComponent(dark)).toContain("logo-mark-32.png");
-    expect(dark).not.toContain("logo-mark-ink");
+    const light = logos.find((l) => l.includes("kk-mark-ink")) ?? "";
+    const dark = logos.find((l) => l.includes("kk-mark-dark")) ?? "";
+    expect(decodeURIComponent(light)).toContain("header-mark-ink.png");
+    expect(decodeURIComponent(dark)).toContain("header-mark.png");
+    expect(dark).not.toContain("header-mark-ink");
+    expect(light).toContain('height="40"');
+    expect(dark).toContain('height="40"');
   });
 
   it("lists the app links, the same-site links to Agent Witness, and no Verify off the invoice page", () => {

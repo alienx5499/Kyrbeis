@@ -4,7 +4,10 @@ import { ThemeSwitch } from "../theme/ThemeSwitch.js";
 export interface SiteHeaderProps {
   /** The app beside the brand; leave out when the page is the brand itself. */
   app?: string;
-  logo: ReactNode;
+  /** Extra content after the mark; the mark itself is always drawn. */
+  logo?: ReactNode;
+  /** Where the app serves /public files from (its basePath); empty at the site root. */
+  assetBase?: string;
   nav: { label: string; href: string }[];
   /** Path of the current page; its link gets aria-current and the wavy red underline. */
   current?: string;
@@ -33,14 +36,30 @@ function NavLinks({ nav, current }: Pick<SiteHeaderProps, "nav" | "current">) {
 }
 
 /** Sticky header, at least 56 px tall, wrapping rather than overflowing. The theme switch sits in the menu below 640 px. Server-safe: the narrow-screen menu is a <details>, no JS. */
-export function SiteHeader({ app, logo, nav, current, decor }: SiteHeaderProps) {
+export function SiteHeader({ app, logo, assetBase = "", nav, current, decor }: SiteHeaderProps) {
   return (
     <header className="kk-header">
       <a className="kk-skip" href="#main">
         Skip to content
       </a>
       <div className="kk-header-brand">
-        <span className="kk-header-logo">{logo}</span>
+        <span className="kk-header-logo">
+          <img
+            className="kk-mark-dark"
+            src={`${assetBase}/header-mark.png`}
+            height={40}
+            width={24}
+            alt=""
+          />
+          <img
+            className="kk-mark-ink"
+            src={`${assetBase}/header-mark-ink.png`}
+            height={40}
+            width={24}
+            alt=""
+          />
+          {logo}
+        </span>
         <span className="kk-header-name">Kyrbeis</span>
         {app === undefined ? null : <span className="kk-header-app">{app}</span>}
       </div>

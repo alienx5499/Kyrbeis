@@ -2,19 +2,8 @@
 import { SiteHeader } from "@kyrbeis/console-kit";
 import { usePathname } from "next/navigation";
 import { NAV } from "../lib/nav.js";
-import { ArtImage } from "./ArtImage.js";
-
-/** Ink mark on the light theme, light mark on the dark theme; CSS shows one (D15.7). */
-function Logo() {
-  return (
-    <>
-      <ArtImage name="logo-mark-ink-32" sizes="26px" className="kk-logo-light" />
-      <ArtImage name="logo-mark-32" sizes="26px" className="kk-logo-dark" />
-    </>
-  );
-}
 
 export function AppHeader() {
   const current = usePathname() ?? undefined;
-  return <SiteHeader logo={<Logo />} nav={NAV} current={current} />;
+  return <SiteHeader nav={NAV} current={current} />;
 }

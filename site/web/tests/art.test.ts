@@ -34,11 +34,19 @@ function webpSize(b: Buffer) {
   return { width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff };
 }
 
+/** Files under /art/ that the layout names as favicons (the header now uses its own header-mark). */
+function iconFiles(): string[] {
+  const layout = readFileSync(join(ROOT, "src", "app", "layout.tsx"), "utf8");
+  return [...layout.matchAll(/\/art\/([\w.-]+\.png)/g)].map((m) => m[1] as string).sort();
+}
+
 describe("art_files_exist_and_are_used", () => {
   const used = usedArt();
 
-  it("uses both 32 px logo marks", () => {
-    expect(used).toEqual(expect.arrayContaining(["logo-mark-32", "logo-mark-ink-32"]));
+  it("uses both 32 px logo marks as favicons, and ships the header marks", () => {
+    expect(iconFiles()).toEqual(["logo-mark-32.png", "logo-mark-ink-32.png"]);
+    expect(existsSync(join(ROOT, "public", "header-mark.png"))).toBe(true);
+    expect(existsSync(join(ROOT, "public", "header-mark-ink.png"))).toBe(true);
   });
 
   it("has every used file in public/art with the size in the manifest", () => {
@@ -54,6 +62,6 @@ describe("art_files_exist_and_are_used", () => {
 
   it("has no file in public/art that the app does not use", () => {
     const files = readdirSync(ART_DIR).sort();
-    expect(files).toEqual(used.map((n) => ART[n].file).sort());
+    expect(files).toEqual([...used.map((n) => ART[n].file), ...iconFiles()].sort());
   });
 });

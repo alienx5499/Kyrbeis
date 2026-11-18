@@ -19,7 +19,8 @@ function html(extra: Partial<Parameters<typeof SiteHeader>[0]> = {}) {
 describe("SiteHeader", () => {
   it("renders the skip link as the first child of the header", () => {
     const out = html();
-    expect(out.startsWith('<header class="kk-header"><a class="kk-skip" href="#main">')).toBe(true);
+    // Image preload links may come before the header; the skip link is still its first child.
+    expect(out).toContain('<header class="kk-header"><a class="kk-skip" href="#main">');
   });
 
   it("is sticky through the kk-header class and the stylesheet", () => {
@@ -68,8 +69,8 @@ describe("SiteHeader", () => {
     expect(narrow).toMatch(/\.kk-header-theme\{display:none\}/);
     const out = html();
     const menu = /<details[\s\S]*<\/details>/.exec(out)?.[0] ?? "";
-    expect(menu).toContain('aria-label="Theme"');
-    expect(out.replace(menu, "").match(/aria-label="Theme"/g)?.length).toBe(1);
+    expect(menu).toMatch(/aria-label="Theme[:"]/);
+    expect(out.replace(menu, "").match(/aria-label="Theme[:"]/g)?.length).toBe(1);
     expect(out).toContain('<div class="kk-header-theme">');
   });
 
@@ -102,7 +103,7 @@ describe("SiteHeader", () => {
   });
 
   it("includes the theme switch", () => {
-    expect(html()).toContain('aria-label="Theme"');
+    expect(html()).toMatch(/aria-label="Theme: auto\. Switch to light"/);
   });
 
   it("has an empty decor slot by default and renders it when given", () => {
