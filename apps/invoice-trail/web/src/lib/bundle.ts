@@ -15,7 +15,6 @@ export type BundleAnchor =
 export interface Bundle {
   format: "invoice-trail-bundle";
   version: 1;
-  ledger_id: string;
   document_id: string;
   /** Claim: version and seq of the newest revision in the list (H2.1). */
   newest_version: number;
@@ -28,13 +27,11 @@ export interface Bundle {
     tip_seq: number;
     tree_size: number;
     root: string;
-    issued_at?: string;
   } | null;
   anchor: BundleAnchor;
 }
 
 export interface BundleInput {
-  ledgerId: string;
   documentId: string;
   history: RevisionJson[];
   /** One entry per history revision, in order; null where no proof exists. */
@@ -85,7 +82,6 @@ export function assembleBundle(input: BundleInput): Bundle {
   return {
     format: "invoice-trail-bundle",
     version: 1,
-    ledger_id: input.ledgerId,
     document_id: input.documentId,
     newest_version: newest.version,
     newest_seq: newest.seq,
@@ -100,8 +96,12 @@ export function assembleBundle(input: BundleInput): Bundle {
             tip_seq: d.tip_seq,
             tree_size: d.tree_size,
             root: d.root,
-            issued_at: d.issued_at,
           },
     anchor: toAnchor(input.anchor),
   };
+}
+
+/** The file text: two-space indent and a final newline, as the Rust export writes it. */
+export function bundleText(bundle: Bundle): string {
+  return `${JSON.stringify(bundle, null, 2)}\n`;
 }

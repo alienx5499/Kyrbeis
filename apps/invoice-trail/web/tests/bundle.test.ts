@@ -1,11 +1,17 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { AnchorJson, DigestJson, InclusionJson, RevisionJson } from "@kyrbeis/console-kit";
+import {
+  type AnchorJson,
+  type DigestJson,
+  type InclusionJson,
+  type RevisionJson,
+  smallestCovering,
+} from "@kyrbeis/console-kit";
 import { verifyBundle } from "@kyrbeis/invoice-trail-verifier/check";
 import { describe, expect, it } from "vitest";
 import { assembleBundle } from "../src/lib/bundle.js";
 import { createClient } from "../src/lib/client.js";
-import { IN_FLIGHT, mapLimit, smallestCovering } from "../src/lib/covering.js";
+import { IN_FLIGHT, mapLimit } from "../src/lib/covering.js";
 
 // Real Rust API replies written by kyrbeis-api/tests/web_fixtures.rs.
 const DIR = fileURLToPath(new URL("../../../../skeleton/fixtures/api/", import.meta.url));
@@ -40,14 +46,13 @@ async function assembleFromFixtures() {
   const documentId = (history[0] as RevisionJson).document_id;
   const digests = await client.digests(ledgerId);
   const newest = history[history.length - 1] as RevisionJson;
-  const digest = smallestCovering(digests, newest);
-  if (digest === null) throw new Error("no covering digest");
+  const digest = smallestCovering(digests, newest.seq);
+  if (digest === undefined) throw new Error("no covering digest");
   const inclusions = await mapLimit(history, IN_FLIGHT, (r) =>
     client.inclusionProof(ledgerId, r.seq, digest.id),
   );
   const anchor = await client.anchor(ledgerId, digest.id);
   return assembleBundle({
-    ledgerId,
     documentId,
     history: await client.history(ledgerId, "invoices", documentId),
     inclusions,

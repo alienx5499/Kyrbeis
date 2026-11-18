@@ -6,8 +6,8 @@ import {
   type DigestJson,
   type InclusionJson,
   type RevisionJson,
+  smallestCovering,
 } from "@kyrbeis/console-kit";
-import { smallestCovering } from "./covering.js";
 import { checkHead, type HeadCheck } from "./head.js";
 import { type InvoiceView, toInvoiceView } from "./translate.js";
 
@@ -43,18 +43,18 @@ export async function loadInvoiceDetail(
     const view = toInvoiceView(history);
     const newestRev = history[history.length - 1];
     if (newestRev === undefined) throw new Error("empty history");
-    const digest = smallestCovering(digests, newestRev);
+    const digest = smallestCovering(digests, newestRev.seq);
     let proof: InclusionJson | undefined;
     let anchor: AnchorJson | undefined;
     let head: HeadCheck = { state: "unchecked" };
-    if (digest !== null) {
+    if (digest !== undefined) {
       [proof, anchor, head] = await Promise.all([
         client.inclusionProof(ledgerId, newestRev.seq, digest.id),
         anchorOrUndefined(client.anchor(ledgerId, digest.id)),
         checkHead(client, ledgerId, id, digests, newestRev),
       ]);
     }
-    return { id, view, history, digest, proof, anchor, head };
+    return { id, view, history, digest: digest ?? null, proof, anchor, head };
   } catch (e) {
     if (e instanceof ApiError) return { error: e };
     throw e;

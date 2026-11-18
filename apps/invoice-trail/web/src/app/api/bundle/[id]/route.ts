@@ -1,8 +1,13 @@
-import { type AnchorJson, ApiError, type InclusionJson } from "@kyrbeis/console-kit";
-import { assembleBundle } from "../../../../lib/bundle.js";
+import {
+  type AnchorJson,
+  ApiError,
+  type InclusionJson,
+  smallestCovering,
+} from "@kyrbeis/console-kit";
+import { assembleBundle, bundleText } from "../../../../lib/bundle.js";
 import { createClient } from "../../../../lib/client.js";
 import { readConfig } from "../../../../lib/config.js";
-import { IN_FLIGHT, mapLimit, smallestCovering } from "../../../../lib/covering.js";
+import { IN_FLIGHT, mapLimit } from "../../../../lib/covering.js";
 import { errorResponse } from "../../../../lib/http.js";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +33,8 @@ export async function GET(
     const history = await client.history(ledgerId, "invoices", id);
     const digests = await client.digests(ledgerId);
     const newest = history[history.length - 1];
-    const digest = newest === undefined ? null : smallestCovering(digests, newest);
+    const digest =
+      (newest === undefined ? undefined : smallestCovering(digests, newest.seq)) ?? null;
     let inclusions: Array<InclusionJson | null> = history.map(() => null);
     let anchor: AnchorJson | null = null;
     if (digest !== null) {
@@ -40,7 +46,6 @@ export async function GET(
       anchor = found;
     }
     const bundle = assembleBundle({
-      ledgerId,
       documentId: id,
       history,
       inclusions,
@@ -48,7 +53,7 @@ export async function GET(
       anchor,
     });
     const name = id.replace(/[^A-Za-z0-9-]/g, "_");
-    return new Response(JSON.stringify(bundle), {
+    return new Response(bundleText(bundle), {
       status: 200,
       headers: {
         "Content-Type": "application/json",

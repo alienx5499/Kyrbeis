@@ -3,6 +3,7 @@ import { withBase } from "../lib/basePath.js";
 import type { InvoiceDetailResult } from "../lib/invoiceDetail.js";
 import { HeadCheckNote } from "./HeadCheckNote.js";
 import { RevisionBlock } from "./RevisionBlock.js";
+import { Status } from "./Status.js";
 
 /** CA view: renders loaded data only. It makes no requests (see lib/invoiceDetail.ts). */
 export function InvoiceDetail(props: { detail: InvoiceDetailResult }) {
@@ -16,14 +17,7 @@ export function InvoiceDetail(props: { detail: InvoiceDetailResult }) {
     <div className="kk-wrap">
       <Card>
         <h2 className="kk-wrap">
-          {view.number}{" "}
-          {view.status === "cancelled" ? (
-            <span className="kk-struck">cancelled</span>
-          ) : view.status === "edited" ? (
-            <span className="kk-note">edited</span>
-          ) : (
-            <span>{view.status}</span>
-          )}
+          {view.number} <Status status={view.status} />
         </h2>
         <Button variant="secondary" href={withBase(`/api/bundle/${encodeURIComponent(id)}`)}>
           Download proof bundle

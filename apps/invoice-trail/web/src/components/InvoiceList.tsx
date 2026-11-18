@@ -2,12 +2,7 @@ import { type ApiClient, ApiError, Card, EmptyView, ErrorView } from "@kyrbeis/c
 import { withBase } from "../lib/basePath.js";
 import { formatInr } from "../lib/inr.js";
 import { type InvoiceRow, loadInvoiceRows } from "../lib/translate.js";
-
-function Status({ status }: { status: string }) {
-  if (status === "cancelled") return <span className="kk-struck">cancelled</span>;
-  if (status === "edited") return <span className="kk-note">edited</span>;
-  return <span>{status}</span>;
-}
+import { Status } from "./Status.js";
 
 function InvoiceNumber({ row }: { row: InvoiceRow }) {
   if (row.kind === "credit_note") {

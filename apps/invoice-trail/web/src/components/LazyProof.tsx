@@ -9,35 +9,13 @@ import {
   type RevisionJson,
 } from "@kyrbeis/console-kit";
 import { useState } from "react";
-import { withBase } from "../lib/basePath.js";
+import { fetchProof } from "../lib/webFetch.js";
 
 type State =
   | { kind: "idle" }
   | { kind: "loading" }
   | { kind: "done"; proof: InclusionJson }
   | { kind: "failed"; error: ApiError };
-
-async function fetchProof(seq: number, digestId: string): Promise<InclusionJson> {
-  const url = withBase(
-    `/api/proof?seq=${encodeURIComponent(String(seq))}&digest=${encodeURIComponent(digestId)}`,
-  );
-  let res: Response;
-  let body: unknown;
-  try {
-    res = await fetch(url, { method: "GET" });
-    body = JSON.parse(await res.text());
-  } catch {
-    throw FIXED_ERROR;
-  }
-  if (!res.ok) {
-    const b = (body ?? {}) as Record<string, unknown>;
-    if (typeof b.error === "string" && typeof b.message === "string") {
-      throw new ApiError(b.error, b.message);
-    }
-    throw FIXED_ERROR;
-  }
-  return body as InclusionJson;
-}
 
 /** Older revisions: the proof is requested only when the reader asks for it. */
 export function LazyProof(props: { revision: RevisionJson; digest: DigestJson }) {

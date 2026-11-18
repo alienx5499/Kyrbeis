@@ -97,7 +97,6 @@ describe("routes_issue_get_only_and_no_token", () => {
     const bundle = (await res.json()) as {
       format: string;
       revisions: unknown[];
-      ledger_id: string;
       newest_version: unknown;
       newest_seq: unknown;
     };
@@ -106,6 +105,6 @@ describe("routes_issue_get_only_and_no_token", () => {
     expect(bundle.newest_seq).toBe(await bundleLastSeq(n));
     expect(bundle.format).toBe("invoice-trail-bundle");
     expect(bundle.revisions).toHaveLength(n);
-    expect(bundle.ledger_id).toBe(L);
+    expect(bundle).not.toHaveProperty("ledger_id");
   });
 });
