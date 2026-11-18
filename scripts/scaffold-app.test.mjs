@@ -97,16 +97,33 @@ test("first_run_creates_layout_and_edits_two_workspace_lines", () => {
   });
 });
 
-// The core is the relative paths both reference apps share, with the app name replaced.
+// Files git ignores (build output, notes `next dev` writes) may exist on disk, so they never
+// count as core files; a generated one the template writes on purpose is still allowed.
+function gitIgnored(dirRel, files) {
+  const r = spawnSync("git", ["check-ignore", "--stdin"], {
+    cwd: path.join(ROOT, dirRel),
+    input: files.join("\n"),
+    encoding: "utf8",
+  });
+  return new Set(r.stdout.split("\n").filter(Boolean));
+}
+
+// The core is the tracked relative paths both reference apps share, with the app name replaced.
 function referenceLists() {
-  const list = (dirRel, fromName) =>
-    listFiles(path.join(ROOT, dirRel))
+  const list = (dirRel, fromName) => {
+    const files = listFiles(path.join(ROOT, dirRel))
       .filter((f) => !SKIP.test(`${f}`) && !/(^|\/)(public|tests)\//.test(f))
-      .filter((f) => !f.endsWith("tsbuildinfo"))
-      .map((f) => f.split(fromName).join("<name>"));
+      .filter((f) => !f.endsWith("tsbuildinfo"));
+    const ignored = gitIgnored(dirRel, files);
+    const named = (f) => f.split(fromName).join("<name>");
+    return { all: files.map(named), tracked: files.filter((f) => !ignored.has(f)).map(named) };
+  };
   const w = list("apps/agent-witness", "witness");
   const i = list("apps/invoice-trail", "invoices");
-  return { core: w.filter((f) => i.includes(f)), union: [...new Set([...w, ...i])].sort() };
+  return {
+    core: w.tracked.filter((f) => i.tracked.includes(f)),
+    union: [...new Set([...w.all, ...i.all])].sort(),
+  };
 }
 
 test("generated_layout_matches_reference_apps", () => {
@@ -122,7 +139,14 @@ test("generated_layout_matches_reference_apps", () => {
     console.log(`core list (${core.length}): ${core.join(", ")}`);
     console.log(`generated list (${generated.length}): ${generated.join(", ")}`);
     const missing = core.filter((f) => !generated.includes(f));
-    const extra = generated.filter((f) => !union.includes(f));
+    // A file git ignores in the reference apps (next-env.d.ts, which `next dev` writes) is absent
+    // from a clean checkout, so it is allowed by name rather than by being on disk.
+    const outside = generated.filter((f) => !union.includes(f));
+    const ignored = gitIgnored(
+      "apps/agent-witness",
+      outside.map((f) => f.split("<name>").join("witness")),
+    );
+    const extra = outside.filter((f) => !ignored.has(f.split("<name>").join("witness")));
     assert.deepEqual(missing, [], "core files missing from the generated app");
     assert.deepEqual(extra, [], "generated files outside the reference union");
   });
