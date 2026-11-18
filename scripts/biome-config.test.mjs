@@ -3,13 +3,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const VERSION = "2.6.6";
 const root = new URL("../", import.meta.url);
 const readJson = (name) => JSON.parse(readFileSync(new URL(name, root), "utf8"));
+const VERSION = readJson("package.json").devDependencies?.["@biomejs/biome"];
 
 test("biome_dependency_is_exact_root_dev_dependency", () => {
-  const pkg = readJson("package.json");
-  assert.equal(pkg.devDependencies?.["@biomejs/biome"], VERSION);
+  assert.match(VERSION ?? "", /^\d+\.\d+\.\d+$/, "exact version, no range");
 });
 
 test("biome_schema_matches_version", () => {

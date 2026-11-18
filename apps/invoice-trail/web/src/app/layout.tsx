@@ -20,7 +20,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${heading.variable} ${body.variable} ${mono.variable}`}
     >
       <head>
-        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: themeBootScript is a fixed constant from console-kit and must run before first paint to avoid a theme flash */}
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </head>
