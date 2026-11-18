@@ -1,7 +1,7 @@
 // Rate limit and expiry tests for the sandbox. Postgres tests skip with a
 // printed notice unless both database URLs are set.
 use super::counting::Counting;
-use crate::support::sandbox_rig::rig;
+use crate::support::sandbox_rig::{database_url, rig};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
@@ -68,7 +68,9 @@ async fn sandbox_rate_limit_allows_five_then_429() {
 #[tokio::test]
 async fn sandbox_expired_ledgers_are_removed() {
     let Some(_rig) = rig().await else { return };
-    let pool = connect_sandbox_schema().await.expect("schema pool");
+    let pool = connect_sandbox_schema(&database_url())
+        .await
+        .expect("schema pool");
     let registry = PgSandboxRegistry::new(pool.clone());
     let clock = FakeSandboxClock::new(1_000_000);
     let mut ids: Vec<LedgerId> = (0..101)

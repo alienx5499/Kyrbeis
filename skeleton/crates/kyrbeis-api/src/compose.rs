@@ -118,8 +118,8 @@ crate::impl_sandbox_part!(PgSandbox);
 
 /// The tamper pool is lazy: a wrong Sandbox_Url shows on `POST /sandbox`
 /// only, never at startup.
-async fn build_sandbox(url: &str) -> Result<PgSandbox, ComposeError> {
-    let schema_pool = connect_sandbox_schema()
+async fn build_sandbox(db_url: &str, url: &str) -> Result<PgSandbox, ComposeError> {
+    let schema_pool = connect_sandbox_schema(db_url)
         .await
         .map_err(|_| ComposeError::Database)?;
     let tamper_pool = connect_url(url).map_err(|_| ComposeError::Adapter("sandbox"))?;
@@ -156,18 +156,17 @@ fn build_headers(cfg: &Config) -> Result<SharedHeaders, ComposeError> {
 }
 
 /// Connects, migrates and builds the production backend. The database URL is
-/// read by `kyrbeis_pg::connect` from the environment, so `Config` is only
-/// checked for its presence here.
+/// taken from `Config` and passed to the adapters.
 /// The wall clock that times the loops and the sandbox rate limit.
 pub fn loop_clock() -> Arc<dyn LoopClock> {
     Arc::new(SystemLoopClock)
 }
 
 pub async fn build(cfg: &Config) -> Result<Arc<dyn Backend>, ComposeError> {
-    if cfg.database_url.is_none() {
+    let Some(db_url) = cfg.database_url.as_deref() else {
         return Err(ComposeError::NoDatabaseUrl);
-    }
-    let pool = kyrbeis_pg::connect()
+    };
+    let pool = kyrbeis_pg::connect(db_url)
         .await
         .map_err(|_| ComposeError::Database)?;
     kyrbeis_pg::migrate(&pool)
@@ -205,7 +204,7 @@ pub async fn build(cfg: &Config) -> Result<Arc<dyn Backend>, ComposeError> {
     match cfg.sandbox_database_url.as_deref() {
         None => Ok(wiring),
         Some(url) => {
-            let sandbox = Arc::new(build_sandbox(url).await?);
+            let sandbox = Arc::new(build_sandbox(db_url, url).await?);
             Ok(Arc::new(RoutedBackend::new(wiring, sandbox)))
         }
     }

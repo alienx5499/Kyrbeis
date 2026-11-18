@@ -28,6 +28,22 @@ async fn ledger(b: &dyn Backend) -> LedgerId {
     l
 }
 
+fn digest_at(
+    b: &Arc<dyn Backend>,
+    st: &mut LoopState,
+    now: u64,
+) -> impl std::future::Future<Output = StepOutcome> {
+    step("digest", st, now, DIGEST_INTERVAL_SECS, || digest_job(b))
+}
+
+fn anchor_at(
+    b: &Arc<dyn Backend>,
+    st: &mut LoopState,
+    now: u64,
+) -> impl std::future::Future<Output = StepOutcome> {
+    step("anchor", st, now, ANCHOR_INTERVAL_SECS, || anchor_job(b))
+}
+
 async fn put(b: &dyn Backend, l: &LedgerId, n: u32) {
     let id = uuid::Uuid::new_v4().to_string();
     let req: BlockRequest = serde_json::from_value(json!({"writes": [
@@ -57,26 +73,17 @@ async fn hourly_digest_loop_issues_one_digest_per_ledger_with_new_revisions() {
     put(&*b, &a, 1).await;
     put(&*b, &c, 1).await;
     let mut st = LoopState::default();
-    let first = step(&mut st, clock.now_secs(), DIGEST_INTERVAL_SECS, || {
-        digest_job(&b)
-    })
-    .await;
+    let first = digest_at(&b, &mut st, clock.now_secs()).await;
     assert_eq!(first, StepOutcome::Done);
     assert_eq!(b.list_digests(&a).await.unwrap().len(), 1);
     assert_eq!(b.list_digests(&c).await.unwrap().len(), 1);
     put(&*b, &a, 2).await;
     clock.advance(DIGEST_INTERVAL_SECS - 1);
-    let early = step(&mut st, clock.now_secs(), DIGEST_INTERVAL_SECS, || {
-        digest_job(&b)
-    })
-    .await;
+    let early = digest_at(&b, &mut st, clock.now_secs()).await;
     assert_eq!(early, StepOutcome::NotDue);
     assert_eq!(b.list_digests(&a).await.unwrap().len(), 1);
     clock.advance(1);
-    let hourly = step(&mut st, clock.now_secs(), DIGEST_INTERVAL_SECS, || {
-        digest_job(&b)
-    })
-    .await;
+    let hourly = digest_at(&b, &mut st, clock.now_secs()).await;
     assert_eq!(hourly, StepOutcome::Done);
     assert_eq!(b.list_digests(&a).await.unwrap().len(), 2);
     assert_eq!(
@@ -119,7 +126,7 @@ async fn anchor_loop_publishes_digest_then_adds_proof_on_confirm() {
     let b: Arc<dyn Backend> = w.clone();
     let mut st = LoopState::default();
 
-    let out = step(&mut st, 0, ANCHOR_INTERVAL_SECS, || anchor_job(&b)).await;
+    let out = anchor_at(&b, &mut st, 0).await;
     assert_eq!(out, StepOutcome::Done);
     let entries = w.mirror.entries(&l).await.unwrap();
     assert_eq!(entries.len(), 1, "digest published");
@@ -127,20 +134,11 @@ async fn anchor_loop_publishes_digest_then_adds_proof_on_confirm() {
     assert_eq!(entries[0].root, digest.root);
     assert!(entries[0].ots.is_none(), "no proof before confirmation");
 
-    let early = step(
-        &mut st,
-        ANCHOR_INTERVAL_SECS - 1,
-        ANCHOR_INTERVAL_SECS,
-        || anchor_job(&b),
-    )
-    .await;
+    let early = anchor_at(&b, &mut st, ANCHOR_INTERVAL_SECS - 1).await;
     assert_eq!(early, StepOutcome::NotDue);
 
     w.headers.set(HEIGHT, header(merkle));
-    let out = step(&mut st, ANCHOR_INTERVAL_SECS, ANCHOR_INTERVAL_SECS, || {
-        anchor_job(&b)
-    })
-    .await;
+    let out = anchor_at(&b, &mut st, ANCHOR_INTERVAL_SECS).await;
     assert_eq!(out, StepOutcome::Done);
     let entries = w.mirror.entries(&l).await.unwrap();
     assert_eq!(entries.len(), 1);
@@ -154,7 +152,10 @@ async fn anchor_loop_publishes_digest_then_adds_proof_on_confirm() {
     for n in 2..5 {
         let t = n * ANCHOR_INTERVAL_SECS;
         assert_eq!(
-            step(&mut st, t, ANCHOR_INTERVAL_SECS, || anchor_job(&b)).await,
+            step("anchor", &mut st, t, ANCHOR_INTERVAL_SECS, || anchor_job(
+                &b
+            ))
+            .await,
             StepOutcome::Done
         );
     }
@@ -181,14 +182,17 @@ async fn loop_error_does_not_stop_server() {
     let app = router(b.clone(), &HttpConfig::default());
     let mut st = LoopState::default();
 
-    let failed = step(&mut st, 0, DIGEST_INTERVAL_SECS, || digest_job(&b)).await;
+    let failed = digest_at(&b, &mut st, 0).await;
     assert_eq!(failed, StepOutcome::Failed);
     assert_eq!(st.last, Some(0), "the schedule advances after an error");
     flaky.set(PANIC);
     let t = DIGEST_INTERVAL_SECS;
-    let panicked = step(&mut st, t, DIGEST_INTERVAL_SECS, || digest_job(&b)).await;
+    let panicked = digest_at(&b, &mut st, t).await;
     assert_eq!(panicked, StepOutcome::Panicked);
-    let anchor_panic = step(&mut LoopState::default(), 0, 60, || anchor_job(&b)).await;
+    let anchor_panic = step("anchor", &mut LoopState::default(), 0, 60, || {
+        anchor_job(&b)
+    })
+    .await;
     assert_eq!(anchor_panic, StepOutcome::Panicked);
 
     let resp = app
@@ -204,13 +208,7 @@ async fn loop_error_does_not_stop_server() {
     assert_eq!(resp.status(), StatusCode::OK, "HTTP still serves");
 
     flaky.set(WORK);
-    let again = step(
-        &mut st,
-        2 * DIGEST_INTERVAL_SECS,
-        DIGEST_INTERVAL_SECS,
-        || digest_job(&b),
-    )
-    .await;
+    let again = digest_at(&b, &mut st, 2 * DIGEST_INTERVAL_SECS).await;
     assert_eq!(
         again,
         StepOutcome::Done,
@@ -221,21 +219,34 @@ async fn loop_error_does_not_stop_server() {
     let mut purge = LoopState::default();
     flaky.set(FAIL);
     assert_eq!(
-        step(&mut purge, 0, PURGE_INTERVAL_SECS, || purge_job(&b)).await,
+        step("purge", &mut purge, 0, PURGE_INTERVAL_SECS, || purge_job(
+            &b
+        ))
+        .await,
         StepOutcome::Failed
     );
     assert_eq!(purge.last, Some(0));
     flaky.set(PANIC);
     let t = PURGE_INTERVAL_SECS;
     assert_eq!(
-        step(&mut purge, t, PURGE_INTERVAL_SECS, || purge_job(&b)).await,
+        step("purge", &mut purge, t, PURGE_INTERVAL_SECS, || purge_job(
+            &b
+        ))
+        .await,
         StepOutcome::Panicked
     );
     assert_eq!(purge.last, Some(t));
     flaky.set(WORK);
     let next = 2 * PURGE_INTERVAL_SECS;
     assert_eq!(
-        step(&mut purge, next, PURGE_INTERVAL_SECS, || purge_job(&b)).await,
+        step(
+            "purge",
+            &mut purge,
+            next,
+            PURGE_INTERVAL_SECS,
+            || purge_job(&b)
+        )
+        .await,
         StepOutcome::Done
     );
 }

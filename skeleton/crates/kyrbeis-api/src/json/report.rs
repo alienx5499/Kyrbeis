@@ -40,6 +40,9 @@ pub enum FindingJson {
     AnchorMissing {
         digest_id: String,
     },
+    RevisionUndecodable {
+        seq: u64,
+    },
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -106,6 +109,9 @@ fn finding(f: &TamperFinding) -> FindingJson {
         TamperFinding::AnchorMissing { digest_id } => FindingJson::AnchorMissing {
             digest_id: digest_id.as_str().to_string(),
         },
+        TamperFinding::RevisionUndecodable { seq } => {
+            FindingJson::RevisionUndecodable { seq: seq.0 }
+        }
     }
 }
 

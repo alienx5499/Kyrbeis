@@ -49,9 +49,16 @@ pub fn purge_job(backend: &Arc<dyn Backend>) -> JobFut {
     Box::pin(async move { purge::pass(&*b).await })
 }
 
-/// Runs `job` when due. `last` advances before the pass runs. An `Err` logs its
-/// code only; a panic is logged as `panic`.
-pub async fn step<F>(state: &mut LoopState, now: u64, interval: u64, job: F) -> StepOutcome
+/// Runs `job` when due. `last` advances before the pass runs. An `Err` logs the
+/// job name and its code only; a panic logs the job name. `name` is one of
+/// "digest", "anchor", "purge" (the mirror sync runs inside the anchor tick).
+pub async fn step<F>(
+    name: &'static str,
+    state: &mut LoopState,
+    now: u64,
+    interval: u64,
+    job: F,
+) -> StepOutcome
 where
     F: FnOnce() -> JobFut,
 {
@@ -62,24 +69,27 @@ where
     match tokio::spawn(job()).await {
         Ok(Ok(())) => StepOutcome::Done,
         Ok(Err(e)) => {
-            tracing::warn!(code = ApiError::from(e).code, "loop pass failed");
+            eprintln!(
+                "kyrbeis-api: loop {name} failed: {}",
+                ApiError::from(e).code
+            );
             StepOutcome::Failed
         }
         Err(_) => {
-            tracing::warn!(code = "panic", "loop pass panicked");
+            eprintln!("kyrbeis-api: loop {name} panicked");
             StepOutcome::Panicked
         }
     }
 }
 
 /// Polls the clock once a second and runs `make()` whenever due. Never returns.
-pub async fn run<M>(clock: Arc<dyn LoopClock>, interval: u64, make: M)
+pub async fn run<M>(name: &'static str, clock: Arc<dyn LoopClock>, interval: u64, make: M)
 where
     M: Fn() -> JobFut,
 {
     let mut state = LoopState::default();
     loop {
-        step(&mut state, clock.now_secs(), interval, &make).await;
+        step(name, &mut state, clock.now_secs(), interval, &make).await;
         tokio::time::sleep(POLL).await;
     }
 }
@@ -87,14 +97,18 @@ where
 /// Starts the digest, anchor and purge loops as separate tasks.
 pub fn spawn_loops(backend: Arc<dyn Backend>, clock: Arc<dyn LoopClock>) -> Vec<JoinHandle<()>> {
     let (b1, c1) = (Arc::clone(&backend), Arc::clone(&clock));
-    let digest =
-        tokio::spawn(async move { run(c1, DIGEST_INTERVAL_SECS, move || digest_job(&b1)).await });
+    let digest = tokio::spawn(async move {
+        run("digest", c1, DIGEST_INTERVAL_SECS, move || digest_job(&b1)).await
+    });
     let (b2, c2) = (Arc::clone(&backend), Arc::clone(&clock));
-    let anchor =
-        tokio::spawn(async move { run(c2, ANCHOR_INTERVAL_SECS, move || anchor_job(&b2)).await });
-    let purge =
-        tokio::spawn(
-            async move { run(clock, PURGE_INTERVAL_SECS, move || purge_job(&backend)).await },
-        );
+    let anchor = tokio::spawn(async move {
+        run("anchor", c2, ANCHOR_INTERVAL_SECS, move || anchor_job(&b2)).await
+    });
+    let purge = tokio::spawn(async move {
+        run("purge", clock, PURGE_INTERVAL_SECS, move || {
+            purge_job(&backend)
+        })
+        .await
+    });
     vec![digest, anchor, purge]
 }

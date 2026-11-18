@@ -15,14 +15,14 @@ use tower::ServiceExt;
 
 const TOKEN: &str = "placeholder-write-token";
 
-struct Rig {
-    app: Router,
-    pool: PgPool,
+pub(crate) struct Rig {
+    pub(crate) app: Router,
+    pub(crate) pool: PgPool,
     _mirror: tempfile::TempDir,
 }
 
 /// Connects, migrates and wires the real backend, or prints a skip notice.
-async fn rig() -> Option<Rig> {
+pub(crate) async fn rig() -> Option<Rig> {
     if std::env::var("DATABASE_URL").is_err() {
         println!("skipped: DATABASE_URL not set");
         return None;
@@ -41,7 +41,9 @@ async fn rig() -> Option<Rig> {
         cors_origins: vec![],
         trusted_proxy: false,
     };
-    let pool = kyrbeis_pg::connect().await.expect("pool");
+    let pool = kyrbeis_pg::connect(&crate::support::sandbox_rig::database_url())
+        .await
+        .expect("pool");
     Some(Rig {
         app: router(backend, &http),
         pool,
@@ -49,7 +51,12 @@ async fn rig() -> Option<Rig> {
     })
 }
 
-async fn call(app: &Router, method: Method, uri: &str, body: Option<Value>) -> (StatusCode, Value) {
+pub(crate) async fn call(
+    app: &Router,
+    method: Method,
+    uri: &str,
+    body: Option<Value>,
+) -> (StatusCode, Value) {
     let mut req = Request::builder()
         .method(method)
         .uri(uri)
@@ -70,7 +77,7 @@ async fn call(app: &Router, method: Method, uri: &str, body: Option<Value>) -> (
     )
 }
 
-fn put(id: &str, n: u64, expected: Option<u64>) -> Value {
+pub(crate) fn put(id: &str, n: u64, expected: Option<u64>) -> Value {
     let mut w = json!({"table": "invoices", "document_id": id, "op": "put",
         "data": {"n": n}, "actor": "tester", "reason": "r"});
     if let Some(e) = expected {
@@ -80,7 +87,7 @@ fn put(id: &str, n: u64, expected: Option<u64>) -> Value {
 }
 
 /// A new ledger with a unique name and an `invoices` table.
-async fn ledger(app: &Router) -> String {
+pub(crate) async fn ledger(app: &Router) -> String {
     let name = format!("pgflow-{}", uuid::Uuid::new_v4());
     let (s, v) = call(app, Method::POST, "/ledgers", Some(json!({"name": name}))).await;
     assert_eq!(s, StatusCode::CREATED, "{v}");
@@ -215,4 +222,42 @@ async fn verify_names_altered_revision_over_postgres() {
     assert_eq!(altered["table"], "invoices");
     assert_eq!(altered["document_id"], id.as_str());
     assert_eq!(altered["version"], 0);
+}
+
+// proves T6.1, T6.2: commits racing on one tip never answer 500; a loser gets
+// 409 `version_conflict` and the journal keeps exactly the winners' blocks.
+#[tokio::test]
+async fn concurrent_commit_loser_gets_409() {
+    let Some(rig) = rig().await else { return };
+    let l = ledger(&rig.app).await;
+    let mut tasks = Vec::new();
+    for n in 0..8u64 {
+        let app = rig.app.clone();
+        let uri = format!("/ledgers/{l}/blocks");
+        let body = put(&uuid::Uuid::new_v4().to_string(), n, None);
+        tasks.push(tokio::spawn(async move {
+            call(&app, Method::POST, &uri, Some(body)).await
+        }));
+    }
+    let mut replies = Vec::new();
+    for t in tasks {
+        replies.push(t.await.expect("task"));
+    }
+    let report = call(&rig.app, Method::GET, &format!("/ledgers/{l}/verify"), None).await;
+    purge(&rig.pool, &l).await;
+
+    let created = replies
+        .iter()
+        .filter(|r| r.0 == StatusCode::CREATED)
+        .count();
+    let lost: Vec<_> = replies
+        .iter()
+        .filter(|r| r.0 != StatusCode::CREATED)
+        .collect();
+    assert!(created >= 1, "no commit won: {replies:?}");
+    for (status, body) in &lost {
+        assert_eq!(*status, StatusCode::CONFLICT, "{body}");
+        assert_eq!(body["error"], "version_conflict", "{body}");
+    }
+    assert_eq!(report.1["clean"], true, "{}", report.1);
 }

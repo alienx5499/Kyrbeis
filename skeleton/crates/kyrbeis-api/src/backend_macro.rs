@@ -189,7 +189,10 @@ macro_rules! impl_backend {
                     ReadAnchors, ReadDigests, ReadHeaders, ReadJournal, ReadMirror,
                 };
                 Box::pin(async move {
-                    kyrbeis_ledger::JournalStore::load_tip(&self.journal, ledger).await?;
+                    // An empty range checks the ledger exists without decoding rows,
+                    // so a stored row that cannot be decoded still reaches the report.
+                    kyrbeis_ledger::JournalStore::revisions_lenient(&self.journal, ledger, 0..0)
+                        .await?;
                     kyrbeis_verification::app::verify_ledger(
                         &ReadJournal(&self.journal),
                         &ReadDigests(&self.digests),

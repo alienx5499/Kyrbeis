@@ -5,7 +5,7 @@
 mod counting;
 #[path = "sandbox/limits.rs"]
 mod limits;
-use crate::support::sandbox_rig::{new_sandbox, rig, sqlstate, visit};
+use crate::support::sandbox_rig::{database_url, new_sandbox, rig, sqlstate, visit};
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
 use http_body_util::BodyExt;
@@ -112,7 +112,9 @@ impl Tamperer for WrongTarget {
 #[tokio::test]
 async fn tamper_matching_no_row_deletes_the_sandbox() {
     let Some(rig) = rig().await else { return };
-    let pool = connect_sandbox_schema().await.expect("schema pool");
+    let pool = connect_sandbox_schema(&database_url())
+        .await
+        .expect("schema pool");
     let ids = RecordingIds(Mutex::new(None));
     let tamper = WrongTarget(PgTamperer::new(rig.tamper_pool.clone()));
     let result = create_sandbox(

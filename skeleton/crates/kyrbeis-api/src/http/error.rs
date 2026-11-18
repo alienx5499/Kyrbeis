@@ -177,7 +177,9 @@ impl From<AppError> for ApiError {
                 "proof_out_of_range",
                 "the proof request is out of range",
             ),
-            AppError::Store(_) => Self::internal(),
+            AppError::Store(_) | AppError::HeaderDisagreement | AppError::HeaderUnavailable => {
+                Self::internal()
+            }
         }
     }
 }

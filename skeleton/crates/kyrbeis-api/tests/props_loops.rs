@@ -53,7 +53,7 @@ proptest! {
             let count = Arc::new(AtomicU64::new(0));
             let mut state = LoopState::default();
             for _ in 0..=seconds {
-                let out = step(&mut state, clock.now_secs(), interval, || counting_job(&count)).await;
+                let out = step("digest", &mut state, clock.now_secs(), interval, || counting_job(&count)).await;
                 prop_assert!(matches!(out, StepOutcome::Done | StepOutcome::NotDue));
                 clock.advance(1);
             }

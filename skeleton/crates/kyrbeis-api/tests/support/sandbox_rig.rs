@@ -39,6 +39,10 @@ pub fn configured() -> bool {
     require_db::env_database_configured(&["DATABASE_URL", SANDBOX_URL_VAR])
 }
 
+/// `DATABASE_URL`, read here so the adapters never touch the environment.
+pub fn database_url() -> String {
+    require_db::database_url()
+}
 /// A pool of the tamper login, from the Sandbox_Url.
 pub async fn tamper_pool() -> PgPool {
     let url = std::env::var(SANDBOX_URL_VAR).expect("sandbox url");
@@ -75,7 +79,7 @@ pub async fn rig() -> Option<SandboxRig> {
         app,
         backend,
         clock,
-        pool: kyrbeis_pg::connect().await.expect("pool"),
+        pool: kyrbeis_pg::connect(&database_url()).await.expect("pool"),
         tamper_pool: tamper_pool().await,
         _mirror: mirror,
     })
