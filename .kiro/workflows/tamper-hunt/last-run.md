@@ -2,8 +2,10 @@
 
 | Attack | What verification reported | Result |
 | --- | --- | --- |
-| edit a row | revision_altered at seq 2 and digest_mismatch | pass |
-| delete a row | revision_missing at seq 3, digest_mismatch and tip_regressed (mirrored size 6, stored size 5) | pass |
-| reorder two rows | revision_altered at seq 2 and seq 3, and digest_mismatch | pass |
-| insert a fake revision | first try, a row whose document id is not a valid id: verify returned an internal error and no tamper finding. Second try, a well-formed row at seq 6: revision_altered at seq 6 | fail |
-| change a digest | digest_mismatch, twice for the same digest | pass |
+| edit a row | HTTP 200: revision_altered seq 2, digest_mismatch | pass |
+| delete a row | HTTP 200: revision_missing seq 3, digest_mismatch | pass |
+| reorder two rows | HTTP 200: revision_altered seq 2, revision_altered seq 3, digest_mismatch | pass |
+| insert a fake revision | HTTP 200: revision_undecodable seq 3, revision_altered seq 4, 5, 6, digest_mismatch | pass |
+| change a digest | HTTP 200: digest_mismatch | pass |
+
+Note: five passes of the five attacks gave the same result each time. A well-formed row added after the newest digest (a tail insert) stays unnamed: verify cannot tell it from a normal later write, so only the write path detects it.

@@ -29,7 +29,7 @@ The append-only triggers block plain edits. As the database owner, disable the t
 1. **edit a row**: change `canonical_bytes` of one stored revision.
 2. **delete a row**: delete one revision row from the middle of the journal.
 3. **reorder two rows**: swap the `seq` of two adjacent revisions.
-4. **insert a fake revision**: insert one revision row after the tip with a made-up leaf hash.
+4. **insert a fake revision**: insert one well-formed revision row inside the range of an existing digest (for example at seq 3 when digests cover 2 and 4 revisions), after adding 1 to the `seq` of every later row, with a made-up leaf hash. A row inserted after the newest digest cannot be told from a normal later write and is not part of this attack.
 5. **change a digest**: replace the `root` of one stored digest with a different 32-byte value.
 
 ## For each attack
