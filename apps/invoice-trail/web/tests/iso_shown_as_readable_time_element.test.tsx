@@ -2,8 +2,8 @@
 // proves H15.6
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { InvoiceDetail } from "../src/components/InvoiceDetail.js";
-import { caRoutes, clientOver, DOC, L } from "./helpers.js";
+import { detailView } from "./detail_view.js";
+import { caRoutes, clientOver } from "./helpers.js";
 
 afterEach(cleanup);
 
@@ -21,7 +21,7 @@ function allReadable(root: ParentNode, minimum: number): boolean {
 describe("iso_shown_as_readable_time_element", () => {
   it("shows each revision time as a readable time element", async () => {
     const { client } = clientOver(caRoutes(3));
-    const { container } = render(await InvoiceDetail({ client, ledgerId: L, id: DOC }));
+    const { container } = render(await detailView(client));
     expect(allReadable(container, 3)).toBe(true);
     expect(container.textContent).not.toMatch(ISO);
   });

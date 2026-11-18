@@ -3,8 +3,8 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppHeader } from "../src/components/AppHeader.js";
-import { InvoiceDetail } from "../src/components/InvoiceDetail.js";
-import { caRoutes, clientOver, DOC, L } from "./helpers.js";
+import { detailView } from "./detail_view.js";
+import { caRoutes, clientOver, DOC } from "./helpers.js";
 
 const path = vi.hoisted(() => ({ value: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => path.value }));
@@ -19,7 +19,7 @@ describe("verify_link_has_target", () => {
     render(
       <>
         <AppHeader />
-        {await InvoiceDetail({ client, ledgerId: L, id: DOC })}
+        {await detailView(client)}
       </>,
     );
     const href = mainNav().getByRole("link", { name: "Verify" }).getAttribute("href") ?? "";

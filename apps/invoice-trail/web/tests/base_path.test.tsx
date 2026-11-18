@@ -8,14 +8,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import RootLayout, { metadata } from "../src/app/layout.js";
 import { Hero } from "../src/components/Hero.js";
-import { InvoiceDetail } from "../src/components/InvoiceDetail.js";
 import { InvoiceList } from "../src/components/InvoiceList.js";
 import { LazyProof } from "../src/components/LazyProof.js";
 import { BASE_PATH } from "../src/lib/basePath.js";
+import { detailView } from "./detail_view.js";
 import {
   caRoutes,
   clientOver,
-  DOC,
   digestFor,
   entry,
   FY,
@@ -70,11 +69,7 @@ describe("every_href_stays_inside_base_path", () => {
     ];
     const { client } = clientOver(await indexRoutes(entries));
     const list = await InvoiceList({ client, ledgerId: L, fy: FY });
-    const detail = await InvoiceDetail({
-      client: clientOver(caRoutes(2)).client,
-      ledgerId: L,
-      id: DOC,
-    });
+    const detail = await detailView(clientOver(caRoutes(2)).client);
     const html = renderToStaticMarkup(
       <RootLayout>
         <Hero />

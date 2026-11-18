@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { InvoiceDetail } from "../../../components/InvoiceDetail.js";
 import { createClient } from "../../../lib/client.js";
 import { readConfig } from "../../../lib/config.js";
+import { loadInvoiceDetail } from "../../../lib/invoiceDetail.js";
 
 export const dynamic = "force-dynamic";
 
@@ -13,5 +14,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!UUID.test(id)) notFound();
   const config = readConfig(process.env);
   const client = createClient(config.apiUrl, fetch);
-  return <InvoiceDetail client={client} ledgerId={config.ledgerId} id={id} />;
+  const detail = await loadInvoiceDetail(client, config.ledgerId, id);
+  return <InvoiceDetail detail={detail} />;
 }

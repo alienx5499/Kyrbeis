@@ -13,9 +13,9 @@ import { join } from "node:path";
 import { type ThemeName, ThemeScope } from "@kyrbeis/console-kit";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { InvoiceDetail } from "../src/components/InvoiceDetail.js";
 import { InvoiceList } from "../src/components/InvoiceList.js";
-import { caRoutes, clientOver, DOC, entry, FY, indexRoutes, L } from "./helpers.js";
+import { detailView } from "./detail_view.js";
+import { caRoutes, clientOver, entry, FY, indexRoutes, L } from "./helpers.js";
 
 afterEach(cleanup);
 
@@ -90,9 +90,7 @@ describe("layout_fits_320px_both_themes", () => {
     it(`renders the CA view in the ${theme} theme with wrapping blocks`, async () => {
       const { client } = clientOver(caRoutes(3));
       const { container } = render(
-        <ThemeScope theme={theme}>
-          {await InvoiceDetail({ client, ledgerId: L, id: DOC })}
-        </ThemeScope>,
+        <ThemeScope theme={theme}>{await detailView(client)}</ThemeScope>,
       );
       expect(container.querySelector(`[data-theme="${theme}"]`)).not.toBeNull();
       expectWrapping(screen.getAllByTestId("revision-block"));

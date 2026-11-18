@@ -5,10 +5,10 @@ import { resolve } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import Loading from "../src/app/loading.js";
-import { InvoiceDetail } from "../src/components/InvoiceDetail.js";
 import { InvoiceList } from "../src/components/InvoiceList.js";
 import { indexId } from "../src/lib/index-id.js";
-import { clientOver, DOC, docUrl, FY, historyUrl, L } from "./helpers.js";
+import { detailView } from "./detail_view.js";
+import { clientOver, docUrl, FY, historyUrl, L } from "./helpers.js";
 
 afterEach(cleanup);
 
@@ -37,11 +37,11 @@ describe("invoice_states_use_kit_classes", () => {
 
   it("detail empty and error use the Kit classes", async () => {
     const empty = clientOver({});
-    render(await InvoiceDetail({ client: empty.client, ledgerId: L, id: DOC }));
+    render(await detailView(empty.client));
     expect(screen.getByRole("status").className).toBe("kk-card kk-state");
     cleanup();
     const bad = clientOver({ [historyUrl()]: error500 });
-    render(await InvoiceDetail({ client: bad.client, ledgerId: L, id: DOC }));
+    render(await detailView(bad.client));
     expect(screen.getByRole("alert").className).toContain("kk-card-alarm");
   });
 });

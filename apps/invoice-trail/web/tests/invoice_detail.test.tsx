@@ -5,8 +5,8 @@
 //
 // Component API these tests assume (task 15.3 must implement it):
 //   src/components/InvoiceDetail.tsx
-//     export async function InvoiceDetail(props: { client: ApiClient; ledgerId: string; id: string }): Promise<JSX.Element>
-//   An async server component, rendered here as `render(await InvoiceDetail(props))`.
+//     export function InvoiceDetail(props: { detail: InvoiceDetailResult }): JSX.Element
+//   Props-only; lib/invoiceDetail.ts loadInvoiceDetail(client, ledgerId, id) makes the requests.
 //   Load = exactly 5 GET requests whatever the revision count: history("invoices", id),
 //   digests, inclusionProof for the NEWEST revision against the smallest digest whose tip_seq
 //   covers it, anchor(digest) and head(newest digest). unknown_anchor is not an error (AnchorBadge empty state).
@@ -22,16 +22,38 @@
 //     renders LazyProof, a button named /load proof/i.
 //   - a link a[href="/invoices/api/bundle/<id>"] (Bundle download), no other method than GET.
 
-import { ApiError } from "@kyrbeis/console-kit";
+import { type ApiClient, ApiError } from "@kyrbeis/console-kit";
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import Loading from "../src/app/loading.js";
 import { InvoiceDetail } from "../src/components/InvoiceDetail.js";
+import { loadInvoiceDetail } from "../src/lib/invoiceDetail.js";
 import { caRoutes, clientOver, DOC, digestsUrl, hexOf, historyUrl, L } from "./helpers.js";
 
-afterEach(cleanup);
-const view = (client: Parameters<typeof InvoiceDetail>[0]["client"]) =>
-  InvoiceDetail({ client, ledgerId: L, id: DOC });
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+const view = async (client: ApiClient) =>
+  InvoiceDetail({ detail: await loadInvoiceDetail(client, L, DOC) });
+
+describe("invoice_detail_component_does_not_fetch", () => {
+  it("invoice_detail_component_does_not_fetch", async () => {
+    const seen: string[] = [];
+    const forbidden = (async (input: unknown) => {
+      seen.push(String(input));
+      throw new Error(`InvoiceDetail fetched ${String(input)}`);
+    }) as unknown as typeof fetch;
+    const { client, calls } = clientOver(caRoutes(2));
+    const detail = await loadInvoiceDetail(client, L, DOC);
+    expect(calls).toHaveLength(5);
+    vi.stubGlobal("fetch", forbidden);
+    const { container } = render(InvoiceDetail({ detail }));
+    expect(container.querySelectorAll('[data-testid="revision-block"]')).toHaveLength(2);
+    expect(seen).toEqual([]);
+    expect(calls).toHaveLength(5);
+  });
+});
 
 describe("invoice_detail_fixed_request_count", () => {
   for (const n of [1, 2, 6]) {

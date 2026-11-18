@@ -3,13 +3,13 @@
 // route, through the translation layer. No network: fake fetch from helpers.ts.
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { InvoiceDetail } from "../src/components/InvoiceDetail.js";
-import { caRoutes, clientOver, DOC, headFor, headUrl, L } from "./helpers.js";
+import { detailView } from "./detail_view.js";
+import { caRoutes, clientOver, headFor, headUrl } from "./helpers.js";
 
 afterEach(cleanup);
 const show = async (routes: ReturnType<typeof caRoutes>) => {
   const { client, calls } = clientOver(routes);
-  render(await InvoiceDetail({ client, ledgerId: L, id: DOC }));
+  render(await detailView(client));
   return calls;
 };
 describe("ca_view_flags_hidden_newer_revision", () => {
