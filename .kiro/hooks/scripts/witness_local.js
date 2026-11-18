@@ -18,9 +18,12 @@
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
+const { isSecretName } = require("./secret_names.js");
 
 const PATH_KEYS = ["path", "file_path", "targetFile", "sourcePath", "destinationPath"];
-const SECRET_PATH_RE = /(^|[/\\])\.env[^/\\]*$|\.pem$|\.key$/i;
+
+// The secret-name rule is shared with block_dangerous_writes.js.
+const isSecretPath = (p) => isSecretName(path.basename(p));
 
 function repoRoot(event) {
   const cwd = typeof event.cwd === "string" ? event.cwd : "";
@@ -51,9 +54,9 @@ function resolvePath(rawP, root) {
   const rel = path.relative(root, abs);
   if (rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
     // a secret name still wins; otherwise keep only the state, never the raw path
-    return SECRET_PATH_RE.test(path.basename(abs)) ? "[redacted]" : OUTSIDE;
+    return isSecretPath(abs) ? "[redacted]" : OUTSIDE;
   }
-  if (SECRET_PATH_RE.test(rel)) return "[redacted]";
+  if (isSecretPath(rel)) return "[redacted]";
   const where = realpathRule(abs, root);
   if (where === "outside") return OUTSIDE; // D3: a symlink out of the repo is outside_repo
   return where === "inside" ? rel : "[redacted]";
@@ -76,7 +79,7 @@ function realpathRule(abs, root) {
   const real = path.join(fs.realpathSync(probe), tail);
   const rel = path.relative(realRoot, real);
   if (rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) return "outside";
-  return SECRET_PATH_RE.test(rel) ? "redacted" : "inside";
+  return isSecretPath(rel) ? "redacted" : "inside";
 }
 
 function isLink(p) {

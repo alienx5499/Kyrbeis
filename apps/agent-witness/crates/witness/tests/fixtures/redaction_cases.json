@@ -1,5 +1,8 @@
 [
   { "raw": "src/main.rs", "expected": "Repo" },
+  { "raw": ".envrc", "expected": "Redacted" },
+  { "raw": "config/.env_backup", "expected": "Redacted" },
+  { "raw": "config/.env.example", "expected": "Repo" },
   { "raw": "docs/guide/intro.md", "expected": "Repo" },
   { "raw": "Cargo.toml", "expected": "Repo" },
   { "raw": "src/env.rs", "expected": "Repo" },

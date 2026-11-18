@@ -106,5 +106,7 @@ fn resolve_existing(full: &Path) -> Option<PathBuf> {
 
 fn is_secret_name(name: &str) -> bool {
     let lower = name.to_lowercase();
-    lower.starts_with(".env") || lower.ends_with(".pem") || lower.ends_with(".key")
+    (lower.starts_with(".env") && lower != ".env.example")
+        || lower.ends_with(".pem")
+        || lower.ends_with(".key")
 }

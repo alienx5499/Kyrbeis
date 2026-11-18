@@ -11,6 +11,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const childProcess = require("node:child_process");
+const { isSecretName } = require("./secret_names.js");
 
 const VECTORS_PATH = "skeleton/vectors/vectors.json";
 const MIGRATION_PREFIX = "skeleton/crates/kyrbeis-pg/migrations/";
@@ -53,14 +54,11 @@ function checkPath(rawP, root, sessionId) {
   const base = path.basename(abs).toLowerCase();
   const parts = rel.toLowerCase().split(path.sep);
 
-  // Rule 1: .env files except .env.example
-  if (base.startsWith(".env") && base !== ".env.example") {
-    return `Rule 1 (env file): ${shown}`;
-  }
-
-  // Rule 2: .pem or .key
-  if (base.endsWith(".pem") || base.endsWith(".key")) {
-    return `Rule 2 (key/cert file): ${shown}`;
+  // Rules 1 and 2: secret file names (the shared list in secret_names.js)
+  if (isSecretName(base)) {
+    return base.startsWith(".env")
+      ? `Rule 1 (env file): ${shown}`
+      : `Rule 2 (key/cert file): ${shown}`;
   }
 
   // Rule 3: inside a folder named 'secrets'
