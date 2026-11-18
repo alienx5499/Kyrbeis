@@ -146,7 +146,8 @@ fn bind_values(a: &Anchor) -> Result<Bound, AppError> {
 impl AnchorStore for PgAnchorStore {
     async fn get(&self, id: &DigestId) -> Result<Option<Anchor>, AnchoringError> {
         let sql = format!("SELECT {COLUMNS} FROM anchors WHERE digest_id = $1");
-        let row = sqlx::query(&sql)
+        // Only constant column lists are formatted in; every value is bound.
+        let row = sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(id.as_str())
             .fetch_optional(&self.pool)
             .await
@@ -221,7 +222,8 @@ impl AnchorStore for PgAnchorStore {
             "SELECT {COLUMNS} FROM anchors WHERE state = 'pending' \
              ORDER BY digest_id LIMIT $1"
         );
-        let rows = sqlx::query(&sql)
+        // Only constant column lists are formatted in; every value is bound.
+        let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(i64::from(limit))
             .fetch_all(&self.pool)
             .await

@@ -28,7 +28,7 @@ async fn next_block(store: &PgJournalStore, id: &LedgerId, docs: &[u64]) -> Comm
 }
 
 async fn count(pool: &PgPool, sql: &str, id: &LedgerId) -> i64 {
-    sqlx::query_scalar(sql)
+    sqlx::query_scalar(sqlx::AssertSqlSafe(sql.to_string()))
         .bind(id.as_str())
         .fetch_one(pool)
         .await

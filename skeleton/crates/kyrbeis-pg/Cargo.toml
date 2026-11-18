@@ -10,9 +10,9 @@ kyrbeis-hash = { path = "../kyrbeis-hash" }
 kyrbeis-anchoring = { path = "../kyrbeis-anchoring" }
 kyrbeis-sandbox = { path = "../kyrbeis-sandbox" }
 serde_json = "1.0"
-sha2 = "0.10"
+sha2 = "0.11"
 tokio = { version = "1", features = ["rt", "macros"] }
-sqlx = { version = "0.8", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls", "migrate", "macros"] }
+sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-aws-lc-rs", "migrate", "macros"] }
 
 [dev-dependencies]
 kyrbeis-ots = { path = "../kyrbeis-ots", default-features = false }

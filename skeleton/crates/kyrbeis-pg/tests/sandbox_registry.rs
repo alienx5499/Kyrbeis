@@ -11,7 +11,7 @@ use sqlx::PgPool;
 const FUTURE: u64 = 4_000_000_000;
 
 async fn count(pool: &PgPool, sql: &str, id: &LedgerId) -> i64 {
-    sqlx::query_scalar(sql)
+    sqlx::query_scalar(sqlx::AssertSqlSafe(sql.to_string()))
         .bind(id.as_str())
         .fetch_one(pool)
         .await

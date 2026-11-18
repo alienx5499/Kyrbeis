@@ -64,11 +64,13 @@ async fn delete_digest_rows() {
     let ledger = built.ledger.as_str().to_string();
     tamper(&pool, async |conn| {
         for t in ["anchors", "digests"] {
-            sqlx::query(&format!("DELETE FROM {t} WHERE ledger_id = $1"))
-                .bind(&ledger)
-                .execute(&mut *conn)
-                .await
-                .expect("delete rows");
+            sqlx::query(sqlx::AssertSqlSafe(format!(
+                "DELETE FROM {t} WHERE ledger_id = $1"
+            )))
+            .bind(&ledger)
+            .execute(&mut *conn)
+            .await
+            .expect("delete rows");
         }
     })
     .await;

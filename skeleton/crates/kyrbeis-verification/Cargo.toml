@@ -15,7 +15,7 @@ serde_json = "1.0"
 kyrbeis-pg = { path = "../kyrbeis-pg" }
 kyrbeis-mirror = { path = "../kyrbeis-mirror" }
 kyrbeis-btc-headers = { path = "../kyrbeis-btc-headers" }
-sqlx = { version = "0.8", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls"] }
+sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-aws-lc-rs"] }
 proptest = "1.0"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
 

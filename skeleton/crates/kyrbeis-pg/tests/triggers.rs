@@ -84,9 +84,12 @@ async fn update_delete_truncate_rejected_on_append_only_tables() {
         let r = sqlx::query(sql).bind(&id).execute(&pool).await;
         assert!(r.is_err(), "UPDATE on {name} was accepted");
         let del = format!("DELETE FROM {name} WHERE ledger_id = $1");
-        let r = sqlx::query(&del).bind(&id).execute(&pool).await;
+        let r = sqlx::query(sqlx::AssertSqlSafe(del.clone()))
+            .bind(&id)
+            .execute(&pool)
+            .await;
         assert!(r.is_err(), "DELETE on {name} was accepted");
-        let r = sqlx::query(&format!("TRUNCATE {name}"))
+        let r = sqlx::query(sqlx::AssertSqlSafe(format!("TRUNCATE {name}")))
             .execute(&pool)
             .await;
         assert!(r.is_err(), "TRUNCATE on {name} was accepted");

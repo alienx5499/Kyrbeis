@@ -46,7 +46,7 @@ pub async fn purge(pool: &PgPool, ledger: &kyrbeis_ledger::domain::journal::Ledg
     tamper(pool, async |conn| {
         for t in CHILD_FIRST {
             let sql = format!("DELETE FROM {t} WHERE ledger_id = $1");
-            sqlx::query(&sql)
+            sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
                 .bind(&id)
                 .execute(&mut *conn)
                 .await

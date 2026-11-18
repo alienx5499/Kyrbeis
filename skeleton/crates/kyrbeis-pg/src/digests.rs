@@ -65,7 +65,8 @@ impl DigestStore for PgDigestStore {
     async fn list(&self, ledger: &LedgerId) -> Result<Vec<(DigestId, Digest)>, AppError> {
         let sql =
             format!("SELECT {DIGEST_COLUMNS} FROM digests WHERE ledger_id = $1 ORDER BY tree_size");
-        let rows = sqlx::query(&sql)
+        // Only constant column lists are formatted in; every value is bound.
+        let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(ledger.as_str())
             .fetch_all(&self.pool)
             .await
@@ -80,7 +81,8 @@ impl DigestStore for PgDigestStore {
 
     async fn get(&self, ledger: &LedgerId, id: &DigestId) -> Result<Option<Digest>, AppError> {
         let sql = format!("SELECT {DIGEST_COLUMNS} FROM digests WHERE ledger_id = $1 AND id = $2");
-        let row = sqlx::query(&sql)
+        // Only constant column lists are formatted in; every value is bound.
+        let row = sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(ledger.as_str())
             .bind(id.as_str())
             .fetch_optional(&self.pool)

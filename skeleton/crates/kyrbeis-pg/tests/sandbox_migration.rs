@@ -4,7 +4,10 @@ use crate::common::test_pool;
 use sqlx::PgPool;
 
 async fn names(pool: &PgPool, sql: &str) -> Vec<String> {
-    let rows: Vec<(String,)> = sqlx::query_as(sql).fetch_all(pool).await.expect("query");
+    let rows: Vec<(String,)> = sqlx::query_as(sqlx::AssertSqlSafe(sql.to_string()))
+        .fetch_all(pool)
+        .await
+        .expect("query");
     rows.into_iter().map(|r| r.0).collect()
 }
 

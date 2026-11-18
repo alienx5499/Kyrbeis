@@ -85,7 +85,8 @@ impl PgJournalStore {
             "SELECT {REVISION_COLUMNS} FROM revisions \
              WHERE ledger_id = $1 AND seq >= $2 AND seq < $3 ORDER BY seq"
         );
-        sqlx::query(&sql)
+        // Only constant column lists are formatted in; every value is bound.
+        sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(id.as_str())
             .bind(start)
             .bind(end)
@@ -130,7 +131,8 @@ impl JournalStore for PgJournalStore {
         }
         let sql =
             format!("SELECT {REVISION_COLUMNS} FROM revisions WHERE ledger_id = $1 ORDER BY seq");
-        let rows = sqlx::query(&sql)
+        // Only constant column lists are formatted in; every value is bound.
+        let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(id.as_str())
             .fetch_all(&mut *tx)
             .await
@@ -216,7 +218,8 @@ impl JournalStore for PgJournalStore {
             "SELECT {REVISION_COLUMNS} FROM revisions \
              WHERE ledger_id = $1 AND table_name = $2 AND document_id = $3 ORDER BY seq"
         );
-        let rows = sqlx::query(&sql)
+        // Only constant column lists are formatted in; every value is bound.
+        let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(ledger.as_str())
             .bind(table.as_str())
             .bind(doc.as_str())

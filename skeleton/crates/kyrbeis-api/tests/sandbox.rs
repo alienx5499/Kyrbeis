@@ -169,7 +169,9 @@ async fn sandbox_cannot_touch_real_ledgers() {
             format!("DELETE FROM public.\"{t}\""),
         ];
         for sql in statements {
-            let result = sqlx::query(&sql).execute(&rig.tamper_pool).await;
+            let result = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
+                .execute(&rig.tamper_pool)
+                .await;
             assert_eq!(sqlstate(result).as_deref(), Some("42501"), "{sql}");
         }
     }
@@ -219,7 +221,7 @@ async fn sandbox_is_never_anchored() {
     assert_eq!(real_digest, 0);
     for table in ["anchors", "outbox"] {
         let sql = format!("SELECT count(*) FROM public.{table} WHERE ledger_id = $1");
-        let n: i64 = sqlx::query_scalar(&sql)
+        let n: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(sql.clone()))
             .bind(&id)
             .fetch_one(&rig.pool)
             .await
