@@ -92,7 +92,11 @@ async fn load_tip_after_restart_restores_tables() {
             .expect("table");
     }
     // A second pool and store stand in for a process restart.
-    let reopened = PgJournalStore::new(kyrbeis_pg::connect().await.expect("reconnect"));
+    let reopened = PgJournalStore::new(
+        kyrbeis_pg::connect(&crate::common::require_db::database_url())
+            .await
+            .expect("reconnect"),
+    );
     let tip = reopened.load_tip(&id).await.expect("load tip");
     assert_eq!(tip.id(), &id);
     assert_eq!(tip.next_seq(), 0);

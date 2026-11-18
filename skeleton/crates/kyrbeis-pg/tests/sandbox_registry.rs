@@ -49,9 +49,10 @@ async fn delete_removes_all_rows_of_the_ledger() {
     let Some(pool) = test_pool().await else {
         return;
     };
-    let sb = kyrbeis_pg::sandbox::connect_sandbox_schema()
-        .await
-        .expect("connect");
+    let sb =
+        kyrbeis_pg::sandbox::connect_sandbox_schema(&crate::common::require_db::database_url())
+            .await
+            .expect("connect");
     let journal = SandboxJournal::new(sb.clone());
     let digests = SandboxDigests::new(sb.clone());
     let reg = PgSandboxRegistry::new(pool.clone());

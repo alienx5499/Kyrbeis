@@ -27,7 +27,7 @@ pub async fn test_pool() -> Option<PgPool> {
     if !require_db::env_database_configured(&["DATABASE_URL"]) {
         return None;
     }
-    let pool = kyrbeis_pg::connect()
+    let pool = kyrbeis_pg::connect(&require_db::database_url())
         .await
         .expect("connect to test database");
     kyrbeis_pg::migrate(&pool)

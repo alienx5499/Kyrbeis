@@ -35,3 +35,9 @@ where
 pub fn env_database_configured(names: &[&str]) -> bool {
     database_configured(|k| std::env::var(k).ok(), names)
 }
+
+/// The `DATABASE_URL` value for a test that already passed its skip check.
+/// Adapters never read the environment; test helpers do (T11).
+pub fn database_url() -> String {
+    std::env::var("DATABASE_URL").expect("DATABASE_URL is set after the skip check")
+}

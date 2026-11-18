@@ -4,7 +4,7 @@ use crate::lock::begin_locked;
 use crate::outbox::insert_events;
 use crate::rows::i64_to_db;
 use kyrbeis_ledger::AppError;
-use kyrbeis_ledger::domain::journal::{CommittedBlock, JournalEvent, LedgerId};
+use kyrbeis_ledger::domain::journal::{CommittedBlock, JournalError, JournalEvent, LedgerId};
 use sqlx::PgPool;
 /// Stores a block, its revisions and its events in one locked transaction, or nothing.
 pub(crate) async fn append_block(
@@ -34,7 +34,7 @@ pub(crate) async fn append_block(
     .await
     .map_err(store_err)?;
     if first_seq != next_seq || height != next_height {
-        return Err(AppError::Store("stale block position".into()));
+        return Err(AppError::Journal(JournalError::VersionConflict));
     }
     sqlx::query(
         "INSERT INTO blocks (ledger_id, height, first_seq, last_seq) VALUES ($1, $2, $3, $4)",

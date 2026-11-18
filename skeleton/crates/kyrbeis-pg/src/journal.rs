@@ -3,7 +3,7 @@ use crate::error::store_err;
 use crate::outbox::insert_events;
 use crate::rows::{RevisionRow, i64_to_db, table_from_db, u64_from_db};
 use kyrbeis_ledger::domain::journal::{
-    CommittedBlock, JournalEvent, LedgerId, LedgerTip, RevisionRecord, TableName,
+    CommittedBlock, JournalEvent, LedgerId, LedgerTip, RevisionRecord, RevisionSeq, TableName,
 };
 use kyrbeis_ledger::{AppError, JournalStore};
 use sqlx::postgres::PgRow;
@@ -51,6 +51,47 @@ fn records(rows: &[PgRow]) -> Result<Vec<RevisionRecord>, AppError> {
     rows.iter()
         .map(|r| revision_row(r)?.into_record())
         .collect()
+}
+
+/// Rows that decode, and the column `seq` of each row that does not (T14.1).
+fn records_lenient(rows: &[PgRow]) -> Result<(Vec<RevisionRecord>, Vec<RevisionSeq>), AppError> {
+    let (mut good, mut bad) = (Vec::new(), Vec::new());
+    for r in rows {
+        let raw = revision_row(r)?;
+        let seq = raw.seq;
+        match raw.into_record() {
+            Ok(record) => good.push(record),
+            Err(_) => bad.push(RevisionSeq(u64_from_db(seq)?)),
+        }
+    }
+    Ok((good, bad))
+}
+
+impl PgJournalStore {
+    /// The rows of a seq range in seq order, as stored.
+    async fn range_rows(&self, id: &LedgerId, range: &Range<u64>) -> Result<Vec<PgRow>, AppError> {
+        let mut conn = self.pool.acquire().await.map_err(store_err)?;
+        if !ledger_exists(&mut conn, id).await? {
+            return Err(AppError::UnknownLedger);
+        }
+        if range.start >= range.end {
+            return Ok(Vec::new());
+        }
+        // Bounds beyond i64 clamp to what can exist.
+        let start = i64_to_db(range.start).unwrap_or(i64::MAX);
+        let end = i64_to_db(range.end).unwrap_or(i64::MAX);
+        let sql = format!(
+            "SELECT {REVISION_COLUMNS} FROM revisions \
+             WHERE ledger_id = $1 AND seq >= $2 AND seq < $3 ORDER BY seq"
+        );
+        sqlx::query(&sql)
+            .bind(id.as_str())
+            .bind(start)
+            .bind(end)
+            .fetch_all(&mut *conn)
+            .await
+            .map_err(store_err)
+    }
 }
 
 impl JournalStore for PgJournalStore {
@@ -148,27 +189,14 @@ impl JournalStore for PgJournalStore {
         id: &LedgerId,
         range: Range<u64>,
     ) -> Result<Vec<RevisionRecord>, AppError> {
-        let mut conn = self.pool.acquire().await.map_err(store_err)?;
-        if !ledger_exists(&mut conn, id).await? {
-            return Err(AppError::UnknownLedger);
-        }
-        if range.start >= range.end {
-            return Ok(Vec::new());
-        }
-        // Bounds beyond i64 clamp to what can exist.
-        let start = i64_to_db(range.start).unwrap_or(i64::MAX);
-        let end = i64_to_db(range.end).unwrap_or(i64::MAX);
-        let sql = format!(
-            "SELECT {REVISION_COLUMNS} FROM revisions \
-             WHERE ledger_id = $1 AND seq >= $2 AND seq < $3 ORDER BY seq"
-        );
-        let rows = sqlx::query(&sql)
-            .bind(id.as_str())
-            .bind(start)
-            .bind(end)
-            .fetch_all(&mut *conn)
-            .await
-            .map_err(store_err)?;
-        records(&rows)
+        records(&self.range_rows(id, &range).await?)
+    }
+
+    async fn revisions_lenient(
+        &self,
+        id: &LedgerId,
+        range: Range<u64>,
+    ) -> Result<(Vec<RevisionRecord>, Vec<RevisionSeq>), AppError> {
+        records_lenient(&self.range_rows(id, &range).await?)
     }
 }

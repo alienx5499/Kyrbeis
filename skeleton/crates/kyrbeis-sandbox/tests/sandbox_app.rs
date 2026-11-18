@@ -61,6 +61,19 @@ impl JournalStore for AlteredJournal {
         }
         Ok(rows)
     }
+    async fn revisions_lenient(
+        &self,
+        id: &LedgerId,
+        r: Range<u64>,
+    ) -> Result<
+        (
+            Vec<RevisionRecord>,
+            Vec<kyrbeis_ledger::domain::journal::RevisionSeq>,
+        ),
+        AppError,
+    > {
+        Ok((self.revisions(id, r).await?, Vec::new()))
+    }
 }
 
 #[tokio::test]

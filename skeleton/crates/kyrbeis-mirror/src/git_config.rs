@@ -18,12 +18,7 @@ pub struct GitConfig {
 }
 
 impl GitConfig {
-    /// Reads `KYRBEIS_MIRROR_REPO` and `KYRBEIS_MIRROR_TOKEN` from the process environment.
-    pub fn from_env() -> Result<Self, MirrorError> {
-        Self::from_lookup(|name| std::env::var(name).ok())
-    }
-
-    /// Same as `from_env` with an injected variable lookup.
+    /// Reads `KYRBEIS_MIRROR_REPO` and `KYRBEIS_MIRROR_TOKEN` through the given lookup.
     pub fn from_lookup(get: impl Fn(&str) -> Option<String>) -> Result<Self, MirrorError> {
         let repo = get(REPO_VAR).ok_or(MirrorError::Config(REPO_VAR))?;
         let token = get(TOKEN_VAR).ok_or(MirrorError::Config(TOKEN_VAR))?;

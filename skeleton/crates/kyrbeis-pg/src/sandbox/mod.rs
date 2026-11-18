@@ -19,10 +19,8 @@ fn pool_error() -> AppError {
     AppError::Store("database error".into())
 }
 
-/// Connects with `DATABASE_URL`; every session runs `SET search_path TO sandbox`.
-pub async fn connect_sandbox_schema() -> Result<PgPool, AppError> {
-    let url = std::env::var("DATABASE_URL")
-        .map_err(|_| AppError::Store("DATABASE_URL is not set".into()))?;
+/// Connects to `url`; every session runs `SET search_path TO sandbox`.
+pub async fn connect_sandbox_schema(url: &str) -> Result<PgPool, AppError> {
     PgPoolOptions::new()
         .max_connections(4)
         .after_connect(|conn, _meta| {
@@ -33,7 +31,7 @@ pub async fn connect_sandbox_schema() -> Result<PgPool, AppError> {
                     .map(|_| ())
             })
         })
-        .connect(&url)
+        .connect(url)
         .await
         .map_err(|_| pool_error())
 }

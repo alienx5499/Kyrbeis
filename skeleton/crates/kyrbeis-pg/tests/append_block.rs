@@ -2,7 +2,7 @@
 //! (PGJ-9.1 to PGJ-9.4, PGJ-10.1, PGJ-19.1, PGJ-19.2).
 //! Database tests skip when `DATABASE_URL` is unset.
 use crate::common::{fresh_ledger, put_new, table, test_pool};
-use kyrbeis_ledger::domain::journal::{CommittedBlock, JournalEvent, LedgerId};
+use kyrbeis_ledger::domain::journal::{CommittedBlock, JournalError, JournalEvent, LedgerId};
 use kyrbeis_ledger::{AppError, JournalStore};
 use kyrbeis_pg::PgJournalStore;
 use sqlx::PgPool;
@@ -54,7 +54,7 @@ async fn stored_counts(pool: &PgPool, id: &LedgerId) -> (i64, i64, i64) {
 }
 
 fn stale() -> AppError {
-    AppError::Store("stale block position".into())
+    AppError::Journal(JournalError::VersionConflict)
 }
 
 #[tokio::test]

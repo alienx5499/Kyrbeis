@@ -2,7 +2,8 @@
 //! an empty event slice, so nothing reaches an outbox (S5.1).
 use crate::{PgDigestStore, PgJournalStore};
 use kyrbeis_ledger::domain::journal::{
-    CommittedBlock, Digest, DigestId, JournalEvent, LedgerId, LedgerTip, RevisionRecord, TableName,
+    CommittedBlock, Digest, DigestId, JournalEvent, LedgerId, LedgerTip, RevisionRecord,
+    RevisionSeq, TableName,
 };
 use kyrbeis_ledger::{AppError, DigestStore, JournalStore};
 use sqlx::PgPool;
@@ -51,6 +52,13 @@ impl JournalStore for SandboxJournal {
         range: Range<u64>,
     ) -> Result<Vec<RevisionRecord>, AppError> {
         self.inner.revisions(id, range).await
+    }
+    async fn revisions_lenient(
+        &self,
+        id: &LedgerId,
+        range: Range<u64>,
+    ) -> Result<(Vec<RevisionRecord>, Vec<RevisionSeq>), AppError> {
+        self.inner.revisions_lenient(id, range).await
     }
 }
 

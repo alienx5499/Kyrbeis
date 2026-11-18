@@ -52,12 +52,10 @@ use kyrbeis_ledger::AppError;
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
 
-/// Connects using the `DATABASE_URL` environment variable only.
-pub async fn connect() -> Result<PgPool, AppError> {
-    let url = std::env::var("DATABASE_URL")
-        .map_err(|_| AppError::Store("DATABASE_URL is not set".into()))?;
+/// Connects to the database at `url`. The caller reads the URL.
+pub async fn connect(url: &str) -> Result<PgPool, AppError> {
     PgPoolOptions::new()
-        .connect(&url)
+        .connect(url)
         .await
         .map_err(error::store_err)
 }
