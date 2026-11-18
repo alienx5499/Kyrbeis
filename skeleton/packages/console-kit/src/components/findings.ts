@@ -19,6 +19,8 @@ export function describeFinding(finding: FindingJson): string {
       return `The anchor for digest ${finding.digest_id} at Bitcoin block ${finding.bitcoin_height} does not match the digest.`;
     case "anchor_missing":
       return `The anchor for digest ${finding.digest_id} is missing.`;
+    case "revision_undecodable":
+      return `Revision ${finding.seq} is stored in a form that cannot be read, so it cannot be checked.`;
     default:
       return `Unknown finding: ${(finding as { kind: string }).kind}`;
   }

@@ -90,7 +90,8 @@ export type FindingJson =
   | { kind: "digest_missing"; tree_size: number }
   | { kind: "tip_regressed"; mirrored_size: number; stored_size: number }
   | { kind: "anchor_mismatch"; digest_id: string; bitcoin_height: number }
-  | { kind: "anchor_missing"; digest_id: string };
+  | { kind: "anchor_missing"; digest_id: string }
+  | { kind: "revision_undecodable"; seq: number };
 
 // json/report.rs
 export interface IncompleteJson {
