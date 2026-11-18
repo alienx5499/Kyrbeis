@@ -74,3 +74,31 @@ pub async fn issue_digest<S: JournalStore, D: DigestStore, K: Clock, I: IdGenera
         .await?;
     Ok(id)
 }
+
+/// Issues a digest only when revisions lie after the tip of the newest digest.
+/// Returns the new id, or `None` when the ledger is current.
+pub async fn digest_if_behind<S: JournalStore, D: DigestStore, K: Clock, I: IdGenerator>(
+    store: &S,
+    digests: &D,
+    clock: &K,
+    ids: &I,
+    ledger: &LedgerId,
+) -> Result<Option<DigestId>, AppError> {
+    let next_seq = store.load_tip(ledger).await?.next_seq();
+    let covered = digests
+        .list(ledger)
+        .await?
+        .iter()
+        .map(|(_, d)| d.tip_seq.0 + 1)
+        .max()
+        .unwrap_or(0);
+    if next_seq <= covered {
+        return Ok(None);
+    }
+    let command = IssueDigest {
+        ledger: ledger.clone(),
+    };
+    issue_digest(store, digests, clock, ids, command)
+        .await
+        .map(Some)
+}

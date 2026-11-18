@@ -2,6 +2,7 @@
 // Native async fn in traits; handlers are generic, so no `dyn` and no Send bound is needed.
 #![allow(async_fn_in_trait)]
 use super::error::AppError;
+use crate::domain::journal::DocumentId;
 use crate::domain::journal::{
     CommittedBlock, Digest, DigestId, JournalEvent, LedgerId, LedgerTip, RevisionRecord,
     RevisionSeq, TableName,
@@ -40,6 +41,13 @@ pub trait JournalStore {
         id: &LedgerId,
         range: Range<u64>,
     ) -> Result<(Vec<RevisionRecord>, Vec<RevisionSeq>), AppError>;
+    /// Every revision of one document, in seq order. Empty when the document has none.
+    async fn document_revisions(
+        &self,
+        ledger: &LedgerId,
+        table: &TableName,
+        doc: &DocumentId,
+    ) -> Result<Vec<RevisionRecord>, AppError>;
 }
 
 /// Storage of issued digests.

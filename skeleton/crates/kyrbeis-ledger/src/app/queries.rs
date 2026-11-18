@@ -1,4 +1,4 @@
-// Query handlers: read-only. They call only `revisions` and `get`, never a write.
+// Query handlers: read-only. They call only read methods, never a write.
 use super::error::AppError;
 use super::ports::{DigestStore, JournalStore};
 use crate::domain::journal::{Digest, DigestId, DocumentId, LedgerId, RevisionRecord, TableName};
@@ -10,11 +10,7 @@ pub async fn get_history<S: JournalStore>(
     table: &TableName,
     document: &DocumentId,
 ) -> Result<Vec<RevisionRecord>, AppError> {
-    let all = store.revisions(ledger, 0..u64::MAX).await?;
-    Ok(all
-        .into_iter()
-        .filter(|r| &r.table == table && &r.document_id == document)
-        .collect())
+    store.document_revisions(ledger, table, document).await
 }
 
 /// The current revision, or `None` when the document is unknown or deleted.
@@ -38,4 +34,35 @@ pub async fn get_digest<D: DigestStore>(
         .get(ledger, id)
         .await?
         .ok_or(AppError::UnknownDigest)
+}
+
+/// Digests of a ledger. An unknown ledger is an error, not an empty list.
+pub async fn list_digests_checked<S: JournalStore, D: DigestStore>(
+    store: &S,
+    digests: &D,
+    ledger: &LedgerId,
+) -> Result<Vec<(DigestId, Digest)>, AppError> {
+    store.load_tip(ledger).await?;
+    digests.list(ledger).await
+}
+
+/// The newest revision of the document with `seq <= tip_seq` of the digest.
+/// `UnknownDigest` when the ledger has no such digest, `None` when the document
+/// has no revision at that tip.
+pub async fn get_head<S: JournalStore, D: DigestStore>(
+    store: &S,
+    digests: &D,
+    ledger: &LedgerId,
+    table: &TableName,
+    document: &DocumentId,
+    digest: &DigestId,
+) -> Result<Option<RevisionRecord>, AppError> {
+    let listed = list_digests_checked(store, digests, ledger).await?;
+    let tip = listed
+        .iter()
+        .find(|(id, _)| id == digest)
+        .map(|(_, d)| d.tip_seq.0)
+        .ok_or(AppError::UnknownDigest)?;
+    let history = get_history(store, ledger, table, document).await?;
+    Ok(history.into_iter().rev().find(|r| r.seq.0 <= tip))
 }

@@ -3,7 +3,8 @@ use super::support::lock;
 use crate::app::error::AppError;
 use crate::app::ports::JournalStore;
 use crate::domain::journal::{
-    CommittedBlock, JournalEvent, LedgerId, LedgerTip, RevisionRecord, RevisionSeq, TableName,
+    CommittedBlock, DocumentId, JournalEvent, LedgerId, LedgerTip, RevisionRecord, RevisionSeq,
+    TableName,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
@@ -124,5 +125,20 @@ impl JournalStore for MemoryJournalStore {
         range: Range<u64>,
     ) -> Result<(Vec<RevisionRecord>, Vec<RevisionSeq>), AppError> {
         Ok((self.revisions(id, range).await?, Vec::new()))
+    }
+
+    async fn document_revisions(
+        &self,
+        ledger: &LedgerId,
+        table: &TableName,
+        doc: &DocumentId,
+    ) -> Result<Vec<RevisionRecord>, AppError> {
+        let s = lock(&self.inner)?;
+        let l = s.ledgers.get(ledger).ok_or(AppError::UnknownLedger)?;
+        Ok(l.revisions
+            .iter()
+            .filter(|r| &r.table == table && &r.document_id == doc)
+            .cloned()
+            .collect())
     }
 }
