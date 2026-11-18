@@ -1,0 +1,114 @@
+"use client";
+import { useEffect, useId, useReducer, useRef, useState } from "react";
+import { type Blink, LoaderScene } from "./LoaderScene.js";
+import { initialLoader, msUntilSeal, stepLoader } from "./loaderModel.js";
+
+export interface LoaderProps {
+  /** True while the page content is still loading. */
+  pending: boolean;
+  /** Where the app serves /public files from (its basePath); empty at the site root. */
+  assetBase?: string;
+}
+
+const HOLD_MS = 1100;
+const FADE_MS = 500;
+const STEADY: readonly [Blink, Blink] = [
+  { duration: "2.6s", delay: "0s" },
+  { duration: "2.6s", delay: "-1.3s" },
+];
+
+function prefersReducedMotion(): boolean {
+  return typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    : false;
+}
+
+/** Each lantern blinks on its own clock, so the two never flash together. */
+function randomBlink(): Blink {
+  return {
+    duration: `${(1.9 + Math.random() * 1.6).toFixed(2)}s`,
+    delay: `${(-Math.random() * 3).toFixed(2)}s`,
+  };
+}
+
+/**
+ * The loading screen from the approved mock: the logo is carved pass after pass. Once the page is
+ * ready it freezes on the next landed seal (the exact logo), says "Record sealed.", then fades (N1).
+ */
+export function Loader({ pending, assetBase = "" }: LoaderProps) {
+  const [model, dispatch] = useReducer(stepLoader, pending, initialLoader);
+  const [still, setStill] = useState(false);
+  const [blinks, setBlinks] = useState(STEADY);
+  const started = useRef(0);
+  const maskId = `kk-ldr${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+
+  useEffect(() => {
+    started.current = performance.now();
+    setStill(prefersReducedMotion());
+    setBlinks([randomBlink(), randomBlink()]);
+  }, []);
+  useEffect(() => {
+    dispatch({ type: "pending", pending });
+  }, [pending]);
+  // Freeze on the next seal; with no motion there is no pass to wait for.
+  useEffect(() => {
+    if (model.phase !== "running" || !model.ready) return;
+    const wait = still ? 0 : msUntilSeal(performance.now() - started.current);
+    const timer = setTimeout(() => dispatch({ type: "seal" }), wait);
+    return () => clearTimeout(timer);
+  }, [model.phase, model.ready, still]);
+  // One timer per phase: a phase change re-runs this effect, so a second timer here would be cleared.
+  useEffect(() => {
+    const wait = model.phase === "final" ? HOLD_MS : model.phase === "leaving" ? FADE_MS : null;
+    if (wait === null) return;
+    const timer = setTimeout(() => dispatch({ type: "timeout" }), wait);
+    return () => clearTimeout(timer);
+  }, [model.phase]);
+
+  if (model.phase === "hidden") return null;
+  const sealed = model.phase !== "running";
+  return (
+    <div
+      className="kk-loader"
+      data-loader=""
+      data-phase={model.phase}
+      data-still={still ? "" : undefined}
+    >
+      <div className="kk-ldr-stage">
+        <LoaderScene assetBase={assetBase} maskId={maskId} blinks={blinks} />
+      </div>
+      <p className="kk-ldr-title" role="status">
+        {sealed ? (
+          "Record sealed."
+        ) : (
+          <>
+            Carving the record
+            <span className="kk-ldr-dots" aria-hidden="true">
+              <i>.</i>
+              <i>.</i>
+              <i>.</i>
+            </span>
+          </>
+        )}
+      </p>
+      <small className="kk-ldr-note">
+        {sealed ? "opening the ledger" : "the night crew is reading the ledger"}
+      </small>
+    </div>
+  );
+}
+
+/** Mount once in a layout: pending until the browser has loaded the page, then finishes. */
+export function PageLoader({ assetBase = "" }: { assetBase?: string }) {
+  const [pending, setPending] = useState(true);
+  useEffect(() => {
+    if (document.readyState === "complete") {
+      setPending(false);
+      return;
+    }
+    const onLoad = () => setPending(false);
+    window.addEventListener("load", onLoad);
+    return () => window.removeEventListener("load", onLoad);
+  }, []);
+  return <Loader pending={pending} assetBase={assetBase} />;
+}

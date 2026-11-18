@@ -1,7 +1,10 @@
 import { baseCss } from "./css/base.js";
 import { componentsCss } from "./css/components.js";
+import { footerCss } from "./css/footer.js";
+import { halloweenCss } from "./css/halloween.js";
 import { headerCss } from "./css/header.js";
 import { layoutCss } from "./css/layout.js";
+import { loaderCss } from "./css/loader.js";
 import { marksCss } from "./css/marks.js";
 import { motionCss } from "./css/motion.js";
 import { proofCss } from "./css/proof.js";
@@ -18,7 +21,10 @@ export const styles = [
   proofCss,
   componentsCss,
   headerCss,
+  footerCss,
   layoutCss,
   recordCss,
+  loaderCss,
+  halloweenCss,
   motionCss,
 ].join("\n");

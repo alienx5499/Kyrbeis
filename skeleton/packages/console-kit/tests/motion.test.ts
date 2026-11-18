@@ -4,7 +4,24 @@ import { motionCss } from "../src/css/motion.js";
 import { styles } from "../src/styles.js";
 import { must } from "./must.js";
 
-const ALLOWED = ["kk-wobble", "kk-draw", "kk-spin"];
+const ALLOWED = [
+  "kk-wobble",
+  "kk-draw",
+  "kk-spin",
+  "kk-ln1",
+  "kk-ln2",
+  "kk-ln3",
+  "kk-chisel",
+  "kk-tap",
+  "kk-spark",
+  "kk-seal",
+  "kk-blinkhalo",
+  "kk-blinkface",
+  "kk-dot",
+  "kk-flicker",
+  "kk-breathe",
+  "kk-flap",
+];
 
 describe("reduced_motion_disables_animation", () => {
   it("defines only the listed animations", () => {

@@ -1,4 +1,4 @@
-import { ThemeScope, themeBootScript } from "@kyrbeis/console-kit";
+import { Footer, Halloween, PageLoader, ThemeScope, themeBootScript } from "@kyrbeis/console-kit";
 import type { ReactNode } from "react";
 import { AppHeader } from "../components/AppHeader.js";
 import { BASE_PATH } from "../lib/basePath.js";
@@ -25,10 +25,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <ThemeScope theme="system">
+          <PageLoader assetBase={BASE_PATH} />
+          <Halloween />
           <AppHeader />
           <main id="main" className="kk-page kk-main">
             {children}
           </main>
+          <Footer />
         </ThemeScope>
       </body>
     </html>
