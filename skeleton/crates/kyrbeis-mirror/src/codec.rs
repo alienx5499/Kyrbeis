@@ -19,17 +19,9 @@ struct Line {
     issued_at: String,
 }
 
-const HEX: &[u8; 16] = b"0123456789abcdef";
-
 fn to_hex(h: &Hash) -> String {
-    let mut s = String::with_capacity(64);
-    for b in h {
-        s.push(HEX[(b >> 4) as usize] as char);
-        s.push(HEX[(b & 15) as usize] as char);
-    }
-    s
+    hex::encode(h)
 }
-
 fn nibble(c: u8) -> Option<u8> {
     match c {
         b'0'..=b'9' => Some(c - b'0'),

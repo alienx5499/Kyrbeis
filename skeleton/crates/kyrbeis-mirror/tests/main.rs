@@ -4,6 +4,7 @@ mod decide_table;
 mod dir_atomic;
 mod docs;
 mod errors;
+mod hex_encode;
 mod layering;
 mod ledger_name;
 mod mem_mirror;

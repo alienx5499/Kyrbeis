@@ -9,3 +9,4 @@ inclusion: always
 - Apps reach the ledger only through its published API, through a translation layer inside each app.
 - Small files with one responsibility; no file over 300 lines; depend on traits, not concrete types.
 - Layout: `skeleton/crates/*`, `skeleton/packages/*` (TypeScript), `skeleton/vectors/vectors.json`, `apps/agent-witness/`, `apps/invoice-trail/`, `docs/`.
+- Loop and replay commands may return ids or counts, not only a single id.

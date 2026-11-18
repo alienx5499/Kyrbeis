@@ -11,6 +11,7 @@ http = ["dep:reqwest", "dep:tokio"]
 
 [dependencies]
 sha2 = "0.10"
+hex = "0.4"
 ripemd = "0.1"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"], optional = true }
 tokio = { version = "1", features = ["rt", "time"], optional = true }

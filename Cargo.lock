@@ -1120,6 +1120,7 @@ name = "kyrbeis-mirror"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
+ "hex",
  "kyrbeis-anchoring",
  "kyrbeis-ledger",
  "proptest",
@@ -1134,6 +1135,7 @@ dependencies = [
 name = "kyrbeis-ots"
 version = "0.1.0"
 dependencies = [
+ "hex",
  "proptest",
  "reqwest",
  "ripemd",

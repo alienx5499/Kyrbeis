@@ -1,0 +1,13 @@
+import { FIXED_ERROR } from "@kyrbeis/console-kit";
+import { withBase } from "./basePath.js";
+
+/** Browser GET of one of this app's own route handlers; any failure becomes the fixed error. */
+export async function getJson<T>(path: string, fetchImpl: typeof fetch = fetch): Promise<T> {
+  try {
+    const res = await fetchImpl(withBase(path), { method: "GET" });
+    if (!res.ok) throw FIXED_ERROR;
+    return (await res.json()) as T;
+  } catch {
+    throw FIXED_ERROR;
+  }
+}

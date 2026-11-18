@@ -2,6 +2,7 @@
 mod common;
 mod docs;
 mod fixture_constants;
+mod hex_encode;
 mod parse_errors;
 mod parse_fixtures;
 mod props_parse;
