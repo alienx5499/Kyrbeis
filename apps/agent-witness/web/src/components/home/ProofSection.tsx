@@ -21,6 +21,8 @@ const HEADINGS = {
   failed: (n: number) => `Action ${n} does not match.`,
 } as const;
 
+const NO_DIGEST_NOTE = "The first seal is on its way; digests are made every few minutes.";
+
 /**
  * Section 2: the selected action's proof path with its anchor beside it (D8.7, D6.3).
  * The heading follows the browser's own check, the same one ProofPath shows. The root is
@@ -39,10 +41,22 @@ export function ProofSection({ detail, number }: ProofSectionProps) {
     );
   }
   const { revision, digest, proof, anchor } = detail;
-  const expected = digest === undefined ? undefined : { id: digest.id, root: digest.root };
+  if (digest === undefined) {
+    return (
+      <section className="kk-section" id="verify" aria-labelledby="proof-title">
+        <h2 id="proof-title">{HEADINGS[verdict](number)}</h2>
+        <p>{NO_DIGEST_NOTE}</p>
+      </section>
+    );
+  }
+  const expected = { id: digest.id, root: digest.root };
   const confirmed = anchor !== undefined && anchorView(anchor, expected).height !== null;
   return (
-    <section className="kk-section kk-split" id="verify" aria-labelledby="proof-title">
+    <section
+      className="kk-section kk-split kk-split-stretch"
+      id="verify"
+      aria-labelledby="proof-title"
+    >
       <div>
         <h2 id="proof-title">{HEADINGS[verdict](number)}</h2>
         {verdict === "failed" ? (

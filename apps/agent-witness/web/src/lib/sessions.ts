@@ -18,6 +18,30 @@ export interface ChipsResult {
   lastBlock: number | null;
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const hhmm = (d: Date) =>
+  `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+
+const dayOf = (d: Date) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+
+/**
+ * "15 Nov 13:09-14:02 · 1,000 actions" in UTC; past midnight "16 Nov 17:07 to 17 Nov 07:14".
+ * A session still open shows only its start.
+ */
+export function chipLabel(first: string, last: string | null, count: number): string {
+  const a = new Date(first);
+  const b = last === null ? null : new Date(last);
+  const day = dayOf(a);
+  const range =
+    b === null
+      ? hhmm(a)
+      : dayOf(b) === day
+        ? `${hhmm(a)}-${hhmm(b)}`
+        : `${hhmm(a)} to ${dayOf(b)} ${hhmm(b)}`;
+  const noun = count === 1 ? "action" : "actions";
+  return `${day} ${range} \u00b7 ${count.toLocaleString("en-US")} ${noun}`;
+}
+
 /** The index lists sessions in write order, oldest first; null when the ledger has none yet. */
 export async function readSessionIndex(
   client: ApiClient,

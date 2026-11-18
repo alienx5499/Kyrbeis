@@ -1,6 +1,8 @@
 import { Button, Card, Timestamp } from "@kyrbeis/console-kit";
+import { useState } from "react";
 import type { ActionRow } from "../../lib/actions.js";
 import { withBase } from "../../lib/basePath.js";
+import { ACTION_PAGE_SIZE } from "../../lib/limit.js";
 import { type PathTone, pathLabel } from "../../lib/pathLabel.js";
 
 export interface ActionListProps {
@@ -26,10 +28,17 @@ export function ActionList({
   onSelect,
   onMore,
 }: ActionListProps) {
+  const [shown, setShown] = useState(ACTION_PAGE_SIZE);
+  const visible = actions.slice(0, shown);
+  const hiddenLocally = actions.length > shown;
+  const showMore = () => {
+    if (hiddenLocally) setShown(shown + ACTION_PAGE_SIZE);
+    else onMore();
+  };
   return (
     <Card>
       <ol className="kk-actions" aria-label="Actions">
-        {actions.map((a, i) => {
+        {visible.map((a, i) => {
           const label = pathLabel(a.pathKind, a.path);
           const selected = a.id === selectedActionId;
           return (
@@ -52,8 +61,8 @@ export function ActionList({
           );
         })}
       </ol>
-      {hasMore ? (
-        <Button variant="secondary" onClick={onMore}>
+      {hiddenLocally || hasMore ? (
+        <Button variant="secondary" onClick={showMore}>
           show more
         </Button>
       ) : null}

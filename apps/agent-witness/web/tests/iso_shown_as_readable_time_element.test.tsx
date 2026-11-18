@@ -68,7 +68,9 @@ describe("iso_shown_as_readable_time_element", () => {
         onOlder={() => {}}
       />,
     );
-    expect(allReadable(html)).toBe(true);
+    // The chip is a text label, not a <time>; it must never show the raw ISO value.
+    expect(html).toContain("2 Jan 10:00");
+    expect(ISO.test(html.replace(/<[^>]*>/g, ""))).toBe(false);
   });
 
   it("action detail shows readable revision times", () => {

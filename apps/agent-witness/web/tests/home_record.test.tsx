@@ -53,7 +53,7 @@ describe("session chips", () => {
     expect(out.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(out).toContain("sealed to Bitcoin");
     expect(out).toContain("waiting for a seal");
-    expect(out).toContain("2026-01-10T10:00:00Z");
+    expect(out).toContain("10 Jan 10:00 \u00b7 1 action");
   });
 
   it("shows the Legend once and a show older button only when older sessions exist", () => {
@@ -164,13 +164,13 @@ describe("useHome behaviour", () => {
   it("choosing a chip loads its actions and selects it", async () => {
     const f = fetchers();
     render(<Harness initial={initial()} fetchers={f} />);
-    fireEvent.click(screen.getByRole("button", { name: /7 Jan 2026/ }));
+    fireEvent.click(screen.getByRole("button", { name: /7 Jan 10:00/ }));
     await waitFor(() => expect(f.fetchActions).toHaveBeenCalledWith("s7", 0));
     await waitFor(() => expect(screen.getAllByText("write").length).toBe(2));
-    expect(screen.getByRole("button", { name: /7 Jan 2026/ }).getAttribute("aria-pressed")).toBe(
+    expect(screen.getByRole("button", { name: /7 Jan 10:00/ }).getAttribute("aria-pressed")).toBe(
       "true",
     );
-    expect(screen.getByRole("button", { name: /10 Jan 2026/ }).getAttribute("aria-pressed")).toBe(
+    expect(screen.getByRole("button", { name: /10 Jan 10:00/ }).getAttribute("aria-pressed")).toBe(
       "false",
     );
   });

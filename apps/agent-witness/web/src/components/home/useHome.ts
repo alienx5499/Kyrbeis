@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ActionPage, ActionRow } from "../../lib/actions.js";
 import type { ActionDetail } from "../../lib/detail.js";
 import type { HomeData } from "../../lib/home.js";
@@ -31,6 +31,23 @@ export interface HomeState {
   showMore: () => void;
 }
 
+const PHONE_QUERY = "(max-width: 640px)";
+const PHONE_CHIPS = 4;
+
+/** True at 640px or less; false on the server and where matchMedia is missing. */
+function usePhone(): boolean {
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia(PHONE_QUERY);
+    const sync = () => setPhone(mq.matches);
+    sync();
+    mq.addEventListener?.("change", sync);
+    return () => mq.removeEventListener?.("change", sync);
+  }, []);
+  return phone;
+}
+
 /** Client state for the record section: all fetching happens in event handlers, never in a render. */
 export function useHome(initial: HomeData, api: HomeFetchers = REAL): HomeState {
   const [chips, setChips] = useState(initial.chips);
@@ -44,6 +61,9 @@ export function useHome(initial: HomeData, api: HomeFetchers = REAL): HomeState 
   const [detail, setDetail] = useState(initial.detail);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const phone = usePhone();
+  const hidden = phone && !expanded ? chips.slice(PHONE_CHIPS) : [];
 
   const guard = useCallback(async (work: () => Promise<void>) => {
     setBusy(true);
@@ -96,16 +116,21 @@ export function useHome(initial: HomeData, api: HomeFetchers = REAL): HomeState 
   const showOlder = useCallback(
     () =>
       guard(async () => {
+        if (hidden.length > 0) {
+          setExpanded(true);
+          return;
+        }
         const older = await api.fetchSessions(olderIds.length);
         setChips((cur) => [...cur, ...older.chips]);
         setOlderIds(older.olderIds);
       }),
-    [api, guard, olderIds.length],
+    [api, guard, hidden.length, olderIds.length],
   );
 
   return {
-    chips,
-    olderIds,
+    chips: hidden.length > 0 ? chips.slice(0, PHONE_CHIPS) : chips,
+    // On a phone the chips not yet shown count as older, so "show older" appears.
+    olderIds: [...hidden.map((c) => c.id), ...olderIds],
     selectedId,
     actions,
     nextOffset,
