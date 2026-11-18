@@ -11,7 +11,7 @@ kyrbeis-ots = { path = "../kyrbeis-ots", default-features = false }
 
 [dev-dependencies]
 proptest = "1.0"
-sha2 = "0.10"
+sha2 = "0.11"
 tokio = { version = "1", features = ["rt", "macros", "time"] }
 
 [[test]]
