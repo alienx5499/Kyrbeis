@@ -7,7 +7,7 @@ import type { BundleResult, RevisionResult } from "./types.js";
 export type { BundleResult, RevisionResult } from "./types.js";
 
 /** JSON text with sorted keys, so equal data compares equal whatever the key order. */
-function stable(x: unknown): string {
+export function stable(x: unknown): string {
   if (Array.isArray(x)) return `[${x.map(stable).join(",")}]`;
   if (isObj(x)) {
     const keys = Object.keys(x).sort();

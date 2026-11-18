@@ -1,6 +1,8 @@
 // Tests for formatInr and Indian digit grouping (task 14.1; proves I14.4).
 // Interface: src/lib/inr.ts formatInr(paisa: string): string (BigInt/string math only).
 // The remaining module interfaces are documented at the top of data.test.ts.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { formatInr } from "../src/lib/inr.js";
@@ -8,24 +10,30 @@ import { toInvoiceRows } from "../src/lib/translate.js";
 import { entry, indexDoc } from "./helpers.js";
 import { must } from "./must.js";
 
+const fixture = JSON.parse(
+  readFileSync(
+    join(
+      import.meta.dirname,
+      "..",
+      "..",
+      "..",
+      "..",
+      "skeleton",
+      "fixtures",
+      "money",
+      "paisa.json",
+    ),
+    "utf8",
+  ),
+) as { paisa: string; rupees: string; inr: string }[];
+
 describe("formatInr", () => {
-  it("formats 12345678 paisa as ₹1,23,456.78", () => {
-    expect(formatInr("12345678")).toBe("₹1,23,456.78");
-  });
-
-  it("formats small values with padding", () => {
-    expect(formatInr("0")).toBe("₹0.00");
-    expect(formatInr("5")).toBe("₹0.05");
-    expect(formatInr("99")).toBe("₹0.99");
-    expect(formatInr("100")).toBe("₹1.00");
-    expect(formatInr("99999")).toBe("₹999.99");
-    expect(formatInr("100000")).toBe("₹1,000.00");
-    expect(formatInr("10000000")).toBe("₹1,00,000.00");
-  });
-
-  it("formats negative values (credit notes)", () => {
-    expect(formatInr("-12345678")).toBe("-₹1,23,456.78");
-    expect(formatInr("-5")).toBe("-₹0.05");
+  // proves T12.3: the same file feeds the Rust money tests.
+  it("paisa_fixture_shared", () => {
+    expect(fixture.length).toBeGreaterThan(0);
+    for (const { paisa, inr } of fixture) {
+      expect(formatInr(paisa), paisa).toBe(inr);
+    }
   });
 
   it("is exact above 2^53 paisa", () => {

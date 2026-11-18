@@ -1,3 +1,4 @@
+import { ZONE_PATHS } from "@kyrbeis/console-kit";
 import { BASE_PATH } from "./basePath.js";
 
 export interface NavItem {
@@ -14,7 +15,7 @@ export function navFor(pathname: string | null | undefined): NavItem[] {
   return [
     { label: "Invoices", href: BASE_PATH },
     ...(onInvoice ? [{ label: "Verify", href: "#verify" }] : []),
-    { label: "Be the DBA", href: "/witness/dba" },
-    { label: "Agent Witness", href: "/witness" },
+    { label: "Be the DBA", href: ZONE_PATHS.dba },
+    { label: "Agent Witness", href: ZONE_PATHS.witness },
   ];
 }

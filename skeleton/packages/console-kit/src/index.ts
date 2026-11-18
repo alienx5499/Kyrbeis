@@ -47,3 +47,4 @@ export type { Tokens } from "./tokens.js";
 export { dark, light, tokensToCss } from "./tokens.js";
 export { HexValue, shortHash } from "./views/HexValue.js";
 export { EmptyView, ErrorView, LoadingView } from "./views/StateViews.js";
+export { ZONE_PATHS } from "./zones.js";
