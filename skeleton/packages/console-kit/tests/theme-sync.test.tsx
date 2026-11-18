@@ -11,10 +11,8 @@ afterEach(() => {
   delete document.documentElement.dataset.theme;
 });
 
-function pressed(switchEl: Element): string[] {
-  return Array.from(switchEl.querySelectorAll("button[aria-pressed='true']")).map(
-    (b) => b.textContent ?? "",
-  );
+function name(el: Element): string {
+  return el.getAttribute("aria-label") ?? "";
 }
 
 function mountTwo() {
@@ -24,42 +22,36 @@ function mountTwo() {
       <ThemeSwitch />
     </div>,
   );
-  const [first, second] = Array.from(container.querySelectorAll(".kk-theme-switch"));
-  if (!first || !second) throw new Error("expected two theme switches");
+  const [first, second] = Array.from(container.querySelectorAll("button.kk-theme-button"));
+  if (!first || !second) throw new Error("expected two theme buttons");
   return { first, second };
 }
 
-function button(switchEl: Element, name: string): HTMLButtonElement {
-  const found = Array.from(switchEl.querySelectorAll("button")).find((b) => b.textContent === name);
-  if (!found) throw new Error(`no ${name} chip`);
-  return found;
-}
-
 describe("two_theme_switches_stay_in_sync (H15.11)", () => {
-  it("mounts two fieldsets with the kk-theme-switch class", () => {
+  it("mounts two single buttons with the kk-theme-button class", () => {
     const { first, second } = mountTwo();
-    expect(first.tagName).toBe("FIELDSET");
-    expect(second.tagName).toBe("FIELDSET");
+    expect(first.tagName).toBe("BUTTON");
+    expect(second.tagName).toBe("BUTTON");
   });
 
-  it("choosing dark in the first switch presses dark in the second", () => {
+  it("clicking the first button moves the second to the same theme", () => {
     const { first, second } = mountTwo();
-    fireEvent.click(button(first, "dark"));
-    expect(pressed(first)).toEqual(["dark"]);
-    expect(pressed(second)).toEqual(["dark"]);
-    expect(document.documentElement.dataset.theme).toBe("dark");
+    fireEvent.click(first);
+    expect(name(first)).toBe("Theme: light. Switch to dark");
+    expect(name(second)).toBe(name(first));
+    expect(document.documentElement.dataset.theme).toBe("light");
   });
 
-  it("works in both directions and for every choice", () => {
+  it("works in both directions through the whole cycle", () => {
     const { first, second } = mountTwo();
     for (const [from, to] of [
       [first, "light"],
       [second, "dark"],
-      [first, "system"],
+      [first, "auto"],
     ] as const) {
-      fireEvent.click(button(from, to));
-      expect(pressed(first)).toEqual([to]);
-      expect(pressed(second)).toEqual([to]);
+      fireEvent.click(from);
+      expect(name(first)).toContain(`Theme: ${to}.`);
+      expect(name(second)).toBe(name(first));
     }
   });
 
@@ -73,8 +65,8 @@ describe("two_theme_switches_stay_in_sync (H15.11)", () => {
       },
     });
     const { first, second } = mountTwo();
-    fireEvent.click(button(second, "light"));
-    expect(pressed(first)).toEqual(["light"]);
-    expect(pressed(second)).toEqual(["light"]);
+    fireEvent.click(second);
+    expect(name(first)).toBe("Theme: light. Switch to dark");
+    expect(name(second)).toBe(name(first));
   });
 });

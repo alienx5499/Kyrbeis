@@ -36,9 +36,10 @@ describe("theme storage and boot script", () => {
     expect(() => writeTheme("dark")).not.toThrow();
     expect(() => runBoot()).not.toThrow();
     expect(document.documentElement.dataset.theme).toBe("system");
-    const { getByText } = render(<ThemeSwitch />);
-    expect(() => fireEvent.click(getByText("dark"))).not.toThrow();
-    expect(document.documentElement.dataset.theme).toBe("dark");
+    const { getByRole } = render(<ThemeSwitch />);
+    // blocked storage reads as system, so one click goes to light
+    expect(() => fireEvent.click(getByRole("button"))).not.toThrow();
+    expect(document.documentElement.dataset.theme).toBe("light");
   });
 
   it("accepts only light, dark and system", () => {
@@ -55,14 +56,14 @@ describe("theme storage and boot script", () => {
     localStorage.clear();
   });
 
-  it("switch marks the current choice pressed and stores it", () => {
+  it("switch shows the current choice in its name and stores the next one", () => {
     localStorage.setItem(THEME_KEY, "light");
-    const { getByText } = render(<ThemeSwitch />);
-    expect(getByText("light").getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(getByText("dark"));
+    const { getByRole } = render(<ThemeSwitch />);
+    const button = getByRole("button");
+    expect(button.getAttribute("aria-label")).toBe("Theme: light. Switch to dark");
+    fireEvent.click(button);
     expect(localStorage.getItem(THEME_KEY)).toBe("dark");
-    expect(getByText("dark").getAttribute("aria-pressed")).toBe("true");
-    expect(getByText("light").getAttribute("aria-pressed")).toBe("false");
+    expect(button.getAttribute("aria-label")).toBe("Theme: dark. Switch to auto");
     localStorage.clear();
   });
 });

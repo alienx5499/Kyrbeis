@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Chip } from "../shapes/Chip.js";
+import { ThemeIcon } from "../shapes/ThemeIcons.js";
 import type { ThemeName } from "../theme.js";
+import { nextTheme, themeLabel } from "./cycle.js";
 import { announceTheme, isThemeName, readTheme, THEME_EVENT, writeTheme } from "./storage.js";
 
-const CHOICES: ThemeName[] = ["light", "dark", "system"];
-
+/** One icon button that cycles light, dark, auto. Auto is stored as `system`. */
 export function ThemeSwitch() {
   const [theme, setTheme] = useState<ThemeName>("system");
   useEffect(() => {
@@ -17,19 +17,23 @@ export function ThemeSwitch() {
     window.addEventListener(THEME_EVENT, onChange);
     return () => window.removeEventListener(THEME_EVENT, onChange);
   }, []);
-  const choose = (next: ThemeName) => {
+  const cycle = () => {
+    const next = nextTheme(theme);
     setTheme(next);
     writeTheme(next);
     document.documentElement.dataset.theme = next;
     announceTheme(next);
   };
+  const label = themeLabel(theme);
   return (
-    <fieldset className="kk-theme-switch" aria-label="Theme">
-      {CHOICES.map((name) => (
-        <Chip key={name} pressed={theme === name} onClick={() => choose(name)}>
-          {name}
-        </Chip>
-      ))}
-    </fieldset>
+    <button
+      type="button"
+      className="kk-theme-button"
+      aria-label={label}
+      title={label}
+      onClick={cycle}
+    >
+      <ThemeIcon theme={theme} />
+    </button>
   );
 }
