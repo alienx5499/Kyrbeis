@@ -36,3 +36,27 @@ async fn reader_rechecks_every_path() {
     );
     assert!(actions.contains_key(&action_uuid(secret.as_bytes())));
 }
+
+// A replayed session spans its own actions, not the time the replay ran.
+#[tokio::test]
+async fn replayed_session_spans_its_own_action_times() {
+    let line = |n: u8, at: &str| {
+        format!(
+            r#"{{"tool":"Write","path":"src/f{n}.rs","input_sha256":"{n:064x}","output_sha256":"{:064x}","at":"{at}"}}"#,
+            n + 100
+        )
+    };
+    let raw = vec![
+        line(1, "2026-10-31T11:07:41Z"),
+        line(2, "2026-10-31T11:07:32Z"),
+        line(3, "2026-10-31T12:30:05Z"),
+    ];
+    let port = FakePort::new();
+    replay(&port, &VecSource(raw), &paths(), &parse_line, &clock)
+        .await
+        .unwrap();
+    let snap = port.snapshot();
+    let doc = snap.sessions.values().next().expect("one session");
+    assert_eq!(doc.started_at, "2026-10-31T11:07:32Z");
+    assert_eq!(doc.stopped_at.as_deref(), Some("2026-10-31T12:30:05Z"));
+}

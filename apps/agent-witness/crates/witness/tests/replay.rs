@@ -120,8 +120,9 @@ async fn replay_one_session_per_chunk_in_file_order() {
         );
         assert_eq!(doc.state, SessionState::Stopped);
         assert_eq!(doc.version, 1, "started, then stopped");
-        assert_eq!(doc.started_at, NOW);
-        assert_eq!(doc.stopped_at.as_deref(), Some(NOW));
+        // every test line is stamped 2026-01-01T00:00:00Z
+        assert_eq!(doc.started_at, "2026-01-01T00:00:00Z");
+        assert_eq!(doc.stopped_at.as_deref(), Some("2026-01-01T00:00:00Z"));
     }
 }
 

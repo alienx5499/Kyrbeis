@@ -122,17 +122,28 @@ async fn all_present(port: &impl Port, doc: &SessionDoc) -> Result<bool, PortErr
 }
 
 /// One session for one chunk: commit actions + session + index, then stop it.
+/// The session spans its own actions (earliest to latest `at`), not the replay time.
 /// A first Conflict re-reads the index and retries once; a second is an error.
 async fn send_chunk(
     port: &impl Port,
     chunk: &[(ActionRecord, Line)],
     now: &dyn Fn() -> UtcSeconds,
 ) -> Result<(), PortError> {
-    let started_at = now();
+    let actions: Vec<_> = chunk.iter().map(|(_, l)| l.clone().into_action()).collect();
+    // The fixed `YYYY-MM-DDTHH:MM:SSZ` form sorts as text.
+    let earliest = actions
+        .iter()
+        .map(|a| &a.at)
+        .min_by(|a, b| a.as_str().cmp(b.as_str()));
+    let latest = actions
+        .iter()
+        .map(|a| &a.at)
+        .max_by(|a, b| a.as_str().cmp(b.as_str()));
+    let started_at = earliest.cloned().unwrap_or_else(now);
     let mut session = AgentSession::start(started_at.clone());
-    for (_, line) in chunk {
+    for action in actions.iter().cloned() {
         // A fresh session is started, so recording cannot fail.
-        let _ = session.record(line.clone().into_action());
+        let _ = session.record(action);
     }
     let session_id = session_uuid(&chunk[0].0.line_id);
     let mut retried = false;
@@ -153,7 +164,7 @@ async fn send_chunk(
         }
     }
     let mut stopped = session;
-    let at = now();
+    let at = latest.cloned().unwrap_or_else(now);
     let _ = stopped.stop(at.clone());
     // Stop against the version the ledger actually stored, never an assumed one.
     let stored = port
