@@ -1,0 +1,137 @@
+{
+  "cancelled": {
+    "buyer": {
+      "gstin": "29AAAAA0000A1Z5",
+      "name": "Buyer"
+    },
+    "credit_note_of": null,
+    "date": "2025-06-16",
+    "financial_year": 2025,
+    "kind": "invoice",
+    "lines": [
+      {
+        "cgst": "0",
+        "description": "Widget",
+        "gst_bps": 1800,
+        "hsn": "9983",
+        "igst": "36000",
+        "quantity": 2,
+        "rate": "100000",
+        "sgst": "0",
+        "taxable": "200000"
+      }
+    ],
+    "number": "INV/002",
+    "place_of_supply": "29",
+    "seller": {
+      "gstin": "27AAAAA0000A1Z5",
+      "name": "Seller"
+    },
+    "status": "cancelled",
+    "totals": {
+      "cgst": "0",
+      "igst": "36000",
+      "sgst": "0",
+      "taxable": "200000",
+      "total": "236000"
+    }
+  },
+  "credit_note": {
+    "buyer": {
+      "gstin": null,
+      "name": "Buyer"
+    },
+    "credit_note_of": "INV/001",
+    "date": "2025-06-17",
+    "financial_year": 2025,
+    "kind": "credit_note",
+    "lines": [
+      {
+        "cgst": "9000",
+        "description": "Widget",
+        "gst_bps": 1800,
+        "hsn": "9983",
+        "igst": "0",
+        "quantity": 1,
+        "rate": "100000",
+        "sgst": "9000",
+        "taxable": "100000"
+      }
+    ],
+    "number": "CN/001",
+    "place_of_supply": "27",
+    "seller": {
+      "gstin": "27AAAAA0000A1Z5",
+      "name": "Seller"
+    },
+    "status": "issued",
+    "totals": {
+      "cgst": "9000",
+      "igst": "0",
+      "sgst": "9000",
+      "taxable": "100000",
+      "total": "118000"
+    }
+  },
+  "index": {
+    "entries": [
+      {
+        "buyer": "Buyer",
+        "date": "2025-06-15",
+        "invoice_id": "id-INV/001",
+        "kind": "invoice",
+        "number": "INV/001",
+        "status": "issued",
+        "total": "354000"
+      },
+      {
+        "buyer": "Buyer",
+        "date": "2025-06-15",
+        "invoice_id": "id-CN/001",
+        "kind": "credit_note",
+        "number": "CN/001",
+        "status": "issued",
+        "total": "118000"
+      }
+    ],
+    "financial_year": 2025,
+    "kind": "index"
+  },
+  "issued": {
+    "buyer": {
+      "gstin": null,
+      "name": "Buyer"
+    },
+    "credit_note_of": null,
+    "date": "2025-06-15",
+    "financial_year": 2025,
+    "kind": "invoice",
+    "lines": [
+      {
+        "cgst": "27000",
+        "description": "Widget",
+        "gst_bps": 1800,
+        "hsn": "9983",
+        "igst": "0",
+        "quantity": 3,
+        "rate": "100000",
+        "sgst": "27000",
+        "taxable": "300000"
+      }
+    ],
+    "number": "INV/001",
+    "place_of_supply": "27",
+    "seller": {
+      "gstin": "27AAAAA0000A1Z5",
+      "name": "Seller"
+    },
+    "status": "issued",
+    "totals": {
+      "cgst": "27000",
+      "igst": "0",
+      "sgst": "27000",
+      "taxable": "300000",
+      "total": "354000"
+    }
+  }
+}

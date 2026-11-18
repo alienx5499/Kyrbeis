@@ -3,11 +3,11 @@ use super::business::{INDEX_TABLE, INVOICES_TABLE};
 use super::error::AppError;
 use super::issue::entry_of;
 use super::port::{Port, PortError, Stored, Write};
+use crate::app::document::{DocError, from_value, index_document, index_from_value, to_value};
 use crate::domain::fy::FinancialYear;
 use crate::domain::ids::index_id;
 use crate::domain::index::Index;
 use crate::domain::invoice::Invoice;
-use crate::domain::json::{DocError, from_value, to_value};
 
 /// Read a stored document body back into an invoice.
 pub fn decode(stored: &Stored) -> Result<Invoice, AppError> {
@@ -35,7 +35,7 @@ pub async fn read_index(port: &impl Port, fy: FinancialYear) -> Result<IndexStat
         },
         Some(s) => IndexState {
             key,
-            index: Index::from_json(&s.data)?,
+            index: index_from_value(&s.data)?,
             version: Some(s.version),
         },
     })
@@ -74,7 +74,7 @@ pub async fn commit_with_index(
             to_value(invoice),
             invoice_version,
         ),
-        write(INDEX_TABLE, key, index.to_json(), version),
+        write(INDEX_TABLE, key, index_document(&index), version),
     ];
     port.commit(writes).await?;
     Ok(())

@@ -1,0 +1,257 @@
+{
+  "format": "invoice-trail-bundle",
+  "version": 1,
+  "document_id": "3a6fb71e-391d-6856-4f9d-cb9040b4838b",
+  "newest_version": 2,
+  "newest_seq": 6,
+  "number": "INV/001",
+  "current": {
+    "buyer": {
+      "gstin": null,
+      "name": "Buyer"
+    },
+    "credit_note_of": null,
+    "date": "2025-06-15",
+    "financial_year": 2025,
+    "kind": "invoice",
+    "lines": [
+      {
+        "cgst": "45000",
+        "description": "Widget",
+        "gst_bps": 1800,
+        "hsn": "9983",
+        "igst": "0",
+        "quantity": 5,
+        "rate": "100000",
+        "sgst": "45000",
+        "taxable": "500000"
+      }
+    ],
+    "number": "INV/001",
+    "place_of_supply": "27",
+    "seller": {
+      "gstin": "27AAAAA0000A1Z5",
+      "name": "Seller"
+    },
+    "status": "cancelled",
+    "totals": {
+      "cgst": "45000",
+      "igst": "0",
+      "sgst": "45000",
+      "taxable": "500000",
+      "total": "590000"
+    }
+  },
+  "revisions": [
+    {
+      "seq": 0,
+      "version": 0,
+      "leaf_hash": "f022a2e25cfdba38c813a73f10bed252ba30befbf742b5e7ece54998d99da80f",
+      "canonical": {
+        "block_height": 0,
+        "data": {
+          "buyer": {
+            "gstin": null,
+            "name": "Buyer"
+          },
+          "credit_note_of": null,
+          "date": "2025-06-15",
+          "financial_year": 2025,
+          "kind": "invoice",
+          "lines": [
+            {
+              "cgst": "27000",
+              "description": "Widget",
+              "gst_bps": 1800,
+              "hsn": "9983",
+              "igst": "0",
+              "quantity": 3,
+              "rate": "100000",
+              "sgst": "27000",
+              "taxable": "300000"
+            }
+          ],
+          "number": "INV/001",
+          "place_of_supply": "27",
+          "seller": {
+            "gstin": "27AAAAA0000A1Z5",
+            "name": "Seller"
+          },
+          "status": "issued",
+          "totals": {
+            "cgst": "27000",
+            "igst": "0",
+            "sgst": "27000",
+            "taxable": "300000",
+            "total": "354000"
+          }
+        },
+        "document_id": "3a6fb71e-391d-6856-4f9d-cb9040b4838b",
+        "ledger": "fake-ledger",
+        "meta": {
+          "actor": "invoice-trail",
+          "at": "2026-11-01T00:00:00Z",
+          "reason": "issued"
+        },
+        "op": "put",
+        "seq": 0,
+        "table": "invoices",
+        "v": 1,
+        "version": 0
+      },
+      "inclusion": {
+        "leaf_index": 0,
+        "tree_size": 8,
+        "path": [
+          "3bf9c996ae0ec0eeeb231e13a301054988fa071268d023b54b266dfcba691e0e",
+          "9b8818e7e1be3481f557e79b3c0c1c907d6a936a44ded64fdf53fb91b6996e45",
+          "3a5152badddcefe79d51c1d4feb978c01169ef8a35de6ae445f8b644083f1c50"
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "version": 1,
+      "leaf_hash": "9e1ee2e53bb70b5f5ce7d80fecc96fdf09325359e05bd07f8e67e33861276bae",
+      "canonical": {
+        "block_height": 2,
+        "data": {
+          "buyer": {
+            "gstin": null,
+            "name": "Buyer"
+          },
+          "credit_note_of": null,
+          "date": "2025-06-15",
+          "financial_year": 2025,
+          "kind": "invoice",
+          "lines": [
+            {
+              "cgst": "45000",
+              "description": "Widget",
+              "gst_bps": 1800,
+              "hsn": "9983",
+              "igst": "0",
+              "quantity": 5,
+              "rate": "100000",
+              "sgst": "45000",
+              "taxable": "500000"
+            }
+          ],
+          "number": "INV/001",
+          "place_of_supply": "27",
+          "seller": {
+            "gstin": "27AAAAA0000A1Z5",
+            "name": "Seller"
+          },
+          "status": "issued",
+          "totals": {
+            "cgst": "45000",
+            "igst": "0",
+            "sgst": "45000",
+            "taxable": "500000",
+            "total": "590000"
+          }
+        },
+        "document_id": "3a6fb71e-391d-6856-4f9d-cb9040b4838b",
+        "ledger": "fake-ledger",
+        "meta": {
+          "actor": "ca-1",
+          "at": "2026-11-01T00:00:04Z",
+          "reason": "quantity fixed"
+        },
+        "op": "put",
+        "seq": 4,
+        "table": "invoices",
+        "v": 1,
+        "version": 1
+      },
+      "inclusion": {
+        "leaf_index": 4,
+        "tree_size": 8,
+        "path": [
+          "a46fb1a11d599aec2d62641ef10a37a108ffe4e35a8cf434b7629f7ccb9f1a12",
+          "45a8f6e2bd15decb35ebd7318dda6e6913b90ce78f1b9875bbcbfaf438dcf7c9",
+          "4039b43896bc343c2fed30d05a2327c9a228f4464a1279cd88eea741a54a142a"
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "version": 2,
+      "leaf_hash": "4bf34db351df52880515f9dc34fe3b608ce9f13a1e62d53c00ddc7a5770c3460",
+      "canonical": {
+        "block_height": 3,
+        "data": {
+          "buyer": {
+            "gstin": null,
+            "name": "Buyer"
+          },
+          "credit_note_of": null,
+          "date": "2025-06-15",
+          "financial_year": 2025,
+          "kind": "invoice",
+          "lines": [
+            {
+              "cgst": "45000",
+              "description": "Widget",
+              "gst_bps": 1800,
+              "hsn": "9983",
+              "igst": "0",
+              "quantity": 5,
+              "rate": "100000",
+              "sgst": "45000",
+              "taxable": "500000"
+            }
+          ],
+          "number": "INV/001",
+          "place_of_supply": "27",
+          "seller": {
+            "gstin": "27AAAAA0000A1Z5",
+            "name": "Seller"
+          },
+          "status": "cancelled",
+          "totals": {
+            "cgst": "45000",
+            "igst": "0",
+            "sgst": "45000",
+            "taxable": "500000",
+            "total": "590000"
+          }
+        },
+        "document_id": "3a6fb71e-391d-6856-4f9d-cb9040b4838b",
+        "ledger": "fake-ledger",
+        "meta": {
+          "actor": "ca-1",
+          "at": "2026-11-01T00:00:06Z",
+          "reason": "billed twice"
+        },
+        "op": "put",
+        "seq": 6,
+        "table": "invoices",
+        "v": 1,
+        "version": 2
+      },
+      "inclusion": {
+        "leaf_index": 6,
+        "tree_size": 8,
+        "path": [
+          "02270419c81f704680220c31cf3cc90d7b4c1e043c2d991093dbeb31dba1f86f",
+          "043da721805ac5ad218c23dc61c039987fb5aadb7d458793e733c1830b567bb9",
+          "4039b43896bc343c2fed30d05a2327c9a228f4464a1279cd88eea741a54a142a"
+        ]
+      }
+    }
+  ],
+  "digest": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "tip_seq": 7,
+    "tree_size": 8,
+    "root": "52e0f3522e0a7b6086dd9461cb90031ca0a9776f7e7cefc7503a2c2f30e4c097"
+  },
+  "anchor": {
+    "state": "confirmed",
+    "bitcoin_height": 900000,
+    "bitcoin_block_hash": "00000000000000000001aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "proof_hex": "00ff"
+  }
+}

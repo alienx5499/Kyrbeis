@@ -16,7 +16,62 @@ pub fn unhex(text: &str) -> [u8; 32] {
     out
 }
 
-/// Canonical JSON: keys sorted by UTF-16 code units, integers only (test data is ASCII).
+/// Compose one base letter with one combining mark (Latin letters used by test data only).
+fn compose(base: char, mark: char) -> Option<char> {
+    const TABLE: &[(char, char, char)] = &[
+        ('a', '\u{300}', 'à'),
+        ('a', '\u{301}', 'á'),
+        ('a', '\u{302}', 'â'),
+        ('a', '\u{303}', 'ã'),
+        ('a', '\u{308}', 'ä'),
+        ('a', '\u{30A}', 'å'),
+        ('c', '\u{327}', 'ç'),
+        ('e', '\u{300}', 'è'),
+        ('e', '\u{301}', 'é'),
+        ('e', '\u{302}', 'ê'),
+        ('e', '\u{308}', 'ë'),
+        ('i', '\u{300}', 'ì'),
+        ('i', '\u{301}', 'í'),
+        ('i', '\u{302}', 'î'),
+        ('i', '\u{308}', 'ï'),
+        ('n', '\u{303}', 'ñ'),
+        ('o', '\u{300}', 'ò'),
+        ('o', '\u{301}', 'ó'),
+        ('o', '\u{302}', 'ô'),
+        ('o', '\u{303}', 'õ'),
+        ('o', '\u{308}', 'ö'),
+        ('u', '\u{300}', 'ù'),
+        ('u', '\u{301}', 'ú'),
+        ('u', '\u{302}', 'û'),
+        ('u', '\u{308}', 'ü'),
+    ];
+    TABLE
+        .iter()
+        .find(|(b, m, _)| *b == base && *m == mark)
+        .map(|t| t.2)
+}
+
+/// Partial NFC for test data: composes the Latin base + mark pairs in `compose`, nothing else.
+/// This crate may not take a normalisation dependency (no new runtime dependency).
+fn nfc(text: &str) -> String {
+    let mut out = String::new();
+    for c in text.chars() {
+        match out.pop() {
+            Some(prev) => match compose(prev, c) {
+                Some(joined) => out.push(joined),
+                None => {
+                    out.push(prev);
+                    out.push(c);
+                }
+            },
+            None => out.push(c),
+        }
+    }
+    out
+}
+
+/// Canonical JSON: strings and keys NFC (partial, see `nfc`), keys sorted by UTF-16 code
+/// units, integers only.
 pub fn jcs(value: &Value) -> String {
     match value {
         Value::Array(items) => {
@@ -24,14 +79,15 @@ pub fn jcs(value: &Value) -> String {
             format!("[{}]", parts.join(","))
         }
         Value::Object(map) => {
-            let mut keys: Vec<&String> = map.keys().collect();
-            keys.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
-            let parts: Vec<String> = keys
-                .iter()
-                .map(|k| format!("{}:{}", Value::String((*k).clone()), jcs(&map[*k])))
+            let mut entries: Vec<(String, &Value)> = map.iter().map(|(k, v)| (nfc(k), v)).collect();
+            entries.sort_by(|a, b| a.0.encode_utf16().cmp(b.0.encode_utf16()));
+            let parts: Vec<String> = entries
+                .into_iter()
+                .map(|(k, v)| format!("{}:{}", Value::String(k), jcs(v)))
                 .collect();
             format!("{{{}}}", parts.join(","))
         }
+        Value::String(s) => Value::String(nfc(s)).to_string(),
         other => other.to_string(),
     }
 }

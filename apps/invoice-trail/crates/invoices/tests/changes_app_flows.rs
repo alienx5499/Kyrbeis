@@ -1,12 +1,12 @@
 //! Request counts, cancelled originals, credit notes and editor/reason on writes
 //! (requirements I3.3, I5.1, I8.2, I15.6, property I3). Second half of `changes_app`.
+use invoices::adapters::document::index_from_value;
 use invoices::app::cancel::cancel_invoice;
 use invoices::app::credit_note::issue_credit_note;
 use invoices::app::edit::edit_invoice;
 use invoices::app::error::AppError;
 use invoices::app::port::Port;
 use invoices::domain::error::DomainError;
-use invoices::domain::index::Index;
 use proptest::prelude::*;
 use serde_json::{Value, json};
 
@@ -125,7 +125,7 @@ async fn credit_note_writes_negative_invoice_naming_the_original() {
     assert_eq!(data["totals"]["taxable"], "-300000");
     assert_eq!(data["totals"]["total"], "-354000");
     assert_eq!(data["lines"][0]["taxable"], "-300000");
-    let index = Index::from_json(&block[1].data).expect("index");
+    let index = index_from_value(&block[1].data).expect("index");
     assert_eq!(index.entries().len(), 2);
     assert_eq!(index.entries()[1].kind, "credit_note");
     assert_eq!(block[1].expected_version, Some(0));
@@ -154,7 +154,7 @@ async fn edit_and_cancel_writes_carry_editor_and_reason() {
         );
     }
     assert_eq!(block[0].data["lines"][0]["quantity"], json!(4));
-    let index = Index::from_json(&block[1].data).expect("index");
+    let index = index_from_value(&block[1].data).expect("index");
     assert_eq!(
         index.entries()[0].total.0,
         472_000,
@@ -172,7 +172,7 @@ async fn edit_and_cancel_writes_carry_editor_and_reason() {
         );
     }
     assert_eq!(block[0].data["status"], Value::from("cancelled"));
-    let index = Index::from_json(&block[1].data).expect("index");
+    let index = index_from_value(&block[1].data).expect("index");
     assert_eq!(index.entries()[0].status, "cancelled");
     assert_eq!(index.entries().len(), 1, "the entry is replaced, not added");
 }

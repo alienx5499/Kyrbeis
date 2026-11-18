@@ -16,6 +16,7 @@
 //! Index absent => phase 1 (ONE commit: all invoices + index), then read the edit target and
 //! the cancel target, then phase 2 (ONE commit: edit, cancel, credit note, index).
 //! Only phase 1 present => skip phase 1, read the two targets, run phase 2.
+use invoices::adapters::document::index_from_value;
 use invoices::app::error::AppError;
 use invoices::app::port::{Port, PortError};
 use invoices::app::seed::{SeedError, seed};
@@ -34,7 +35,7 @@ async fn index_of_demo(spy: &Spy) -> Index {
         .await
         .expect("read")
         .expect("index");
-    Index::from_json(&stored.data).expect("index body")
+    index_from_value(&stored.data).expect("index body")
 }
 
 fn entry<'a>(index: &'a Index, number: &str) -> &'a IndexEntry {

@@ -169,7 +169,7 @@ async fn run(command: Command, s: Settings) -> Result<String, Fail> {
                     .map_err(cmd_err)?;
             }
             let bundle = export_invoice(&port, &id).await.map_err(cmd_err)?;
-            let text = serde_json::to_string_pretty(&bundle).map_err(cmd_err)?;
+            let text = serde_json::to_string_pretty(&bundle).map_err(cmd_err)? + "\n";
             let path = bundle_path(&number, out.as_deref());
             std::fs::write(&path, text)
                 .map_err(|_| cmd_err("the bundle file could not be written"))?;

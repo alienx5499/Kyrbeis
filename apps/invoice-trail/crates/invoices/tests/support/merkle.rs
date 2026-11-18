@@ -1,6 +1,6 @@
 //! Merkle checks for bundle tests: an inclusion verifier (RFC 9162 section 2.1.3.2) and the
 //! shared vectors of `skeleton/vectors/vectors.json`, read as data only.
-use invoices::app::fake_merkle::{audit_path, node, root};
+use invoices::app::fake_merkle::{audit_path, jcs, leaf_of, node, root};
 use serde_json::Value;
 
 /// Does `path` prove that `leaf` sits at `index` in a tree of `size` leaves with this `expected` root?
@@ -86,4 +86,29 @@ pub fn assert_helper_matches_vectors() {
         ));
     }
     assert_eq!(root(&[]), v["empty_root"].as_str().expect("empty"));
+    assert_fake_jcs_matches_leaf_tests(&v);
+}
+
+/// The fake `jcs()` reproduces every `leaf_tests` canonical form, and its leaf hash matches.
+fn assert_fake_jcs_matches_leaf_tests(v: &Value) {
+    let cases = v["leaf_tests"].as_array().expect("leaf_tests");
+    assert!(!cases.is_empty(), "no leaf_tests in vectors.json");
+    for c in cases {
+        let name = c["name"].as_str().expect("name");
+        assert_eq!(
+            jcs(&c["preimage"]),
+            c["canonical"].as_str().expect("canonical"),
+            "canonical of {name}"
+        );
+        assert_eq!(
+            leaf_of(&c["preimage"]),
+            c["expected_hash"].as_str().expect("hash"),
+            "leaf hash of {name}"
+        );
+    }
+}
+
+#[test]
+fn fake_jcs_matches_leaf_tests() {
+    assert_fake_jcs_matches_leaf_tests(&vectors());
 }

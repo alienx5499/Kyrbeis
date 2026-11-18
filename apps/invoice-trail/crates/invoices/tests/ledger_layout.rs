@@ -27,6 +27,7 @@
 //!
 //! The financial year of an invoice is `date.financial_year()`. GSTIN fixtures are fake.
 
+use invoices::adapters::document::index_document;
 use invoices::app::error::AppError;
 use invoices::app::issue::issue_invoice;
 use invoices::app::port::{Port, Write};
@@ -118,7 +119,7 @@ async fn index_full_rejected_writing_nothing() {
     let seed = Write {
         table: "index".to_owned(),
         document_id: index_of(date),
-        data: full.to_json(),
+        data: index_document(&full),
         actor: "test".to_owned(),
         reason: "fill".to_owned(),
         expected_version: None,

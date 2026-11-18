@@ -9,23 +9,23 @@ use super::port::{AnchorView, DigestView, InclusionView, RevisionView};
 pub const NOT_YET_ANCHORED: &str = "not yet anchored";
 
 #[derive(Debug, Clone, Serialize)]
-pub struct InclusionJson {
+pub struct BundleInclusion {
     pub leaf_index: u64,
     pub tree_size: u64,
     pub path: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
-pub struct RevisionJson {
+pub struct BundleRevision {
     pub seq: u64,
     pub version: u64,
     pub leaf_hash: String,
     pub canonical: Value,
-    pub inclusion: Option<InclusionJson>,
+    pub inclusion: Option<BundleInclusion>,
 }
 
 #[derive(Debug, Clone, Serialize)]
-pub struct DigestJson {
+pub struct BundleDigest {
     pub id: String,
     pub tip_seq: u64,
     pub tree_size: u64,
@@ -61,8 +61,8 @@ pub struct Bundle {
     pub newest_seq: u64,
     pub number: Value,
     pub current: Value,
-    pub revisions: Vec<RevisionJson>,
-    pub digest: Option<DigestJson>,
+    pub revisions: Vec<BundleRevision>,
+    pub digest: Option<BundleDigest>,
     pub anchor: AnchorJson,
 }
 
@@ -81,12 +81,12 @@ pub fn build_bundle(
     let revisions = history
         .into_iter()
         .zip(inclusions)
-        .map(|(r, i)| RevisionJson {
+        .map(|(r, i)| BundleRevision {
             seq: r.seq,
             version: r.version,
             leaf_hash: r.leaf_hash,
             canonical: r.canonical,
-            inclusion: Some(InclusionJson {
+            inclusion: Some(BundleInclusion {
                 leaf_index: i.seq,
                 tree_size: i.tree_size,
                 path: i.path,
@@ -102,7 +102,7 @@ pub fn build_bundle(
         number,
         current,
         revisions,
-        digest: Some(DigestJson {
+        digest: Some(BundleDigest {
             id: digest.id,
             tip_seq: digest.tip_seq,
             tree_size: digest.tree_size,

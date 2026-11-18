@@ -1,10 +1,12 @@
-//! Invoice <-> ledger document body. Paisa are decimal strings; counts and rates are JSON integers.
-use super::error::DomainError;
-use super::fy::InvoiceDate;
-use super::gstin::{Gstin, StateCode};
-use super::invoice::{Invoice, Kind, Line, Status, Totals};
-use super::money::{Bps, Paisa};
-use super::number::InvoiceNumber;
+//! Invoice and index <-> ledger document body. Paisa are decimal strings; counts and rates
+//! are JSON integers. `adapters::document` re-exports the writers.
+use crate::domain::error::DomainError;
+use crate::domain::fy::InvoiceDate;
+use crate::domain::gstin::{Gstin, StateCode};
+use crate::domain::index::{Index, IndexEntry, MAX_ENTRIES};
+use crate::domain::invoice::{Invoice, Kind, Line, Status, Totals};
+use crate::domain::money::{Bps, Paisa};
+use crate::domain::number::InvoiceNumber;
 use serde_json::{Map, Value, json};
 
 /// Why a document body could not be read back into an invoice.
@@ -165,5 +167,66 @@ pub fn from_value(v: &Value) -> Result<Invoice, DocError> {
         credit_note_of: opt_text(m, "credit_note_of")?
             .map(InvoiceNumber::parse)
             .transpose()?,
+    })
+}
+
+/// The `data` body of a financial-year index: money as paisa strings.
+pub fn index_document(index: &Index) -> Value {
+    let entries: Vec<Value> = index
+        .entries()
+        .iter()
+        .map(|e| {
+            json!({
+                "invoice_id": e.invoice_id, "number": e.number, "date": e.date,
+                "buyer": e.buyer, "total": e.total.0.to_string(),
+                "status": e.status, "kind": e.kind,
+            })
+        })
+        .collect();
+    json!({ "kind": "index", "financial_year": index.financial_year, "entries": entries })
+}
+
+/// Read an index document body back.
+pub fn index_from_value(value: &Value) -> Result<Index, DomainError> {
+    let bad = || DomainError::BadIndex;
+    let obj = value.as_object().ok_or_else(bad)?;
+    if obj.get("kind").and_then(Value::as_str) != Some("index") {
+        return Err(bad());
+    }
+    let year = obj
+        .get("financial_year")
+        .and_then(Value::as_u64)
+        .ok_or_else(bad)?;
+    let year = u16::try_from(year).map_err(|_| bad())?;
+    let list = obj
+        .get("entries")
+        .and_then(Value::as_array)
+        .ok_or_else(bad)?;
+    if list.len() > MAX_ENTRIES {
+        return Err(DomainError::IndexFull);
+    }
+    let entries = list.iter().map(entry_from).collect::<Result<_, _>>()?;
+    Ok(Index::from_parts(year, entries))
+}
+
+fn entry_from(value: &Value) -> Result<IndexEntry, DomainError> {
+    let obj = value.as_object().ok_or(DomainError::BadIndex)?;
+    let text = |key: &str| {
+        obj.get(key)
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+            .ok_or(DomainError::BadIndex)
+    };
+    let total = text("total")?
+        .parse::<i64>()
+        .map_err(|_| DomainError::BadIndex)?;
+    Ok(IndexEntry {
+        invoice_id: text("invoice_id")?,
+        number: text("number")?,
+        date: text("date")?,
+        buyer: text("buyer")?,
+        total: Paisa(total),
+        status: text("status")?,
+        kind: text("kind")?,
     })
 }

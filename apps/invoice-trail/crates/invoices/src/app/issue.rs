@@ -2,10 +2,10 @@
 use super::business::{INDEX_TABLE, INVOICES_TABLE};
 use super::error::AppError;
 use super::port::{Port, Write};
+use crate::app::document::{index_document, index_from_value, to_value};
 use crate::domain::ids::{index_id, invoice_id};
 use crate::domain::index::{Index, IndexEntry};
 use crate::domain::invoice::{Invoice, InvoiceInput, Kind, Status, build};
-use crate::domain::json::to_value;
 
 /// Actor recorded on issue: there is no editor yet (design gap 4).
 pub const ACTOR: &str = "invoice-trail";
@@ -47,7 +47,7 @@ pub async fn issue_invoice(port: &impl Port, input: InvoiceInput) -> Result<Invo
     let stored = port.read(INDEX_TABLE, &index_key).await?;
     let (mut index, expected_version) = match stored {
         None => (Index::new(fy), None),
-        Some(s) => (Index::from_json(&s.data)?, Some(s.version)),
+        Some(s) => (index_from_value(&s.data)?, Some(s.version)),
     };
     index.push(entry_of(&id, &invoice))?;
     let writes = vec![
@@ -62,7 +62,7 @@ pub async fn issue_invoice(port: &impl Port, input: InvoiceInput) -> Result<Invo
         Write {
             table: INDEX_TABLE.to_owned(),
             document_id: index_key,
-            data: index.to_json(),
+            data: index_document(&index),
             actor: ACTOR.to_owned(),
             reason: "issued".to_owned(),
             expected_version,

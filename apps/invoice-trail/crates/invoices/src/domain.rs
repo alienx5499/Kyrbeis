@@ -9,6 +9,5 @@ pub mod error;
 pub mod ids;
 pub mod index;
 pub mod invoice;
-pub mod json;
 pub mod money;
 pub mod tax;

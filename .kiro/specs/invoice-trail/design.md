@@ -163,11 +163,11 @@ index/<index_id>:
 
 ```
 { "format": "invoice-trail-bundle", "version": 1,
-  "ledger_id", "document_id", "number",
+  "document_id", "newest_version", "newest_seq", "number",
   "current": { <data of the newest revision> },
   "revisions": [ { "seq", "version", "leaf_hash", "canonical": { <full preimage JSON> },
                    "inclusion": { "leaf_index","tree_size","path":[hex...] } | null } ],
-  "digest": { "id","tip_seq","tree_size","root","issued_at" } | null,
+  "digest": { "id","tip_seq","tree_size","root" } | null,
   "anchor": { "state", "bitcoin_height"?, "bitcoin_block_hash"?, "proof_hex"? } | "not yet anchored" }
 ```
 

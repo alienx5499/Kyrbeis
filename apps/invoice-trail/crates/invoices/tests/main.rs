@@ -1,10 +1,12 @@
 //! One test binary for the crate: each file in tests/ is a module here.
 mod bundle;
+mod bundle_golden;
 mod changes;
 mod changes_app;
 mod changes_app_flows;
 mod cli;
 mod config;
+mod document;
 mod env_example;
 mod gstin;
 mod gstin_fy;

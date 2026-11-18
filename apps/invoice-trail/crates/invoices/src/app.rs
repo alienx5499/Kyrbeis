@@ -5,6 +5,7 @@ pub mod cancel;
 pub mod config;
 pub mod credit_note;
 pub mod digest;
+pub mod document;
 pub mod edit;
 pub mod error;
 pub mod export;

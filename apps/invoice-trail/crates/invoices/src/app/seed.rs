@@ -10,13 +10,13 @@ use super::seed_data::{
     edited_input, phase_one_inputs,
 };
 use super::stored::decode;
+use crate::app::document::{index_document, index_from_value, to_value};
 use crate::domain::change::{Change, cancel, edit};
 use crate::domain::credit_note::credit_note_of;
 use crate::domain::fy::InvoiceDate;
 use crate::domain::ids::{index_id, invoice_id};
 use crate::domain::index::Index;
 use crate::domain::invoice::{Invoice, build};
-use crate::domain::json::to_value;
 use crate::domain::number::InvoiceNumber;
 
 /// Why seeding failed.
@@ -80,7 +80,7 @@ async fn phase_one(port: &impl Port, fy_index: &str, fy: Index) -> Result<Index,
     writes.push(put(
         INDEX_TABLE,
         fy_index,
-        index.to_json(),
+        index_document(&index),
         (ACTOR, "issued"),
         None,
     ));
@@ -156,7 +156,7 @@ async fn phase_two(
     writes.push(put(
         INDEX_TABLE,
         index_key,
-        index.to_json(),
+        index_document(&index),
         (ACTOR, "credit note"),
         Some(index_version),
     ));
@@ -181,7 +181,7 @@ pub async fn seed(port: &impl Port, ledger_id: Option<&str>) -> Result<(), SeedE
             Ok(())
         }
         Some(stored) => {
-            let index = Index::from_json(&stored.data).map_err(AppError::from)?;
+            let index = index_from_value(&stored.data).map_err(AppError::from)?;
             if index
                 .entries()
                 .iter()

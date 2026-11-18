@@ -1,11 +1,10 @@
 //! Issue command: index in the same block, request counts, business creation, paisa strings
 //! (requirements I4.2, I8.1, I8.2, I9.2, I9.5, I12.1). Second half of `ledger_layout`.
+use invoices::adapters::document::{index_from_value, to_value};
 use invoices::app::business::create_business;
 use invoices::app::issue::{InvoiceId, issue_invoice};
 use invoices::app::port::Port;
-use invoices::domain::index::Index;
 use invoices::domain::invoice::build;
-use invoices::domain::json::to_value;
 use serde_json::Value;
 
 use crate::support::layout::{id_of, index_of, input, ready, seller};
@@ -44,7 +43,7 @@ async fn index_updated_in_same_block_as_invoice() {
         index_put.expected_version, None,
         "the index does not exist yet"
     );
-    let index = Index::from_json(&index_put.data).expect("index document");
+    let index = index_from_value(&index_put.data).expect("index document");
     assert_eq!(index.entries().len(), 1);
     assert_eq!(index.entries()[0].invoice_id, id.0);
     assert_eq!(index.entries()[0].number, "INV/001");
@@ -85,7 +84,7 @@ async fn index_updated_in_same_block_as_invoice() {
         "stored version of the index"
     );
     assert_eq!(invoice_put.document_id, second.0);
-    let index = Index::from_json(&index_put.data).expect("index document");
+    let index = index_from_value(&index_put.data).expect("index document");
     let numbers: Vec<&str> = index.entries().iter().map(|e| e.number.as_str()).collect();
     assert_eq!(numbers, ["INV/001", "INV/002"]);
     let idx = spy
