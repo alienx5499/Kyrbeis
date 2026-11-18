@@ -14,13 +14,23 @@ function InvoiceNumber({ row }: { row: InvoiceRow }) {
 function Row({ row }: { row: InvoiceRow }) {
   return (
     <li data-testid="invoice-row" className="kk-inv-row kk-wrap">
-      <Card>
-        <InvoiceNumber row={row} /> <span className="mono">{row.date}</span>
-        <p className="kk-wrap">{row.buyer}</p>
-        <p className="kk-wrap">
-          <span className="mono">{formatInr(row.total)}</span> <Status status={row.status} />
-        </p>
-      </Card>
+      <div className="kk-inv-cols">
+        <span data-col="number" className="kk-wrap">
+          <InvoiceNumber row={row} />
+        </span>
+        <span data-col="date" className="mono">
+          {row.date}
+        </span>
+        <span data-col="buyer" className="kk-wrap">
+          {row.buyer}
+        </span>
+        <span data-col="total" className="mono kk-right">
+          {formatInr(row.total)}
+        </span>
+        <span data-col="status">
+          <Status status={row.status} />
+        </span>
+      </div>
     </li>
   );
 }
@@ -40,11 +50,13 @@ export async function InvoiceList(props: { client: ApiClient; ledgerId: string; 
   const total = rows.reduce((sum, r) => sum + BigInt(r.total), 0n);
   return (
     <div className="kk-wrap">
-      <ul className="kk-inv-list">
-        {rows.map((r) => (
-          <Row key={r.invoiceId} row={r} />
-        ))}
-      </ul>
+      <Card>
+        <ul className="kk-inv-list">
+          {rows.map((r) => (
+            <Row key={r.invoiceId} row={r} />
+          ))}
+        </ul>
+      </Card>
       <p data-testid="invoice-total" className="kk-inv-total">
         <strong>Total</strong> <span className="mono">{formatInr(total.toString())}</span>
       </p>
