@@ -5,6 +5,7 @@ import {
   type DigestJson,
   type InclusionJson,
   type RevisionJson,
+  smallestCovering,
 } from "@kyrbeis/console-kit";
 import { DEFAULT_LEDGER } from "./timeline.js";
 
@@ -19,15 +20,6 @@ export interface ActionDetail {
   proof?: InclusionJson;
   /** Anchor for AnchorBadge; absent when there is no digest or no anchor yet. */
   anchor?: AnchorJson;
-}
-
-/** The covering digest with the smallest `tip_seq` that is at least `seq`. */
-export function smallestCovering(digests: DigestJson[], seq: number): DigestJson | undefined {
-  let best: DigestJson | undefined;
-  for (const d of digests) {
-    if (d.tip_seq >= seq && (best === undefined || d.tip_seq < best.tip_seq)) best = d;
-  }
-  return best;
 }
 
 export async function loadAction(client: ApiClient, actionId: string): Promise<ActionDetail>;

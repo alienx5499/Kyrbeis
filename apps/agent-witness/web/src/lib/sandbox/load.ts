@@ -1,5 +1,10 @@
-import type { ApiClient, DigestJson, InclusionJson, ReportJson } from "@kyrbeis/console-kit";
-import { smallestCovering } from "../detail.js";
+import {
+  type ApiClient,
+  type DigestJson,
+  type InclusionJson,
+  type ReportJson,
+  smallestCovering,
+} from "@kyrbeis/console-kit";
 import { findingRef, type RowRef, readRows, type SandboxRow } from "./rows.js";
 
 /** At most this many revision_altered findings get an inclusion proof (D14.3). */

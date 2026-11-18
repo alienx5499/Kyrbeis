@@ -1,5 +1,4 @@
-import { type ApiClient, ApiError, type DigestJson } from "@kyrbeis/console-kit";
-import { smallestCovering } from "./detail.js";
+import { type ApiClient, ApiError, type DigestJson, smallestCovering } from "@kyrbeis/console-kit";
 import { type Limited, limiter } from "./limit.js";
 import { INDEX_ID, revisionData } from "./timeline.js";
 import { translateSession } from "./translate.js";

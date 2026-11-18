@@ -28,6 +28,7 @@ export { TamperAlarm } from "./components/TamperAlarm.js";
 export { formatTimestamp, Timestamp } from "./components/Timestamp.js";
 export type { SiteHeaderProps } from "./header/SiteHeader.js";
 export { SiteHeader } from "./header/SiteHeader.js";
+export { smallestCovering } from "./lib/digestPick.js";
 export type { ButtonProps, ButtonVariant } from "./shapes/Button.js";
 export { Button } from "./shapes/Button.js";
 export { Card } from "./shapes/Card.js";

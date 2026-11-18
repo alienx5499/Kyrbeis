@@ -14,3 +14,15 @@ export function newestFirst(digests: readonly DigestJson[]): DigestJson[] {
 export function defaultDigest(digests: readonly DigestJson[], seq: number): DigestJson | undefined {
   return newestFirst(digests).find((d) => d.tree_size > seq);
 }
+
+/** The digest with the smallest `tip_seq` that is at least `seq`, or undefined when none is. */
+export function smallestCovering(
+  digests: readonly DigestJson[],
+  seq: number,
+): DigestJson | undefined {
+  let best: DigestJson | undefined;
+  for (const d of digests) {
+    if (d.tip_seq >= seq && (best === undefined || d.tip_seq < best.tip_seq)) best = d;
+  }
+  return best;
+}
