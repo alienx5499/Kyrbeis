@@ -203,3 +203,68 @@ fn dependency_tree_has_no_openssl() {
         "unexpected: {stderr}"
     );
 }
+
+/// A receipt as the public pool issues it: the aggregator signs it, but the Pending attestation
+/// names the calendar that keeps the commitment, and the commitment is 44 bytes, not 32.
+fn pool_fragment(calendar: &str) -> Vec<u8> {
+    let tree = Node::Step {
+        op: Op::Append(APPEND.to_vec()),
+        next: Box::new(Node::Step {
+            op: Op::Sha256,
+            next: Box::new(Node::Step {
+                op: Op::Prepend(vec![1, 2, 3, 4]),
+                next: Box::new(Node::Step {
+                    op: Op::Append(vec![9; 8]),
+                    next: Box::new(Node::Attest(Attestation::Pending {
+                        url: calendar.to_owned(),
+                    })),
+                }),
+            }),
+        }),
+    };
+    fragment(ROOT, tree)
+}
+
+fn pool_commitment() -> Vec<u8> {
+    [&[1, 2, 3, 4][..], commitment().as_slice(), &[9; 8]].concat()
+}
+
+#[tokio::test]
+async fn upgrade_asks_the_calendar_named_in_the_receipt_not_the_aggregator() {
+    let aggregator = start(|_, _, _| Reply::status(404)).await;
+    let calendar = start(|_, _, _| {
+        // a fragment's bytes do not depend on its starting message
+        Reply::ok(fragment(
+            [0u8; 32],
+            Node::Attest(Attestation::Bitcoin { height: 100 }),
+        ))
+    })
+    .await;
+    let c = client(
+        vec![aggregator.url.clone(), calendar.url.clone()],
+        2000,
+        4096,
+    );
+    let r = Receipt {
+        calendar: aggregator.url.clone(),
+        bytes: pool_fragment(&calendar.url),
+    };
+    let bytes = c.upgrade(&ROOT, &r).await.expect("upgrade").expect("some");
+    let reached = verify(&parse(&bytes).expect("proof"), &ROOT).expect("verify");
+    assert_eq!(reached[0].attestation, Attestation::Bitcoin { height: 100 });
+    assert!(aggregator.hits.lock().expect("lock").is_empty());
+    let want = format!("GET /timestamp/{}", hex(&pool_commitment()));
+    assert_eq!(*calendar.hits.lock().expect("lock"), vec![want]);
+}
+
+#[tokio::test]
+async fn upgrade_never_calls_a_calendar_it_does_not_know() {
+    let aggregator = start(|_, _, _| Reply::status(404)).await;
+    let c = client(vec![aggregator.url.clone()], 2000, 4096);
+    let r = Receipt {
+        calendar: aggregator.url.clone(),
+        bytes: pool_fragment("http://169.254.169.254/latest"),
+    };
+    assert_eq!(c.upgrade(&ROOT, &r).await, Err(OtsError::Calendar));
+    assert!(aggregator.hits.lock().expect("lock").is_empty());
+}

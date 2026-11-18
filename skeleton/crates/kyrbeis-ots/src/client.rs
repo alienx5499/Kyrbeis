@@ -15,6 +15,13 @@ pub const DEFAULT_CALENDARS: [&str; 2] = [
     "https://a.pool.opentimestamps.org",
     "https://b.pool.opentimestamps.org",
 ];
+/// Calendars the public pools hand commitments to; a Pending attestation may name any of these.
+pub const KNOWN_CALENDARS: [&str; 4] = [
+    "https://alice.btc.calendar.opentimestamps.org",
+    "https://bob.btc.calendar.opentimestamps.org",
+    "https://finney.calendar.eternitywall.com",
+    "https://btc.calendar.catallaxy.com",
+];
 const ACCEPT: &str = "application/vnd.opentimestamps.v1";
 
 /// Calendar access over HTTP with a request timeout and a response size limit.
@@ -77,6 +84,12 @@ impl CalendarClient {
         })
     }
 
+    /// A calendar this client may ask: one of its configured bases or a known public calendar.
+    fn knows(&self, url: &str) -> bool {
+        let url = url.trim_end_matches('/');
+        self.bases.iter().any(|b| b.trim_end_matches('/') == url) || KNOWN_CALENDARS.contains(&url)
+    }
+
     async fn read_bounded(&self, mut resp: Response) -> Result<Vec<u8>, OtsError> {
         if resp
             .content_length()
@@ -118,14 +131,22 @@ impl Calendar for CalendarClient {
             digest: *root,
             tree: fragment,
         };
-        let commitment = verify(&proof, root)?
+        // The pool that issued the receipt does not keep the commitment; the calendar named in
+        // the Pending attestation does.
+        let (commitment, calendar) = verify(&proof, root)?
             .into_iter()
-            .find(|x| matches!(x.attestation, Attestation::Pending { .. }))
-            .map(|x| x.message)
+            .find_map(|x| match x.attestation {
+                Attestation::Pending { url } => Some((x.message, url)),
+                _ => None,
+            })
             .ok_or(OtsError::Calendar)?;
+        // The URL came from a remote answer: ask only calendars we already trust.
+        if !self.knows(&calendar) {
+            return Err(OtsError::Calendar);
+        }
         let url = format!(
             "{}/timestamp/{}",
-            r.calendar.trim_end_matches('/'),
+            calendar.trim_end_matches('/'),
             hex(&commitment)
         );
         let resp = self
@@ -142,8 +163,8 @@ impl Calendar for CalendarClient {
             return Err(OtsError::Calendar);
         }
         let bytes = self.read_bounded(resp).await?;
-        let digest: [u8; 32] = commitment.try_into().map_err(|_| OtsError::Calendar)?;
-        let answer = parse_fragment(&digest, &bytes)?;
+        // Real commitments are 44 bytes; the digest argument only fills the proof header.
+        let answer = parse_fragment(&[0u8; 32], &bytes)?;
         let mut tree = proof.tree;
         if !graft(&mut tree, &answer) {
             return Err(OtsError::Calendar);
