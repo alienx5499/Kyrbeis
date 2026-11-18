@@ -127,3 +127,15 @@ test("Kit README has the Context7 privacy line", () => {
   const text = fs.readFileSync(path.join(ROOT, "skeleton/kiro-kit/README.md"), "utf8");
   assert.match(text, /Context7 sends library names and queries to a third-party service/);
 });
+
+test("context-refresh hook is a PostCompact agent hook that re-reads steering and tasks", () => {
+  const file = path.join(HOOKS_DIR, "context-refresh.json");
+  assert.ok(fs.existsSync(file), "context-refresh.json exists");
+  assert.deepEqual(hookTriggers("context-refresh.json"), ["PostCompact"]);
+  const hook = JSON.parse(fs.readFileSync(file, "utf8")).hooks[0];
+  assert.equal(hook.action.type, "agent");
+  for (const f of [".kiro/steering/product.md", "structure.md", "language.md", "tasks.md"]) {
+    assert.ok(hook.action.prompt.includes(f), f);
+  }
+  assert.deepEqual(checkHookFile(file, ROOT), []);
+});

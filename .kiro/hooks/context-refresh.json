@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Context Refresh",
+      "trigger": "PostCompact",
+      "description": "After the conversation is compacted, asks the agent to re-read the product, structure and language steering files and the current spec's tasks.md before its next step.",
+      "action": {
+        "type": "agent",
+        "prompt": "Context was just compacted. Before your next step, re-read .kiro/steering/product.md, structure.md and language.md and the current spec's tasks.md, then continue."
+      }
+    }
+  ]
+}
