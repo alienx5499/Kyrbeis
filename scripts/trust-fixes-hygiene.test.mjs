@@ -36,6 +36,9 @@ test("ci_uses_locked_and_node_pin", () => {
     assert.match(l, /--locked\b/, `locked: ${l.trim()}`);
   }
   assert.ok(existsSync(new URL(".nvmrc", root)), ".nvmrc exists");
-  assert.equal(read(".nvmrc").trim(), "22");
-  assert.equal(JSON.parse(read("package.json")).engines?.node, ">=22 <23");
+  const major = read(".nvmrc").trim();
+  assert.match(major, /^\d+$/, ".nvmrc holds one major version");
+  const next = String(Number(major) + 1);
+  assert.equal(JSON.parse(read("package.json")).engines?.node, `>=${major} <${next}`);
+  assert.match(ci, new RegExp(`node-version: ${major}\\b`), "CI uses the pinned Node");
 });
