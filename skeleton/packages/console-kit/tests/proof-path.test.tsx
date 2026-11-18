@@ -2,6 +2,7 @@
 // proves C3 (examples; the property over all byte flips is proof-path-property)
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { ROWS as SHARED_ROWS } from "../../hash/tests/support/revision-table.js";
 import { ProofPath } from "../src/components/ProofPath.js";
 import { pathSides } from "../src/lib/pathSides.js";
 import { flipHexByte } from "./support/flip.js";
@@ -236,5 +237,25 @@ describe("ProofPath announces the result (C8.3)", () => {
     });
     await expectFailed(container, /root/i);
     expect(screen.queryByText(VERIFIED)).toBeNull();
+  });
+});
+
+// revision_check_shared: every row of the one table, through the component. proves T9.2, T9.4
+const SHARED_TEXT = {
+  leaf: /leaf hash does not match/,
+  path: /a path node is not valid/,
+  root: /computed root does not match/,
+};
+
+describe("revision_check_shared (ProofPath)", () => {
+  it.each(SHARED_ROWS)("$name", async ({ value, expected }) => {
+    const { container } = render(
+      <ProofPath revision={value.revision} proof={value.inclusion} digest={value.digest} />,
+    );
+    if (expected === null) {
+      await waitFor(() => expect(region(container)).toContain(VERIFIED));
+    } else {
+      await expectFailed(container, SHARED_TEXT[expected]);
+    }
   });
 });

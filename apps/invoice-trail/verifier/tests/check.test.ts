@@ -4,7 +4,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { ROWS as SHARED_ROWS } from "../../../../skeleton/packages/hash/tests/support/revision-table.js";
 import { verifyBundle } from "../src/check.js";
+import { revisionReason } from "../src/revision.js";
 import { must } from "./must.js";
 
 interface Rev {
@@ -192,5 +194,29 @@ describe("Property 8", () => {
       }),
       { numRuns: 256 },
     );
+  });
+});
+
+// revision_check_shared: every row of the one table, through the verifier's revision check.
+// proves T9.2, T9.4
+const SHARED_REASON = {
+  leaf: /leaf hash does not match|leaf_index differs|does not cover this seq/,
+  path: /not valid hex|cannot be checked/,
+  root: /does not reach the digest root|tree_size differs/,
+};
+
+describe("revision_check_shared (verifier)", () => {
+  it.each(SHARED_ROWS)("$name", async ({ value, expected }) => {
+    const { revision, inclusion, digest } = value;
+    const rev = {
+      version: revision.canonical.version,
+      seq: revision.seq,
+      canonical: revision.canonical,
+      leaf_hash: revision.leaf_hash,
+      inclusion,
+    };
+    const reason = await revisionReason(rev, revision.canonical.document_id, digest);
+    if (expected === null) expect(reason).toBeNull();
+    else expect(reason).toMatch(SHARED_REASON[expected]);
   });
 });

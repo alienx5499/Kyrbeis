@@ -1,7 +1,7 @@
 // Checks of one revision of a bundle against its digest. Returns a reason on failure, or null.
 
-import type { PreimageInput } from "@kyrbeis/hash";
-import { canonicalPreimage, fromHex, leafHash, toHex, verifyInclusion } from "@kyrbeis/hash";
+import type { RevisionPart } from "@kyrbeis/hash";
+import { verifyRevision } from "@kyrbeis/hash";
 
 export type Obj = Record<string, unknown>;
 
@@ -24,6 +24,21 @@ export function orderReason(rev: Obj, index: number, prevSeq: number | null): st
   return null;
 }
 
+const PART_REASON: Record<RevisionPart, string> = {
+  leaf: "leaf hash does not match the revision content",
+  path: "inclusion path holds a value that is not valid hex",
+  root: "inclusion proof does not reach the digest root",
+};
+
+/** Wording only: the shared check decides; this picks the sentence that names the rule. */
+function reasonFor(part: RevisionPart, seq: number, inclusion: Obj, digest: DigestInfo): string {
+  if (part === "leaf" && inclusion.leaf_index !== seq) return "leaf_index differs from seq";
+  if (part !== "path" && seq >= digest.tree_size) return "digest does not cover this seq";
+  if (part === "root" && inclusion.tree_size !== digest.tree_size)
+    return "proof tree_size differs from the digest";
+  return PART_REASON[part];
+}
+
 export async function revisionReason(
   rev: Obj,
   documentId: unknown,
@@ -35,19 +50,23 @@ export async function revisionReason(
   if (canonical.seq !== rev.seq) return "seq differs from the canonical preimage";
   if (canonical.version !== rev.version) return "version differs from the canonical preimage";
   if (!digest) return "no digest covers this revision";
-  if (typeof rev.seq !== "number" || rev.seq > digest.tip_seq)
-    return "digest does not cover this seq";
+  if (typeof rev.seq !== "number") return "seq is missing";
   const inclusion = rev.inclusion;
   if (!isObj(inclusion)) return "no inclusion proof";
-  if (inclusion.leaf_index !== rev.seq) return "leaf_index differs from seq";
-  if (inclusion.tree_size !== digest.tree_size) return "proof tree_size differs from the digest";
+  if (typeof rev.leaf_hash !== "string" || !Array.isArray(inclusion.path))
+    return "revision cannot be checked: invalid input";
   try {
-    const leaf = await leafHash(canonicalPreimage(canonical as unknown as PreimageInput));
-    if (toHex(leaf) !== rev.leaf_hash) return "leaf hash does not match the revision content";
-    const path = (inclusion.path as string[]).map((h) => fromHex(h));
-    const proof = { leaf_index: rev.seq, tree_size: digest.tree_size, path };
-    const included = await verifyInclusion(leaf, proof, fromHex(digest.root));
-    return included ? null : "inclusion proof does not reach the digest root";
+    const part = await verifyRevision(
+      { canonical, leaf_hash: rev.leaf_hash, seq: rev.seq },
+      {
+        leaf_index: inclusion.leaf_index as number,
+        tree_size: inclusion.tree_size as number,
+        path: inclusion.path as string[],
+        ...(typeof inclusion.leaf_hash === "string" ? { leaf_hash: inclusion.leaf_hash } : {}),
+      },
+      digest,
+    );
+    return part === null ? null : reasonFor(part, rev.seq, inclusion, digest);
   } catch (e) {
     return `revision cannot be checked: ${e instanceof Error ? e.message : "invalid input"}`;
   }

@@ -5,6 +5,13 @@ export { emptyRoot, leafHash, nodeHash } from "./hashes.js";
 export { merkleRoot } from "./merkle.js";
 export { canonicalPreimage } from "./preimage.js";
 export type {
+  DigestToCheck,
+  InclusionToCheck,
+  RevisionPart,
+  RevisionToCheck,
+} from "./revision.js";
+export { verifyRevision } from "./revision.js";
+export type {
   ConsistencyProof,
   InclusionProof,
   Json,
