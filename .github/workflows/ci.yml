@@ -58,8 +58,8 @@ jobs:
 
       - run: pnpm lint
       - run: cargo fmt --check
-      - run: cargo clippy --workspace -- -D warnings
-      - run: cargo nextest run --workspace
+      - run: cargo clippy --workspace --locked -- -D warnings
+      - run: cargo nextest run --workspace --locked
       - run: pnpm -r test
       - run: pnpm test:vectors
       - run: pnpm test:hooks

@@ -17,7 +17,8 @@
       "!**/*.md",
       "!**/public",
       "!**/verify.html",
-      "!.kiro/specs/**/tasks.meta.json"
+      "!.kiro/specs/**/tasks.meta.json",
+      "!.kiro/workflows/tamper-hunt/*.json"
     ]
   },
   "formatter": {

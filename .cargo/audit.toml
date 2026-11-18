@@ -1,0 +1,3 @@
+# Never built; in Cargo.lock only because of cargo issue 10801 with sqlx optional deps.
+[advisories]
+ignore = ["RUSTSEC-2026-0459", "RUSTSEC-2023-0071"]
