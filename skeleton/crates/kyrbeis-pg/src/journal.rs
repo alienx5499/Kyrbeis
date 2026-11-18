@@ -3,7 +3,8 @@ use crate::error::store_err;
 use crate::outbox::insert_events;
 use crate::rows::{RevisionRow, i64_to_db, table_from_db, u64_from_db};
 use kyrbeis_ledger::domain::journal::{
-    CommittedBlock, JournalEvent, LedgerId, LedgerTip, RevisionRecord, RevisionSeq, TableName,
+    CommittedBlock, DocumentId, JournalEvent, LedgerId, LedgerTip, RevisionRecord, RevisionSeq,
+    TableName,
 };
 use kyrbeis_ledger::{AppError, JournalStore};
 use sqlx::postgres::PgRow;
@@ -198,5 +199,30 @@ impl JournalStore for PgJournalStore {
         range: Range<u64>,
     ) -> Result<(Vec<RevisionRecord>, Vec<RevisionSeq>), AppError> {
         records_lenient(&self.range_rows(id, &range).await?)
+    }
+
+    /// Served by the unique index on (ledger_id, table_name, document_id, version).
+    async fn document_revisions(
+        &self,
+        ledger: &LedgerId,
+        table: &TableName,
+        doc: &DocumentId,
+    ) -> Result<Vec<RevisionRecord>, AppError> {
+        let mut conn = self.pool.acquire().await.map_err(store_err)?;
+        if !ledger_exists(&mut conn, ledger).await? {
+            return Err(AppError::UnknownLedger);
+        }
+        let sql = format!(
+            "SELECT {REVISION_COLUMNS} FROM revisions \
+             WHERE ledger_id = $1 AND table_name = $2 AND document_id = $3 ORDER BY seq"
+        );
+        let rows = sqlx::query(&sql)
+            .bind(ledger.as_str())
+            .bind(table.as_str())
+            .bind(doc.as_str())
+            .fetch_all(&mut *conn)
+            .await
+            .map_err(store_err)?;
+        records(&rows)
     }
 }

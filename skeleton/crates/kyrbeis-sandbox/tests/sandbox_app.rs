@@ -74,6 +74,18 @@ impl JournalStore for AlteredJournal {
     > {
         Ok((self.revisions(id, r).await?, Vec::new()))
     }
+    async fn document_revisions(
+        &self,
+        ledger: &LedgerId,
+        table: &TableName,
+        doc: &kyrbeis_ledger::domain::journal::DocumentId,
+    ) -> Result<Vec<RevisionRecord>, AppError> {
+        let all = self.revisions(ledger, 0..u64::MAX).await?;
+        Ok(all
+            .into_iter()
+            .filter(|r| &r.table == table && &r.document_id == doc)
+            .collect())
+    }
 }
 
 #[tokio::test]

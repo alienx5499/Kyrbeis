@@ -30,7 +30,7 @@ impl<S: DigestStore> DigestRead for ReadDigests<'_, S> {
 
 impl<S: AnchorStore> AnchorRead for ReadAnchors<'_, S> {
     async fn anchor(&self, id: &DigestId) -> Result<Option<Anchor>, AppError> {
-        self.0.get(id).await
+        Ok(self.0.get(id).await?)
     }
 }
 
@@ -42,6 +42,6 @@ impl<S: Mirror> MirrorRead for ReadMirror<'_, S> {
 
 impl<S: BitcoinHeaders> HeaderRead for ReadHeaders<'_, S> {
     async fn header(&self, h: u64) -> Result<Option<BlockHeader>, AppError> {
-        self.0.header(h).await
+        Ok(self.0.header(h).await?)
     }
 }

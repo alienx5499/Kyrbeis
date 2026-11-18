@@ -1,4 +1,5 @@
 //! A header source that answers from a script, and a clock fixed to one text.
+use kyrbeis_anchoring::app::error::AnchoringError;
 use kyrbeis_anchoring::app::ports::BitcoinHeaders;
 use kyrbeis_anchoring::domain::state::BlockHeader;
 use kyrbeis_ledger::{AppError, Clock};
@@ -19,8 +20,12 @@ impl ScriptedHeaders {
 }
 
 impl BitcoinHeaders for ScriptedHeaders {
-    async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AppError> {
-        self.0.get(&height).cloned().unwrap_or(Ok(None))
+    async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AnchoringError> {
+        self.0
+            .get(&height)
+            .cloned()
+            .unwrap_or(Ok(None))
+            .map_err(AnchoringError::from)
     }
 }
 

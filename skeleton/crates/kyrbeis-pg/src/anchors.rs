@@ -4,11 +4,12 @@
 //! failures become `AppError::Store` with a fixed message (ANC-14.4).
 use crate::error::store_err;
 use crate::rows::{hash_from_db, i64_to_db, u64_from_db};
+use kyrbeis_anchoring::app::error::AnchoringError;
 use kyrbeis_anchoring::app::ports::AnchorStore;
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::receipts::{decode_receipts, encode_receipts};
 use kyrbeis_anchoring::domain::state::AnchorState;
-use kyrbeis_ledger::domain::journal::{DigestId, JournalError, LedgerId};
+use kyrbeis_ledger::domain::journal::{DigestId, LedgerId};
 use kyrbeis_ledger::{AppError, Hash};
 use sqlx::postgres::PgRow;
 use sqlx::{PgPool, Row};
@@ -33,8 +34,8 @@ fn bad_row() -> AppError {
     AppError::Store("bad stored row".into())
 }
 
-fn conflict() -> AppError {
-    AppError::Journal(JournalError::VersionConflict)
+fn conflict() -> AnchoringError {
+    AnchoringError::StoreConflict
 }
 
 /// State columns as stored; every column not used by the state is `None`.
@@ -54,7 +55,8 @@ fn state_to_columns(state: &AnchorState) -> Result<StateColumns, AppError> {
         AnchorState::Requested => c.name = "requested",
         AnchorState::Pending { receipts } => {
             c.name = "pending";
-            c.receipts = Some(encode_receipts(receipts));
+            c.receipts =
+                Some(encode_receipts(receipts).map_err(|e| AppError::Store(e.text().to_string()))?);
         }
         AnchorState::Confirmed {
             bitcoin_height,
@@ -142,17 +144,17 @@ fn bind_values(a: &Anchor) -> Result<Bound, AppError> {
 }
 
 impl AnchorStore for PgAnchorStore {
-    async fn get(&self, id: &DigestId) -> Result<Option<Anchor>, AppError> {
+    async fn get(&self, id: &DigestId) -> Result<Option<Anchor>, AnchoringError> {
         let sql = format!("SELECT {COLUMNS} FROM anchors WHERE digest_id = $1");
         let row = sqlx::query(&sql)
             .bind(id.as_str())
             .fetch_optional(&self.pool)
             .await
             .map_err(store_err)?;
-        row.as_ref().map(anchor_from_row).transpose()
+        Ok(row.as_ref().map(anchor_from_row).transpose()?)
     }
 
-    async fn save(&self, a: &Anchor, expected_version: Option<u64>) -> Result<(), AppError> {
+    async fn save(&self, a: &Anchor, expected_version: Option<u64>) -> Result<(), AnchoringError> {
         let b = bind_values(a)?;
         let done = match expected_version {
             None => {
@@ -214,7 +216,7 @@ impl AnchorStore for PgAnchorStore {
         Ok(())
     }
 
-    async fn list_pending(&self, limit: u32) -> Result<Vec<Anchor>, AppError> {
+    async fn list_pending(&self, limit: u32) -> Result<Vec<Anchor>, AnchoringError> {
         let sql = format!(
             "SELECT {COLUMNS} FROM anchors WHERE state = 'pending' \
              ORDER BY digest_id LIMIT $1"
@@ -224,16 +226,19 @@ impl AnchorStore for PgAnchorStore {
             .fetch_all(&self.pool)
             .await
             .map_err(store_err)?;
-        rows.iter().map(anchor_from_row).collect()
+        Ok(rows
+            .iter()
+            .map(anchor_from_row)
+            .collect::<Result<_, AppError>>()?)
     }
 
-    async fn last_submitted_at(&self, ledger: &LedgerId) -> Result<Option<u64>, AppError> {
+    async fn last_submitted_at(&self, ledger: &LedgerId) -> Result<Option<u64>, AnchoringError> {
         let row = sqlx::query("SELECT max(submitted_at) AS last FROM anchors WHERE ledger_id = $1")
             .bind(ledger.as_str())
             .fetch_one(&self.pool)
             .await
             .map_err(store_err)?;
         let last: Option<i64> = row.try_get("last").map_err(store_err)?;
-        last.map(u64_from_db).transpose()
+        Ok(last.map(u64_from_db).transpose()?)
     }
 }

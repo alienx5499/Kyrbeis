@@ -28,7 +28,8 @@ async fn seed(pool: &PgPool, doc_n: u64) -> String {
     let receipts = encode_receipts(&[Receipt {
         calendar: "https://cal.example".to_string(),
         bytes: vec![1, 2, 3],
-    }]);
+    }])
+    .expect("receipts encode");
     sqlx::query(
         "INSERT INTO anchors (digest_id, ledger_id, root, state, receipts, attempts, version, \
          requested_at) VALUES ($1, $2, $3, 'pending', $4, 1, 0, 1767225600)",

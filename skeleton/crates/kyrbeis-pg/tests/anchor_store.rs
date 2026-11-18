@@ -1,10 +1,10 @@
 //! `PgAnchorStore` example tests (ANC-14.1 to ANC-14.4, ANC-16.5, ANC-16.7).
 use crate::common::{seed_digest, test_pool};
+use kyrbeis_anchoring::app::error::AnchoringError;
 use kyrbeis_anchoring::app::ports::AnchorStore;
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::state::AnchorState;
-use kyrbeis_ledger::AppError;
-use kyrbeis_ledger::domain::journal::{DigestId, JournalError, LedgerId};
+use kyrbeis_ledger::domain::journal::{DigestId, LedgerId};
 use kyrbeis_ots::proof::Receipt;
 use kyrbeis_pg::PgAnchorStore;
 use sqlx::PgPool;
@@ -42,8 +42,8 @@ async fn setup() -> Option<(PgPool, PgAnchorStore, LedgerId, DigestId)> {
     Some((pool.clone(), PgAnchorStore::new(pool), ledger, id))
 }
 
-fn is_conflict(e: &AppError) -> bool {
-    matches!(e, AppError::Journal(JournalError::VersionConflict))
+fn is_conflict(e: &AnchoringError) -> bool {
+    matches!(e, AnchoringError::StoreConflict)
 }
 
 // proves ANC-14.3: all four states round trip, stepping through versions.
@@ -214,7 +214,7 @@ async fn database_failure_message_is_fixed() {
         .save(&anchor(&ledger, &ghost, AnchorState::Requested), None)
         .await
         .expect_err("foreign key");
-    assert_eq!(err, AppError::Store("database error".into()));
+    assert_eq!(err, AnchoringError::Port("database error".into()));
     pool.close().await;
     let err = store.get(&ghost).await.expect_err("closed pool");
     let text = format!("{err:?}");
@@ -242,5 +242,5 @@ async fn row_not_fitting_state_is_bad_stored_row() {
         .await
         .expect("corrupt");
     let err = store.get(&id).await.expect_err("bad row");
-    assert_eq!(err, AppError::Store("bad stored row".into()));
+    assert_eq!(err, AnchoringError::Port("bad stored row".into()));
 }

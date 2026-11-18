@@ -1,4 +1,5 @@
 //! Full trait impls over the memory stores that count read and write calls.
+use kyrbeis_anchoring::app::error::AnchoringError;
 use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_anchoring::app::ports::{AnchorStore, BitcoinHeaders};
 use kyrbeis_anchoring::domain::anchor::Anchor;
@@ -95,6 +96,15 @@ impl<S: JournalStore> JournalStore for Counting<S> {
         self.counts.read();
         self.inner.revisions_lenient(id, range).await
     }
+    async fn document_revisions(
+        &self,
+        ledger: &LedgerId,
+        table: &TableName,
+        doc: &kyrbeis_ledger::domain::journal::DocumentId,
+    ) -> Result<Vec<RevisionRecord>, AppError> {
+        self.counts.read();
+        self.inner.document_revisions(ledger, table, doc).await
+    }
 }
 
 impl<S: DigestStore> DigestStore for Counting<S> {
@@ -119,19 +129,19 @@ impl<S: DigestStore> DigestStore for Counting<S> {
 }
 
 impl<S: AnchorStore> AnchorStore for Counting<S> {
-    async fn get(&self, id: &DigestId) -> Result<Option<Anchor>, AppError> {
+    async fn get(&self, id: &DigestId) -> Result<Option<Anchor>, AnchoringError> {
         self.counts.read();
         self.inner.get(id).await
     }
-    async fn save(&self, a: &Anchor, expected_version: Option<u64>) -> Result<(), AppError> {
+    async fn save(&self, a: &Anchor, expected_version: Option<u64>) -> Result<(), AnchoringError> {
         self.counts.write();
         self.inner.save(a, expected_version).await
     }
-    async fn list_pending(&self, limit: u32) -> Result<Vec<Anchor>, AppError> {
+    async fn list_pending(&self, limit: u32) -> Result<Vec<Anchor>, AnchoringError> {
         self.counts.read();
         self.inner.list_pending(limit).await
     }
-    async fn last_submitted_at(&self, ledger: &LedgerId) -> Result<Option<u64>, AppError> {
+    async fn last_submitted_at(&self, ledger: &LedgerId) -> Result<Option<u64>, AnchoringError> {
         self.counts.read();
         self.inner.last_submitted_at(ledger).await
     }
@@ -149,7 +159,7 @@ impl<S: Mirror> Mirror for Counting<S> {
 }
 
 impl<S: BitcoinHeaders> BitcoinHeaders for Counting<S> {
-    async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AppError> {
+    async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AnchoringError> {
         self.counts.read();
         self.inner.header(height).await
     }

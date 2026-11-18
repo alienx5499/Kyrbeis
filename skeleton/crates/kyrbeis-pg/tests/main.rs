@@ -15,6 +15,7 @@ mod outbox;
 mod proofs;
 mod props_anchor_roundtrip;
 mod props_anchor_stale;
+mod props_document_revisions;
 mod props_equivalence;
 mod props_events;
 mod props_lock;

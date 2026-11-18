@@ -6,6 +6,7 @@
 use crate::error::store_err;
 use crate::outbox::PgOutbox;
 use crate::rows::{hash_from_db, u64_from_db};
+use kyrbeis_anchoring::app::error::AnchoringError;
 use kyrbeis_anchoring::app::ports::{AnchorOutbox, DigestWork};
 use kyrbeis_ledger::AppError;
 use kyrbeis_ledger::domain::journal::{Digest, DigestId, LedgerId, RevisionSeq};
@@ -51,7 +52,7 @@ fn work_from_row(row: &PgRow) -> Result<DigestWork, AppError> {
 }
 
 impl AnchorOutbox for PgAnchorOutbox {
-    async fn poll(&self, limit: u32) -> Result<Vec<DigestWork>, AppError> {
+    async fn poll(&self, limit: u32) -> Result<Vec<DigestWork>, AnchoringError> {
         if limit == 0 {
             return Ok(Vec::new());
         }
@@ -60,10 +61,13 @@ impl AnchorOutbox for PgAnchorOutbox {
             .fetch_all(&self.pool)
             .await
             .map_err(store_err)?;
-        rows.iter().map(work_from_row).collect()
+        Ok(rows
+            .iter()
+            .map(work_from_row)
+            .collect::<Result<_, AppError>>()?)
     }
 
-    async fn ack(&self, outbox_id: i64) -> Result<(), AppError> {
-        self.outbox.ack(outbox_id).await
+    async fn ack(&self, outbox_id: i64) -> Result<(), AnchoringError> {
+        Ok(self.outbox.ack(outbox_id).await?)
     }
 }

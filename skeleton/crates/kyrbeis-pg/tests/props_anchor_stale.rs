@@ -1,11 +1,10 @@
 //! Property 11: stale versions conflict on Postgres (ANC-14.2).
 //! Needs `DATABASE_URL`, else skips.
 use crate::common::{seed_digest, test_pool};
+use kyrbeis_anchoring::app::error::AnchoringError;
 use kyrbeis_anchoring::app::ports::AnchorStore;
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::state::AnchorState;
-use kyrbeis_ledger::AppError;
-use kyrbeis_ledger::domain::journal::JournalError;
 use kyrbeis_pg::PgAnchorStore;
 use proptest::prelude::*;
 use proptest::test_runner::FileFailurePersistence;
@@ -57,7 +56,7 @@ proptest! {
             let stored = store.get(&id).await.expect("get");
             prop_assert_eq!(stored.as_ref(), Some(&a));
 
-            let conflict = |e: &AppError| matches!(e, AppError::Journal(JournalError::VersionConflict));
+            let conflict = |e: &AnchoringError| matches!(e, AnchoringError::StoreConflict);
             let mut candidate = a.clone();
             candidate.attempts = attempts;
             // Any expected version other than the current one.
