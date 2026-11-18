@@ -4,7 +4,7 @@ use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_anchoring::app::ports::{AnchorStore, BitcoinHeaders};
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::state::BlockHeader;
-use kyrbeis_ledger::domain::journal::{Digest, DigestId, LedgerId, RevisionRecord};
+use kyrbeis_ledger::domain::journal::{Digest, DigestId, LedgerId, RevisionRecord, RevisionSeq};
 use kyrbeis_ledger::{AppError, DigestStore, JournalStore};
 
 pub struct ReadJournal<'a, S: JournalStore>(pub &'a S);
@@ -14,8 +14,11 @@ pub struct ReadMirror<'a, S: Mirror>(pub &'a S);
 pub struct ReadHeaders<'a, S: BitcoinHeaders>(pub &'a S);
 
 impl<S: JournalStore> JournalRead for ReadJournal<'_, S> {
-    async fn revisions(&self, l: &LedgerId) -> Result<Vec<RevisionRecord>, AppError> {
-        self.0.revisions(l, 0..u64::MAX).await
+    async fn revisions(
+        &self,
+        l: &LedgerId,
+    ) -> Result<(Vec<RevisionRecord>, Vec<RevisionSeq>), AppError> {
+        self.0.revisions_lenient(l, 0..u64::MAX).await
     }
 }
 

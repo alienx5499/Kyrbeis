@@ -13,11 +13,12 @@ use kyrbeis_verification::app::{
 #[tokio::test]
 async fn journal_wrapper_reads_all_revisions_without_writing() {
     let b = build().await;
-    let rows = ReadJournal(&b.journal)
+    let (rows, undecodable) = ReadJournal(&b.journal)
         .revisions(&b.ledger)
         .await
         .expect("read");
     assert_eq!(rows.len(), 2);
+    assert!(undecodable.is_empty());
     assert_eq!(b.journal.counts.writes(), 0);
     assert!(b.journal.counts.reads() > 0);
 }

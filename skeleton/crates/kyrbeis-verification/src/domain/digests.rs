@@ -43,9 +43,17 @@ pub fn check_digests(
     let first_bad = order.iter().copied().find(|i| bad.contains(i));
     consistency(inputs, &tree, &order, &mut bad, &mut findings);
     if let Some(i) = first_bad {
-        findings.extend(localise(inputs, &order, &rebuilt, i, revision_findings));
+        findings.extend(localise(
+            inputs,
+            &tree,
+            &order,
+            &rebuilt,
+            i,
+            revision_findings,
+        ));
     }
-    findings.extend(mirror(inputs, &tree));
+    let flagged: BTreeSet<&DigestId> = bad.iter().map(|&i| &inputs.digests[i].0).collect();
+    findings.extend(mirror(inputs, &tree, &flagged));
     findings
 }
 
@@ -102,6 +110,7 @@ fn consistency(
 /// explains it, name the lowest seq that `i` alone covers.
 fn localise(
     inputs: &VerificationInputs,
+    tree: &MerkleTree,
     order: &[usize],
     rebuilt: &BTreeMap<usize, Hash>,
     first_bad: usize,
@@ -109,7 +118,16 @@ fn localise(
 ) -> Option<TamperFinding> {
     let size_i = inputs.digests[first_bad].1.tree_size;
     // Rows ending before this digest is truncation, not an insertion: no label.
-    if (inputs.revisions.len() as u64) < size_i {
+    if (stored_rows(inputs) as u64) < size_i {
+        return None;
+    }
+    // The rows rebuild the mirrored root: the stored digest changed, not the rows.
+    let rows_root = tree.root_at(size_i).ok();
+    if inputs
+        .mirror
+        .iter()
+        .any(|e| e.tree_size == size_i && Some(e.root) == rows_root)
+    {
         return None;
     }
     let size_j = order
@@ -128,17 +146,28 @@ fn localise(
     })
 }
 
+/// Rows in the journal, including those that could not be decoded.
+fn stored_rows(inputs: &VerificationInputs) -> usize {
+    inputs.revisions.len() + inputs.undecodable.len()
+}
+
 fn finding_seq(f: &TamperFinding) -> Option<u64> {
     match f {
         TamperFinding::RevisionAltered { seq, .. }
         | TamperFinding::RevisionMissing { seq }
-        | TamperFinding::RevisionInjected { seq } => Some(seq.0),
+        | TamperFinding::RevisionInjected { seq }
+        | TamperFinding::RevisionUndecodable { seq } => Some(seq.0),
         _ => None,
     }
 }
 
-/// Mirror comparison and the tip check.
-fn mirror(inputs: &VerificationInputs, tree: &MerkleTree) -> Vec<TamperFinding> {
+/// Mirror comparison and the tip check. A digest already reported as a
+/// mismatch is not reported again.
+fn mirror(
+    inputs: &VerificationInputs,
+    tree: &MerkleTree,
+    flagged: &BTreeSet<&DigestId>,
+) -> Vec<TamperFinding> {
     let mut out = Vec::new();
     for e in &inputs.mirror {
         let same: Vec<&(DigestId, Digest)> = inputs
@@ -152,13 +181,16 @@ fn mirror(inputs: &VerificationInputs, tree: &MerkleTree) -> Vec<TamperFinding> 
             });
             continue;
         };
-        if same.iter().any(|(_, d)| d.root == e.root) {
+        if same.iter().any(|(_, d)| d.root == e.root) || flagged.contains(id) {
             continue;
         }
         let expected = tree.root_at(e.tree_size).unwrap_or(d.root);
-        out.push(mismatch(id, expected, e.root));
+        // The rows may still rebuild the mirrored root while the stored digest was
+        // changed; then the stored root is the value that differs (T14.3).
+        let actual = if e.root == expected { d.root } else { e.root };
+        out.push(mismatch(id, expected, actual));
     }
-    let stored_size = u64::try_from(inputs.revisions.len()).unwrap_or(u64::MAX);
+    let stored_size = u64::try_from(stored_rows(inputs)).unwrap_or(u64::MAX);
     if let Some(mirrored_size) = inputs.mirror.iter().map(|e| e.tree_size).max()
         && stored_size < mirrored_size
     {

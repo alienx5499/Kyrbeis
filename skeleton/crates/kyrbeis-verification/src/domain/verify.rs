@@ -10,7 +10,7 @@ use super::config::VerifyConfig;
 use super::digests::check_digests;
 use super::inputs::VerificationInputs;
 use super::report::Report;
-use super::revisions::check_revisions;
+use super::revisions::check_revisions_with;
 
 /// Why no report could be made from the inputs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -36,7 +36,7 @@ pub fn verify(
     cfg: &VerifyConfig,
 ) -> Result<Report, VerifyDomainError> {
     let now_secs = parse_utc(&inputs.now).map_err(|_| VerifyDomainError::BadClock)?;
-    let revisions = check_revisions(&inputs.revisions);
+    let revisions = check_revisions_with(&inputs.revisions, &inputs.undecodable);
     let mut findings = revisions.findings;
     findings.extend(check_digests(inputs, &findings));
     let (anchor_findings, incomplete) = check_anchors(inputs, cfg, now_secs);

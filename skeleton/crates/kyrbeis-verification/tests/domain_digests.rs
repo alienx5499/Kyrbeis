@@ -201,3 +201,32 @@ fn tail_cut_past_an_intact_digest_is_not_labelled_an_injection() {
         "{out:?}"
     );
 }
+
+#[test]
+fn changed_digest_proven_by_the_mirror_is_one_mismatch_and_no_injection() {
+    // The rows rebuild the mirrored root, so the stored digest is what changed.
+    let i = inputs(
+        rows(4),
+        vec![good(2), digest(4, [9; 32])],
+        vec![entry(2, root(2)), entry(4, root(4))],
+    );
+    assert_eq!(
+        check_digests(&i, &[]),
+        vec![F::DigestMismatch {
+            digest_id: id(4),
+            expected_root: root(4),
+            actual_root: [9; 32],
+        }]
+    );
+}
+
+#[test]
+fn mirror_agreeing_with_the_stored_digest_keeps_the_injection() {
+    // The mirror backs the stored root, so the rows are what changed.
+    let i = inputs(
+        rows(4),
+        vec![good(2), digest(4, [9; 32])],
+        vec![entry(2, root(2)), entry(4, [9; 32])],
+    );
+    assert!(check_digests(&i, &[]).contains(&injected(2)));
+}

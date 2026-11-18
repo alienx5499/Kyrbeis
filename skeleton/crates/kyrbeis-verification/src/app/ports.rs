@@ -4,11 +4,15 @@ use kyrbeis_anchoring::app::mirror::MirrorEntry;
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::state::BlockHeader;
 use kyrbeis_ledger::AppError;
-use kyrbeis_ledger::domain::journal::{Digest, DigestId, LedgerId, RevisionRecord};
+use kyrbeis_ledger::domain::journal::{Digest, DigestId, LedgerId, RevisionRecord, RevisionSeq};
 
-/// Every stored revision of a ledger, in seq order.
+/// Every stored revision of a ledger, in seq order, and the seq of each stored row
+/// that could not be decoded.
 pub trait JournalRead {
-    async fn revisions(&self, l: &LedgerId) -> Result<Vec<RevisionRecord>, AppError>;
+    async fn revisions(
+        &self,
+        l: &LedgerId,
+    ) -> Result<(Vec<RevisionRecord>, Vec<RevisionSeq>), AppError>;
 }
 
 /// Every stored digest of a ledger.

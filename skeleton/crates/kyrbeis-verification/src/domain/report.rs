@@ -80,6 +80,7 @@ fn key<'a>(f: &'a TamperFinding, sizes: &BTreeMap<DigestId, u64>) -> Key<'a> {
         TipRegressed { mirrored_size, .. } => (by_size(*mirrored_size), 5),
         AnchorMismatch { digest_id, .. } => (by_digest(digest_id), 6),
         AnchorMissing { digest_id } => (by_digest(digest_id), 7),
+        RevisionUndecodable { seq } => (by_seq(seq.0), 8),
     };
     (seq, size, id, kind)
 }

@@ -152,3 +152,26 @@ fn duplicates_are_removed_but_distinct_findings_stay() {
 fn default_window_is_six_hours() {
     assert_eq!(VerifyConfig::default().window_secs, 6 * 3600);
 }
+
+#[test]
+fn undecodable_sorts_after_every_existing_kind_at_its_seq() {
+    // proves T14.1 (new sort key 8; no existing key moves)
+    let undecodable = F::RevisionUndecodable {
+        seq: RevisionSeq(1),
+    };
+    let others = [
+        altered(1, 9),
+        F::RevisionMissing {
+            seq: RevisionSeq(1),
+        },
+        F::RevisionInjected {
+            seq: RevisionSeq(1),
+        },
+    ];
+    let mut input = vec![undecodable.clone()];
+    input.extend(others.iter().cloned());
+    let report = Report::new(input, vec![], false, &sizes());
+    let mut want = others.to_vec();
+    want.push(undecodable);
+    assert_eq!(report.findings, want);
+}

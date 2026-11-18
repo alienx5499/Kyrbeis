@@ -11,7 +11,6 @@ use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::state::BlockHeader;
 use kyrbeis_btc_headers::error::HeaderError;
 use kyrbeis_ledger::{AppError, DigestStore};
-use kyrbeis_verification::app::collect::{HEADER_DISAGREEMENT, HEADER_ERROR_PREFIX};
 use kyrbeis_verification::app::{
     ReadAnchors, ReadDigests, ReadHeaders, ReadJournal, ReadMirror, VerifyError, collect_inputs,
     verify_ledger,
@@ -82,24 +81,25 @@ async fn outcome_of(
     Ok(i.headers[&HEIGHT].clone())
 }
 
-#[test]
-fn constants_match_header_error_text() {
-    assert_eq!(HEADER_DISAGREEMENT, HeaderError::Disagreement.text());
-    for e in [
-        HeaderError::BadLength,
-        HeaderError::HashMismatch,
-        HeaderError::BadPow,
-        HeaderError::Disagreement,
-        HeaderError::SourceFailed,
-        HeaderError::Status,
-        HeaderError::BadText,
-        HeaderError::BadHex,
-        HeaderError::Timeout,
-        HeaderError::Oversize,
-        HeaderError::Transport,
-    ] {
-        assert!(e.text().starts_with(HEADER_ERROR_PREFIX), "{e:?}");
+// proves T7.2, T7.3
+#[tokio::test]
+async fn header_disagreement_is_typed() {
+    // The variant alone selects the outcome.
+    let r = outcome_of(Err(AppError::HeaderDisagreement)).await;
+    assert_eq!(r, Ok(HeaderOutcome::Disagree));
+    let r = outcome_of(Err(AppError::HeaderUnavailable)).await;
+    assert_eq!(r, Ok(HeaderOutcome::Unavailable));
+    // Two different texts, neither a typed variant: the text is never read, so
+    // both are port errors and neither is a disagreement.
+    for text in ["header disagreement", "sources differ"] {
+        let r = outcome_of(Err(AppError::Store(text.into()))).await;
+        assert_eq!(r, Err(VerifyError::Port(AppError::Store(text.into()))));
     }
+    // The headers crate hands over the variant, not text.
+    assert_eq!(
+        AppError::from(HeaderError::Disagreement),
+        AppError::HeaderDisagreement
+    );
 }
 
 #[tokio::test]
@@ -113,14 +113,14 @@ async fn header_answers_map_to_outcomes() {
         Ok(HeaderOutcome::Found(found))
     );
     assert_eq!(outcome_of(Ok(None)).await, Ok(HeaderOutcome::NotFound));
-    let disagree = Err(AppError::Store(HeaderError::Disagreement.text().into()));
+    let disagree = Err(HeaderError::Disagreement.into());
     assert_eq!(outcome_of(disagree).await, Ok(HeaderOutcome::Disagree));
     for e in [
         HeaderError::SourceFailed,
         HeaderError::Timeout,
         HeaderError::BadPow,
     ] {
-        let r = outcome_of(Err(AppError::Store(e.text().into()))).await;
+        let r = outcome_of(Err(e.into())).await;
         assert_eq!(r, Ok(HeaderOutcome::Unavailable), "{e:?}");
     }
 }
@@ -136,11 +136,11 @@ async fn incomplete_header_checks_leave_report_incomplete_without_findings() {
     let cases = [
         (Ok(None), IncompleteReason::HeaderNotFound),
         (
-            Err(AppError::Store(HeaderError::Disagreement.text().into())),
+            Err(HeaderError::Disagreement.into()),
             IncompleteReason::HeadersDisagree,
         ),
         (
-            Err(AppError::Store(HeaderError::SourceFailed.text().into())),
+            Err(HeaderError::SourceFailed.into()),
             IncompleteReason::HeadersUnavailable,
         ),
     ];

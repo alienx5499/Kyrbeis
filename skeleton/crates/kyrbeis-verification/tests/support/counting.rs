@@ -81,6 +81,20 @@ impl<S: JournalStore> JournalStore for Counting<S> {
         self.counts.read();
         self.inner.revisions(id, range).await
     }
+    async fn revisions_lenient(
+        &self,
+        id: &LedgerId,
+        range: Range<u64>,
+    ) -> Result<
+        (
+            Vec<RevisionRecord>,
+            Vec<kyrbeis_ledger::domain::journal::RevisionSeq>,
+        ),
+        AppError,
+    > {
+        self.counts.read();
+        self.inner.revisions_lenient(id, range).await
+    }
 }
 
 impl<S: DigestStore> DigestStore for Counting<S> {

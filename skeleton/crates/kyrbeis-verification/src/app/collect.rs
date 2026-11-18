@@ -10,11 +10,6 @@ use super::error::VerifyError;
 use super::ports::{AnchorRead, DigestRead, HeaderRead, JournalRead, MirrorRead};
 use crate::domain::{HeaderOutcome, VerificationInputs};
 
-/// Text of `HeaderError::Disagreement` in `kyrbeis-btc-headers`. A test checks it.
-pub const HEADER_DISAGREEMENT: &str = "header disagreement";
-/// Every other header failure text starts with this prefix.
-pub const HEADER_ERROR_PREFIX: &str = "header ";
-
 /// Maps one header answer. `Err` is a port failure that is not a header failure.
 fn outcome(
     answer: Result<Option<kyrbeis_anchoring::domain::state::BlockHeader>, AppError>,
@@ -22,10 +17,8 @@ fn outcome(
     match answer {
         Ok(Some(h)) => Ok(HeaderOutcome::Found(h)),
         Ok(None) => Ok(HeaderOutcome::NotFound),
-        Err(AppError::Store(t)) if t == HEADER_DISAGREEMENT => Ok(HeaderOutcome::Disagree),
-        Err(AppError::Store(t)) if t.starts_with(HEADER_ERROR_PREFIX) => {
-            Ok(HeaderOutcome::Unavailable)
-        }
+        Err(AppError::HeaderDisagreement) => Ok(HeaderOutcome::Disagree),
+        Err(AppError::HeaderUnavailable) => Ok(HeaderOutcome::Unavailable),
         Err(e) => Err(e),
     }
 }
@@ -51,7 +44,7 @@ where
 {
     let mirror = m.entries(ledger).await?;
     let digests = d.digests(ledger).await?;
-    let revisions = j.revisions(ledger).await?;
+    let (revisions, undecodable) = j.revisions(ledger).await?;
     let ids: BTreeSet<DigestId> = digests
         .iter()
         .map(|(id, _)| id.clone())
@@ -76,6 +69,7 @@ where
     Ok(VerificationInputs {
         ledger: ledger.clone(),
         revisions,
+        undecodable,
         digests,
         anchors,
         mirror,

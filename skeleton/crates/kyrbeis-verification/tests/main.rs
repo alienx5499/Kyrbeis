@@ -10,6 +10,7 @@ mod domain_verify;
 mod file_size;
 mod layering;
 mod pg_clean;
+mod pg_findings;
 mod pg_revisions;
 mod pg_rewrite;
 mod pg_rows;

@@ -7,7 +7,7 @@ use kyrbeis_anchoring::app::mirror::MirrorEntry;
 use kyrbeis_anchoring::app::ports::AnchorStore;
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::state::BlockHeader;
-use kyrbeis_ledger::domain::journal::{Digest, DigestId, LedgerId, RevisionRecord};
+use kyrbeis_ledger::domain::journal::{Digest, DigestId, LedgerId, RevisionRecord, RevisionSeq};
 use kyrbeis_ledger::{AppError, DigestStore};
 use kyrbeis_verification::app::{
     AnchorRead, DigestRead, HeaderRead, JournalRead, MirrorRead, ReadAnchors, ReadDigests,
@@ -23,7 +23,10 @@ fn boom<T>() -> Result<T, AppError> {
     Err(AppError::Store("db down".into()))
 }
 impl JournalRead for Boom {
-    async fn revisions(&self, _: &LedgerId) -> Result<Vec<RevisionRecord>, AppError> {
+    async fn revisions(
+        &self,
+        _: &LedgerId,
+    ) -> Result<(Vec<RevisionRecord>, Vec<RevisionSeq>), AppError> {
         boom()
     }
 }

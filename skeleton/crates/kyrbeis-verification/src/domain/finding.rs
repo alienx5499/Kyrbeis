@@ -39,6 +39,11 @@ pub enum TamperFinding {
     AnchorMissing {
         digest_id: DigestId,
     },
+    /// A stored row that cannot be decoded (for example a document id that is not a
+    /// lowercase UUID). Named by its column `seq` (T14.1).
+    RevisionUndecodable {
+        seq: RevisionSeq,
+    },
 }
 
 /// Why an anchor could not be checked against Bitcoin.

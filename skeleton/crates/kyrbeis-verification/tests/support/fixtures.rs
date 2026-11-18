@@ -92,6 +92,7 @@ pub fn inputs(
     VerificationInputs {
         ledger: LedgerId::new("l".to_string()),
         revisions,
+        undecodable: Vec::new(),
         digests,
         anchors: BTreeMap::new(),
         mirror,

@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use kyrbeis_anchoring::app::mirror::MirrorEntry;
 use kyrbeis_anchoring::domain::anchor::Anchor;
 use kyrbeis_anchoring::domain::state::BlockHeader;
-use kyrbeis_ledger::domain::journal::{Digest, DigestId, LedgerId, RevisionRecord};
+use kyrbeis_ledger::domain::journal::{Digest, DigestId, LedgerId, RevisionRecord, RevisionSeq};
 
 /// What the header sources said about one Bitcoin height.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -21,6 +21,8 @@ pub struct VerificationInputs {
     pub ledger: LedgerId,
     /// Revisions in port order.
     pub revisions: Vec<RevisionRecord>,
+    /// Column `seq` of each stored row that could not be decoded.
+    pub undecodable: Vec<RevisionSeq>,
     pub digests: Vec<(DigestId, Digest)>,
     /// Stored digest ids and mirror digest ids, with their anchor if any.
     pub anchors: BTreeMap<DigestId, Option<Anchor>>,

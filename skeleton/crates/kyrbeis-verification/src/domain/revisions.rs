@@ -22,14 +22,26 @@ pub struct RevisionChecks {
 /// Rows past the newest digest and mirror entry are not judged here, so they
 /// give no finding.
 pub fn check_revisions(revisions: &[RevisionRecord]) -> RevisionChecks {
-    let mut findings = Vec::new();
+    check_revisions_with(revisions, &[])
+}
+
+/// As `check_revisions`, with the seqs of stored rows that could not be decoded:
+/// each is named, and counts as present so no `RevisionMissing` is added for it.
+pub fn check_revisions_with(
+    revisions: &[RevisionRecord],
+    undecodable: &[RevisionSeq],
+) -> RevisionChecks {
+    let mut findings: Vec<TamperFinding> = undecodable
+        .iter()
+        .map(|&seq| TamperFinding::RevisionUndecodable { seq })
+        .collect();
     for r in revisions {
         if let Some(f) = altered(r) {
             findings.push(f);
         }
     }
     findings.extend(injected(revisions));
-    let truncated = missing(revisions, &mut findings);
+    let truncated = missing(revisions, undecodable, &mut findings);
     RevisionChecks {
         findings,
         truncated,
@@ -104,8 +116,16 @@ fn injected(revisions: &[RevisionRecord]) -> Vec<TamperFinding> {
 /// Appends `RevisionMissing` for each absent seq up to the highest column seq,
 /// walking present seqs so work never depends on a seq's value. Returns true
 /// when the cap cut the list short.
-fn missing(revisions: &[RevisionRecord], out: &mut Vec<TamperFinding>) -> bool {
-    let present: BTreeSet<u64> = revisions.iter().map(|r| r.seq.0).collect();
+fn missing(
+    revisions: &[RevisionRecord],
+    undecodable: &[RevisionSeq],
+    out: &mut Vec<TamperFinding>,
+) -> bool {
+    let present: BTreeSet<u64> = revisions
+        .iter()
+        .map(|r| r.seq.0)
+        .chain(undecodable.iter().map(|s| s.0))
+        .collect();
     let mut listed = 0usize;
     let mut next = 0u64;
     for &seq in &present {
