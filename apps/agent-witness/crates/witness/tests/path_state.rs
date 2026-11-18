@@ -1,9 +1,10 @@
 //! Path states: no file, outside the repo, redacted. Requirements H12.1, H12.2.
 use std::fs;
 use std::path::PathBuf;
+use witness::adapters::line_json::parse_line;
 use witness::adapters::redact_path::redact_path;
 use witness::adapters::wire::action_data;
-use witness::domain::{Line, PathField};
+use witness::domain::PathField;
 
 use crate::support::adapter::{A1, record};
 
@@ -21,7 +22,7 @@ fn line(extra: serde_json::Value) -> String {
 }
 
 fn path_of(extra: serde_json::Value) -> PathField {
-    Line::parse(&line(extra))
+    parse_line(&line(extra))
         .expect("valid line")
         .into_action()
         .path

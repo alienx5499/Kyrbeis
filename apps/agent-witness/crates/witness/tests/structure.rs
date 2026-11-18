@@ -179,3 +179,20 @@ fn adapters_built_only_in_main() {
         "adapter constructed outside main.rs: {found:?}"
     );
 }
+
+// proves S9.1, S9.2
+#[test]
+fn witness_domain_has_no_wire_names() {
+    let src = src_dir();
+    let mut domain = vec![src.join("domain.rs")];
+    domain.extend(rust_files(&src.join("domain")));
+    let found = violations(&domain, &["input_sha256", "output_sha256"]);
+    assert!(found.is_empty(), "domain holds hook wire names: {found:?}");
+
+    let adapter = src.join("adapters").join("line_json.rs");
+    assert!(adapter.exists(), "{} does not exist", rel(&adapter));
+    let text = read(&adapter);
+    for needle in ["input_sha256", "output_sha256", "parse_line"] {
+        assert!(text.contains(needle), "{} lacks `{needle}`", rel(&adapter));
+    }
+}

@@ -7,6 +7,7 @@ use std::process::ExitCode;
 
 use witness::adapters::file_source::FileSource;
 use witness::adapters::http_port::HttpPort;
+use witness::adapters::line_json::parse_line;
 use witness::adapters::repo_paths::RepoPaths;
 use witness::app::config::{Config, ConfigError};
 use witness::app::init;
@@ -71,7 +72,14 @@ async fn run_replay(file: &str) -> ExitCode {
         return ExitCode::FAILURE;
     };
     let paths = RepoPaths::new(root);
-    let result = replay::replay(&port(&cfg), &FileSource::new(file), &paths, &now).await;
+    let result = replay::replay(
+        &port(&cfg),
+        &FileSource::new(file),
+        &paths,
+        &parse_line,
+        &now,
+    )
+    .await;
     match &result {
         Ok(report) => print!("{}", report.render()),
         Err(failure) => eprint!("{}", failure.render()),

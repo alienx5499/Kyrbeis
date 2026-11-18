@@ -1,7 +1,8 @@
 //! Domain value types and Line parsing: W1.1-W1.7, W3.1-W3.4.
 
 use sha2::{Digest, Sha256};
-use witness::domain::{AgentAction, Hash64, Line, PathField, Status, UtcSeconds};
+use witness::adapters::line_json::parse_line;
+use witness::domain::{AgentAction, Hash64, PathField, Status, UtcSeconds};
 
 const GOOD: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 const GOOD2: &str = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210";
@@ -28,7 +29,7 @@ fn line_json(path: Option<&str>, input: &str, output: &str, at: &str) -> String 
 }
 
 fn action_of(json: &str) -> AgentAction {
-    Line::parse(json).expect("valid line").into_action()
+    parse_line(json).expect("valid line").into_action()
 }
 
 // proves W1.2, W1.3
@@ -75,7 +76,7 @@ fn at_requires_utc_seconds_z() {
         assert!(UtcSeconds::parse(bad).is_err(), "accepted {bad:?}");
     }
 
-    let err = Line::parse(&line_json(
+    let err = parse_line(&line_json(
         Some("src/a.rs"),
         GOOD,
         GOOD2,
@@ -116,7 +117,7 @@ fn invalid_hash_field_rejected_nothing_stored() {
     let upper = GOOD.to_uppercase();
 
     for bad in [raw, "", &GOOD[..63], upper.as_str()] {
-        let e = Line::parse(&line_json(Some("src/a.rs"), bad, GOOD2, AT))
+        let e = parse_line(&line_json(Some("src/a.rs"), bad, GOOD2, AT))
             .expect_err("bad input hash must be rejected");
         assert_eq!(e.field(), "args_hash");
         assert!(
@@ -124,7 +125,7 @@ fn invalid_hash_field_rejected_nothing_stored() {
             "error echoes the value"
         );
 
-        let e = Line::parse(&line_json(Some("src/a.rs"), GOOD, bad, AT))
+        let e = parse_line(&line_json(Some("src/a.rs"), GOOD, bad, AT))
             .expect_err("bad output hash must be rejected");
         assert_eq!(e.field(), "result_hash");
         assert!(

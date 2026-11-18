@@ -2,6 +2,7 @@
 
 use crate::replay::{VecSource, clock, paths, report};
 use crate::support::fake_port::FakePort;
+use witness::adapters::line_json::parse_line;
 use witness::app::replay::replay;
 use witness::domain::PathField;
 use witness::domain::ids::action_uuid;
@@ -16,6 +17,7 @@ async fn reader_rechecks_every_path() {
         &port,
         &VecSource(vec![secret.into(), outside]),
         &paths(),
+        &parse_line,
         &clock,
     )
     .await

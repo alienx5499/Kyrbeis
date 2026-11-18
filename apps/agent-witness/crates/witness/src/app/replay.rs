@@ -10,7 +10,7 @@ use crate::app::port::{
     ActionRecord, LineSource, PathCheck, Port, PortError, SessionCommit, SessionDoc, StopCommit,
 };
 use crate::domain::ids::{action_uuid, line_id, session_uuid};
-use crate::domain::{AgentSession, Line, PathField, SessionState, UtcSeconds};
+use crate::domain::{AgentSession, DomainError, Line, PathField, SessionState, UtcSeconds};
 
 /// Lines per session.
 const CHUNK: usize = 1000;
@@ -20,6 +20,7 @@ pub async fn replay(
     port: &impl Port,
     source: &impl LineSource,
     paths: &impl PathCheck,
+    parse: &dyn Fn(&str) -> Result<Line, DomainError>,
     now: &dyn Fn() -> UtcSeconds,
 ) -> Result<ReplayReport, ReplayFailure> {
     let mut report = ReplayReport::default();
@@ -28,7 +29,7 @@ pub async fn replay(
         report,
     })?;
     report.read = raw.len();
-    run(port, raw, paths, now, &mut report)
+    run(port, raw, paths, parse, now, &mut report)
         .await
         .map(|()| report)
         .map_err(|e| ReplayFailure {
@@ -41,13 +42,14 @@ async fn run(
     port: &impl Port,
     raw: Vec<crate::app::port::RawLine>,
     paths: &impl PathCheck,
+    parse: &dyn Fn(&str) -> Result<Line, DomainError>,
     now: &dyn Fn() -> UtcSeconds,
     report: &mut ReplayReport,
 ) -> Result<(), PortError> {
     let mut pending: Vec<(ActionRecord, Line)> = Vec::new();
     let mut queued = BTreeSet::new();
     for l in &raw {
-        let Ok(line) = Line::parse(&l.0) else {
+        let Ok(line) = parse(&l.0) else {
             report.invalid += 1;
             continue;
         };
