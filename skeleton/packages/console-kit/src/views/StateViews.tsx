@@ -8,9 +8,19 @@ export function EmptyView({ message }: { message: string }) {
   );
 }
 
-export function LoadingView({ label = "Loading" }: { label?: string }) {
+/** `delayed` is for route loading screens: they stay invisible for the loader delay, so fast pages never flash them. */
+export function LoadingView({
+  label = "Loading",
+  delayed = false,
+}: {
+  label?: string;
+  delayed?: boolean;
+}) {
   return (
-    <div className="kk-card kk-state" role="status">
+    <div
+      className={delayed ? "kk-card kk-state kk-state-delayed" : "kk-card kk-state"}
+      role="status"
+    >
       <span className="spinner" aria-hidden="true" /> {label}
     </div>
   );
