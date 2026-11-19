@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // proves C3 (examples; the property over all byte flips is proof-path-property)
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { proofCss } from "../src/css/proof.js";
 import { afterEach, describe, expect, it } from "vitest";
 import { ROWS as SHARED_ROWS } from "../../hash/tests/support/revision-table.js";
 import { ProofPath } from "../src/components/ProofPath.js";
@@ -181,12 +182,12 @@ describe("ProofPath drawn path (D6.2)", () => {
     expect(pathSides(0, 1, 0)).toEqual([]);
   });
 
-  it("draws a dashed blue path with pathLength 1 under the kk-proof-draw class", async () => {
+  it("joins every step to the next one, so the line always reaches the root", async () => {
     const { container } = view(base());
     await waitFor(() => expect(region(container)).toContain(VERIFIED));
-    const svg = container.querySelector("svg.kk-proof-draw");
-    expect(svg?.getAttribute("aria-hidden")).toBe("true");
-    expect(svg?.querySelector("path")?.getAttribute("pathLength")).toBe("1");
+    // one segment per step drawn in CSS: no stretched svg whose dash can stop short
+    expect(container.querySelector("svg.kk-proof-draw")).toBeNull();
+    expect(proofCss).toMatch(/\.kk-proof-step:not\(\.kk-proof-root\)::after\{[^}]*bottom:-/);
     expect(container.querySelector("[style]")).toBeNull();
   });
 

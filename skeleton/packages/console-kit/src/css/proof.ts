@@ -2,8 +2,7 @@
 export const proofCss = `
 .kk-proof{position:relative}
 .kk-proof-steps{list-style:none;margin:0;padding:0 0 0 34px;position:relative}
-.kk-root .kk-proof-draw{position:absolute;left:20px;top:28px;bottom:70px;width:4px;overflow:visible}
-.kk-root .kk-proof-draw path{fill:none;stroke:var(--color-blue);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:0.02 0.015}
+.kk-proof-step:not(.kk-proof-root)::after{content:"";position:absolute;left:-15.25px;top:30px;bottom:-14px;width:2.5px;border-radius:2px;background:var(--color-blue);transform-origin:top}
 .kk-proof-step{position:relative;padding:var(--space-2) 0;overflow-wrap:anywhere}
 .kk-proof-dot{position:absolute;left:-22px;top:14px;width:16px;height:16px;border:2.5px solid var(--color-blue);border-radius:50%;background:var(--color-surface)}
 .kk-proof-root .kk-proof-dot{background:var(--color-amber);border-color:var(--color-text)}

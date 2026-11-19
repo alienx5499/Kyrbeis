@@ -36,8 +36,7 @@ describe("reduced_motion_disables_animation", () => {
     expect(motionCss).toMatch(/\.kk-btn:hover[^{]*\{[^}]*kk-wobble 0\.35s/);
     expect(motionCss).toContain("1.8deg");
     expect(motionCss).toMatch(/kk-draw 0\.6s/);
-    expect(motionCss).toContain("stroke-dashoffset");
-    expect(motionCss).toContain("stroke-dasharray:1");
+    expect(motionCss).toContain("scaleY(0)");
   });
 
   it("ends the whole stylesheet with the reduce block", () => {

@@ -127,15 +127,6 @@ export function ProofPath({ revision, proof, digest, loading, error }: ProofPath
   const sides = pathSides(proof.leaf_index, proof.tree_size, proof.path.length);
   return (
     <section className="kk-card kk-proof" aria-label="Inclusion proof">
-      <svg
-        className="kk-proof-draw"
-        viewBox="0 0 2 100"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M1 0V100" pathLength="1" vectorEffect="non-scaling-stroke" />
-      </svg>
       <ol className="kk-proof-steps">
         <Step label="Leaf" name="leaf" value={normalized(proof.leaf_hash)} />
         {proof.path.map((node, i) => (
