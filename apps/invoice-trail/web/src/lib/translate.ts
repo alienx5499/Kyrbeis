@@ -1,4 +1,11 @@
-import { type ApiClient, ApiError, type RevisionJson } from "@kyrbeis/console-kit";
+import {
+  type ApiClient,
+  ApiError,
+  MALFORMED,
+  type RevisionJson,
+  record,
+  str,
+} from "@kyrbeis/console-kit";
 import { indexId } from "./index-id.js";
 
 export interface InvoiceRow {
@@ -27,16 +34,10 @@ export interface InvoiceView {
   revisions: RevisionView[];
 }
 
-function record(data: unknown, what: string): Record<string, unknown> {
-  if (typeof data !== "object" || data === null || Array.isArray(data)) {
-    throw new Error(`malformed ${what}`);
-  }
-  return data as Record<string, unknown>;
-}
-
-function str(r: Record<string, unknown>, key: string, what: string): string {
-  const v = r[key];
-  if (typeof v !== "string") throw new Error(`malformed ${what}: ${key}`);
+/** Paisa as an integer string; anything else in an index entry is malformed. */
+function paisa(r: Record<string, unknown>): string {
+  const v = str(r, "total", "index entry");
+  if (!/^-?\d+$/.test(v)) throw MALFORMED;
   return v;
 }
 
@@ -51,7 +52,7 @@ function toRow(raw: unknown): InvoiceRow {
     number: str(r, "number", "index entry"),
     date: str(r, "date", "index entry"),
     buyer: str(r, "buyer", "index entry"),
-    total: str(r, "total", "index entry"),
+    total: paisa(r),
     status: str(r, "status", "index entry"),
     kind: str(r, "kind", "index entry"),
   };
@@ -64,9 +65,9 @@ function compare(a: string, b: string): number {
 /** Index document -> rows, sorted once by date then number. */
 export function toInvoiceRows(indexDoc: RevisionJson): InvoiceRow[] {
   const data = dataOf(indexDoc);
-  if (data.kind !== "index") throw new Error("malformed index: kind");
+  if (data.kind !== "index") throw MALFORMED;
   const entries = data.entries;
-  if (!Array.isArray(entries)) throw new Error("malformed index: entries");
+  if (!Array.isArray(entries)) throw MALFORMED;
   return entries.map(toRow).sort((x, y) => compare(x.date, y.date) || compare(x.number, y.number));
 }
 
@@ -88,8 +89,7 @@ function toRevisionView(rev: RevisionJson): RevisionView {
   const canonical = record(rev.canonical, "revision");
   const meta = record(canonical.meta, "revision meta");
   const reason = meta.reason;
-  if (reason !== null && typeof reason !== "string")
-    throw new Error("malformed revision meta: reason");
+  if (reason !== null && typeof reason !== "string") throw MALFORMED;
   return {
     seq: rev.seq,
     version: rev.version,
@@ -102,10 +102,9 @@ function toRevisionView(rev: RevisionJson): RevisionView {
 
 /** Document history -> invoice view, revisions in stored order. */
 export function toInvoiceView(history: RevisionJson[]): InvoiceView {
-  if (history.length === 0) throw new Error("empty history");
   const revisions = history.map(toRevisionView);
   const newest = revisions[revisions.length - 1];
-  if (newest === undefined) throw new Error("empty history");
+  if (newest === undefined) throw MALFORMED;
   const current = newest.data;
   return {
     number: str(current, "number", "invoice"),

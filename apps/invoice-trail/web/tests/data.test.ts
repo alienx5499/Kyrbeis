@@ -21,7 +21,7 @@
 //                            revisions: Array<{ seq, version, actor, reason, at, data }> in stored order }
 //                          empty history throws Error
 import { readFileSync } from "node:fs";
-import type { RevisionJson } from "@kyrbeis/console-kit";
+import { ApiError, type RevisionJson } from "@kyrbeis/console-kit";
 import { describe, expect, it } from "vitest";
 import { createClient } from "../src/lib/client.js";
 import { readConfig } from "../src/lib/config.js";
@@ -182,18 +182,31 @@ describe("translate", () => {
     expect(must(view.revisions[1]).data).toEqual(v1);
   });
 
-  it("rejects malformed data with an error", () => {
+  it("rejects malformed data with the malformed ApiError", () => {
+    const malformed = (f: () => unknown) => {
+      try {
+        f();
+      } catch (e) {
+        return e instanceof ApiError && e.code === "malformed";
+      }
+      return false;
+    };
     for (const bad of [
       null,
       {},
       { kind: "index" },
       { entries: "x" },
       { entries: [{ number: 7 }] },
+      { kind: "index", entries: [entry("INV-1", "2025-05-01", "abc")] },
+      { kind: "index", entries: [entry("INV-1", "2025-05-01", "1.50")] },
     ]) {
       const doc = { ...rev(1, 0, null), canonical: { data: bad } } as RevisionJson;
-      expect(() => toInvoiceRows(doc)).toThrow(Error);
+      expect(
+        malformed(() => toInvoiceRows(doc)),
+        JSON.stringify(bad),
+      ).toBe(true);
     }
-    expect(() => toInvoiceView([])).toThrow(Error);
+    expect(malformed(() => toInvoiceView([]))).toBe(true);
   });
 });
 

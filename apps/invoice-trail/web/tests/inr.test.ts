@@ -54,7 +54,7 @@ describe("formatInr pins", () => {
     expect(formatInr("-0012345678")).toBe("-₹1,23,456.78");
   });
 
-  it("formatInr_rejects_malformed", () => {
+  it("formatInr_shows_malformed_text_unchanged", () => {
     for (const bad of [
       "",
       "-",
@@ -69,7 +69,7 @@ describe("formatInr pins", () => {
       "1e3",
       "1,000",
     ]) {
-      expect(() => formatInr(bad), JSON.stringify(bad)).toThrow("malformed paisa amount");
+      expect(formatInr(bad), JSON.stringify(bad)).toBe(bad);
     }
   });
 });
