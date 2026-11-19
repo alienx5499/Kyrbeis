@@ -1,6 +1,7 @@
 //! One test binary for the crate: each file in tests/ is a module here.
 mod auth;
 mod backend_memory;
+mod cache_headers;
 mod clock_ids;
 mod config;
 mod errors;

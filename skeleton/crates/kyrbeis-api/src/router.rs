@@ -1,17 +1,19 @@
 //! Builds the Axum router from the route table (API-2, design D3).
-//! Layer order: CORS (outermost), then auth on write routes, then the body
-//! extractor inside each handler.
+//! Layer order: CORS (outermost), then the no-store default, then auth on
+//! write routes and revalidation on ledger reads, then the body extractor
+//! inside each handler.
 use crate::backend::Backend;
 use crate::clock::LoopClock;
 use crate::compose::loop_clock;
 use crate::http::auth::{AuthState, require_token};
+use crate::http::cache::{default_no_store, revalidate};
 use crate::http::cors::cors_layer;
 use crate::http::error::ApiError;
 use crate::http::state::{AppState, HttpConfig};
 use crate::routes::table::route_table;
 use crate::sandbox::SandboxGate;
 use axum::Router;
-use axum::middleware::from_fn_with_state;
+use axum::middleware::{from_fn, from_fn_with_state};
 use axum::response::IntoResponse;
 use std::sync::Arc;
 use tower_http::catch_panic::CatchPanicLayer;
@@ -31,6 +33,8 @@ pub fn router_with_clock(
         let handler = if def.write {
             def.handler
                 .route_layer(from_fn_with_state(auth.clone(), require_token))
+        } else if def.revalidate {
+            def.handler.route_layer(from_fn(revalidate))
         } else {
             def.handler
         };
@@ -40,6 +44,7 @@ pub fn router_with_clock(
         .layer(CatchPanicLayer::custom(|_| {
             ApiError::internal().into_response()
         }))
+        .layer(from_fn(default_no_store))
         .with_state(AppState {
             backend,
             gate: Arc::new(SandboxGate::new(clock)),

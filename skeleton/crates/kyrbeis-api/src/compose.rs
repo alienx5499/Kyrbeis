@@ -12,6 +12,7 @@ use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_anchoring::app::ports::BitcoinHeaders;
 use kyrbeis_anchoring::app::worker::AnchorWorker;
 use kyrbeis_anchoring::domain::state::{BlockHeader, RetryBudget};
+use kyrbeis_btc_headers::cache::CachedHeaders;
 use kyrbeis_btc_headers::dual::DualSourceHeaders;
 use kyrbeis_btc_headers::esplora::EsploraSource;
 use kyrbeis_ledger::AppError;
@@ -30,6 +31,8 @@ use std::time::Duration;
 
 const HTTP_TIMEOUT: Duration = Duration::from_secs(20);
 const MAX_RESPONSE: usize = 1 << 20;
+/// Deep headers kept in memory (64 bytes each).
+const HEADER_CACHE: usize = 4096;
 const POLL_LIMIT: u32 = 50;
 const MAX_ATTEMPTS: u32 = 20;
 const MAX_AGE_SECS: u64 = 7 * 86_400;
@@ -77,9 +80,10 @@ impl Mirror for AnyMirror {
 }
 
 /// Both header sources behind a shared handle, so the worker and verification
-/// use the same instance. Disagreement is reported by `DualSourceHeaders`.
+/// use the same instance. Disagreement is reported by `DualSourceHeaders`;
+/// deep headers are kept in memory by `CachedHeaders`.
 #[derive(Clone)]
-pub struct SharedHeaders(Arc<DualSourceHeaders<EsploraSource, EsploraSource>>);
+pub struct SharedHeaders(Arc<CachedHeaders<DualSourceHeaders<EsploraSource, EsploraSource>>>);
 
 impl BitcoinHeaders for SharedHeaders {
     async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AnchoringError> {
@@ -153,7 +157,10 @@ fn build_headers(cfg: &Config) -> Result<SharedHeaders, ComposeError> {
             .map_err(|_| ComposeError::Adapter("headers"))
     };
     let dual = DualSourceHeaders::new(source(&cfg.headers_url_a)?, source(&cfg.headers_url_b)?);
-    Ok(SharedHeaders(Arc::new(dual)))
+    Ok(SharedHeaders(Arc::new(CachedHeaders::new(
+        dual,
+        HEADER_CACHE,
+    ))))
 }
 
 /// Connects, migrates and builds the production backend. The database URL is
