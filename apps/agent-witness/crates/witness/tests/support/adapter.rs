@@ -63,6 +63,10 @@ pub fn blocks_path() -> String {
     format!("/ledgers/{LEDGER}/blocks")
 }
 
+pub fn digests_path() -> String {
+    format!("/ledgers/{LEDGER}/digests")
+}
+
 pub fn block_ok() -> (&'static str, String, Reply) {
     ("POST", blocks_path(), Reply::new(201, json!({"height": 7})))
 }

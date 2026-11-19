@@ -6,7 +6,8 @@ use std::cell::RefCell;
 
 use witness::app::init::{init, render};
 use witness::app::port::{
-    IndexDoc, LedgerId, Port, PortError, SessionCommit, SessionDoc, StopCommit,
+    DigestOutcome, IndexDoc, LedgerId, Port, PortError, SessionCommit, SessionDoc, StopCommit,
+    Table,
 };
 
 const LEDGER: &str = "agent-witness";
@@ -15,9 +16,11 @@ const LEDGER: &str = "agent-witness";
 struct RecordingPort {
     /// Every create call that actually changed state, in order, e.g. "ledger:agent-witness".
     creates: RefCell<Vec<String>>,
-    /// Number of times `init` was called.
+    /// Number of `create_ledger` calls.
     init_calls: RefCell<usize>,
-    /// When set, `init` fails with this error and creates nothing.
+    /// The ledger each `create_table` call named.
+    table_ledgers: RefCell<Vec<String>>,
+    /// When set, `create_ledger` fails with this error and creates nothing.
     fail_with: Option<PortError>,
 }
 
@@ -42,15 +45,22 @@ impl RecordingPort {
 }
 
 impl Port for RecordingPort {
-    async fn init(&self) -> Result<LedgerId, PortError> {
+    async fn create_ledger(&self) -> Result<LedgerId, PortError> {
         *self.init_calls.borrow_mut() += 1;
         if let Some(e) = &self.fail_with {
             return Err(e.clone());
         }
         self.ensure(format!("ledger:{LEDGER}"));
-        self.ensure("table:sessions".to_string());
-        self.ensure("table:actions".to_string());
         Ok(LedgerId(LEDGER.to_string()))
+    }
+    async fn create_table(&self, ledger: &LedgerId, table: Table) -> Result<(), PortError> {
+        self.table_ledgers.borrow_mut().push(ledger.0.clone());
+        let name = match table {
+            Table::Sessions => "sessions",
+            Table::Actions => "actions",
+        };
+        self.ensure(format!("table:{name}"));
+        Ok(())
     }
     async fn has_action(&self, _id: &str) -> Result<bool, PortError> {
         unimplemented!()
@@ -65,6 +75,9 @@ impl Port for RecordingPort {
         unimplemented!()
     }
     async fn commit_stop(&self, _s: StopCommit) -> Result<(), PortError> {
+        unimplemented!()
+    }
+    async fn issue_digest(&self) -> Result<DigestOutcome, PortError> {
         unimplemented!()
     }
 }
@@ -124,6 +137,10 @@ async fn init_propagates_port_error_unchanged() {
     assert_eq!(err, PortError::Unreachable);
     assert_eq!(*port.init_calls.borrow(), 1);
     assert!(port.creates.borrow().is_empty());
+    assert!(
+        port.table_ledgers.borrow().is_empty(),
+        "no table without a ledger"
+    );
 }
 
 // proves W6.1
@@ -141,6 +158,18 @@ async fn init_keeps_a_configured_ledger_id() {
     assert_eq!(id, LedgerId("configured-ledger-7".to_string()));
     assert_ne!(id, LedgerId(LEDGER.to_string()));
 
+    assert_eq!(
+        *port.init_calls.borrow(),
+        0,
+        "a configured ledger is never created"
+    );
+    assert_eq!(
+        *port.table_ledgers.borrow(),
+        vec!["configured-ledger-7", "configured-ledger-7"],
+        "tables go into the configured ledger"
+    );
+
     let empty = init(&port, Some("")).await.unwrap();
     assert_eq!(empty, LedgerId(LEDGER.to_string()));
+    assert_eq!(*port.init_calls.borrow(), 1);
 }

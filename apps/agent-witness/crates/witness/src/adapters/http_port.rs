@@ -1,6 +1,5 @@
 //! `Port` over the Kyrbeis HTTP API (W6.3 to W6.8, W7.4).
-//! Four routes only; bearer token on writes only; no token in any error.
-use std::sync::Mutex;
+//! Five routes only; bearer token on writes only; no token in any error.
 use std::time::Duration;
 
 use reqwest::Client;
@@ -9,7 +8,8 @@ use serde_json::Value;
 use crate::adapters::wire::{self, TABLE_ACTIONS, TABLE_SESSIONS};
 use crate::app::config::Secret;
 use crate::app::port::{
-    IndexDoc, LedgerId, Port, PortError, SessionCommit, SessionDoc, StopCommit,
+    DigestOutcome, IndexDoc, LedgerId, Port, PortError, SessionCommit, SessionDoc, StopCommit,
+    Table,
 };
 use crate::domain::ids::INDEX_UUID;
 
@@ -20,7 +20,7 @@ pub struct HttpPort {
     base: String,
     token: Secret,
     client: Client,
-    ledger: Mutex<Option<String>>,
+    ledger: Option<String>,
 }
 
 impl std::fmt::Debug for HttpPort {
@@ -54,14 +54,13 @@ impl HttpPort {
             base: base_url.trim_end_matches('/').to_string(),
             token,
             client,
-            ledger: Mutex::new(ledger_id.filter(|l| !l.is_empty())),
+            ledger: ledger_id.filter(|l| !l.is_empty()),
         }
     }
 
-    fn ledger_id(&self) -> Result<String, PortError> {
-        let guard = self.ledger.lock().map_err(|_| PortError::Unreachable)?;
-        guard
-            .clone()
+    fn ledger_id(&self) -> Result<&str, PortError> {
+        self.ledger
+            .as_deref()
             .ok_or_else(|| PortError::Rejected("no_ledger".to_string()))
     }
 
@@ -99,7 +98,7 @@ impl HttpPort {
     /// GET a document; `None` on 404 unknown_document.
     async fn document(&self, table: &str, id: &str) -> Result<Option<Value>, PortError> {
         let l = self.ledger_id()?;
-        let path = format!("/ledgers/{}/documents/{}/{}", seg(&l), seg(table), seg(id));
+        let path = format!("/ledgers/{}/documents/{}/{}", seg(l), seg(table), seg(id));
         let (status, body) = self.get(&path).await?;
         if wire::is_unknown_document(status, &body) {
             Ok(None)
@@ -112,7 +111,7 @@ impl HttpPort {
 
     async fn commit_blocks(&self, writes: Vec<Value>) -> Result<(), PortError> {
         let l = self.ledger_id()?;
-        let path = format!("/ledgers/{}/blocks", seg(&l));
+        let path = format!("/ledgers/{}/blocks", seg(l));
         self.write(&path, &wire::block_body(writes))
             .await
             .map(|_| ())
@@ -120,29 +119,27 @@ impl HttpPort {
 }
 
 impl Port for HttpPort {
-    async fn init(&self) -> Result<LedgerId, PortError> {
-        if self
-            .ledger
-            .lock()
-            .map_err(|_| PortError::Unreachable)?
-            .is_none()
-        {
-            let reply = self.write("/ledgers", &wire::ledger_body()).await?;
-            let id = reply
-                .get("id")
-                .and_then(Value::as_str)
-                .ok_or_else(|| PortError::Rejected("malformed_response".to_string()))?;
-            *self.ledger.lock().map_err(|_| PortError::Unreachable)? = Some(id.to_string());
+    async fn create_ledger(&self) -> Result<LedgerId, PortError> {
+        let reply = self.write("/ledgers", &wire::ledger_body()).await?;
+        reply
+            .get("id")
+            .and_then(Value::as_str)
+            .map(|id| LedgerId(id.to_string()))
+            .ok_or_else(|| PortError::Rejected("malformed_response".to_string()))
+    }
+
+    async fn create_table(&self, ledger: &LedgerId, table: Table) -> Result<(), PortError> {
+        let name = match table {
+            Table::Sessions => TABLE_SESSIONS,
+            Table::Actions => TABLE_ACTIONS,
+        };
+        let path = format!("/ledgers/{}/tables", seg(&ledger.0));
+        let (status, body) = self.post(&path, &wire::table_body(name)).await?;
+        if (200..300).contains(&status) || wire::is_table_exists(status, &body) {
+            Ok(())
+        } else {
+            Err(wire::map_error(status, &body))
         }
-        let l = self.ledger_id()?;
-        let path = format!("/ledgers/{}/tables", seg(&l));
-        for table in [TABLE_SESSIONS, TABLE_ACTIONS] {
-            let (status, body) = self.post(&path, &wire::table_body(table)).await?;
-            if !(200..300).contains(&status) && !wire::is_table_exists(status, &body) {
-                return Err(wire::map_error(status, &body));
-            }
-        }
-        Ok(LedgerId(l))
     }
 
     async fn has_action(&self, id: &str) -> Result<bool, PortError> {
@@ -218,6 +215,18 @@ impl Port for HttpPort {
             Some(s.expected_version),
         );
         self.commit_blocks(vec![item]).await
+    }
+
+    async fn issue_digest(&self) -> Result<DigestOutcome, PortError> {
+        let path = format!("/ledgers/{}/digests", seg(self.ledger_id()?));
+        let (status, body) = self.post(&path, &serde_json::json!({})).await?;
+        if (200..300).contains(&status) {
+            Ok(DigestOutcome::Issued)
+        } else if wire::is_digest_exists(status, &body) {
+            Ok(DigestOutcome::AlreadyCovered)
+        } else {
+            Err(wire::map_error(status, &body))
+        }
     }
 }
 

@@ -17,7 +17,7 @@ The Kyrbeis API was read for reference only (`kyrbeis-api/src/routes/*`, `reques
 | L3 | A write to an existing document needs `expected_version` equal to its current version; a create must omit it. A mismatch returns `version_conflict` (409) and the whole block fails. | Index and session updates read the current revision first. A conflict aborts the block (W6.8); replay may retry once from a fresh read. |
 | L4 | The document read returns `canonical`, the stored preimage as JSON; the document body is at `canonical.data`. | The adapter reads state from `canonical.data` and `version`. |
 | L5 | Request bodies are limited to 1 MiB (`payload_too_large`). | One session block is capped at 1000 actions (about 400 KB). If more new Lines exist, replay writes consecutive sessions. **This deviates from "exactly one session" in W2.3 and needs a requirements decision.** |
-| L6 | Digests and anchors are created by the server's own loops. Witness may not call the digest route (W6.7). | The web app shows whatever digest covers the revision, or the AnchorBadge empty state. |
+| L6 | Anchors are created by the server's own loops. `POST /ledgers/{l}/digests` issues a digest of the whole journal, even when nothing changed since the last one. | Replay asks for a digest after every second session and after the last, and never when it sent nothing, so a long replay leaves digests at several points in its history. The web app shows whatever digest covers the revision, or the AnchorBadge empty state. |
 | L7 | Write routes need `Authorization: Bearer <token>`; reads need none. Errors are `{error, message}`. | The token lives only in the Ledger_Adapter (W7.4, W9.1). |
 | L8 | Table names are `[a-z0-9_]{1,63}`; `sessions` and `actions` are valid. Creating an existing table returns `table_exists` (409). | `init` treats `table_exists` as success (W6.2). |
 
@@ -133,6 +133,7 @@ Auth: `Authorization: Bearer <Api_Token>` on writes only. Base URL path segments
 | `read_session` | `GET .../documents/sessions/{uuid}` | same | same |
 | `commit_session` | `POST /ledgers/{l}/blocks` | `{"writes":[...]}` | 201 `{height}` |
 | `commit_stop` | `POST /ledgers/{l}/blocks` | one write | 201 |
+| `issue_digest` | `POST /ledgers/{l}/digests` | `{}` | 201 `{id}` |
 
 `init` ordering: create ledger only when `AGENT_WITNESS_LEDGER_ID` is empty. `init` needs only Api_Url and Api_Token; Ledger_Id is read after creation.
 
@@ -252,7 +253,7 @@ Tests are written and run failing before the code they cover (testing rules, W10
 | `replay_prints_report_and_exits_zero`, `replay_error_prints_partial_report` | example | W5.5, W5.6 |
 | `init_creates_ledger_and_tables`, `init_treats_existing_table_as_created` | integration, fake HTTP server | W6.1, W6.2 |
 | `session_start_block_has_actions_session_and_index`, `stop_writes_new_session_revision` | integration, fake HTTP server | W6.3 to W6.5 |
-| `adapter_uses_only_four_routes`, `no_delete_op_sent` | integration | W6.6, W6.7 |
+| `adapter_uses_only_five_routes`, `no_delete_op_sent` | integration | W6.6, W6.7 |
 | `commit_failure_leaves_ledger_unchanged` | example, fake Port | W6.8 |
 | `replay_without_config_writes_nothing`, `token_never_in_output` | example | W7.3, W7.4 |
 | `hook_appends_one_line`, `hook_symlink_outside_repo_redacted`, `hook_matches_redact_path_on_shared_cases` | example, node | W8.1, W4.5 |

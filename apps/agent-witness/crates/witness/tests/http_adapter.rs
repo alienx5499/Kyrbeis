@@ -3,6 +3,7 @@
 use crate::support::adapter::*;
 use crate::support::http_server::Reply;
 use serde_json::{Value, json};
+use witness::app::init::init;
 use witness::app::port::{Port, StopCommit};
 use witness::domain::UtcSeconds;
 
@@ -154,7 +155,7 @@ async fn stop_writes_new_session_revision() {
 
 // proves W6.6, W6.7
 #[tokio::test]
-async fn adapter_uses_only_four_routes() {
+async fn adapter_uses_only_five_routes() {
     let sess = format!("/ledgers/{LEDGER}/documents/sessions/{SESSION}");
     let s = start(vec![
         (
@@ -173,9 +174,14 @@ async fn adapter_uses_only_four_routes() {
             sess,
             Reply::document(1, session_data("started", Value::Null)),
         ),
+        ("POST", digests_path(), Reply::new(201, json!({"id": "d"}))),
     ]);
-    let p = port(&s.base_url, None);
-    assert_eq!(p.init().await.unwrap().0, LEDGER);
+    // init creates the ledger; later calls use a port configured with its id, as main does.
+    assert_eq!(
+        init(&port(&s.base_url, None), None).await.unwrap().0,
+        LEDGER
+    );
+    let p = port(&s.base_url, Some(LEDGER));
     assert!(!p.has_action(A1).await.unwrap());
     assert!(p.read_index().await.unwrap().is_none());
     assert!(p.read_session(SESSION).await.unwrap().is_some());
@@ -186,6 +192,8 @@ async fn adapter_uses_only_four_routes() {
         stopped_at: UtcSeconds::parse(AT).unwrap(),
     };
     p.commit_stop(stop).await.unwrap();
+    p.issue_digest().await.unwrap();
+    assert!(s.posts().iter().any(|r| r.path == digests_path()));
 
     let allowed_get = [format!("/ledgers/{LEDGER}/documents/")];
     for r in s.requests() {
@@ -194,6 +202,7 @@ async fn adapter_uses_only_four_routes() {
                 "/ledgers".to_string(),
                 format!("/ledgers/{LEDGER}/tables"),
                 blocks_path(),
+                digests_path(),
             ]
             .contains(&r.path),
             "GET" => {

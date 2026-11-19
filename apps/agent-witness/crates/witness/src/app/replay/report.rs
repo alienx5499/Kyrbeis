@@ -26,6 +26,14 @@ impl ReplayReport {
 pub enum ReplayCause {
     Source(SourceError),
     Port(PortError),
+    /// The session just committed could not be read back; names the session id.
+    SessionMissing(String),
+}
+
+impl From<PortError> for ReplayCause {
+    fn from(e: PortError) -> Self {
+        ReplayCause::Port(e)
+    }
 }
 
 impl fmt::Display for ReplayCause {
@@ -33,6 +41,9 @@ impl fmt::Display for ReplayCause {
         match self {
             ReplayCause::Source(e) => e.fmt(f),
             ReplayCause::Port(e) => e.fmt(f),
+            ReplayCause::SessionMissing(id) => {
+                write!(f, "session {id} not found after it was committed")
+            }
         }
     }
 }

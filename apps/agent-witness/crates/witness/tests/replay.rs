@@ -47,7 +47,7 @@ fn line(i: usize) -> String {
     )
 }
 
-fn lines(n: usize) -> Vec<String> {
+pub(crate) fn lines(n: usize) -> Vec<String> {
     (0..n).map(line).collect()
 }
 

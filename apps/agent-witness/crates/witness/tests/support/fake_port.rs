@@ -14,7 +14,7 @@
 //! - `struct StopCommit { pub session_id: String, pub expected_version: u64, pub stopped_at: UtcSeconds }`.
 //! - `enum PortError { Unreachable, Rejected(String), Conflict }`: Clone, Debug, PartialEq, Eq.
 //! - `struct SourceError`; `trait LineSource { fn lines(&self) -> Result<Vec<RawLine>, SourceError>; }`.
-//! - `trait Port`: `init`, `has_action(&str)`, `read_index`, `read_session(&str)`, `commit_session`,
+//! - `trait Port`: `create_ledger`, `create_table`, `has_action(&str)`, `read_index`, `read_session(&str)`, `commit_session`,
 //!   `commit_stop`, exactly as in the design. All derive Clone, Debug, PartialEq (Eq where possible).
 //!
 //! `witness::app::replay`:
@@ -35,6 +35,8 @@
 //! - Chunks of 1000 new Lines in file order; each chunk is `commit_session` (actions, session, index
 //!   in one block) and then `commit_stop`. Before new Lines, the last indexed session is stopped
 //!   when it is `Started` and every action it names exists (W2.4).
+//! - Every second session, and the last one, is followed by `issue_digest`; a replay with no
+//!   new Lines asks for none.
 //! - Ids come from `witness::domain::ids`: `action_uuid(line bytes)`, `session_uuid(line_id of the
 //!   first new Line of the chunk)`, `INDEX_UUID` is not used by the fake (it holds one index).
 //!
@@ -47,7 +49,8 @@ use std::collections::BTreeMap;
 use std::sync::Mutex;
 
 use witness::app::port::{
-    ActionRecord, IndexDoc, LedgerId, Port, PortError, SessionCommit, SessionDoc, StopCommit,
+    ActionRecord, DigestOutcome, IndexDoc, LedgerId, Port, PortError, SessionCommit, SessionDoc,
+    StopCommit, Table,
 };
 use witness::domain::SessionState;
 
@@ -64,7 +67,12 @@ pub struct Snapshot {
 struct State {
     stored: Option<Snapshot>,
     session_commit_calls: usize,
+    digests: Vec<usize>,
     fail_after: Option<(usize, PortError)>,
+    /// The digest loop always got there first: every size is already covered.
+    loop_wins: bool,
+    has_action_calls: usize,
+    document_reads: usize,
 }
 
 #[derive(Default)]
@@ -100,6 +108,26 @@ impl FakePort {
             .unwrap_or_else(empty)
     }
 
+    /// A digest loop beats replay to every size, so `issue_digest` finds it covered.
+    pub fn digest_loop_wins(&self) {
+        self.state.lock().unwrap().loop_wins = true;
+    }
+
+    /// Number of `has_action` queries (one HTTP GET each in the real adapter).
+    pub fn has_action_calls(&self) -> usize {
+        self.state.lock().unwrap().has_action_calls
+    }
+
+    /// Number of document reads of any kind: `has_action`, `read_index`, `read_session`.
+    pub fn document_reads(&self) -> usize {
+        self.state.lock().unwrap().document_reads
+    }
+
+    /// The revision count each digest covered, in issue order.
+    pub fn digests(&self) -> Vec<usize> {
+        self.state.lock().unwrap().digests.clone()
+    }
+
     /// Number of revisions ever written: one per action, session write, index write and stop.
     pub fn revisions(&self) -> usize {
         self.snapshot().revisions
@@ -107,19 +135,31 @@ impl FakePort {
 }
 
 impl Port for FakePort {
-    async fn init(&self) -> Result<LedgerId, PortError> {
+    async fn create_ledger(&self) -> Result<LedgerId, PortError> {
         Ok(LedgerId("fake-ledger".to_string()))
     }
 
+    async fn create_table(&self, _ledger: &LedgerId, _table: Table) -> Result<(), PortError> {
+        Ok(())
+    }
+
     async fn has_action(&self, id: &str) -> Result<bool, PortError> {
-        Ok(self.snapshot().actions.contains_key(id))
+        let mut st = self.state.lock().unwrap();
+        st.has_action_calls += 1;
+        st.document_reads += 1;
+        Ok(st
+            .stored
+            .as_ref()
+            .is_some_and(|s| s.actions.contains_key(id)))
     }
 
     async fn read_index(&self) -> Result<Option<IndexDoc>, PortError> {
+        self.state.lock().unwrap().document_reads += 1;
         Ok(self.snapshot().index)
     }
 
     async fn read_session(&self, id: &str) -> Result<Option<SessionDoc>, PortError> {
+        self.state.lock().unwrap().document_reads += 1;
         Ok(self.snapshot().sessions.get(id).cloned())
     }
 
@@ -173,6 +213,20 @@ impl Port for FakePort {
         }
         st.stored = Some(snap);
         Ok(())
+    }
+
+    async fn issue_digest(&self) -> Result<DigestOutcome, PortError> {
+        let mut st = self.state.lock().unwrap();
+        let size = st.stored.as_ref().map_or(0, |s| s.revisions);
+        if size == 0 {
+            return Err(PortError::Rejected("empty_ledger".to_string()));
+        }
+        // Like the real API: one digest per tree size; a second is reported as covered.
+        if st.loop_wins || st.digests.last() == Some(&size) {
+            return Ok(DigestOutcome::AlreadyCovered);
+        }
+        st.digests.push(size);
+        Ok(DigestOutcome::Issued)
     }
 
     async fn commit_stop(&self, s: StopCommit) -> Result<(), PortError> {

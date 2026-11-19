@@ -4,16 +4,19 @@ mod report;
 
 pub use report::{ReplayCause, ReplayFailure, ReplayReport, exit_code};
 
-use std::collections::BTreeSet;
+use std::collections::HashSet;
 
 use crate::app::port::{
-    ActionRecord, LineSource, PathCheck, Port, PortError, SessionCommit, SessionDoc, StopCommit,
+    ActionRecord, LineSource, PathCheck, Port, PortError, RawLine, SessionCommit, SessionDoc,
+    StopCommit,
 };
 use crate::domain::ids::{action_uuid, line_id, session_uuid};
-use crate::domain::{AgentSession, DomainError, Line, PathField, SessionState, UtcSeconds};
+use crate::domain::{DomainError, Line, PathField, SessionState, UtcSeconds};
 
 /// Lines per session.
 const CHUNK: usize = 1000;
+/// Sessions per digest: a 15k-line replay leaves 8 digests at different points in its history.
+const SESSIONS_PER_DIGEST: usize = 2;
 
 /// Replay every valid Line of `source` the ledger does not have yet.
 pub async fn replay(
@@ -32,22 +35,20 @@ pub async fn replay(
     run(port, raw, paths, parse, now, &mut report)
         .await
         .map(|()| report)
-        .map_err(|e| ReplayFailure {
-            cause: ReplayCause::Port(e),
-            report,
-        })
+        .map_err(|cause| ReplayFailure { cause, report })
 }
 
 async fn run(
     port: &impl Port,
-    raw: Vec<crate::app::port::RawLine>,
+    raw: Vec<RawLine>,
     paths: &impl PathCheck,
     parse: &dyn Fn(&str) -> Result<Line, DomainError>,
     now: &dyn Fn() -> UtcSeconds,
     report: &mut ReplayReport,
-) -> Result<(), PortError> {
-    let mut pending: Vec<(ActionRecord, Line)> = Vec::new();
-    let mut queued = BTreeSet::new();
+) -> Result<(), ReplayCause> {
+    let mut pending: Vec<ActionRecord> = Vec::new();
+    // Ids stored on the ledger or already queued in this run.
+    let mut seen = stored_actions(port).await?;
     for l in &raw {
         let Ok(line) = parse(&l.0) else {
             report.invalid += 1;
@@ -55,27 +56,44 @@ async fn run(
         };
         let line = recheck(line, paths);
         let id = action_uuid(l.0.as_bytes());
-        if queued.contains(&id) || port.has_action(&id).await? {
+        if !seen.insert(id.clone()) {
             report.present += 1;
             continue;
         }
-        queued.insert(id.clone());
-        let record = ActionRecord {
+        pending.push(ActionRecord {
             id,
             line_id: line_id(l.0.as_bytes()),
-            action: line.clone().into_action(),
-        };
-        pending.push((record, line));
+            action: line.into_action(),
+        });
     }
     if pending.is_empty() {
         return Ok(());
     }
     close_open_session(port, now).await?;
-    for chunk in pending.chunks(CHUNK) {
+    let sessions = pending.len().div_ceil(CHUNK);
+    for (i, chunk) in pending.chunks(CHUNK).enumerate() {
         send_chunk(port, chunk, now).await?;
         report.sent += chunk.len();
+        if (i + 1) % SESSIONS_PER_DIGEST == 0 || i + 1 == sessions {
+            port.issue_digest().await?;
+        }
     }
     Ok(())
+}
+
+/// Every action id the ledger holds: one index read plus one read per indexed session.
+/// Complete because a block writes actions, their session and the index entry together (W6.4).
+async fn stored_actions(port: &impl Port) -> Result<HashSet<String>, PortError> {
+    let mut ids = HashSet::new();
+    let Some(index) = port.read_index().await? else {
+        return Ok(ids);
+    };
+    for session in &index.sessions {
+        if let Some(doc) = port.read_session(session).await? {
+            ids.extend(doc.actions);
+        }
+    }
+    Ok(ids)
 }
 
 /// T2: a path read from the journal is checked again before it is published.
@@ -122,37 +140,21 @@ async fn all_present(port: &impl Port, doc: &SessionDoc) -> Result<bool, PortErr
 }
 
 /// One session for one chunk: commit actions + session + index, then stop it.
-/// The session spans its own actions (earliest to latest `at`), not the replay time.
 /// A first Conflict re-reads the index and retries once; a second is an error.
 async fn send_chunk(
     port: &impl Port,
-    chunk: &[(ActionRecord, Line)],
+    chunk: &[ActionRecord],
     now: &dyn Fn() -> UtcSeconds,
-) -> Result<(), PortError> {
-    let actions: Vec<_> = chunk.iter().map(|(_, l)| l.clone().into_action()).collect();
-    // The fixed `YYYY-MM-DDTHH:MM:SSZ` form sorts as text.
-    let earliest = actions
-        .iter()
-        .map(|a| &a.at)
-        .min_by(|a, b| a.as_str().cmp(b.as_str()));
-    let latest = actions
-        .iter()
-        .map(|a| &a.at)
-        .max_by(|a, b| a.as_str().cmp(b.as_str()));
-    let started_at = earliest.cloned().unwrap_or_else(now);
-    let mut session = AgentSession::start(started_at.clone());
-    for action in actions.iter().cloned() {
-        // A fresh session is started, so recording cannot fail.
-        let _ = session.record(action);
-    }
-    let session_id = session_uuid(&chunk[0].0.line_id);
+) -> Result<(), ReplayCause> {
+    let (started_at, stopped_at) = session_span(chunk, now);
+    let session_id = session_uuid(&chunk[0].line_id);
     let mut retried = false;
     loop {
         let index_version = port.read_index().await?.map(|i| i.version);
         let commit = SessionCommit {
             session_id: session_id.clone(),
-            started_at: session.started_at().clone(),
-            actions: chunk.iter().map(|(r, _)| r.clone()).collect(),
+            started_at: started_at.clone(),
+            actions: chunk.to_vec(),
             index_version,
         };
         match port.commit_session(commit).await {
@@ -163,18 +165,27 @@ async fn send_chunk(
             }
         }
     }
-    let mut stopped = session;
-    let at = latest.cloned().unwrap_or_else(now);
-    let _ = stopped.stop(at.clone());
     // Stop against the version the ledger actually stored, never an assumed one.
-    let stored = port
-        .read_session(&session_id)
-        .await?
-        .ok_or_else(|| PortError::Rejected("unknown_document".to_string()))?;
+    let Some(stored) = port.read_session(&session_id).await? else {
+        return Err(ReplayCause::SessionMissing(session_id));
+    };
     port.commit_stop(StopCommit {
         session_id,
         expected_version: stored.version,
-        stopped_at: at,
+        stopped_at,
     })
-    .await
+    .await?;
+    Ok(())
+}
+
+/// A session spans its own actions (earliest to latest `at`), not the replay time.
+fn session_span(chunk: &[ActionRecord], now: &dyn Fn() -> UtcSeconds) -> (UtcSeconds, UtcSeconds) {
+    // The fixed `YYYY-MM-DDTHH:MM:SSZ` form sorts as text.
+    let ats = || chunk.iter().map(|r| &r.action.at);
+    let earliest = ats().min_by(|a, b| a.as_str().cmp(b.as_str()));
+    let latest = ats().max_by(|a, b| a.as_str().cmp(b.as_str()));
+    (
+        earliest.cloned().unwrap_or_else(now),
+        latest.cloned().unwrap_or_else(now),
+    )
 }

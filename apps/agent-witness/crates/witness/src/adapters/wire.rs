@@ -95,6 +95,11 @@ pub fn is_table_exists(status: u16, body: &Value) -> bool {
     status == 409 && error_code(body).as_deref() == Some("table_exists")
 }
 
+/// True when a digest already covers the ledger's current size (success for a digest request).
+pub fn is_digest_exists(status: u16, body: &Value) -> bool {
+    status == 409 && error_code(body).as_deref() == Some("digest_exists")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
