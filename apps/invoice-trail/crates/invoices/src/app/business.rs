@@ -10,7 +10,7 @@ pub const INDEX_TABLE: &str = "index";
 pub async fn create_business(port: &impl Port, gstin: &Gstin) -> Result<String, AppError> {
     let name = format!("invoice-trail-{}", gstin.as_str().to_lowercase());
     let ledger_id = port.create_ledger(&name).await?;
-    port.create_table(INVOICES_TABLE).await?;
-    port.create_table(INDEX_TABLE).await?;
+    port.create_table(&ledger_id, INVOICES_TABLE).await?;
+    port.create_table(&ledger_id, INDEX_TABLE).await?;
     Ok(ledger_id)
 }

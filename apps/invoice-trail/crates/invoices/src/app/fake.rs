@@ -9,7 +9,8 @@ use serde_json::json;
 
 use super::fake_merkle::{audit_path, leaf_of, root};
 use super::port::{
-    AnchorView, DigestView, InclusionView, Port, PortError, RevisionView, Stored, Write,
+    AnchorView, DigestOutcome, DigestView, InclusionView, Port, PortError, RevisionView, Stored,
+    Write,
 };
 
 /// How many times each Port method was called.
@@ -141,7 +142,8 @@ impl Port for FakePort {
         Ok(format!("00000000-0000-4000-8000-{:012x}", s.ledgers))
     }
 
-    async fn create_table(&self, name: &str) -> Result<(), PortError> {
+    /// One ledger per fake: `ledger` is not checked.
+    async fn create_table(&self, _ledger: &str, name: &str) -> Result<(), PortError> {
         let mut s = self.lock();
         s.calls.create_table += 1;
         s.tables.entry(name.to_string()).or_default();
@@ -193,13 +195,17 @@ impl Port for FakePort {
         Ok(s.digests.clone())
     }
 
-    async fn issue_digest(&self) -> Result<(), PortError> {
+    async fn issue_digest(&self) -> Result<DigestOutcome, PortError> {
         let mut s = self.lock();
         s.calls.issue_digest += 1;
         if s.journal.is_empty() {
             return Err(PortError::Rejected("empty_ledger".into()));
         }
         let size = s.journal.len() as u64;
+        // Like the real API: one digest per tree size.
+        if s.digests.last().is_some_and(|d| d.tree_size == size) {
+            return Ok(DigestOutcome::AlreadyCovered);
+        }
         let root = root(&s.journal);
         let id = format!("00000000-0000-4000-8000-{:012x}", s.digests.len() + 1);
         s.digests.push(DigestView {
@@ -208,7 +214,7 @@ impl Port for FakePort {
             tree_size: size,
             root,
         });
-        Ok(())
+        Ok(DigestOutcome::Issued)
     }
 
     async fn inclusion(&self, seq: u64, digest_id: &str) -> Result<InclusionView, PortError> {

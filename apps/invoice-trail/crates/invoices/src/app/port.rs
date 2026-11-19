@@ -67,13 +67,21 @@ pub enum PortError {
     Conflict,
 }
 
+/// What a digest request did. Both outcomes mean "a digest covers the journal now".
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DigestOutcome {
+    Issued,
+    /// A digest at the current size already existed (for example from the digest loop).
+    AlreadyCovered,
+}
+
 /// The ledger, as the application layer sees it.
 #[allow(async_fn_in_trait)]
 pub trait Port {
     /// Command: returns the new ledger id.
     async fn create_ledger(&self, name: &str) -> Result<String, PortError>;
-    /// Command: an existing table counts as created.
-    async fn create_table(&self, name: &str) -> Result<(), PortError>;
+    /// Command: create table `name` in `ledger`; an existing table counts as created.
+    async fn create_table(&self, ledger: &str, name: &str) -> Result<(), PortError>;
     /// Query: `None` when the document does not exist.
     async fn read(&self, table: &str, id: &str) -> Result<Option<Stored>, PortError>;
     /// Command: all writes form one block, committed all or nothing.
@@ -82,8 +90,9 @@ pub trait Port {
     async fn history(&self, table: &str, id: &str) -> Result<Vec<RevisionView>, PortError>;
     /// Query: every stored digest.
     async fn digests(&self) -> Result<Vec<DigestView>, PortError>;
-    /// Command: digest the whole journal.
-    async fn issue_digest(&self) -> Result<(), PortError>;
+    /// Command: digest the whole journal. One digest per size: when one already covers the
+    /// current size the reply is `AlreadyCovered`, not an error.
+    async fn issue_digest(&self) -> Result<DigestOutcome, PortError>;
     /// Query: inclusion proof of the revision at `seq` against a digest.
     async fn inclusion(&self, seq: u64, digest_id: &str) -> Result<InclusionView, PortError>;
     /// Query: `None` when the digest has no anchor row yet.

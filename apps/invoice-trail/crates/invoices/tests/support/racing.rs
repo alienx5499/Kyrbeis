@@ -4,7 +4,8 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use invoices::app::port::{
-    AnchorView, DigestView, InclusionView, Port, PortError, RevisionView, Stored, Write,
+    AnchorView, DigestOutcome, DigestView, InclusionView, Port, PortError, RevisionView, Stored,
+    Write,
 };
 
 use super::spy::Spy;
@@ -36,8 +37,8 @@ impl Port for Racing {
     async fn create_ledger(&self, name: &str) -> Result<String, PortError> {
         self.inner.create_ledger(name).await
     }
-    async fn create_table(&self, name: &str) -> Result<(), PortError> {
-        self.inner.create_table(name).await
+    async fn create_table(&self, ledger: &str, name: &str) -> Result<(), PortError> {
+        self.inner.create_table(ledger, name).await
     }
     async fn read(&self, table: &str, id: &str) -> Result<Option<Stored>, PortError> {
         self.inner.read(table, id).await
@@ -67,7 +68,7 @@ impl Port for Racing {
     async fn digests(&self) -> Result<Vec<DigestView>, PortError> {
         self.inner.digests().await
     }
-    async fn issue_digest(&self) -> Result<(), PortError> {
+    async fn issue_digest(&self) -> Result<DigestOutcome, PortError> {
         self.inner.issue_digest().await
     }
     async fn inclusion(&self, seq: u64, digest_id: &str) -> Result<InclusionView, PortError> {

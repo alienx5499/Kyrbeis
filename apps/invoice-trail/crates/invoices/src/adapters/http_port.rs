@@ -2,14 +2,14 @@
 //! The bearer token goes on POST only. Errors never carry the token or a URL.
 use super::wire;
 use crate::app::port::{
-    AnchorView, DigestView, InclusionView, Port, PortError, RevisionView, Stored, Write,
+    AnchorView, DigestOutcome, DigestView, InclusionView, Port, PortError, RevisionView, Stored,
+    Write,
 };
 use crate::app::token::Token;
 use reqwest::{Client, Method, StatusCode};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::fmt;
-use std::sync::Mutex;
 use std::time::Duration;
 
 const TIMEOUT: Duration = Duration::from_secs(30);
@@ -18,16 +18,15 @@ pub struct HttpPort {
     client: Client,
     base: String,
     token: Option<Token>,
-    /// The configured ledger id. When none is configured, `create_ledger` stores
-    /// the id it just created, so the tables of a new business go into it.
-    ledger: Mutex<Option<String>>,
+    /// The configured ledger id; reads and commits go to it.
+    ledger: Option<String>,
 }
 
 impl fmt::Debug for HttpPort {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("HttpPort")
             .field("has_token", &self.token.is_some())
-            .field("ledger", &self.ledger())
+            .field("ledger", &self.ledger)
             .finish_non_exhaustive()
     }
 }
@@ -62,19 +61,16 @@ impl HttpPort {
             client,
             base: base_url.trim_end_matches('/').to_string(),
             token,
-            ledger: Mutex::new(ledger.map(str::to_string)),
+            ledger: ledger.map(str::to_string),
         }
-    }
-
-    fn ledger(&self) -> Option<String> {
-        self.ledger.lock().expect("ledger id lock").clone()
     }
 
     fn ledger_path(&self, rest: &str) -> Result<String, PortError> {
         let id = self
-            .ledger()
+            .ledger
+            .as_deref()
             .ok_or_else(|| PortError::Rejected("no_ledger".into()))?;
-        Ok(format!("/ledgers/{}{rest}", seg(&id)))
+        Ok(format!("/ledgers/{}{rest}", seg(id)))
     }
 
     async fn send<B: Serialize>(
@@ -166,15 +162,11 @@ impl Port for HttpPort {
         let r: wire::IdReply = self
             .call(Method::POST, "/ledgers", &[], Some(&body))
             .await?;
-        let mut ledger = self.ledger.lock().expect("ledger id lock");
-        if ledger.is_none() {
-            *ledger = Some(r.id.clone());
-        }
         Ok(r.id)
     }
 
-    async fn create_table(&self, name: &str) -> Result<(), PortError> {
-        let path = self.ledger_path("/tables")?;
+    async fn create_table(&self, ledger: &str, name: &str) -> Result<(), PortError> {
+        let path = format!("/ledgers/{}/tables", seg(ledger));
         match self
             .post_ignoring(&path, &wire::CreateTableBody { name })
             .await
@@ -209,9 +201,15 @@ impl Port for HttpPort {
         Ok(ds.into_iter().map(Into::into).collect())
     }
 
-    async fn issue_digest(&self) -> Result<(), PortError> {
+    async fn issue_digest(&self) -> Result<DigestOutcome, PortError> {
         let path = self.ledger_path("/digests")?;
-        self.post_ignoring(&path, &serde_json::json!({})).await
+        match self.post_ignoring(&path, &serde_json::json!({})).await {
+            Ok(()) => Ok(DigestOutcome::Issued),
+            Err(PortError::Rejected(c)) if c == "digest_exists" => {
+                Ok(DigestOutcome::AlreadyCovered)
+            }
+            Err(e) => Err(e),
+        }
     }
 
     async fn inclusion(&self, seq: u64, digest_id: &str) -> Result<InclusionView, PortError> {
