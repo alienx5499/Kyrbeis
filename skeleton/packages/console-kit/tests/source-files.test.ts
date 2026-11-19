@@ -25,6 +25,14 @@ function hasDangerousHtml(text: string): boolean {
   return text.includes("dangerouslySetInnerHTML");
 }
 
+/** The single file allowed raw HTML: it renders the constant from theme/boot.ts and nothing else. */
+const BOOT_EXCEPTION = join("theme", "ThemeBootScript.tsx");
+
+/** Every expression passed as `__html`. */
+function htmlSources(text: string): string[] {
+  return [...text.matchAll(/__html:\s*([^}\s]+)/g)].map((m) => m[1] ?? "");
+}
+
 function importsFromNext(text: string): boolean {
   return (
     /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["']next(?:\/[^"']*)?["']/.test(text) ||
@@ -72,8 +80,17 @@ describe("console-kit source files", () => {
     expect(files.filter((f) => hasAuthorization(f.text)).map((f) => f.name)).toEqual([]);
   });
 
-  it("never uses dangerouslySetInnerHTML", () => {
-    expect(files.filter((f) => hasDangerousHtml(f.text)).map((f) => f.name)).toEqual([]);
+  it("never uses dangerouslySetInnerHTML, except the one theme boot script", () => {
+    expect(files.filter((f) => hasDangerousHtml(f.text)).map((f) => f.name)).toEqual([
+      BOOT_EXCEPTION,
+    ]);
+  });
+
+  it("lets the exception inject only the constant boot script", () => {
+    const text = files.find((f) => f.name === BOOT_EXCEPTION)?.text ?? "";
+    expect(htmlSources(text)).toEqual(["themeBootScript"]);
+    expect(text).toMatch(/import \{ themeBootScript \} from "\.\/boot\.js";/);
+    expect(text).not.toMatch(/\bprops\b|\(\{/);
   });
 
   it("never imports from next", () => {
@@ -103,6 +120,13 @@ describe("scanner functions can fail", () => {
   it("detects dangerouslySetInnerHTML", () => {
     expect(hasDangerousHtml("<div dangerouslySetInnerHTML={{ __html: x }} />")).toBe(true);
     expect(hasDangerousHtml("<div>{x}</div>")).toBe(false);
+  });
+
+  it("finds every __html source", () => {
+    expect(htmlSources("{{ __html: themeBootScript }} {{ __html: props.x }}")).toEqual([
+      "themeBootScript",
+      "props.x",
+    ]);
   });
 
   it("detects imports from next", () => {
