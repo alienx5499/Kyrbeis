@@ -43,7 +43,7 @@ impl DigestStore for PgDigestStore {
         let mut tx = begin_locked(&self.pool, ledger).await?;
         let done = sqlx::query(
             "INSERT INTO digests (id, ledger_id, tip_seq, tree_size, root, issued_at) \
-             VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING",
+             VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (ledger_id, tree_size) DO NOTHING",
         )
         .bind(id.as_str())
         .bind(ledger.as_str())
@@ -56,7 +56,7 @@ impl DigestStore for PgDigestStore {
         .map_err(store_err)?;
         if done.rows_affected() == 0 {
             // Dropping the transaction rolls back; no outbox row is written.
-            return Err(AppError::Store("digest already stored".into()));
+            return Err(AppError::DigestExists);
         }
         insert_events(&mut tx, ledger, events).await?;
         tx.commit().await.map_err(store_err)

@@ -46,24 +46,42 @@ pub(crate) async fn append_block(
     .execute(&mut *tx)
     .await
     .map_err(store_err)?;
-    for r in &block.revisions {
-        sqlx::query(
-            "INSERT INTO revisions (ledger_id, seq, block_height, table_name, document_id, \
-             version, deleted, canonical_bytes, leaf_hash) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
-        )
-        .bind(id.as_str())
-        .bind(i64_to_db(r.seq.0)?)
-        .bind(height)
-        .bind(r.table.as_str())
-        .bind(r.document_id.as_str())
-        .bind(i64_to_db(r.version.0)?)
-        .bind(r.deleted)
-        .bind(&r.canonical_bytes)
-        .bind(&r.leaf_hash[..])
-        .execute(&mut *tx)
-        .await
-        .map_err(store_err)?;
-    }
+    // All revisions in one statement: one round trip whatever the block size.
+    let rs = &block.revisions;
+    let seqs = rs
+        .iter()
+        .map(|r| i64_to_db(r.seq.0))
+        .collect::<Result<Vec<_>, _>>()?;
+    let versions = rs
+        .iter()
+        .map(|r| i64_to_db(r.version.0))
+        .collect::<Result<Vec<_>, _>>()?;
+    let tables: Vec<&str> = rs.iter().map(|r| r.table.as_str()).collect();
+    let docs: Vec<&str> = rs.iter().map(|r| r.document_id.as_str()).collect();
+    let deleted: Vec<bool> = rs.iter().map(|r| r.deleted).collect();
+    let bytes: Vec<&[u8]> = rs.iter().map(|r| r.canonical_bytes.as_slice()).collect();
+    let leaves: Vec<&[u8]> = rs.iter().map(|r| &r.leaf_hash[..]).collect();
+    sqlx::query(
+        "INSERT INTO revisions (ledger_id, seq, block_height, table_name, document_id, \
+         version, deleted, canonical_bytes, leaf_hash) \
+         SELECT $1, u.seq, $2, u.table_name, u.document_id, u.version, u.deleted, \
+         u.canonical_bytes, u.leaf_hash \
+         FROM UNNEST($3::bigint[], $4::text[], $5::text[], $6::bigint[], $7::bool[], \
+         $8::bytea[], $9::bytea[]) \
+         AS u(seq, table_name, document_id, version, deleted, canonical_bytes, leaf_hash)",
+    )
+    .bind(id.as_str())
+    .bind(height)
+    .bind(seqs)
+    .bind(tables)
+    .bind(docs)
+    .bind(versions)
+    .bind(deleted)
+    .bind(bytes)
+    .bind(leaves)
+    .execute(&mut *tx)
+    .await
+    .map_err(store_err)?;
     insert_events(&mut tx, id, events).await?;
     tx.commit().await.map_err(store_err)
 }

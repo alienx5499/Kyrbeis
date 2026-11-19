@@ -5,7 +5,7 @@ use kyrbeis_ledger::domain::journal::{
     CommittedBlock, Digest, DigestId, DocumentId, JournalEvent, LedgerId, LedgerTip,
     RevisionRecord, RevisionSeq, TableName,
 };
-use kyrbeis_ledger::{AppError, DigestStore, JournalStore};
+use kyrbeis_ledger::{AppError, DigestStore, Hash, JournalStore};
 use sqlx::PgPool;
 use std::ops::Range;
 
@@ -52,6 +52,9 @@ impl JournalStore for SandboxJournal {
         range: Range<u64>,
     ) -> Result<Vec<RevisionRecord>, AppError> {
         self.inner.revisions(id, range).await
+    }
+    async fn leaf_hashes(&self, id: &LedgerId, range: Range<u64>) -> Result<Vec<Hash>, AppError> {
+        self.inner.leaf_hashes(id, range).await
     }
     async fn revisions_lenient(
         &self,

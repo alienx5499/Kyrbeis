@@ -15,8 +15,8 @@ use kyrbeis_pg::{PgDigestStore, PgJournalStore};
 use sqlx::{PgPool, Row};
 
 /// Runs the fixed command set and records the outcome of every step as text.
-/// Digests are only issued after new revisions: the memory digest store does
-/// not refuse a repeated tree size, Postgres does (PGJ-13.2).
+/// It includes the two conflicts: a digest at a tree size already stored
+/// (PGJ-13.2) and a block at a stale position (T6.1).
 async fn script<S: JournalStore, D: DigestStore>(
     store: &S,
     digests: &D,
@@ -112,6 +112,18 @@ async fn script<S: JournalStore, D: DigestStore>(
         )
         .await
     ));
+    out.push(format!(
+        "{:?}",
+        issue_digest(
+            store,
+            digests,
+            &clock,
+            &ids,
+            IssueDigest { ledger: l.clone() }
+        )
+        .await
+    ));
+    out.push(format!("{:?}", stale_append(store, &l).await));
     out.push(format!("{:?}", store.revisions(ledger, 0..u64::MAX).await));
     out.push(format!("{:?}", store.revisions(ledger, 2..4).await));
     // An inverted window on purpose: both stores must return nothing.
@@ -197,6 +209,11 @@ async fn fixed_command_set_gives_identical_results_on_postgres_and_memory() {
     assert!(
         mem.iter().any(|s| s.contains("Ok(BlockHeight(")) && mem.iter().any(|s| s.contains("Err(")),
         "the script must contain both accepted and refused steps"
+    );
+    assert!(
+        mem.windows(2)
+            .any(|w| w[0] == "Err(DigestExists)" && w[1] == "Err(Journal(VersionConflict))"),
+        "a covered digest and a stale block are refused the same way on both"
     );
 
     let (mem_tip, pg_tip) = (mem_j.load_tip(&ledger).await, pg_j.load_tip(&ledger).await);

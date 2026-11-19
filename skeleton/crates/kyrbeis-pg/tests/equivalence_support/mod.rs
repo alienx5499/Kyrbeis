@@ -64,3 +64,11 @@ pub fn tables(ledger: &LedgerId, name: &str) -> CreateTable {
         name: name.to_string(),
     }
 }
+
+/// Appends one block, then the same block again: the second is at a stale position.
+pub async fn stale_append<S: JournalStore>(store: &S, ledger: &LedgerId) -> Result<(), AppError> {
+    let mut tip = store.load_tip(ledger).await?;
+    let block = tip.commit_block(&[put_new("invoices", 7)])?;
+    store.append_block(ledger, &block, &block.events).await?;
+    store.append_block(ledger, &block, &block.events).await
+}

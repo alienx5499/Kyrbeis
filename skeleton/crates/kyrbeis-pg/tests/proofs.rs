@@ -182,3 +182,27 @@ async fn proofs_for_an_unknown_digest_are_refused() {
     );
     assert!(digests.list(&ledger).await.expect("list").len() == 3);
 }
+
+// Proofs read the hash column alone: it must equal the hashes of the full rows.
+#[tokio::test]
+async fn leaf_hashes_equal_the_hashes_of_full_rows() {
+    let Some(pool) = test_pool().await else {
+        return;
+    };
+    let (store, digests) = (PgJournalStore::new(pool.clone()), PgDigestStore::new(pool));
+    let (ledger, _) = seeded(&store, &digests).await;
+    for range in [0..u64::MAX, 2..5, 7..100, 0..0] {
+        let rows = store.revisions(&ledger, range.clone()).await.expect("rows");
+        let full: Vec<_> = rows.iter().map(|r| r.leaf_hash).collect();
+        let hashes = store
+            .leaf_hashes(&ledger, range.clone())
+            .await
+            .expect("hashes");
+        assert_eq!(hashes, full, "range {range:?}");
+    }
+    let unknown = fresh_ledger();
+    assert_eq!(
+        store.leaf_hashes(&unknown, 0..1).await,
+        Err(AppError::UnknownLedger)
+    );
+}

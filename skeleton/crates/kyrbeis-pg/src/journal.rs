@@ -1,12 +1,12 @@
 //! `JournalStore` over Postgres: ledger, table and read methods (PGJ-11, PGJ-12).
 use crate::error::store_err;
 use crate::outbox::insert_events;
-use crate::rows::{RevisionRow, i64_to_db, table_from_db, u64_from_db};
+use crate::rows::{RevisionRow, hash_from_db, i64_to_db, table_from_db, u64_from_db};
 use kyrbeis_ledger::domain::journal::{
     CommittedBlock, DocumentId, JournalEvent, LedgerId, LedgerTip, RevisionRecord, RevisionSeq,
     TableName,
 };
-use kyrbeis_ledger::{AppError, JournalStore};
+use kyrbeis_ledger::{AppError, Hash, JournalStore};
 use sqlx::postgres::PgRow;
 use sqlx::{PgConnection, PgPool, Row};
 use std::collections::BTreeSet;
@@ -34,6 +34,19 @@ async fn ledger_exists(conn: &mut PgConnection, id: &LedgerId) -> Result<bool, A
         .await
         .map_err(store_err)?;
     Ok(row.is_some())
+}
+
+/// `rows` as read. Only an empty read needs the ledger check: a row already
+/// proves the ledger exists, so a read that finds rows costs one round trip.
+async fn known_ledger(
+    conn: &mut PgConnection,
+    id: &LedgerId,
+    rows: Vec<PgRow>,
+) -> Result<Vec<PgRow>, AppError> {
+    if rows.is_empty() && !ledger_exists(conn, id).await? {
+        return Err(AppError::UnknownLedger);
+    }
+    Ok(rows)
 }
 
 fn revision_row(row: &PgRow) -> Result<RevisionRow, AppError> {
@@ -69,30 +82,33 @@ fn records_lenient(rows: &[PgRow]) -> Result<(Vec<RevisionRecord>, Vec<RevisionS
 }
 
 impl PgJournalStore {
-    /// The rows of a seq range in seq order, as stored.
-    async fn range_rows(&self, id: &LedgerId, range: &Range<u64>) -> Result<Vec<PgRow>, AppError> {
+    /// The `columns` of the rows of a seq range in seq order, as stored.
+    async fn range_rows(
+        &self,
+        id: &LedgerId,
+        range: &Range<u64>,
+        columns: &str,
+    ) -> Result<Vec<PgRow>, AppError> {
         let mut conn = self.pool.acquire().await.map_err(store_err)?;
-        if !ledger_exists(&mut conn, id).await? {
-            return Err(AppError::UnknownLedger);
-        }
         if range.start >= range.end {
-            return Ok(Vec::new());
+            return known_ledger(&mut conn, id, Vec::new()).await;
         }
         // Bounds beyond i64 clamp to what can exist.
         let start = i64_to_db(range.start).unwrap_or(i64::MAX);
         let end = i64_to_db(range.end).unwrap_or(i64::MAX);
         let sql = format!(
-            "SELECT {REVISION_COLUMNS} FROM revisions \
+            "SELECT {columns} FROM revisions \
              WHERE ledger_id = $1 AND seq >= $2 AND seq < $3 ORDER BY seq"
         );
         // Only constant column lists are formatted in; every value is bound.
-        sqlx::query(sqlx::AssertSqlSafe(sql))
+        let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(id.as_str())
             .bind(start)
             .bind(end)
             .fetch_all(&mut *conn)
             .await
-            .map_err(store_err)
+            .map_err(store_err)?;
+        known_ledger(&mut conn, id, rows).await
     }
 }
 
@@ -192,7 +208,15 @@ impl JournalStore for PgJournalStore {
         id: &LedgerId,
         range: Range<u64>,
     ) -> Result<Vec<RevisionRecord>, AppError> {
-        records(&self.range_rows(id, &range).await?)
+        records(&self.range_rows(id, &range, REVISION_COLUMNS).await?)
+    }
+
+    /// Reads the hash column alone: 32 bytes a row instead of the whole row.
+    async fn leaf_hashes(&self, id: &LedgerId, range: Range<u64>) -> Result<Vec<Hash>, AppError> {
+        let rows = self.range_rows(id, &range, "leaf_hash").await?;
+        rows.iter()
+            .map(|r| hash_from_db(&r.try_get::<Vec<u8>, _>("leaf_hash").map_err(store_err)?))
+            .collect()
     }
 
     async fn revisions_lenient(
@@ -200,7 +224,7 @@ impl JournalStore for PgJournalStore {
         id: &LedgerId,
         range: Range<u64>,
     ) -> Result<(Vec<RevisionRecord>, Vec<RevisionSeq>), AppError> {
-        records_lenient(&self.range_rows(id, &range).await?)
+        records_lenient(&self.range_rows(id, &range, REVISION_COLUMNS).await?)
     }
 
     /// Served by the unique index on (ledger_id, table_name, document_id, version).
@@ -211,9 +235,6 @@ impl JournalStore for PgJournalStore {
         doc: &DocumentId,
     ) -> Result<Vec<RevisionRecord>, AppError> {
         let mut conn = self.pool.acquire().await.map_err(store_err)?;
-        if !ledger_exists(&mut conn, ledger).await? {
-            return Err(AppError::UnknownLedger);
-        }
         let sql = format!(
             "SELECT {REVISION_COLUMNS} FROM revisions \
              WHERE ledger_id = $1 AND table_name = $2 AND document_id = $3 ORDER BY seq"
@@ -226,6 +247,6 @@ impl JournalStore for PgJournalStore {
             .fetch_all(&mut *conn)
             .await
             .map_err(store_err)?;
-        records(&rows)
+        records(&known_ledger(&mut conn, ledger, rows).await?)
     }
 }
