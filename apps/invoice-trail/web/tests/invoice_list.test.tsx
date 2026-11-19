@@ -5,8 +5,8 @@
 //
 // Component API these tests assume (task 15.2 must implement it):
 //   src/components/InvoiceList.tsx
-//     export async function InvoiceList(props: { client: ApiClient; ledgerId: string; fy: number }): Promise<JSX.Element>
-//   An async server component, rendered here as `render(await InvoiceList(props))`.
+//     export function InvoiceList(props: { list: InvoiceListResult; fy: number })
+//   Rendered here through listView (tests/helpers.ts), which loads the list with lib/invoiceList.ts.
 //   - empty (Index_Document answers 404 unknown_document): console-kit EmptyView
 //     (role="status", no .spinner), no rows.
 //   - error (any other ApiError): ONLY ErrorView (role="alert" holding the error code),
@@ -22,10 +22,9 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import Loading from "../src/app/loading.js";
 import { Hero } from "../src/components/Hero.js";
-import { InvoiceList } from "../src/components/InvoiceList.js";
 import { indexId } from "../src/lib/index-id.js";
 import { formatInr } from "../src/lib/inr.js";
-import { clientOver, docUrl, entry, FY, indexRoutes, L } from "./helpers.js";
+import { clientOver, docUrl, entry, FY, indexRoutes, listView } from "./helpers.js";
 import { must } from "./must.js";
 
 afterEach(cleanup);
@@ -44,7 +43,7 @@ describe("invoice_list_loading_state", () => {
 describe("invoice_list_empty_state", () => {
   it("a 404 on the Index_Document shows the empty view", async () => {
     const { client } = clientOver({});
-    const { container } = render(await InvoiceList({ client, ledgerId: L, fy: FY }));
+    const { container } = render(await listView(client));
     expect(screen.getByRole("status")).toBeTruthy();
     expect(container.querySelector(".spinner")).toBeNull();
     expect(screen.queryAllByTestId("invoice-row")).toHaveLength(0);
@@ -58,7 +57,7 @@ describe("invoice_list_error_state", () => {
     const { client } = clientOver({
       [url]: { status: 500, body: { error: "internal", message: "Something went wrong." } },
     });
-    const { container } = render(await InvoiceList({ client, ledgerId: L, fy: FY }));
+    const { container } = render(await listView(client));
     expect(screen.getByRole("alert").textContent).toContain("internal");
     expect(screen.queryAllByTestId("invoice-row")).toHaveLength(0);
     expect(screen.queryByTestId("invoice-total")).toBeNull();
@@ -75,7 +74,7 @@ describe("invoice_list_filled_state", () => {
 
   it("shows number, date, buyer, Indian-format total and status per row, in order", async () => {
     const { client } = clientOver(await indexRoutes(entries));
-    render(await InvoiceList({ client, ledgerId: L, fy: FY }));
+    render(await listView(client));
     const rows = screen.getAllByTestId("invoice-row");
     expect(rows).toHaveLength(3);
     const text = rows.map((r) => r.textContent ?? "");
@@ -93,14 +92,14 @@ describe("invoice_list_filled_state", () => {
 
   it("the footer total is the exact BigInt sum of every row total", async () => {
     const { client } = clientOver(await indexRoutes(entries));
-    render(await InvoiceList({ client, ledgerId: L, fy: FY }));
+    render(await listView(client));
     const sum = (BigInt("12345678") + BigInt("100") + BigInt(BIG)).toString();
     expect(screen.getByTestId("invoice-total").textContent).toContain(formatInr(sum));
   });
 
   it("issues exactly one GET request, for the Index_Document", async () => {
     const { client, calls } = clientOver(await indexRoutes(entries));
-    render(await InvoiceList({ client, ledgerId: L, fy: FY }));
+    render(await listView(client));
     expect(calls).toHaveLength(1);
     expect(calls[0]?.url).toBe(docUrl("index", await indexId(FY)));
     expect(calls[0]?.method).toBe("GET");
@@ -136,7 +135,7 @@ describe("invoice_list_status_variants", () => {
 
   it("issued is plain, edited has a blue note, cancelled is struck with its word", async () => {
     const { client } = clientOver(await indexRoutes(entries));
-    render(await InvoiceList({ client, ledgerId: L, fy: FY }));
+    render(await listView(client));
     const [issued, edited, cancelled] = screen.getAllByTestId("invoice-row") as HTMLElement[];
     expect(must(issued).querySelector(".kk-note, .kk-struck")).toBeNull();
     expect(must(edited).querySelector(".kk-note")?.textContent).toContain("edited");
@@ -145,21 +144,21 @@ describe("invoice_list_status_variants", () => {
 
   it("cancelled_invoice_shows_struck_status_with_word", async () => {
     const { client } = clientOver(await indexRoutes(entries));
-    render(await InvoiceList({ client, ledgerId: L, fy: FY }));
+    render(await listView(client));
     const struck = screen.getByText("cancelled");
     expect(struck.className).toContain("kk-struck");
   });
 
   it("a credit note is a link to its page", async () => {
     const { client } = clientOver(await indexRoutes(entries));
-    render(await InvoiceList({ client, ledgerId: L, fy: FY }));
+    render(await listView(client));
     const link = screen.getByRole("link", { name: /CN-1/ });
     expect(link.getAttribute("href")).toBe("/invoices/invoices/id-CN-1");
   });
 
   it("amounts are Indian-format paisa in mono and no element has inline style", async () => {
     const { client } = clientOver(await indexRoutes(entries));
-    const { container } = render(await InvoiceList({ client, ledgerId: L, fy: FY }));
+    const { container } = render(await listView(client));
     const amount = screen.getByText("₹1,23,456.78");
     expect(amount.className).toContain("mono");
     expect(container.querySelectorAll("[style]")).toHaveLength(0);

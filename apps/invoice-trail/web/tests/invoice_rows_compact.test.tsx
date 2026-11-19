@@ -6,8 +6,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { FySwitch } from "../src/components/FySwitch.js";
-import { InvoiceList } from "../src/components/InvoiceList.js";
-import { clientOver, entry, FY, indexRoutes, L } from "./helpers.js";
+import { clientOver, entry, FY, indexRoutes, listView } from "./helpers.js";
 import { must } from "./must.js";
 
 afterEach(cleanup);
@@ -20,7 +19,7 @@ describe("invoice_rows_compact_and_aligned", () => {
     render(
       <>
         <FySwitch years={[FY]} shown={FY} />
-        {await InvoiceList({ client, ledgerId: L, fy: FY })}
+        {await listView(client)}
       </>,
     );
     const row = must(screen.getAllByTestId("invoice-row")[0]);
@@ -45,7 +44,7 @@ describe("invoice_rows_compact_and_aligned", () => {
         entry("INV-2", "2025-05-02", "200", "issued"),
       ]),
     );
-    const { container } = render(await InvoiceList({ client, ledgerId: L, fy: FY }));
+    const { container } = render(await listView(client));
     const rows = screen.getAllByTestId("invoice-row");
     expect(rows).toHaveLength(2);
     for (const row of rows) expect(row.querySelector("[class*='kk-card']")).toBeNull();

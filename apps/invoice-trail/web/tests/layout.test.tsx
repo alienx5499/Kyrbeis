@@ -12,10 +12,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type ThemeName, ThemeScope } from "@kyrbeis/console-kit";
 import { cleanup, render, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
-import { InvoiceList } from "../src/components/InvoiceList.js";
+import RootLayout from "../src/app/layout.js";
 import { detailView } from "./detail_view.js";
-import { caRoutes, clientOver, entry, FY, indexRoutes, L } from "./helpers.js";
+import { caRoutes, clientOver, entry, indexRoutes, listView } from "./helpers.js";
 
 afterEach(cleanup);
 
@@ -70,7 +71,8 @@ describe("layout_fits_320px_both_themes", () => {
   });
 
   it("layout.tsx applies the console-kit ThemeScope", () => {
-    expect(readFileSync(join(SRC, "app", "layout.tsx"), "utf8")).toContain("ThemeScope");
+    const html = renderToStaticMarkup(<RootLayout>x</RootLayout>);
+    expect(html).toContain('<div class="kk-root" data-theme="system">');
   });
 
   for (const theme of ["light", "dark"] as ThemeName[]) {
@@ -78,9 +80,7 @@ describe("layout_fits_320px_both_themes", () => {
       const long = "Very Long Buyer Name ".repeat(12).trim();
       const entries = [{ ...entry("INV-1", "2025-05-01", "100"), buyer: long }];
       const { client } = clientOver(await indexRoutes(entries));
-      const { container } = render(
-        <ThemeScope theme={theme}>{await InvoiceList({ client, ledgerId: L, fy: FY })}</ThemeScope>,
-      );
+      const { container } = render(<ThemeScope theme={theme}>{await listView(client)}</ThemeScope>);
       expect(container.querySelector(`[data-theme="${theme}"]`)).not.toBeNull();
       expect(screen.getAllByTestId("invoice-row")[0]?.textContent).toContain(long);
       expectWrapping(screen.getAllByTestId("invoice-row"));

@@ -36,11 +36,15 @@ async function resolve(node: ReactNode): Promise<ReactNode> {
   return cloneElement(el, undefined, await resolve(el.props.children));
 }
 
-async function home(years: number[], search: Record<string, string> = {}) {
+async function home(
+  years: number[],
+  search: Record<string, string> = {},
+  total: (y: number) => string = () => "100",
+) {
   const routes: Record<string, Route> = {};
   for (const y of years) {
     routes[docUrl("index", await indexId(y))] = {
-      body: indexDoc([entry(`INV-${y}`, `${y}-06-01`, "100")]),
+      body: indexDoc([entry(`INV-${y}`, `${y}-06-01`, total(y))]),
     };
   }
   const fake = fakeFetch(routes);
@@ -76,10 +80,42 @@ describe("home_defaults_to_newest_fy_with_invoices", () => {
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Invoices, FY 2018");
   });
 
-  it("probes at most five years, plus one list request", async () => {
+  it("probes five years and reuses the probe for the list", async () => {
     const calls = await home([2025]);
-    expect(calls.length).toBeLessThanOrEqual(6);
+    expect(calls).toHaveLength(5);
     expect(calls.every((c) => c.method === "GET")).toBe(true);
+  });
+
+  it("one more request only for an explicit year outside the window", async () => {
+    const calls = await home([2025, 2018], { fy: "2018" });
+    expect(calls).toHaveLength(6);
+  });
+});
+
+describe("home_survives_malformed_index", () => {
+  it("a malformed total shows the kit error view for that year, never a crash", async () => {
+    await home([2025, 2023], {}, (y) => (y === 2025 ? "abc" : "100"));
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Invoices, FY 2025");
+    expect(screen.getByRole("alert").textContent).toContain("malformed");
+    expect(screen.queryByText("INV-2025")).toBeNull();
+    expect(switcherYears()).toEqual(["2025", "2023"]);
+  });
+
+  it("the other years still open normally", async () => {
+    await home([2025, 2023], { fy: "2023" }, (y) => (y === 2025 ? "abc" : "100"));
+    expect(screen.getByText("INV-2023")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("an unreachable ledger shows the error view, not a crash", async () => {
+    vi.stubGlobal("fetch", (async () => {
+      throw new Error("down");
+    }) as typeof fetch);
+    const tree = await resolve(
+      createElement(Fragment, null, await Page({ searchParams: Promise.resolve({}) })),
+    );
+    render(tree);
+    expect(screen.getByRole("alert").textContent).toContain("network");
   });
 });
 
