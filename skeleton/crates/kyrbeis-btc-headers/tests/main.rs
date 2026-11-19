@@ -1,4 +1,5 @@
 //! One test binary for the crate: each file in tests/ is a module here.
+mod cached;
 mod docs;
 mod dual_fake;
 mod errors;

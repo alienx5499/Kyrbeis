@@ -1,8 +1,8 @@
 //! Bitcoin block headers from two independent public Esplora sources.
 //!
 //! The pure part (`error`, `hexutil`, `header`, `pow`, `accept`, `agree`)
-//! has no IO and no async. The adapter part (`source`, `dual`, `esplora`)
-//! talks to the sources; `esplora` needs the `http` feature.
+//! has no IO and no async. The adapter part (`source`, `dual`, `cache`,
+//! `esplora`) talks to the sources; `esplora` needs the `http` feature.
 //!
 //! # What this crate does not do
 //!
@@ -18,6 +18,7 @@
 
 pub mod accept;
 pub mod agree;
+pub mod cache;
 pub mod dual;
 pub mod error;
 #[cfg(feature = "http")]
