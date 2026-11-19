@@ -6,6 +6,8 @@ use kyrbeis_ledger::domain::journal::DigestId;
 use kyrbeis_ledger::{AppError, Clock, DigestStore, IdGenerator, JournalStore, digest_if_behind};
 
 /// The pass over ports; `impl_backend!` instantiates it on concrete types.
+/// A failing ledger does not stop the pass: every ledger is tried, then the
+/// first failure is returned (the runner logs its code), or the ids issued.
 pub async fn run<J, D, K, I, C>(
     journal: &J,
     digests: &D,
@@ -21,12 +23,17 @@ where
     C: Catalog,
 {
     let mut issued = Vec::new();
+    let mut first_err = None;
     for ledger in catalog.ledger_ids().await? {
-        if let Some(id) = digest_if_behind(journal, digests, clock, ids, &ledger).await? {
-            issued.push(id);
+        match digest_if_behind(journal, digests, clock, ids, &ledger).await {
+            Ok(Some(id)) => issued.push(id),
+            Ok(None) => {}
+            Err(e) => {
+                first_err.get_or_insert(e);
+            }
         }
     }
-    Ok(issued)
+    first_err.map_or(Ok(issued), Err)
 }
 
 /// One pass through a backend.

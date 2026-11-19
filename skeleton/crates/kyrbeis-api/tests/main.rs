@@ -10,6 +10,7 @@ mod json_map;
 mod layering;
 mod ledger_reads;
 mod limits;
+mod loop_isolation;
 mod loop_log;
 mod loops;
 mod narrow_handlers;
