@@ -1,26 +1,73 @@
+import { type Brand, BUILT_WITH } from "./brands.js";
+
+/** A brand's mark: one path in its colour (or the text colour), or Kiro's tile of coloured shapes. */
+function BrandMark({ brand: b }: { brand: Brand }) {
+  if (b.path === undefined && b.shapes === undefined) return null;
+  const [, , w = "24", h = "24"] = (b.viewBox ?? "0 0 24 24").split(" ");
+  return (
+    <svg
+      viewBox={b.viewBox ?? "0 0 24 24"}
+      width="16"
+      height="16"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {b.tile === undefined ? null : (
+        <rect width={w} height={h} rx={Number(w) * 0.22} fill={b.tile} />
+      )}
+      {b.path === undefined ? null : <path d={b.path} fill={b.color ?? "currentColor"} />}
+      {(b.shapes ?? []).map((s) => (
+        <path key={s.fill} d={s.d} fill={s.fill} />
+      ))}
+    </svg>
+  );
+}
+
 export const SOURCE_URL = "https://github.com/alienx5499/Kyrbeis";
+const LICENSE_URL = `${SOURCE_URL}/blob/main/LICENSE`;
 
 export interface FooterProps {
-  /** The site root. Plain anchors are not prefixed by a basePath, so "/" reaches the site from every app. */
-  homeHref?: string;
   howItWorksHref?: string;
 }
 
-/** The shared footer of every page (N11): Kyrbeis, how it works, source. */
-export function Footer({ homeHref = "/", howItWorksHref = "/#how-it-works" }: FooterProps) {
+/** The shared footer of every page (N11): what Kyrbeis is built with, then how it works, source and licence. */
+export function Footer({ howItWorksHref = "/#how-it-works" }: FooterProps) {
   return (
     <footer className="kk-footer">
-      <nav aria-label="Footer" className="kk-footer-nav">
-        <a className="kk-footer-link" href={homeHref}>
-          Kyrbeis
-        </a>
-        <a className="kk-footer-link" href={howItWorksHref}>
-          How it works
-        </a>
-        <a className="kk-footer-link" href={SOURCE_URL} rel="noopener noreferrer">
-          Source
-        </a>
-      </nav>
+      <div className="kk-footer-inner">
+        <section className="kk-built-with" aria-labelledby="kk-built-with-title">
+          <h2 id="kk-built-with-title" className="kk-built-with-title">
+            Built with
+          </h2>
+          <ul className="kk-brand-list">
+            {BUILT_WITH.map((b) => (
+              <li key={b.name}>
+                <a
+                  className="kk-brand-chip"
+                  href={b.href}
+                  title={b.use}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <BrandMark brand={b} />
+                  <span>{b.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <nav aria-label="Footer" className="kk-footer-nav">
+          <a className="kk-footer-link" href={howItWorksHref}>
+            How it works
+          </a>
+          <a className="kk-footer-link" href={SOURCE_URL} rel="noopener noreferrer">
+            Source on GitHub
+          </a>
+          <a className="kk-footer-link" href={LICENSE_URL} rel="noopener noreferrer">
+            MIT licence
+          </a>
+        </nav>
+      </div>
     </footer>
   );
 }
