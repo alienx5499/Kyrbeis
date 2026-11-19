@@ -3,9 +3,10 @@ use super::support::lock;
 use crate::app::error::AppError;
 use crate::app::ports::JournalStore;
 use crate::domain::journal::{
-    CommittedBlock, DocumentId, JournalEvent, LedgerId, LedgerTip, RevisionRecord, RevisionSeq,
-    TableName,
+    CommittedBlock, DocumentId, JournalError, JournalEvent, LedgerId, LedgerTip, RevisionRecord,
+    RevisionSeq, TableName,
 };
+use crate::domain::merkle::Hash;
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use std::sync::{Arc, Mutex};
@@ -96,7 +97,7 @@ impl JournalStore for MemoryJournalStore {
         let l = s.ledgers.get_mut(id).ok_or(AppError::UnknownLedger)?;
         let stored = u64::try_from(l.revisions.len()).unwrap_or(u64::MAX);
         if block.first_seq.0 != stored || block.height.0 != l.next_height {
-            return Err(AppError::Store("stale block position".to_string()));
+            return Err(AppError::Journal(JournalError::VersionConflict));
         }
         l.revisions.extend(block.revisions.iter().cloned());
         l.next_height = block.height.0.saturating_add(1);
@@ -116,6 +117,15 @@ impl JournalStore for MemoryJournalStore {
             .iter()
             .filter(|r| range.contains(&r.seq.0))
             .cloned()
+            .collect())
+    }
+    async fn leaf_hashes(&self, id: &LedgerId, range: Range<u64>) -> Result<Vec<Hash>, AppError> {
+        let s = lock(&self.inner)?;
+        let l = s.ledgers.get(id).ok_or(AppError::UnknownLedger)?;
+        Ok(l.revisions
+            .iter()
+            .filter(|r| range.contains(&r.seq.0))
+            .map(|r| r.leaf_hash)
             .collect())
     }
     /// The memory store holds typed records, so nothing is ever undecodable.

@@ -67,6 +67,7 @@ fn app_errors_map_per_table() {
         400,
         "proof_out_of_range",
     );
+    check(ApiError::from(AppError::DigestExists), 409, "digest_exists");
     check(ApiError::from(AppError::Store("x".into())), 500, "internal");
 }
 

@@ -98,7 +98,7 @@ async fn each_successful_command_adds_one_write() {
     );
 }
 
-// proves JRN-13.2: a stale first_seq is a Store error and nothing is stored.
+// proves JRN-13.2, T6.1: a stale first_seq is a version conflict and nothing is stored.
 #[tokio::test]
 async fn stale_first_seq_is_rejected_and_writes_unchanged() {
     let w = world();
@@ -113,11 +113,36 @@ async fn stale_first_seq_is_rejected_and_writes_unchanged() {
     let writes = w.store.writes();
     let events = w.store.events(&ledger).len();
     let again = w.store.append_block(&ledger, &block, &block.events).await;
-    assert!(matches!(again, Err(AppError::Store(_))));
+    assert_eq!(again, Err(AppError::Journal(JournalError::VersionConflict)));
     assert_eq!(w.store.writes(), writes);
     assert_eq!(w.store.events(&ledger).len(), events);
     let tip = w.store.load_tip(&ledger).await.expect("tip");
     assert_eq!(tip.next_seq(), 1);
+}
+
+// A second digest at a tree size already covered is `DigestExists`, as in Postgres.
+#[tokio::test]
+async fn digest_at_covered_tree_size_is_digest_exists() {
+    let w = world();
+    let ledger = ledger_with_table(&w).await;
+    commit(&w, &ledger, vec![put("invoices")])
+        .await
+        .expect("commit");
+    let issue = || {
+        issue_digest(
+            &w.store,
+            &w.digests,
+            &w.clock,
+            &w.ids,
+            IssueDigest {
+                ledger: ledger.clone(),
+            },
+        )
+    };
+    issue().await.expect("first digest");
+    assert_eq!(issue().await, Err(AppError::DigestExists));
+    assert_eq!(w.digests.writes(), 1);
+    assert_eq!(w.digests.events().len(), 1);
 }
 
 // proves JRN-14.5: failing commands write to no port.

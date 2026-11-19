@@ -22,6 +22,8 @@ async fn run(steps: Vec<Step>) -> Result<(), TestCaseError> {
     let ghost = LedgerId::new("ghost".into());
     let mut model = Model::default();
     let mut issued: Vec<DigestId> = Vec::new();
+    // Tree size of the newest digest; a second digest at the same size is DigestExists.
+    let mut digested_at = 0u64;
     let mut total = w.total();
     for step in steps {
         // `Some(true)` means the step is a command that must succeed, `Some(false)`
@@ -107,7 +109,10 @@ async fn run(steps: Vec<Step>) -> Result<(), TestCaseError> {
                     },
                 )
                 .await;
-                prop_assert_eq!(res.is_ok(), model.next_seq > 0);
+                prop_assert_eq!(res.is_ok(), model.next_seq > digested_at);
+                if res.is_ok() {
+                    digested_at = model.next_seq;
+                }
                 if let Ok(id) = &res {
                     issued.push(id.clone());
                 }

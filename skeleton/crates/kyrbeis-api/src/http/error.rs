@@ -178,6 +178,11 @@ impl From<AppError> for ApiError {
                 "proof_out_of_range",
                 "the proof request is out of range",
             ),
+            AppError::DigestExists => e(
+                S::CONFLICT,
+                "digest_exists",
+                "a digest already covers this tree size",
+            ),
             AppError::Store(_) | AppError::HeaderDisagreement | AppError::HeaderUnavailable => {
                 Self::internal()
             }

@@ -41,10 +41,11 @@ impl DigestStore for MemoryDigestStore {
         events: &[JournalEvent],
     ) -> Result<(), AppError> {
         let mut s = lock(&self.inner)?;
-        s.digests
-            .entry(ledger.clone())
-            .or_default()
-            .push((id.clone(), digest.clone()));
+        let stored = s.digests.entry(ledger.clone()).or_default();
+        if stored.iter().any(|(_, d)| d.tree_size == digest.tree_size) {
+            return Err(AppError::DigestExists);
+        }
+        stored.push((id.clone(), digest.clone()));
         s.events.extend_from_slice(events);
         s.writes = s.writes.saturating_add(1);
         Ok(())
