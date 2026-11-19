@@ -7,6 +7,7 @@ import type {
   ReportJson,
   RevisionJson,
 } from "./api-types.js";
+import { isRecord } from "./lib/isRecord.js";
 
 export class ApiError {
   constructor(
@@ -32,8 +33,8 @@ export interface ApiClient {
 const enc = encodeURIComponent;
 
 function errorFrom(body: unknown): ApiError {
-  if (typeof body === "object" && body !== null && !Array.isArray(body)) {
-    const { error, message } = body as Record<string, unknown>;
+  if (isRecord(body)) {
+    const { error, message } = body;
     if (typeof error === "string" && typeof message === "string") {
       return new ApiError(error, message);
     }
