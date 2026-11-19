@@ -17,4 +17,5 @@ mod pg_rows;
 mod props_clean;
 mod props_deterministic;
 mod props_flip;
+mod props_roots;
 mod support;

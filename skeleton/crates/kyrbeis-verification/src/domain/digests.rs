@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use kyrbeis_hash::leaf_hash;
 use kyrbeis_ledger::Hash;
 use kyrbeis_ledger::domain::journal::{Digest, DigestId, RevisionRecord};
-use kyrbeis_ledger::domain::merkle::{MerkleTree, verify_consistency};
+use kyrbeis_ledger::domain::merkle::{Frontier, MerkleTree, verify_consistency};
 
 use super::finding::TamperFinding;
 use super::inputs::VerificationInputs;
@@ -16,32 +16,35 @@ pub fn check_digests(
     inputs: &VerificationInputs,
     revision_findings: &[TamperFinding],
 ) -> Vec<TamperFinding> {
-    let tree = recomputed_tree(&inputs.revisions);
+    let leaves = recomputed_leaves(&inputs.revisions);
     let mut order: Vec<usize> = (0..inputs.digests.len()).collect();
     order.sort_by_key(|&i| inputs.digests[i].1.tree_size);
+    let sizes: BTreeSet<u64> = inputs.digests.iter().map(|(_, d)| d.tree_size).collect();
+    let roots = roots_at(&leaves, &sizes);
+    let tree = MerkleTree::from_leaves(leaves);
 
     let mut bad: BTreeSet<usize> = BTreeSet::new();
     let mut findings = Vec::new();
     let mut rebuilt: BTreeMap<usize, Hash> = BTreeMap::new();
     for &i in &order {
         let (id, d) = &inputs.digests[i];
-        match tree.root_at(d.tree_size) {
-            Ok(root) if root == d.root => {
+        match roots.get(&d.tree_size).copied() {
+            Some(root) if root == d.root => {
                 rebuilt.insert(i, root);
             }
-            Ok(root) => {
+            Some(root) => {
                 bad.insert(i);
                 findings.push(mismatch(id, root, d.root));
             }
             // Fewer revisions than `tree_size`: no root can be rebuilt.
-            Err(_) => {
+            None => {
                 bad.insert(i);
                 findings.push(mismatch(id, d.root, d.root));
             }
         }
     }
     let first_bad = order.iter().copied().find(|i| bad.contains(i));
-    consistency(inputs, &tree, &order, &mut bad, &mut findings);
+    consistency(inputs, &tree, &order, &rebuilt, &mut bad, &mut findings);
     if let Some(i) = first_bad {
         findings.extend(localise(
             inputs,
@@ -65,35 +68,56 @@ fn mismatch(id: &DigestId, expected: Hash, actual: Hash) -> TamperFinding {
     }
 }
 
-/// The tree over the leaves recomputed from the first row at each seq, for the
-/// unbroken run of seqs starting at zero.
-fn recomputed_tree(revisions: &[RevisionRecord]) -> MerkleTree {
+/// The leaves recomputed from the first row at each seq, for the unbroken run
+/// of seqs starting at zero.
+fn recomputed_leaves(revisions: &[RevisionRecord]) -> Vec<Hash> {
     let mut by_seq: BTreeMap<u64, Hash> = BTreeMap::new();
     for r in revisions {
         by_seq
             .entry(r.seq.0)
             .or_insert_with(|| leaf_hash(&r.canonical_bytes));
     }
-    let mut tree = MerkleTree::new();
-    for (expected, (seq, leaf)) in by_seq.into_iter().enumerate() {
-        if u64::try_from(expected) != Ok(seq) {
-            break;
+    by_seq
+        .into_iter()
+        .enumerate()
+        .take_while(|(expected, (seq, _))| u64::try_from(*expected) == Ok(*seq))
+        .map(|(_, (_, leaf))| leaf)
+        .collect()
+}
+
+/// The root over the first `s` leaves for every `s` in `sizes` that the leaves
+/// reach, built in one pass over the leaves.
+pub fn roots_at(leaves: &[Hash], sizes: &BTreeSet<u64>) -> BTreeMap<u64, Hash> {
+    let mut frontier = Frontier::empty();
+    let mut rest = leaves.iter();
+    let mut out = BTreeMap::new();
+    for &size in sizes {
+        while frontier.size() < size {
+            let Some(leaf) = rest.next() else { return out };
+            if frontier.push(*leaf).is_err() {
+                return out;
+            }
         }
-        tree.push(leaf);
+        out.insert(size, frontier.root());
     }
-    tree
+    out
 }
 
 /// Each digest must be consistent with the next one by `tree_size`. A failure
-/// marks the later digest, once.
+/// marks the later digest, once. Two digests both rebuilt from the same rows
+/// are consistent by construction, so no proof is built for them.
 fn consistency(
     inputs: &VerificationInputs,
     tree: &MerkleTree,
     order: &[usize],
+    rebuilt: &BTreeMap<usize, Hash>,
     bad: &mut BTreeSet<usize>,
     findings: &mut Vec<TamperFinding>,
 ) {
     for pair in order.windows(2) {
+        if rebuilt.contains_key(&pair[0]) && rebuilt.contains_key(&pair[1]) {
+            continue;
+        }
         let (a, b) = (&inputs.digests[pair[0]].1, &inputs.digests[pair[1]]);
         let Ok(proof) = tree.consistency_proof(a.tree_size, b.1.tree_size) else {
             continue;
