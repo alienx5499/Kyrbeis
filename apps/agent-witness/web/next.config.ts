@@ -6,6 +6,16 @@ const config: NextConfig = {
   transpilePackages: ["@kyrbeis/console-kit", "@kyrbeis/hash"],
   // Rewrites barrel imports to direct modules so server files do not pull in hook-using client components.
   experimental: { optimizePackageImports: ["@kyrbeis/console-kit"] },
+  // Public images have no hash in their names, so they get a day plus a week of revalidation.
+  // Hashed /_next assets keep Next's own immutable header.
+  async headers() {
+    const cache = [
+      { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+    ];
+    return ["/art/:path*", "/logo/:path*", "/header-mark.png", "/header-mark-ink.png"].map(
+      (source) => ({ source, headers: cache }),
+    );
+  },
   // Sources import with ".js" specifiers (NodeNext style) that point at ".ts"/".tsx" files.
   webpack(webpackConfig) {
     webpackConfig.resolve.extensionAlias = {
