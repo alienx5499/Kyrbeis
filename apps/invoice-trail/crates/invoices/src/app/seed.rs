@@ -1,4 +1,5 @@
 //! Command: seed the demo business in two blocks, safe to rerun (I12.2, I12.3, I12.4, I15.6).
+//! Each block is followed by a digest, so the ledger shows digests from two points in its history.
 use std::fmt;
 
 use super::business::{INDEX_TABLE, INVOICES_TABLE};
@@ -85,6 +86,7 @@ async fn phase_one(port: &impl Port, fy_index: &str, fy: Index) -> Result<Index,
         None,
     ));
     port.commit(writes).await?;
+    port.issue_digest().await?;
     Ok(index)
 }
 
@@ -161,6 +163,7 @@ async fn phase_two(
         Some(index_version),
     ));
     port.commit(writes).await?;
+    port.issue_digest().await?;
     Ok(())
 }
 

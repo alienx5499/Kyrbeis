@@ -16,9 +16,10 @@
 //! Index absent => phase 1 (ONE commit: all invoices + index), then read the edit target and
 //! the cancel target, then phase 2 (ONE commit: edit, cancel, credit note, index).
 //! Only phase 1 present => skip phase 1, read the two targets, run phase 2.
+//! Each committed phase is followed by one digest request, so a fresh seed leaves two digests.
 use invoices::adapters::document::index_from_value;
 use invoices::app::error::AppError;
-use invoices::app::port::{Port, PortError};
+use invoices::app::port::{DigestOutcome, Port, PortError};
 use invoices::app::seed::{SeedError, seed};
 use invoices::app::seed_data::{CANCEL_NUMBER, CREDIT_NOTE_NUMBER, DEMO_DATE, EDIT_NUMBER};
 use invoices::domain::index::{Index, IndexEntry};
@@ -83,8 +84,8 @@ async fn fresh_seed_request_counts_match_design() {
     seed(&spy, Some(LEDGER)).await.expect("seed");
     assert_eq!(
         delta(spy.calls(), before),
-        (5, 3, 2),
-        "3 reads and 2 commits, nothing else"
+        (7, 3, 2),
+        "3 reads, 2 commits and 2 digest requests, nothing else"
     );
     let blocks = spy.blocks();
     assert_eq!(blocks.len(), 2);
@@ -195,8 +196,8 @@ async fn resumes_from_phase_one_only() {
     seed(&spy, Some(LEDGER)).await.expect("resume");
     assert_eq!(
         delta(spy.calls(), before),
-        (4, 3, 1),
-        "3 reads and phase 2's one commit"
+        (5, 3, 1),
+        "3 reads, phase 2's one commit and its digest"
     );
     assert_eq!(spy.blocks().len(), 2);
     assert_eq!(
@@ -205,4 +206,42 @@ async fn resumes_from_phase_one_only() {
         "same end state as a fresh seed"
     );
     assert_eq!(spy.inner.journal_len(), fresh.inner.journal_len());
+}
+
+#[tokio::test]
+async fn each_phase_is_followed_by_its_own_digest() {
+    // block 1, digest, block 2, digest: the first digest ends where block 1 ends.
+    let spy = ready().await;
+    let start = spy.inner.journal_len() as u64;
+    seed(&spy, Some(LEDGER)).await.expect("seed");
+    let blocks = spy.blocks();
+    let digests = spy.digests().await.expect("digests");
+    let sizes: Vec<u64> = digests.iter().map(|d| d.tree_size).collect();
+    assert_eq!(
+        sizes,
+        vec![
+            start + blocks[0].len() as u64,
+            spy.inner.journal_len() as u64
+        ],
+        "one digest after each block"
+    );
+    seed(&spy, Some(LEDGER)).await.expect("rerun");
+    assert_eq!(
+        spy.digests().await.expect("digests").len(),
+        2,
+        "a rerun asks for no digest"
+    );
+}
+
+#[tokio::test]
+async fn a_digest_loop_that_already_covered_the_size_does_not_fail_seed() {
+    let spy = ready().await;
+    spy.digest_loop
+        .store(true, std::sync::atomic::Ordering::SeqCst);
+    seed(&spy, Some(LEDGER)).await.expect("seed succeeds");
+    let digests = spy.digests().await.expect("digests");
+    assert_eq!(digests.len(), 2, "one digest per size, from the loop");
+    // The fake keeps the ledger's contract: a second digest at one size is reported, not stored.
+    assert_eq!(spy.issue_digest().await, Ok(DigestOutcome::AlreadyCovered));
+    assert_eq!(spy.digests().await.expect("digests").len(), 2);
 }
