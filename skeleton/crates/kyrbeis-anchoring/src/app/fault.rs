@@ -14,7 +14,7 @@ pub enum UpgradeFault {
     Domain(AnchorError),
     /// A calendar call failed.
     Calendar,
-    /// A store call failed for this anchor (conflict, get, reload).
+    /// A store call failed for this anchor (conflict or get).
     Store(AnchoringError),
 }
 

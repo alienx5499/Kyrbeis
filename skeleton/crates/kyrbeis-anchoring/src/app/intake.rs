@@ -5,9 +5,9 @@ use super::error::AnchoringError;
 use super::fault::UpgradeFault;
 use super::ports::{AnchorOutbox, AnchorStore, DigestWork};
 use super::report::TickReport;
+use super::retry::{now_or_report, save_or_skip};
 use crate::domain::request::{RequestInput, request};
 use crate::domain::state::AnchorState;
-use crate::domain::time::parse_utc;
 use kyrbeis_ledger::Clock;
 
 /// Poll once and handle every work. Only a failed poll, ack or a save other
@@ -46,12 +46,8 @@ async fn create<S: AnchorStore, K: Clock>(
     work: &DigestWork,
     report: &mut TickReport,
 ) -> Result<(), AnchoringError> {
-    let now = match parse_utc(&clock.now()) {
-        Ok(t) => t,
-        Err(e) => {
-            report.errors.push(UpgradeFault::Domain(e));
-            return Ok(());
-        }
+    let Some(now) = now_or_report(clock, report) else {
+        return Ok(());
     };
     let input = RequestInput {
         ledger: work.ledger.clone(),
@@ -59,18 +55,9 @@ async fn create<S: AnchorStore, K: Clock>(
         root: work.digest.root,
     };
     let (anchor, event) = request(input, now);
-    match store.save(&anchor, None).await {
-        Ok(()) => report.events.push(event),
-        Err(AnchoringError::StoreConflict) => {
-            // Someone else stored it first: reload, skip this tick (ANC-11.4).
-            report
-                .errors
-                .push(UpgradeFault::Store(AnchoringError::StoreConflict));
-            if let Err(e) = store.get(&work.digest_id).await {
-                report.errors.push(UpgradeFault::Store(e));
-            }
-        }
-        Err(e) => return Err(e),
+    // A conflict means someone else stored it first: skipped this tick (ANC-11.4).
+    if save_or_skip(store, &anchor, None, report).await? {
+        report.events.push(event);
     }
     Ok(())
 }

@@ -6,11 +6,10 @@ use super::error::AnchoringError;
 use super::fault::UpgradeFault;
 use super::ports::{AnchorOutbox, AnchorStore, DigestWork};
 use super::report::TickReport;
+use super::retry::{fail_attempt, now_or_report, save_or_skip};
 use crate::domain::anchor::Anchor;
-use crate::domain::failure::{mark_failed, record_attempt_failure};
 use crate::domain::state::AnchorState;
 use crate::domain::submission::{SubmissionResult, record_submission};
-use crate::domain::time::parse_utc;
 use kyrbeis_ledger::Clock;
 use kyrbeis_ledger::domain::journal::LedgerId;
 use kyrbeis_ots::calendar::Calendar;
@@ -26,12 +25,8 @@ pub async fn run<S: AnchorStore, O: AnchorOutbox, C: Calendar, K: Clock>(
     mut works: Vec<DigestWork>,
     report: &mut TickReport,
 ) -> Result<(), AnchoringError> {
-    let now = match parse_utc(&clock.now()) {
-        Ok(t) => t,
-        Err(e) => {
-            report.errors.push(UpgradeFault::Domain(e));
-            return Ok(());
-        }
+    let Some(now) = now_or_report(clock, report) else {
+        return Ok(());
     };
     works.sort_by_key(|w| w.outbox_id);
     let mut done: Vec<LedgerId> = Vec::new();
@@ -96,7 +91,7 @@ async fn submit_one<S: AnchorStore, O: AnchorOutbox, C: Calendar>(
     };
     match outcome {
         Ok((next, event)) => {
-            if save(ctx.store, &anchor, &next, report).await? {
+            if save_or_skip(ctx.store, &next, Some(anchor.version), report).await? {
                 report.events.push(event);
                 ctx.outbox.ack(work.outbox_id).await?;
             }
@@ -104,55 +99,11 @@ async fn submit_one<S: AnchorStore, O: AnchorOutbox, C: Calendar>(
         Err(fault) => {
             let text = fault.to_string();
             report.errors.push(fault);
-            fail_attempt(ctx, work, &anchor, text, report).await?;
-        }
-    }
-    Ok(())
-}
-
-/// ANC-6.4 / ANC-11.3: count the attempt, then try to give up (ANC-6.3).
-async fn fail_attempt<S: AnchorStore, O: AnchorOutbox>(
-    ctx: &Ctx<'_, S, O>,
-    work: &DigestWork,
-    anchor: &Anchor,
-    text: String,
-    report: &mut TickReport,
-) -> Result<(), AnchoringError> {
-    let Ok(counted) = record_attempt_failure(anchor, text) else {
-        return Ok(());
-    };
-    if !save(ctx.store, anchor, &counted, report).await? {
-        return Ok(());
-    }
-    // BudgetNotReached is the normal "not yet" answer, not an error.
-    if let Ok((failed, event)) = mark_failed(&counted, ctx.config.budget, ctx.now)
-        && save(ctx.store, &counted, &failed, report).await?
-    {
-        report.events.push(event);
-        ctx.outbox.ack(work.outbox_id).await?;
-    }
-    Ok(())
-}
-
-/// Save `next` over `prev`. A version conflict reloads, skips and returns
-/// `false` (ANC-11.4); any other store error aborts the tick.
-async fn save<S: AnchorStore>(
-    store: &S,
-    prev: &Anchor,
-    next: &Anchor,
-    report: &mut TickReport,
-) -> Result<bool, AnchoringError> {
-    match store.save(next, Some(prev.version)).await {
-        Ok(()) => Ok(true),
-        Err(AnchoringError::StoreConflict) => {
-            report
-                .errors
-                .push(UpgradeFault::Store(AnchoringError::StoreConflict));
-            if let Err(e) = store.get(&prev.digest_id).await {
-                report.errors.push(UpgradeFault::Store(e));
+            // ANC-6.4 / ANC-11.3: a failed submission counts against the budget.
+            if fail_attempt(ctx.store, ctx.config, ctx.now, &anchor, text, report).await? {
+                ctx.outbox.ack(work.outbox_id).await?;
             }
-            Ok(false)
         }
-        Err(e) => Err(e),
     }
+    Ok(())
 }

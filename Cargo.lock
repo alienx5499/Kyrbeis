@@ -1119,9 +1119,11 @@ dependencies = [
 name = "kyrbeis-anchoring"
 version = "0.1.0"
 dependencies = [
+ "kyrbeis-anchoring",
  "kyrbeis-hash",
  "kyrbeis-ledger",
  "kyrbeis-ots",
+ "kyrbeis-test-support",
  "proptest",
  "sha2 0.11.1",
  "tokio",

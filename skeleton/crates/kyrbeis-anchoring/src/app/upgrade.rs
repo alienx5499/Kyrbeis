@@ -11,10 +11,9 @@ use super::error::AnchoringError;
 use super::fault::UpgradeFault;
 use super::ports::{AnchorStore, BitcoinHeaders};
 use super::report::TickReport;
+use super::retry::{fail_attempt, now_or_report, save_or_skip};
 use crate::domain::anchor::Anchor;
-use crate::domain::failure::{mark_failed, record_attempt_failure};
 use crate::domain::state::{AnchorState, BlockHeader};
-use crate::domain::time::parse_utc;
 use crate::domain::upgrade::{UpgradeResult, upgrade};
 use kyrbeis_ledger::Clock;
 use kyrbeis_ots::calendar::Calendar;
@@ -42,12 +41,8 @@ pub async fn run<S: AnchorStore, C: Calendar, H: BitcoinHeaders, K: Clock>(
     config: &WorkerConfig,
     report: &mut TickReport,
 ) -> Result<(), AnchoringError> {
-    let now = match parse_utc(&clock.now()) {
-        Ok(t) => t,
-        Err(e) => {
-            report.errors.push(UpgradeFault::Domain(e));
-            return Ok(());
-        }
+    let Some(now) = now_or_report(clock, report) else {
+        return Ok(());
     };
     for anchor in store.list_pending(config.poll_limit).await? {
         let outcome = match ask(calendar, &anchor).await {
@@ -57,7 +52,7 @@ pub async fn run<S: AnchorStore, C: Calendar, H: BitcoinHeaders, K: Clock>(
         };
         match outcome {
             Ok((next, event)) => {
-                if save(store, &anchor, &next, report).await? {
+                if save_or_skip(store, &next, Some(anchor.version), report).await? {
                     report.events.push(event);
                 }
             }
@@ -114,51 +109,4 @@ async fn confirm<H: BitcoinHeaders>(
         proof_bytes,
     };
     upgrade(anchor, result, &found).map_err(UpgradeFault::Domain)
-}
-
-/// ANC-6.3: count the attempt, then try to give up. `BudgetNotReached` is the
-/// normal "not yet" answer, not an error.
-async fn fail_attempt<S: AnchorStore>(
-    store: &S,
-    config: &WorkerConfig,
-    now: u64,
-    anchor: &Anchor,
-    text: String,
-    report: &mut TickReport,
-) -> Result<(), AnchoringError> {
-    let Ok(counted) = record_attempt_failure(anchor, text) else {
-        return Ok(());
-    };
-    if !save(store, anchor, &counted, report).await? {
-        return Ok(());
-    }
-    if let Ok((failed, event)) = mark_failed(&counted, config.budget, now)
-        && save(store, &counted, &failed, report).await?
-    {
-        report.events.push(event);
-    }
-    Ok(())
-}
-
-/// Save `next` over `prev`. A version conflict reloads, skips and returns
-/// `false` (ANC-11.4); any other store error aborts the tick.
-async fn save<S: AnchorStore>(
-    store: &S,
-    prev: &Anchor,
-    next: &Anchor,
-    report: &mut TickReport,
-) -> Result<bool, AnchoringError> {
-    match store.save(next, Some(prev.version)).await {
-        Ok(()) => Ok(true),
-        Err(AnchoringError::StoreConflict) => {
-            report
-                .errors
-                .push(UpgradeFault::Store(AnchoringError::StoreConflict));
-            if let Err(e) = store.get(&prev.digest_id).await {
-                report.errors.push(UpgradeFault::Store(e));
-            }
-            Ok(false)
-        }
-        Err(e) => Err(e),
-    }
 }
