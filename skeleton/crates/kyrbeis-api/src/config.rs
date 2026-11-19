@@ -7,6 +7,7 @@ use std::fmt;
 
 const DEFAULT_HEADERS_A: &str = "https://mempool.space";
 const DEFAULT_HEADERS_B: &str = "https://blockstream.info";
+const DEFAULT_ADDR: &str = "0.0.0.0:8080";
 
 /// Where the public mirror is kept.
 #[derive(Clone, PartialEq, Eq)]
@@ -62,6 +63,8 @@ pub struct Config {
     pub headers_url_b: String,
     /// True only when `KYRBEIS_TRUSTED_PROXY` is exactly `1`.
     pub trusted_proxy: bool,
+    /// Where the HTTP server listens (`KYRBEIS_API_ADDR`).
+    pub listen_addr: String,
 }
 
 impl fmt::Debug for Config {
@@ -81,6 +84,7 @@ impl fmt::Debug for Config {
             .field("headers_url_a", &self.headers_url_a)
             .field("headers_url_b", &self.headers_url_b)
             .field("trusted_proxy", &self.trusted_proxy)
+            .field("listen_addr", &self.listen_addr)
             .finish()
     }
 }
@@ -113,6 +117,7 @@ impl Config {
             headers_url_a: get("KYRBEIS_HEADERS_URL_A").unwrap_or_else(|| DEFAULT_HEADERS_A.into()),
             headers_url_b: get("KYRBEIS_HEADERS_URL_B").unwrap_or_else(|| DEFAULT_HEADERS_B.into()),
             trusted_proxy: get("KYRBEIS_TRUSTED_PROXY").as_deref() == Some("1"),
+            listen_addr: get("KYRBEIS_API_ADDR").unwrap_or_else(|| DEFAULT_ADDR.into()),
         })
     }
 }

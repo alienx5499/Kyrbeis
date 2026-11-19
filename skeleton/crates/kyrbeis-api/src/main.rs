@@ -8,8 +8,6 @@ use kyrbeis_api::router::router_with_clock;
 use std::process::ExitCode;
 use std::sync::Arc;
 
-const DEFAULT_ADDR: &str = "0.0.0.0:8080";
-
 #[tokio::main]
 async fn main() -> ExitCode {
     match run().await {
@@ -33,8 +31,7 @@ async fn run() -> Result<(), String> {
     // Loops run as separate tasks; a failing pass never stops the server.
     let clock = compose::loop_clock();
     let _loops = spawn_loops(Arc::clone(&backend), Arc::clone(&clock));
-    let addr = std::env::var("KYRBEIS_API_ADDR").unwrap_or_else(|_| DEFAULT_ADDR.to_string());
-    let listener = tokio::net::TcpListener::bind(&addr)
+    let listener = tokio::net::TcpListener::bind(&cfg.listen_addr)
         .await
         .map_err(|_| "could not bind the listen address".to_string())?;
     let app = router_with_clock(backend, &http, clock)

@@ -38,6 +38,7 @@ fn defaults_header_urls_to_the_two_public_sources() {
     assert_eq!(cfg.headers_url_b, "https://blockstream.info");
     assert_eq!(cfg.token, None);
     assert!(cfg.console_origins.is_empty());
+    assert_eq!(cfg.listen_addr, "0.0.0.0:8080");
 }
 
 #[test]
@@ -50,8 +51,10 @@ fn reads_every_variable_from_the_lookup() {
         ("KYRBEIS_MIRROR_TOKEN", "mt"),
         ("KYRBEIS_HEADERS_URL_A", "http://h1.test"),
         ("KYRBEIS_HEADERS_URL_B", "http://h2.test"),
+        ("KYRBEIS_API_ADDR", "127.0.0.1:9090"),
     ]))
     .unwrap();
+    assert_eq!(cfg.listen_addr, "127.0.0.1:9090");
     assert_eq!(cfg.database_url.as_deref(), Some("db-url-value"));
     assert_eq!(cfg.token.as_deref(), Some("t"));
     assert_eq!(cfg.console_origins, ["http://a.test", "http://b.test"]);
