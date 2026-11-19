@@ -11,48 +11,29 @@ afterEach(() => {
   delete document.documentElement.dataset.theme;
 });
 
-function name(el: Element): string {
-  return el.getAttribute("aria-label") ?? "";
-}
-
 function mountTwo() {
-  const { container } = render(
+  const { getAllByRole } = render(
     <div>
       <ThemeSwitch />
       <ThemeSwitch />
     </div>,
   );
-  const [first, second] = Array.from(container.querySelectorAll("button.kk-theme-button"));
+  const [first, second] = getAllByRole("button");
   if (!first || !second) throw new Error("expected two theme buttons");
   return { first, second };
 }
 
-describe("two_theme_switches_stay_in_sync (H15.11)", () => {
-  it("mounts two single buttons with the kk-theme-button class", () => {
-    const { first, second } = mountTwo();
-    expect(first.tagName).toBe("BUTTON");
-    expect(second.tagName).toBe("BUTTON");
-  });
+const label = (el: HTMLElement) => el.getAttribute("aria-label");
 
-  it("clicking the first button moves the second to the same theme", () => {
+describe("two_theme_switches_stay_in_sync (H15.11)", () => {
+  it("a click on either button moves both", () => {
     const { first, second } = mountTwo();
     fireEvent.click(first);
-    expect(name(first)).toBe("Theme: light. Switch to dark");
-    expect(name(second)).toBe(name(first));
+    expect(label(first)).toBe("Switch to day theme");
+    expect(label(second)).toBe(label(first));
+    fireEvent.click(second);
+    expect(label(first)).toBe("Switch to night theme");
     expect(document.documentElement.dataset.theme).toBe("light");
-  });
-
-  it("works in both directions through the whole cycle", () => {
-    const { first, second } = mountTwo();
-    for (const [from, to] of [
-      [first, "light"],
-      [second, "dark"],
-      [first, "auto"],
-    ] as const) {
-      fireEvent.click(from);
-      expect(name(first)).toContain(`Theme: ${to}.`);
-      expect(name(second)).toBe(name(first));
-    }
   });
 
   it("stays in sync when storage is blocked", () => {
@@ -66,7 +47,7 @@ describe("two_theme_switches_stay_in_sync (H15.11)", () => {
     });
     const { first, second } = mountTwo();
     fireEvent.click(second);
-    expect(name(first)).toBe("Theme: light. Switch to dark");
-    expect(name(second)).toBe(name(first));
+    expect(label(first)).toBe("Switch to day theme");
+    expect(label(second)).toBe(label(first));
   });
 });

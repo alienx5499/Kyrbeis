@@ -45,7 +45,6 @@ export { Mark } from "./shapes/Mark.js";
 export { Plate } from "./shapes/Plate.js";
 export { StepNumber } from "./shapes/StepNumber.js";
 export { THEME_KEY, themeBootScript } from "./theme/boot.js";
-export { nextTheme, themeLabel } from "./theme/cycle.js";
 export { readTheme, writeTheme } from "./theme/storage.js";
 export { ThemeSwitch } from "./theme/ThemeSwitch.js";
 export type { ThemeName, ThemeScopeProps } from "./theme.js";
