@@ -132,3 +132,21 @@ async fn last_submitted_at_is_latest_per_ledger() {
     assert_eq!(s.last_submitted_at(&acme).await.unwrap(), Some(50));
     assert_eq!(s.last_submitted_at(&other).await.unwrap(), Some(99));
 }
+
+// The default `get_many` returns the stored anchors for the asked ids, in the
+// asked order, and skips ids with no anchor.
+#[tokio::test]
+async fn get_many_returns_only_stored_anchors_in_order() {
+    let s = MemoryAnchorStore::new();
+    let a = anchor("d1", "l", AnchorState::Requested, None);
+    let b = anchor("d2", "l", AnchorState::Requested, None);
+    s.save(&a, None).await.expect("a");
+    s.save(&b, None).await.expect("b");
+    let ids = [
+        DigestId::new("d2".to_string()),
+        DigestId::new("missing".to_string()),
+        DigestId::new("d1".to_string()),
+    ];
+    assert_eq!(s.get_many(&ids).await.expect("many"), vec![b, a]);
+    assert_eq!(s.get_many(&[]).await.expect("none"), Vec::<Anchor>::new());
+}

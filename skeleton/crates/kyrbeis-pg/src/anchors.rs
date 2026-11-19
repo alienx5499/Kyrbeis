@@ -155,6 +155,24 @@ impl AnchorStore for PgAnchorStore {
         Ok(row.as_ref().map(anchor_from_row).transpose()?)
     }
 
+    async fn get_many(&self, ids: &[DigestId]) -> Result<Vec<Anchor>, AnchoringError> {
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let sql = format!("SELECT {COLUMNS} FROM anchors WHERE digest_id = ANY($1)");
+        let ids: Vec<&str> = ids.iter().map(DigestId::as_str).collect();
+        // Only constant column lists are formatted in; every value is bound.
+        let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
+            .bind(ids)
+            .fetch_all(&self.pool)
+            .await
+            .map_err(store_err)?;
+        Ok(rows
+            .iter()
+            .map(anchor_from_row)
+            .collect::<Result<_, AppError>>()?)
+    }
+
     async fn save(&self, a: &Anchor, expected_version: Option<u64>) -> Result<(), AnchoringError> {
         let b = bind_values(a)?;
         let done = match expected_version {

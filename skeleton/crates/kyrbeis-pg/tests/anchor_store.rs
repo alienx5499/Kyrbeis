@@ -244,3 +244,26 @@ async fn row_not_fitting_state_is_bad_stored_row() {
     let err = store.get(&id).await.expect_err("bad row");
     assert_eq!(err, AnchoringError::Port("bad stored row".into()));
 }
+
+// One query loads the anchors of several digests; unknown ids are skipped.
+#[tokio::test]
+async fn get_many_loads_matching_anchors_in_one_query() {
+    let Some((pool, store, ledger, id)) = setup().await else {
+        return;
+    };
+    let (ledger2, id2) = seed_digest(&pool).await;
+    let a = anchor(&ledger, &id, AnchorState::Requested);
+    let b = anchor(&ledger2, &id2, AnchorState::Failed { reason: "x".into() });
+    store.save(&a, None).await.expect("a");
+    store.save(&b, None).await.expect("b");
+    let unknown = DigestId::new("00000000-0000-4000-8000-ffffffffffff".to_string());
+    let mut got = store
+        .get_many(&[id2.clone(), unknown, id.clone()])
+        .await
+        .expect("many");
+    got.sort_by(|x, y| x.digest_id.cmp(&y.digest_id));
+    let mut want = vec![a, b];
+    want.sort_by(|x, y| x.digest_id.cmp(&y.digest_id));
+    assert_eq!(got, want);
+    assert!(store.get_many(&[]).await.expect("empty").is_empty());
+}
