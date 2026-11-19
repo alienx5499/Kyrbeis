@@ -7,7 +7,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type ThemeName, ThemeScope } from "@kyrbeis/console-kit";
 import { cleanup, render } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
+import RootLayout from "../src/app/layout.js";
 import { HomeView } from "../src/components/home/HomeView.js";
 import type { HomeData } from "../src/lib/home.js";
 import { detailWith, longPath } from "./support/fixtures.js";
@@ -56,8 +58,8 @@ describe("layout_fits_320px_both_themes", () => {
   });
 
   it("layout.tsx applies the console-kit ThemeScope", () => {
-    const layout = readFileSync(join(SRC, "app", "layout.tsx"), "utf8");
-    expect(layout).toContain("ThemeScope");
+    const html = renderToStaticMarkup(<RootLayout>x</RootLayout>);
+    expect(html).toContain('<div class="kk-root" data-theme="system">');
   });
 
   for (const theme of ["light", "dark"] as ThemeName[]) {

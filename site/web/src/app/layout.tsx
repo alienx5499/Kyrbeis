@@ -1,4 +1,4 @@
-import { Footer, Halloween, PageLoader, ThemeScope, themeBootScript } from "@kyrbeis/console-kit";
+import { AppShell, ThemeBootScript } from "@kyrbeis/console-kit";
 import type { ReactNode } from "react";
 import { AppHeader } from "../components/AppHeader.js";
 import { body, heading, mono } from "./fonts";
@@ -19,19 +19,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${heading.variable} ${body.variable} ${mono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <ThemeBootScript />
       </head>
       <body>
-        <ThemeScope theme="system">
-          <PageLoader assetBase="" />
-          <Halloween />
-          <AppHeader />
-          <main id="main" className="kk-page kk-main">
-            {children}
-          </main>
-          <Footer />
-        </ThemeScope>
+        <AppShell assetBase="" header={<AppHeader />}>
+          {children}
+        </AppShell>
       </body>
     </html>
   );
