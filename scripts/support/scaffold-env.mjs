@@ -16,7 +16,7 @@ const SKIP = new Set(["target", "node_modules", ".next", ".git"]);
 const keep = (src) => !SKIP.has(path.basename(src));
 
 // Makes os.tmpdir()/kyrbeis-scaffold-<random> with the workspace files the script needs.
-// `full` also copies skeleton/crates and skeleton/vectors (only the compile test needs them).
+// `full` also copies skeleton/crates, skeleton/test-support and skeleton/vectors (only the compile test needs them).
 export function makeWorkspace({ app, full = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kyrbeis-scaffold-"));
   for (const f of ["Cargo.toml", "Cargo.lock", "pnpm-workspace.yaml"])
@@ -24,7 +24,14 @@ export function makeWorkspace({ app, full = false } = {}) {
   // kyrbeis-api has a path dev-dependency on the invoices crate (task 2.3, K3), so cargo needs it.
   const parts = [
     "skeleton/kiro-kit",
-    ...(full ? ["skeleton/crates", "skeleton/vectors", "apps/invoice-trail/crates/invoices"] : []),
+    ...(full
+      ? [
+          "skeleton/crates",
+          "skeleton/test-support",
+          "skeleton/vectors",
+          "apps/invoice-trail/crates/invoices",
+        ]
+      : []),
   ];
   for (const p of parts)
     fs.cpSync(path.join(ROOT, p), path.join(dir, p), { recursive: true, filter: keep });

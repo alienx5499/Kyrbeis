@@ -1,0 +1,13 @@
+[package]
+name = "kyrbeis-test-support"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+description = "Shared test helpers: source scans for layering tests, the database skip rule and a loopback HTTP stub. Dev-dependency only."
+
+[features]
+# The loopback HTTP stub, for adapter crates that test an HTTP client.
+http = ["dep:tokio"]
+
+[dependencies]
+tokio = { version = "1", features = ["rt", "net", "io-util", "time"], optional = true }
