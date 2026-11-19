@@ -2,12 +2,14 @@ import { AppCard } from "../components/AppCard.js";
 import { ArtImage } from "../components/ArtImage.js";
 import { Hero } from "../components/Hero.js";
 import { HowItWorks } from "../components/HowItWorks.js";
+import { WhyItMatters } from "../components/WhyItMatters.js";
 
 /** Composition root of the Site home. Links are same-site paths (H13.2, H13.5). */
 export default function Home() {
   return (
     <div className="kk-home">
       <Hero dbaHref="/witness/dba" />
+      <WhyItMatters />
       <section id="apps" className="kk-section">
         <h2>Two apps on one skeleton</h2>
         <div className="kk-cards">

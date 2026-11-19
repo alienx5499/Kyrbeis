@@ -56,7 +56,9 @@ describe("site_links_are_same_site_paths", () => {
     expect(hrefs).toContain("/witness");
     expect(hrefs).toContain("/invoices");
     expect(hrefs).toContain("/witness/dba");
-    for (const h of hrefs) expect(h).not.toMatch(/^https?:/);
+    // Only the three "Why it matters" source links leave the site; no link holds an app origin.
+    expect(hrefs.filter((h) => /^https?:/.test(h ?? ""))).toHaveLength(3);
+    for (const h of hrefs) expect(h).not.toMatch(/aw\.example|it\.example/);
   });
 
   it("gives the header same-site paths", () => {
