@@ -8,7 +8,7 @@ export interface SiteHeaderProps {
   logo?: ReactNode;
   /** Where the app serves /public files from (its basePath); empty at the site root. */
   assetBase?: string;
-  nav: { label: string; href: string }[];
+  nav: readonly { label: string; href: string }[];
   /** Path of the current page; its link gets aria-current and the wavy red underline. */
   current?: string;
   /** One empty slot for later decorations (D7.9). */
@@ -43,25 +43,31 @@ export function SiteHeader({ app, logo, assetBase = "", nav, current, decor }: S
         Skip to content
       </a>
       <div className="kk-header-brand">
-        <span className="kk-header-logo">
-          <img
-            className="kk-mark-dark"
-            src={`${assetBase}/header-mark.png`}
-            height={40}
-            width={24}
-            alt=""
-          />
-          <img
-            className="kk-mark-ink"
-            src={`${assetBase}/header-mark-ink.png`}
-            height={40}
-            width={24}
-            alt=""
-          />
-          {logo}
-        </span>
-        <span className="kk-header-name">Kyrbeis</span>
-        {app === undefined ? null : <span className="kk-header-app">{app}</span>}
+        <a className="kk-header-home" href="/" aria-label="Kyrbeis home">
+          <span className="kk-header-logo">
+            <img
+              className="kk-mark-dark"
+              src={`${assetBase}/header-mark.png`}
+              height={40}
+              width={24}
+              alt=""
+            />
+            <img
+              className="kk-mark-ink"
+              src={`${assetBase}/header-mark-ink.png`}
+              height={40}
+              width={24}
+              alt=""
+            />
+            {logo}
+          </span>
+          <span className="kk-header-name">Kyrbeis</span>
+        </a>
+        {app === undefined ? null : (
+          <a className="kk-header-app" href={`${assetBase}/`}>
+            {app}
+          </a>
+        )}
       </div>
       <nav className="kk-nav" aria-label="Main">
         <NavLinks nav={nav} current={current} />

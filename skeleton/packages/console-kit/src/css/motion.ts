@@ -10,5 +10,13 @@ export const motionCss = `
 .kk-root .kk-chip{transition:background-color 0.15s ease,color 0.15s ease}
 .kk-root a{transition:color 0.15s ease}
 .kk-proof-step:not(.kk-proof-root)::after{animation:kk-draw 0.6s ease-out 1 both}
+.kk-root a:not([class])::after,.kk-root .kk-nav .kk-nav-link::after,.kk-root .kk-footer-link::after{clip-path:inset(0 100% 0 0);transition:clip-path .45s cubic-bezier(.65,0,.35,1)}
+.kk-root a:not([class]):hover::after,.kk-root a:not([class]):focus-visible::after,.kk-root .kk-nav .kk-nav-link:hover::after,.kk-root .kk-nav .kk-nav-link:focus-visible::after,.kk-root .kk-footer-link:hover::after,.kk-root .kk-footer-link:focus-visible::after{clip-path:inset(0 0 0 0)}
+.kk-root .kk-brand-chip{transition:background-color .15s ease}
+.kk-root .kk-brand-chip:hover{animation:kk-wobble .35s ease-in-out}
+.kk-root a:not([class]){transition:text-decoration-color .2s ease}
+.kk-root a:not([class]):hover,.kk-root a:not([class]):focus-visible{text-decoration-color:transparent}
+.kk-state-delayed{animation:kk-state-in .2s ease 400ms both}
+@keyframes kk-state-in{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 `;

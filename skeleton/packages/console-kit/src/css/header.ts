@@ -9,11 +9,13 @@ export const headerCss = `
 [data-theme="dark"] .kk-mark-dark{display:inline}
 [data-theme="light"] .kk-mark-dark{display:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dark"]) .kk-mark-ink{display:none}:root:not([data-theme="light"]):not([data-theme="dark"]) .kk-mark-dark{display:inline}}
+.kk-root .kk-header-home{display:flex;align-items:center;gap:var(--space-2);color:inherit;text-decoration:none}
+.kk-root .kk-header-app{color:inherit;text-decoration:none}
 .kk-header-name{font-family:var(--font-heading,"Comic Sans MS",cursive);font-size:1.8rem;line-height:1}
 .kk-header-app{font-size:0.95rem;opacity:0.8}
 .kk-nav{display:flex;gap:var(--space-4)}
-.kk-root .kk-nav-link{color:var(--color-text);text-decoration:none}
-.kk-root .kk-nav-link:hover{text-decoration:underline}
+.kk-root .kk-nav-link{color:var(--color-text);text-decoration:none;position:relative}
+.kk-root .kk-nav-link:hover{text-decoration:none}
 .kk-root .kk-nav-link.kk-current{text-decoration:underline;text-decoration-style:wavy;text-decoration-color:var(--color-red);text-underline-offset:5px}
 .kk-menu{display:none;position:relative}
 .kk-menu-button{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;padding:0 var(--space-3);border:2px solid var(--color-border);border-radius:14px 4px 12px 6px / 6px 12px 4px 14px;list-style:none}

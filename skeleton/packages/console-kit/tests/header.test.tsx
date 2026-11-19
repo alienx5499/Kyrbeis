@@ -107,6 +107,12 @@ describe("SiteHeader", () => {
     expect(styles).toMatch(/@media \(max-width:\s*639px\)/);
   });
 
+  it("links the brand to the site home and the app name to the app home", () => {
+    expect(html()).toContain('<a class="kk-header-home" href="/" aria-label="Kyrbeis home">');
+    const app = html({ app: "Agent Witness", assetBase: "/witness" });
+    expect(app).toContain('<a class="kk-header-app" href="/witness/">Agent Witness</a>');
+  });
+
   it("includes the theme switch", () => {
     expect(html()).toContain('aria-label="Switch to night theme"');
   });
