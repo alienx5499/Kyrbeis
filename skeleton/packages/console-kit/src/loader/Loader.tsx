@@ -32,6 +32,20 @@ function randomBlink(): Blink {
 }
 
 /**
+ * Ms into the carving, read from the seal animation itself. The CSS starts at first paint, before
+ * hydration, so a React clock would freeze the logo mid-carve. Falls back when unsupported.
+ */
+export function carvingElapsed(root: Element | null, fallback: number): number {
+  const animations =
+    root && typeof root.getAnimations === "function" ? root.getAnimations({ subtree: true }) : [];
+  for (const a of animations) {
+    const name = (a as Animation & { animationName?: string }).animationName;
+    if (name === "kk-seal" && typeof a.currentTime === "number") return a.currentTime;
+  }
+  return fallback;
+}
+
+/**
  * The loading screen from the approved mock: the logo is carved pass after pass. Once the page is
  * ready it freezes on the next landed seal (the exact logo), says "Record sealed.", then fades (N1).
  */
@@ -40,6 +54,7 @@ export function Loader({ pending, assetBase = "" }: LoaderProps) {
   const [still, setStill] = useState(false);
   const [blinks, setBlinks] = useState(STEADY);
   const started = useRef(0);
+  const rootRef = useRef<HTMLDivElement>(null);
   const maskId = `kk-ldr${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
   useEffect(() => {
@@ -53,7 +68,8 @@ export function Loader({ pending, assetBase = "" }: LoaderProps) {
   // Freeze on the next seal; with no motion there is no pass to wait for.
   useEffect(() => {
     if (model.phase !== "running" || !model.ready) return;
-    const wait = still ? 0 : msUntilSeal(performance.now() - started.current);
+    const elapsed = carvingElapsed(rootRef.current, performance.now() - started.current);
+    const wait = still ? 0 : msUntilSeal(elapsed);
     const timer = setTimeout(() => dispatch({ type: "seal" }), wait);
     return () => clearTimeout(timer);
   }, [model.phase, model.ready, still]);
@@ -69,6 +85,7 @@ export function Loader({ pending, assetBase = "" }: LoaderProps) {
   const sealed = model.phase !== "running";
   return (
     <div
+      ref={rootRef}
       className="kk-loader"
       data-loader=""
       data-phase={model.phase}
