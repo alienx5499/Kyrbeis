@@ -69,8 +69,10 @@ describe("SiteHeader", () => {
     expect(narrow).toMatch(/\.kk-header-theme\{display:none\}/);
     const out = html();
     const menu = /<details[\s\S]*<\/details>/.exec(out)?.[0] ?? "";
-    expect(menu).toMatch(/aria-label="Theme[:"]/);
-    expect(out.replace(menu, "").match(/aria-label="Theme[:"]/g)?.length).toBe(1);
+    expect(menu).toMatch(/aria-label="Switch to (night|day) theme"/);
+    expect(out.replace(menu, "").match(/aria-label="Switch to (night|day) theme"/g)?.length).toBe(
+      1,
+    );
     expect(out).toContain('<div class="kk-header-theme">');
   });
 
@@ -88,6 +90,9 @@ describe("SiteHeader", () => {
     // Skip link: defined once, scoped.
     expect(styles.match(/\.kk-skip\{/g)?.length).toBe(1);
     expect(body(".kk-root .kk-skip")).toMatch(/color:var\(--color-text\)/);
+    // hidden by a clip, not parked above the page, so overscroll never reveals it
+    expect(body(".kk-root .kk-skip")).toMatch(/clip-path:inset\(50%\)/);
+    expect(body(".kk-root .kk-skip")).not.toMatch(/top:-/);
     // Button-styled links keep their own colour and no underline.
     const btn = body(".kk-root .kk-btn");
     expect(btn).toMatch(/color:var\(--color-text\)/);
@@ -103,7 +108,7 @@ describe("SiteHeader", () => {
   });
 
   it("includes the theme switch", () => {
-    expect(html()).toMatch(/aria-label="Theme: auto\. Switch to light"/);
+    expect(html()).toContain('aria-label="Switch to night theme"');
   });
 
   it("has an empty decor slot by default and renders it when given", () => {

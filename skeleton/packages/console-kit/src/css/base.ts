@@ -16,8 +16,8 @@ body{margin:0}
 .kk-root code,.mono{font-family:var(--font-mono,ui-monospace,"SF Mono",Menlo,Consolas,monospace);font-size:0.85em;overflow-wrap:anywhere;word-break:normal}
 .hex{font-family:var(--font-mono,ui-monospace,"SF Mono",Menlo,Consolas,monospace);font-size:0.85em;overflow-wrap:anywhere;word-break:normal}
 :focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
-.kk-root .kk-skip{position:absolute;left:var(--space-2);top:-4rem;z-index:10;background:var(--color-surface);color:var(--color-text);border:2px solid var(--color-border);padding:var(--space-2) var(--space-3);text-decoration:none}
-.kk-root .kk-skip:focus{top:var(--space-2)}
+.kk-root .kk-skip{position:absolute;left:var(--space-2);top:var(--space-2);z-index:10;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;background:var(--color-surface);color:var(--color-text);border:2px solid var(--color-border);padding:var(--space-2) var(--space-3);text-decoration:none}
+.kk-root .kk-skip:focus{clip-path:none;width:auto;height:auto;overflow:visible}
 .kk-page{max-width:68rem;margin-inline:auto;width:100%}
 .kk-main{padding:var(--space-4)}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
