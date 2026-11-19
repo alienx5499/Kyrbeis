@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 // proves C3 (examples; the property over all byte flips is proof-path-property)
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import { proofCss } from "../src/css/proof.js";
 import { afterEach, describe, expect, it } from "vitest";
 import { ROWS as SHARED_ROWS } from "../../hash/tests/support/revision-table.js";
 import { ProofPath } from "../src/components/ProofPath.js";
+import { proofCss } from "../src/css/proof.js";
 import { pathSides } from "../src/lib/pathSides.js";
 import { flipHexByte } from "./support/flip.js";
 import { type InclusionCase, inclusionCase, inclusionProofs } from "./support/vectors.js";

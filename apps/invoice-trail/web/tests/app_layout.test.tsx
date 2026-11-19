@@ -42,11 +42,11 @@ describe("layout_has_boot_header_and_main", () => {
     expect(dark).toContain('height="40"');
   });
 
-  it("lists the app links, the same-site links to Agent Witness, and no Verify off the invoice page", () => {
-    for (const label of ["Invoices", "Be the DBA", "Agent Witness"]) {
-      expect(html).toContain(`>${label}</a>`);
-    }
-    expect(html).not.toContain(">Verify</a>");
+  it("shows the shared nav: the same four sections in the same order as every zone", () => {
+    const labels = [...html.matchAll(/class="kk-nav-link[^"]*"[^>]*>([^<]+)<\/a>/g)].map(
+      (m) => m[1],
+    );
+    expect(labels.slice(0, 4)).toEqual(["Home", "Agent Witness", "Invoice Trail", "Be the DBA"]);
   });
 
   it("declares favicons with colour-scheme media queries", () => {

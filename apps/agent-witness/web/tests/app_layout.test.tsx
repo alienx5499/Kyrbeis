@@ -42,11 +42,11 @@ describe("layout_has_boot_header_and_main", () => {
     expect(dark).toContain('height="40"');
   });
 
-  it("lists the in-app links and the same-site link to Invoice Trail", () => {
-    for (const label of ["Record", "Verify", "Be the DBA", "Invoice Trail"]) {
-      expect(html).toContain(`>${label}</a>`);
-    }
-    expect(html).toContain('href="/invoices"');
+  it("shows the shared nav: the same four sections in the same order as every zone", () => {
+    const labels = [...html.matchAll(/class="kk-nav-link[^"]*"[^>]*>([^<]+)<\/a>/g)].map(
+      (m) => m[1],
+    );
+    expect(labels.slice(0, 4)).toEqual(["Home", "Agent Witness", "Invoice Trail", "Be the DBA"]);
   });
 
   it("declares favicons with colour-scheme media queries", () => {

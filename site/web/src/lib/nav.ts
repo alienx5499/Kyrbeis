@@ -1,9 +1,4 @@
-import { ZONE_PATHS } from "@kyrbeis/console-kit";
+import { SITE_NAV } from "@kyrbeis/console-kit";
 
-// Same-site paths: the Site rewrites /witness and /invoices to the two Zones (H13.2).
-export const NAV = [
-  { label: "Home", href: "/" },
-  { label: "Agent Witness", href: ZONE_PATHS.witness },
-  { label: "Invoice Trail", href: ZONE_PATHS.invoices },
-  { label: "Be the DBA", href: ZONE_PATHS.dba },
-];
+// Same-site paths: the Site rewrites /witness and /invoices to the two Zones (H13.2). One nav everywhere.
+export const NAV = SITE_NAV;
