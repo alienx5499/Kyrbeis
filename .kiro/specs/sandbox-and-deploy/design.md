@@ -90,17 +90,17 @@ pub trait Tamperer { async fn alter_demo_revision(&self, l: &LedgerId) -> Result
 
 ### Demo_Ledger and Tamper_Update (S2.4)
 
-Table `payments`. Block 0 holds three `put`s (seq 0..2), block 1 one `put` of the first document (seq 3). Actor `demo`, reason `demo data`, document ids `00000000-0000-4000-8000-0000000000a1` to `a3`. Data are `{"amount": "<paisa string>", "party": "<name>"}`; the amounts are `"4500000"`, `"1250000"`, `"780000"`, `"4750000"`. `a2` at seq 1 carries `"1250000"`.
+Table `payments`. The rows are real payments from Bristol City Council's "Spend over £500" data for October 2026 (Open Government Licence v3.0). Block 0 holds eleven payment `put`s (seq 0..10, documents `a1` to `ab`); block 1 holds one `put` (seq 11, document `ac`): the council's published reversal of the 3Gs Uk Ltd payment (`ab`), with the same transaction number 31317014 and amount `"-1533675"`. Actor `demo`, reason `demo data`, document ids `00000000-0000-4000-8000-0000000000a1` to `ac`. Data are `{"amount": "<pence string>", "date": "<pay date>", "party": "<supplier>", "transaction": "<number>"}`. `a2` at seq 1 (Royal Mail Group Ltd) carries `"409486"`.
 
 ```sql
 UPDATE sandbox.revisions
 SET canonical_bytes = convert_to(replace(convert_from(canonical_bytes, 'UTF8'),
-        '"amount":"1250000"', '"amount":"9250000"'), 'UTF8')
+        '"amount":"409486"', '"amount":"9409486"'), 'UTF8')
 WHERE ledger_id = $1 AND seq = 1
-  AND position('"amount":"1250000"' IN convert_from(canonical_bytes, 'UTF8')) > 0
+  AND position('"amount":"409486"' IN convert_from(canonical_bytes, 'UTF8')) > 0
 ```
 
-- **Column:** `canonical_bytes`. **Field:** `data.amount` of the Revision at `seq` 1 (document `a2`, version 0), in RFC 8785 text, which has no spaces. **New value:** `"9250000"`. `leaf_hash` is untouched.
+- **Column:** `canonical_bytes`. **Field:** `data.amount` of the Revision at `seq` 1 (document `a2`, version 0), in RFC 8785 text, which has no spaces. **New value:** `"9409486"`. `leaf_hash` is untouched.
 - `$1` is the only bind, the id the service just created; no request input reaches the SQL. The `position` guard makes a no-match return 0 rows.
 - Verification then reports `revision_altered` for seq 1, `payments`, document `a2`, version 0, and a `digest_mismatch`.
 - `TAMPER_SQL` is a literal `const`. A unit test checks that it contains `ORIGINAL_AMOUNT` and `TAMPERED_AMOUNT`.
@@ -130,7 +130,7 @@ WHERE ledger_id = $1 AND seq = 1
 
 - **`Dockerfile`:** `rust:1-bookworm` builds `cargo build --release --locked -p kyrbeis-api` from `Cargo.toml`, `Cargo.lock`, `skeleton/crates`. `debian:bookworm-slim` runs it with `ca-certificates`, a system user (`USER` set), `ENV KYRBEIS_API_ADDR=0.0.0.0:8080`, `EXPOSE 8080`.
 - **`.dockerignore`:** `target`, `node_modules`, `.git`, `.env*`.
-- **`render.yaml`:** one `type: web`, `runtime: docker`, `plan: starter`, `healthCheckPath: /health`, `PORT: "8080"`, and `sync: false` for the six variables of S9.3.
+- **`render.yaml`:** one `type: web`, `runtime: docker`, `plan: free` (UptimeRobot pings `/health` against the free plan's idle sleep), `healthCheckPath: /health`, `PORT: "8080"`, and `sync: false` for the six variables of S9.3.
 - **`ci.yml`:** on `push` and `pull_request`; Postgres 17 service with `POSTGRES_HOST_AUTH_METHOD: trust`, `DATABASE_URL` without a password; checkout, Rust stable (`rustfmt, clippy`), nextest, Node and pnpm, `pnpm install --frozen-lockfile`. Role step: `PW=$(openssl rand -hex 16)`, `::add-mask::`, `psql -v pw="$PW"` runs `CREATE ROLE sandbox_tamper LOGIN PASSWORD :'pw'`, and the URL goes to `$GITHUB_ENV`; the migration finds the role and only fences it. Then the commands of S9.4.
 
 ## Data Models

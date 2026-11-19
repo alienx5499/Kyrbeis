@@ -7,6 +7,7 @@ use kyrbeis_sandbox::app::{
     MemorySandboxClock, MemorySandboxRegistry, SandboxRegistry, Tamperer, create_sandbox,
     verify_sandbox,
 };
+use kyrbeis_sandbox::domain::demo::{ORIGINAL_AMOUNT, TAMPERED_AMOUNT};
 use kyrbeis_sandbox::domain::error::SandboxError;
 use kyrbeis_sandbox::domain::notice::ID_PREFIX;
 use kyrbeis_verification::app::VerifyError;
@@ -57,7 +58,11 @@ impl JournalStore for AlteredJournal {
         let mut rows = self.0.revisions(id, r).await?;
         for row in rows.iter_mut().filter(|x| x.seq.0 == 1) {
             let text = String::from_utf8(row.canonical_bytes.clone()).unwrap();
-            row.canonical_bytes = text.replace("1250000", "9250000").into_bytes();
+            let (from, to) = (
+                format!("\"amount\":\"{ORIGINAL_AMOUNT}\""),
+                format!("\"amount\":\"{TAMPERED_AMOUNT}\""),
+            );
+            row.canonical_bytes = text.replace(&from, &to).into_bytes();
         }
         Ok(rows)
     }
@@ -102,7 +107,7 @@ async fn create_records_first_and_uses_the_prefix() {
     assert_eq!(id.as_str(), "sandbox-ledger-1");
     assert_eq!(reg.ids(), vec![id.clone()]);
     assert!(reg.expired(5_001, 10).await.unwrap().contains(&id));
-    assert_eq!(j.revisions(&id, 0..u64::MAX).await.unwrap().len(), 4);
+    assert_eq!(j.revisions(&id, 0..u64::MAX).await.unwrap().len(), 12);
     assert_eq!(
         kyrbeis_ledger::DigestStore::list(&d, &id)
             .await

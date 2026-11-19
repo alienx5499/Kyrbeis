@@ -195,7 +195,7 @@ async fn sandbox_cannot_touch_real_ledgers() {
     .execute(&rig.tamper_pool)
     .await
     .expect("canonical_bytes update is allowed");
-    assert_eq!(bytes.rows_affected(), 4);
+    assert_eq!(bytes.rows_affected(), 12);
 }
 
 // proves S3.3, S5.1, S5.2, S5.4

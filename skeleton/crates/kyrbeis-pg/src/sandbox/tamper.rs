@@ -9,9 +9,9 @@ use sqlx::PgPool;
 
 pub const TAMPER_SQL: &str = "UPDATE sandbox.revisions \
 SET canonical_bytes = convert_to(replace(convert_from(canonical_bytes, 'UTF8'), \
-'\"amount\":\"1250000\"', '\"amount\":\"9250000\"'), 'UTF8') \
+'\"amount\":\"409486\"', '\"amount\":\"9409486\"'), 'UTF8') \
 WHERE ledger_id = $1 AND seq = 1 \
-AND position('\"amount\":\"1250000\"' IN convert_from(canonical_bytes, 'UTF8')) > 0";
+AND position('\"amount\":\"409486\"' IN convert_from(canonical_bytes, 'UTF8')) > 0";
 
 /// Runs `TAMPER_SQL` on the restricted tamper pool.
 #[derive(Clone)]
