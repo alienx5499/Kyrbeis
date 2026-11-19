@@ -2,10 +2,11 @@
 // No network: a fake fetch serves routes and records each call.
 import { describe, expect, it } from "vitest";
 import { createClient } from "../src/lib/client.js";
+import { MAX_CONCURRENT } from "../src/lib/limit.js";
+import { parseId } from "../src/lib/routes.js";
 import { createSandbox } from "../src/lib/sandbox/create.js";
-import { parseSandboxId } from "../src/lib/sandbox/id.js";
 import { loadSandbox, MAX_PROOFS } from "../src/lib/sandbox/load.js";
-import { DEMO_ROW_IDS, DEMO_TABLE } from "../src/lib/sandbox/rows.js";
+import { DEMO_ROW_IDS, DEMO_TABLE, readRows } from "../src/lib/sandbox/rows.js";
 
 const BASE = "https://api.example.test";
 const SB = "sbx1";
@@ -33,7 +34,7 @@ const rev = (seq: number, id: string, version: number, party: string, amount: st
   deleted: false,
   superseded: false,
   leaf_hash: hex("d"),
-  canonical: { data: { party, amount } },
+  canonical: { data: { party, amount, transaction: `3131${seq}`, date: "2026-10-12" } },
 });
 const [A1, A2, A3] = DEMO_ROW_IDS;
 const docUrl = (id: string) => `${BASE}/ledgers/${SB}/documents/${DEMO_TABLE}/${id}`;
@@ -59,9 +60,9 @@ const digest = {
 };
 
 const rows: Record<string, Route> = {
-  [docUrl(A1)]: { body: rev(3, A1, 2, "Asha Traders", "4750000") },
-  [docUrl(A2)]: { body: rev(1, A2, 1, "Bose Supplies", "9250000") },
-  [docUrl(A3)]: { body: rev(2, A3, 1, "Chandra Foods", "780000") },
+  [docUrl(A1)]: { body: rev(3, A1, 2, "Taylor Woodrow Infrastructure Limited", "145812547") },
+  [docUrl(A2)]: { body: rev(1, A2, 1, "Royal Mail Group Ltd", "9409486") },
+  [docUrl(A3)]: { body: rev(2, A3, 1, "Xerox (UK) Ltd", "24086415") },
 };
 const full: Record<string, Route> = {
   ...rows,
@@ -69,6 +70,13 @@ const full: Record<string, Route> = {
   [digestsUrl]: { body: [digest] },
   [`${BASE}/ledgers/${SB}/proofs/inclusion?seq=1&digest=g1`]: { body: inclusion },
 };
+
+describe("DEMO_ROW_IDS", () => {
+  it("lists the twelve demo documents a1 to ac in journal order", () => {
+    const tail = ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "aa", "ab", "ac"];
+    expect(DEMO_ROW_IDS).toEqual(tail.map((t) => `00000000-0000-4000-8000-0000000000${t}`));
+  });
+});
 
 describe("createSandbox", () => {
   it("returns only { id } and sends no credentials", async () => {
@@ -100,11 +108,11 @@ describe("createSandbox", () => {
   });
 });
 
-describe("parseSandboxId", () => {
+describe("parseId for sandbox ids", () => {
   it("accepts short plain ids and rejects the rest", () => {
-    expect(parseSandboxId(SB)).toBe(SB);
+    expect(parseId(SB)).toBe(SB);
     for (const bad of ["", "..", "a/b", "a b", "x".repeat(65), null]) {
-      expect(parseSandboxId(bad)).toBeNull();
+      expect(parseId(bad)).toBeNull();
     }
   });
 });
@@ -114,12 +122,18 @@ describe("loadSandbox", () => {
     const { fetchImpl, calls } = fakeFetch(full);
     const v = await loadSandbox(createClient(BASE, fetchImpl), SB);
     expect(v.rows.map((r) => r.documentId)).toEqual([A1, A2, A3]);
-    expect(v.rows[1]).toMatchObject({ party: "Bose Supplies", amount: "9250000", version: 1 });
+    expect(v.rows[1]).toMatchObject({
+      party: "Royal Mail Group Ltd",
+      amount: "9409486",
+      transaction: "31311",
+      date: "2026-10-12",
+      version: 1,
+    });
     expect(v.proofs).toHaveLength(1);
     expect(v.proofs[0]?.ref).toEqual({ table: DEMO_TABLE, document_id: A2, version: 1 });
     expect(v.proofs[0]?.proof).toEqual(inclusion);
     expect(v.proofs[0]?.digest?.id).toBe("g1");
-    expect(calls.length).toBeLessThanOrEqual(8);
+    expect(calls.length).toBeLessThanOrEqual(1 + DEMO_ROW_IDS.length + 1 + MAX_PROOFS);
     for (const c of calls) expect(c.method).toBe("GET");
   });
 
@@ -138,7 +152,7 @@ describe("loadSandbox", () => {
     expect(v.proofs.map((p) => p.proof?.leaf_index)).toEqual([1, 2]);
   });
 
-  it("keeps the request count fixed and bounded (verify + 3 rows + digests + at most 3 proofs)", async () => {
+  it("keeps the request count fixed and bounded (verify + 12 rows + digests + at most 3 proofs)", async () => {
     // Four altered findings: only the first MAX_PROOFS (3) get a proof request.
     const many = [1, 2, 3, 4].map((seq) => ({
       ...altered,
@@ -158,7 +172,7 @@ describe("loadSandbox", () => {
     expect(MAX_PROOFS).toBe(3);
     expect(v.proofs).toHaveLength(MAX_PROOFS);
     expect(calls.filter((c) => c.url.includes("/proofs/"))).toHaveLength(MAX_PROOFS);
-    expect(calls).toHaveLength(1 + 3 + 1 + MAX_PROOFS);
+    expect(calls).toHaveLength(1 + DEMO_ROW_IDS.length + 1 + MAX_PROOFS);
   });
 
   it("drops a row whose document is unknown", async () => {
@@ -175,5 +189,23 @@ describe("loadSandbox", () => {
     expect(v.report).toEqual(clean);
     expect(v.proofs).toEqual([]);
     expect(calls.some((c) => c.url.includes("/proofs/"))).toBe(false);
+  });
+});
+
+describe("readRows_bounded_concurrency", () => {
+  it("keeps at most MAX_CONCURRENT demo-row reads in flight", async () => {
+    let active = 0;
+    let peak = 0;
+    const fetchImpl = (async () => {
+      active += 1;
+      peak = Math.max(peak, active);
+      await new Promise((r) => setTimeout(r, 1));
+      active -= 1;
+      return new Response(JSON.stringify({ error: "unknown_document", message: "none" }), {
+        status: 404,
+      });
+    }) as typeof fetch;
+    expect(await readRows(createClient(BASE, fetchImpl), SB)).toEqual([]);
+    expect(peak).toBe(MAX_CONCURRENT);
   });
 });

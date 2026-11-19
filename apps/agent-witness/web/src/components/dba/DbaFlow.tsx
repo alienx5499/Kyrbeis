@@ -20,6 +20,10 @@ export interface DbaFetchers {
   load: (id: string) => Promise<SandboxView>;
 }
 
+const DATASET_URL =
+  "https://www.data.gov.uk/dataset/2dd91623-cbbc-4837-ba9f-1cfd1f38bb07/local-authority-spend-over-500-bristol-city-council";
+const OGL_URL = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/";
+
 const REAL: DbaFetchers = { create: () => postSandbox(), load: (id) => getSandbox(id) };
 
 type State =
@@ -50,6 +54,16 @@ export function DbaFlow({ api = REAL }: { api?: DbaFetchers }) {
           You are the database admin. The server has already changed one row on a throwaway ledger,
           straight in Postgres. Nothing stopped it. The change is detected, not prevented, and it is
           shown at the exact row.
+        </p>
+        <p>
+          Two rows for 3Gs Uk Ltd share one transaction number: a payment and the council's reversal
+          of it. That correction was written through the ledger, so it is part of the record and
+          raises no alarm.
+        </p>
+        <p className="kk-note">
+          Real payments from <a href={DATASET_URL}>Bristol City Council's open spending data</a>{" "}
+          (October 2026). Contains public sector information licensed under the{" "}
+          <a href={OGL_URL}>Open Government Licence v3.0</a>.
         </p>
         <p className="kk-note">
           Once an anchor is confirmed on Bitcoin, a rewrite cannot pass without being detected.

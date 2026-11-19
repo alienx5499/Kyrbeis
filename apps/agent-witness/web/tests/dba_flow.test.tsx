@@ -19,7 +19,9 @@ const rows = ids.map((id, i) => ({
   version: 1,
   seq: i,
   party: `Party ${i + 1}`,
-  amount: String(1000 * (i + 1)),
+  amount: String(100000 * (i + 1) + 5),
+  transaction: `3131000${i}`,
+  date: "2026-10-12",
 }));
 const altered = {
   kind: "revision_altered" as const,
@@ -205,6 +207,33 @@ describe("be the DBA flow", () => {
       );
     }
     expect(container.querySelector('[data-row="a3"] .kk-proof')).toBeNull();
+  });
+
+  it("shows each amount in pounds with its transaction number and date", async () => {
+    const { container } = render(<DbaFlow api={api()} />);
+    start();
+    await waitFor(() => expect(container.querySelectorAll("[data-row]").length).toBe(3));
+    const a2 = (container.querySelector('[data-row="a2"]') as HTMLElement).textContent ?? "";
+    expect(a2).toContain("£2,000.05");
+    expect(a2).toContain("31310001");
+    expect(a2).toContain("2026-10-12");
+    expect(container.textContent).not.toContain("paisa");
+  });
+
+  it("credits the open data source and its licence", () => {
+    render(<DbaFlow api={api()} />);
+    const source = screen.getByRole("link", { name: "Bristol City Council's open spending data" });
+    const credit = source.closest("p") as HTMLElement;
+    expect(credit.textContent).toBe(
+      "Real payments from Bristol City Council's open spending data (October 2026). Contains public sector information licensed under the Open Government Licence v3.0.",
+    );
+    const hrefs = within(credit)
+      .getAllByRole("link")
+      .map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual([
+      "https://www.data.gov.uk/dataset/2dd91623-cbbc-4837-ba9f-1cfd1f38bb07/local-authority-spend-over-500-bristol-city-council",
+      "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    ]);
   });
 
   it("uses no inline style objects and no em dashes", () => {

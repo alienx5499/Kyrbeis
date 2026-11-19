@@ -1,4 +1,5 @@
 import { ProofPath, TamperAlarm } from "@kyrbeis/console-kit";
+import { formatGbp } from "../../lib/sandbox/gbp.js";
 import type { SandboxView } from "../../lib/sandbox/load.js";
 import { findingRef, rowIs } from "../../lib/sandbox/rows.js";
 
@@ -21,7 +22,10 @@ export function SandboxRows({ view }: { view: SandboxView }) {
             className="kk-dba-row"
           >
             <p className="kk-dba-values">
-              <strong>{row.party}</strong> <span className="mono">amount: {row.amount} paisa</span>
+              <strong>{row.party}</strong> <span className="mono">{formatGbp(row.amount)}</span>{" "}
+              <span className="kk-note">
+                Transaction {row.transaction}, paid {row.date}
+              </span>
             </p>
             {hits.map((f) => (
               <TamperAlarm

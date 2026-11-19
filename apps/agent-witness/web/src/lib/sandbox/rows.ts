@@ -1,16 +1,26 @@
 import { type ApiClient, ApiError, type FindingJson } from "@kyrbeis/console-kit";
+import { limiter } from "../limit.js";
 
 /** Table of the demo data. See skeleton/crates/kyrbeis-sandbox/src/domain/demo.rs (TABLE). */
 export const DEMO_TABLE = "payments";
 
 /**
- * The three document ids of the demo data, in journal order. They match `ROWS` in
- * skeleton/crates/kyrbeis-sandbox/src/domain/demo.rs; the fourth entry there re-puts the first.
+ * The twelve document ids of the demo data, in journal order. They match `PAYMENTS` and `CREDIT`
+ * in skeleton/crates/kyrbeis-sandbox/src/domain/demo.rs.
  */
 export const DEMO_ROW_IDS = [
   "00000000-0000-4000-8000-0000000000a1",
   "00000000-0000-4000-8000-0000000000a2",
   "00000000-0000-4000-8000-0000000000a3",
+  "00000000-0000-4000-8000-0000000000a4",
+  "00000000-0000-4000-8000-0000000000a5",
+  "00000000-0000-4000-8000-0000000000a6",
+  "00000000-0000-4000-8000-0000000000a7",
+  "00000000-0000-4000-8000-0000000000a8",
+  "00000000-0000-4000-8000-0000000000a9",
+  "00000000-0000-4000-8000-0000000000aa",
+  "00000000-0000-4000-8000-0000000000ab",
+  "00000000-0000-4000-8000-0000000000ac",
 ] as const;
 
 export interface SandboxRow {
@@ -19,8 +29,10 @@ export interface SandboxRow {
   version: number;
   seq: number;
   party: string;
-  /** Paisa, as stored. */
+  /** Pence, as stored. */
   amount: string;
+  transaction: string;
+  date: string;
 }
 
 export interface RowRef {
@@ -52,25 +64,35 @@ export function unhostedFindings(rows: SandboxRow[], findings: FindingJson[]): F
 
 const text = (v: unknown): string => (typeof v === "string" ? v : "");
 
-/** Reads the current revision of each demo row; an unknown document drops that row. */
-export async function readRows(client: ApiClient, ledgerId: string): Promise<SandboxRow[]> {
-  const out: SandboxRow[] = [];
-  for (const id of DEMO_ROW_IDS) {
-    try {
-      const r = await client.document(ledgerId, DEMO_TABLE, id);
-      const data = (r.canonical?.data ?? {}) as Record<string, unknown>;
-      out.push({
-        table: r.table,
-        documentId: r.document_id,
-        version: r.version,
-        seq: r.seq,
-        party: text(data.party),
-        amount: text(data.amount),
-      });
-    } catch (e) {
-      if (e instanceof ApiError && e.code === "unknown_document") continue;
-      throw e;
-    }
+async function readRow(
+  client: ApiClient,
+  ledgerId: string,
+  id: string,
+): Promise<SandboxRow | null> {
+  try {
+    const r = await client.document(ledgerId, DEMO_TABLE, id);
+    const data = (r.canonical?.data ?? {}) as Record<string, unknown>;
+    return {
+      table: r.table,
+      documentId: r.document_id,
+      version: r.version,
+      seq: r.seq,
+      party: text(data.party),
+      amount: text(data.amount),
+      transaction: text(data.transaction),
+      date: text(data.date),
+    };
+  } catch (e) {
+    if (e instanceof ApiError && e.code === "unknown_document") return null;
+    throw e;
   }
-  return out;
+}
+
+/** Reads the current revision of each demo row, at most MAX_CONCURRENT at once; an unknown document drops that row. */
+export async function readRows(client: ApiClient, ledgerId: string): Promise<SandboxRow[]> {
+  const run = limiter();
+  const rows = await Promise.all(
+    DEMO_ROW_IDS.map((id) => run(() => readRow(client, ledgerId, id))),
+  );
+  return rows.filter((r): r is SandboxRow => r !== null);
 }
