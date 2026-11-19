@@ -1,97 +1,16 @@
 //! Layering smoke test with `std::fs` only, the same checks as the ledger crate's
 //! `layering.rs`, adapted to this crate (structure-cleanup S13.3).
-use std::fs;
+use kyrbeis_test_support::layering::{
+    code_only, over_lines, read, rs_files, section_entries, starts_with_path, use_paths,
+};
 use std::path::{Path, PathBuf};
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
-fn rs_files(dir: &Path) -> Vec<PathBuf> {
-    let entries = fs::read_dir(dir).into_iter().flatten().flatten();
-    let mut out: Vec<PathBuf> = entries
-        .flat_map(|e| {
-            let p = e.path();
-            match (p.is_dir(), p.extension().is_some_and(|x| x == "rs")) {
-                (true, _) => rs_files(&p),
-                (false, true) => vec![p],
-                _ => Vec::new(),
-            }
-        })
-        .collect();
-    out.sort();
-    out
-}
-
-/// Source text with `//` comments and string-literal contents blanked out.
-fn code_only(text: &str) -> String {
-    let mut out = String::new();
-    for line in text.lines() {
-        let mut in_str = false;
-        let mut prev = ' ';
-        let mut kept = String::new();
-        let chars: Vec<char> = line.chars().collect();
-        let mut i = 0;
-        while i < chars.len() {
-            let c = chars[i];
-            if !in_str && c == '/' && chars.get(i + 1) == Some(&'/') {
-                break;
-            }
-            if c == '"' && prev != '\\' {
-                in_str = !in_str;
-                kept.push('"');
-            } else if !in_str {
-                kept.push(c);
-            }
-            prev = c;
-            i += 1;
-        }
-        out.push_str(&kept);
-        out.push('\n');
-    }
-    out
-}
-
-/// The path text of every `use` declaration (up to the closing `;`).
-fn use_paths(code: &str) -> Vec<String> {
-    let mut found = Vec::new();
-    let mut current: Option<String> = None;
-    for line in code.lines() {
-        let trimmed = line.trim();
-        if current.is_none() {
-            let rest = trimmed
-                .strip_prefix("pub(crate) use ")
-                .or_else(|| trimmed.strip_prefix("pub use "))
-                .or_else(|| trimmed.strip_prefix("use "));
-            if let Some(rest) = rest {
-                current = Some(rest.to_string());
-            }
-        } else if let Some(buf) = current.as_mut() {
-            buf.push(' ');
-            buf.push_str(trimmed);
-        }
-        if current.as_ref().is_some_and(|b| b.contains(';')) {
-            let buf = current.take().unwrap_or_default();
-            let end = buf.find(';').unwrap_or(buf.len());
-            found.push(buf[..end].trim().to_string());
-        }
-    }
-    found
-}
-
-fn starts_with_path(path: &str, prefix: &str) -> bool {
-    path == prefix || path.starts_with(&format!("{prefix}::"))
-}
-
-fn read(path: &Path) -> String {
-    fs::read_to_string(path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()))
-}
-
 fn rel(path: &Path) -> String {
-    path.strip_prefix(root())
-        .unwrap_or(path)
-        .display()
-        .to_string()
+    kyrbeis_test_support::layering::rel(&root(), path)
 }
 
 #[test]
@@ -197,30 +116,13 @@ fn domain_has_no_async_clock_or_randomness() {
     );
 }
 
-/// Keys of one `[section]` of Cargo.toml, with each entry's full line.
-fn section_keys(manifest: &str, section: &str) -> Vec<String> {
-    let header = format!("[{section}]");
-    let mut inside = false;
-    let mut out = Vec::new();
-    for line in manifest.lines() {
-        let t = line.trim();
-        if t.starts_with('[') {
-            inside = t == header;
-        } else if inside
-            && !t.is_empty()
-            && !t.starts_with('#')
-            && let Some((k, _)) = t.split_once('=')
-        {
-            out.push(k.trim().to_string());
-        }
-    }
-    out
-}
-
 #[test]
 fn cargo_dependencies_are_exactly_the_skeleton_crates_and_serde_json() {
     let manifest = read(&root().join("Cargo.toml"));
-    let mut deps = section_keys(&manifest, "dependencies");
+    let mut deps = section_entries(&manifest, "dependencies")
+        .into_iter()
+        .map(|(k, _)| k)
+        .collect::<Vec<_>>();
     deps.sort();
     assert_eq!(
         deps,
@@ -245,11 +147,6 @@ fn files_are_at_most_280_lines() {
     let mut files = rs_files(&root().join("src"));
     files.extend(rs_files(&root().join("tests")));
     assert!(!files.is_empty());
-    let long: Vec<String> = files
-        .iter()
-        .map(|f| (rel(f), read(f).lines().count()))
-        .filter(|(_, n)| *n > 280)
-        .map(|(f, n)| format!("{f}: {n} lines"))
-        .collect();
+    let long = over_lines(&files, 280, &root());
     assert!(long.is_empty(), "files over 280 lines: {long:?}");
 }

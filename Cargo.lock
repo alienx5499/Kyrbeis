@@ -1201,6 +1201,7 @@ version = "0.1.0"
 dependencies = [
  "hex",
  "kyrbeis-hash",
+ "kyrbeis-test-support",
  "proptest",
  "serde_json",
  "tokio",
@@ -1270,6 +1271,7 @@ version = "0.1.0"
 dependencies = [
  "kyrbeis-anchoring",
  "kyrbeis-ledger",
+ "kyrbeis-test-support",
  "kyrbeis-verification",
  "proptest",
  "serde_json",
