@@ -133,6 +133,10 @@ impl<S: AnchorStore> AnchorStore for Counting<S> {
         self.counts.read();
         self.inner.get(id).await
     }
+    async fn get_many(&self, ids: &[DigestId]) -> Result<Vec<Anchor>, AnchoringError> {
+        self.counts.read();
+        self.inner.get_many(ids).await
+    }
     async fn save(&self, a: &Anchor, expected_version: Option<u64>) -> Result<(), AnchoringError> {
         self.counts.write();
         self.inner.save(a, expected_version).await

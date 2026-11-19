@@ -29,8 +29,8 @@ impl<S: DigestStore> DigestRead for ReadDigests<'_, S> {
 }
 
 impl<S: AnchorStore> AnchorRead for ReadAnchors<'_, S> {
-    async fn anchor(&self, id: &DigestId) -> Result<Option<Anchor>, AppError> {
-        Ok(self.0.get(id).await?)
+    async fn anchors(&self, ids: &[DigestId]) -> Result<Vec<Anchor>, AppError> {
+        Ok(self.0.get_many(ids).await?)
     }
 }
 

@@ -10,8 +10,8 @@ use kyrbeis_verification::app::{AnchorRead, HeaderRead, MirrorRead};
 pub struct Absent;
 
 impl AnchorRead for Absent {
-    async fn anchor(&self, _id: &DigestId) -> Result<Option<Anchor>, AppError> {
-        Ok(None)
+    async fn anchors(&self, _ids: &[DigestId]) -> Result<Vec<Anchor>, AppError> {
+        Ok(Vec::new())
     }
 }
 

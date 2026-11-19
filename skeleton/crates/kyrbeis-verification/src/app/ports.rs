@@ -20,9 +20,10 @@ pub trait DigestRead {
     async fn digests(&self, l: &LedgerId) -> Result<Vec<(DigestId, Digest)>, AppError>;
 }
 
-/// The anchor of one digest, if any.
+/// The stored anchors of the given digests, read at once; a digest with no
+/// anchor is left out.
 pub trait AnchorRead {
-    async fn anchor(&self, id: &DigestId) -> Result<Option<Anchor>, AppError>;
+    async fn anchors(&self, ids: &[DigestId]) -> Result<Vec<Anchor>, AppError>;
 }
 
 /// Public mirror entries of a ledger, ascending by `tree_size`.

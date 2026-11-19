@@ -36,7 +36,7 @@ impl DigestRead for Boom {
     }
 }
 impl AnchorRead for Boom {
-    async fn anchor(&self, _: &DigestId) -> Result<Option<Anchor>, AppError> {
+    async fn anchors(&self, _: &[DigestId]) -> Result<Vec<Anchor>, AppError> {
         boom()
     }
 }

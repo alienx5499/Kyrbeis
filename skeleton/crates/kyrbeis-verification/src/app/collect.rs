@@ -50,16 +50,17 @@ where
         .map(|(id, _)| id.clone())
         .chain(mirror.iter().map(|e| e.digest_id.clone()))
         .collect();
-    let mut anchors = BTreeMap::new();
+    let wanted: Vec<DigestId> = ids.iter().cloned().collect();
+    let mut anchors: BTreeMap<_, _> = ids.into_iter().map(|id| (id, None)).collect();
     let mut heights = BTreeSet::new();
-    for id in ids {
-        let anchor = a.anchor(&id).await?;
-        if let Some(an) = &anchor
-            && let AnchorState::Confirmed { bitcoin_height, .. } = an.state
-        {
+    for an in a.anchors(&wanted).await? {
+        if let AnchorState::Confirmed { bitcoin_height, .. } = an.state {
             heights.insert(bitcoin_height);
         }
-        anchors.insert(id, anchor);
+        // An answer for an id that was not asked for is ignored.
+        if let Some(slot) = anchors.get_mut(&an.digest_id) {
+            *slot = Some(an);
+        }
     }
     let mut headers = BTreeMap::new();
     for height in heights {

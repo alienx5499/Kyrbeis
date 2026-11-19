@@ -26,6 +26,15 @@ pub trait AnchorOutbox {
 /// Storage of anchors with optimistic versioning.
 pub trait AnchorStore {
     async fn get(&self, id: &DigestId) -> Result<Option<Anchor>, AnchoringError>;
+    /// The stored anchors of `ids`; an id with no anchor is skipped. Stores
+    /// that can should answer in one read.
+    async fn get_many(&self, ids: &[DigestId]) -> Result<Vec<Anchor>, AnchoringError> {
+        let mut found = Vec::with_capacity(ids.len());
+        for id in ids {
+            found.extend(self.get(id).await?);
+        }
+        Ok(found)
+    }
     /// `None` inserts and requires `a.version == 0`. `Some(v)` updates only a
     /// row whose stored version is `v`. A mismatch or an existing row returns
     /// `AnchoringError::StoreConflict` and stores nothing.
