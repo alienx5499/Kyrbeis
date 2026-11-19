@@ -11,8 +11,7 @@ async fn stored_leaves<S: JournalStore>(
     ledger: &LedgerId,
     size: u64,
 ) -> Result<Vec<Hash>, AppError> {
-    let records = store.revisions(ledger, 0..size).await?;
-    Ok(records.iter().map(|r| r.leaf_hash).collect())
+    store.leaf_hashes(ledger, 0..size).await
 }
 
 /// An inclusion proof for revision `seq` in the digest's tree, with its leaf hash.

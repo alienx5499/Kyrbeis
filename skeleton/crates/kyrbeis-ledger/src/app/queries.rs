@@ -36,13 +36,18 @@ pub async fn get_digest<D: DigestStore>(
         .ok_or(AppError::UnknownDigest)
 }
 
+/// `UnknownLedger` when the ledger does not exist. An empty range reads no rows.
+async fn ensure_ledger<S: JournalStore>(store: &S, ledger: &LedgerId) -> Result<(), AppError> {
+    store.revisions(ledger, 0..0).await.map(|_| ())
+}
+
 /// Digests of a ledger. An unknown ledger is an error, not an empty list.
 pub async fn list_digests_checked<S: JournalStore, D: DigestStore>(
     store: &S,
     digests: &D,
     ledger: &LedgerId,
 ) -> Result<Vec<(DigestId, Digest)>, AppError> {
-    store.load_tip(ledger).await?;
+    ensure_ledger(store, ledger).await?;
     digests.list(ledger).await
 }
 
@@ -57,12 +62,8 @@ pub async fn get_head<S: JournalStore, D: DigestStore>(
     document: &DocumentId,
     digest: &DigestId,
 ) -> Result<Option<RevisionRecord>, AppError> {
-    let listed = list_digests_checked(store, digests, ledger).await?;
-    let tip = listed
-        .iter()
-        .find(|(id, _)| id == digest)
-        .map(|(_, d)| d.tip_seq.0)
-        .ok_or(AppError::UnknownDigest)?;
+    ensure_ledger(store, ledger).await?;
+    let tip = get_digest(digests, ledger, digest).await?.tip_seq.0;
     let history = get_history(store, ledger, table, document).await?;
     Ok(history.into_iter().rev().find(|r| r.seq.0 <= tip))
 }

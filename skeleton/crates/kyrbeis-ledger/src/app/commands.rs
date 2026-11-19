@@ -5,6 +5,9 @@ use crate::domain::journal::{
     BlockHeight, DigestId, DocumentWrite, JournalEvent, LedgerId, TableName,
 };
 
+/// `name` is the caller's own label. It is accepted and not stored (JRN-14.1
+/// asks only for an empty ledger and its id): ledgers are addressed by id, and
+/// no query returns a name.
 pub struct CreateLedger {
     pub name: String,
 }
@@ -23,7 +26,8 @@ pub struct IssueDigest {
     pub ledger: LedgerId,
 }
 
-/// Creates an empty ledger and returns its id. The id comes from the generator.
+/// Creates an empty ledger and returns its id. The id comes from the generator;
+/// the name is not stored (see `CreateLedger`).
 pub async fn create_ledger<S: JournalStore, I: IdGenerator>(
     store: &S,
     ids: &I,

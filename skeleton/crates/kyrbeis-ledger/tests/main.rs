@@ -8,6 +8,7 @@ mod app_proofs;
 mod app_proofs_props;
 mod app_queries;
 mod app_range_props;
+mod app_read_scope;
 mod app_use_cases;
 mod app_writes_props;
 mod app_writes_support;

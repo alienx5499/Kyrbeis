@@ -7,6 +7,7 @@ use crate::domain::journal::{
     CommittedBlock, Digest, DigestId, JournalEvent, LedgerId, LedgerTip, RevisionRecord,
     RevisionSeq, TableName,
 };
+use crate::domain::merkle::Hash;
 use std::ops::Range;
 
 /// Storage of ledgers, tables and committed blocks. Each write call stores its
@@ -33,6 +34,13 @@ pub trait JournalStore {
         id: &LedgerId,
         range: Range<u64>,
     ) -> Result<Vec<RevisionRecord>, AppError>;
+    /// The leaf hashes of `revisions` over the same range, without the rest of each
+    /// row. Proofs need only these. The default reads full rows; a store that can
+    /// read the hash column alone overrides it.
+    async fn leaf_hashes(&self, id: &LedgerId, range: Range<u64>) -> Result<Vec<Hash>, AppError> {
+        let rows = self.revisions(id, range).await?;
+        Ok(rows.iter().map(|r| r.leaf_hash).collect())
+    }
     /// As `revisions`, but a stored row that cannot be decoded does not fail the read:
     /// the first list holds the rows that decode, the second the column `seq` of each
     /// row that does not. There is no default body, so no store can skip it (T14.1).

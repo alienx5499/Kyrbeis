@@ -78,6 +78,8 @@ async fn run(steps: Vec<Step>) -> Result<(), TestCaseError> {
     }
     let mut model = Model::with_tables(&TABLES);
     let mut issued: Vec<DigestId> = Vec::new();
+    // Tree size of the newest digest; a second digest at the same size is DigestExists.
+    let mut digested_at = 0u64;
     for step in steps {
         match step {
             Step::Block(seed) => {
@@ -107,8 +109,11 @@ async fn run(steps: Vec<Step>) -> Result<(), TestCaseError> {
                     },
                 )
                 .await;
-                // An empty ledger has no digest (EmptyLedger); anything else must succeed.
-                prop_assert_eq!(res.is_ok(), model.next_seq > 0);
+                // An empty ledger has no digest (EmptyLedger), nor does a covered size (DigestExists).
+                prop_assert_eq!(res.is_ok(), model.next_seq > digested_at);
+                if res.is_ok() {
+                    digested_at = model.next_seq;
+                }
                 if let Ok(id) = res {
                     issued.push(id);
                 }
