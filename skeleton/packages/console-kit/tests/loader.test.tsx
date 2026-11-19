@@ -7,12 +7,15 @@ import { loaderCss } from "../src/css/loader.js";
 import { Loader } from "../src/loader/Loader.js";
 import {
   CYCLE_MS,
+  FINISH_RATE,
   initialLoader,
   LOGO_LAYERS,
   type LoaderModel,
+  MIN_SHOWN_MS,
   msUntilSeal,
   SEAL_SHOWN_UNTIL,
   SEALED_AT,
+  SHOW_DELAY_MS,
   stepLoader,
 } from "../src/loader/loaderModel.js";
 import { styles } from "../src/styles.js";
@@ -48,20 +51,31 @@ describe("loader", () => {
     const view = render(<Loader pending={true} />);
     const stage = () => view.container.querySelector("[data-loader]") as HTMLElement | null;
     expect(stage()?.dataset.phase).toBe("running");
+    advance(SHOW_DELAY_MS + 100);
     view.rerender(<Loader pending={false} />);
-    // the current pass keeps going until its seal lands (N1.2)
+    // the current pass finishes, three times faster, until its seal lands (N1.2)
     expect(view.queryByText("Record sealed.")).toBeNull();
-    advance(CYCLE_MS * SEALED_AT + 100);
+    advance((CYCLE_MS * SEALED_AT - (SHOW_DELAY_MS + 100)) / FINISH_RATE + 10);
     expect(stage()?.dataset.phase).toBe("final");
     expect(view.getByText("Record sealed.")).not.toBeNull();
     const layers = [...view.container.querySelectorAll("image[data-layer]")].map(
       (i) => (i as SVGImageElement).dataset.layer,
     );
     expect(layers).toEqual([...LOGO_LAYERS]);
-    advance(1100);
+    advance(700);
     expect(stage()?.dataset.phase).toBe("leaving");
-    advance(600);
+    advance(400);
     expect(stage()).toBeNull();
+  });
+
+  it("never shows a loader the page outran", () => {
+    vi.useFakeTimers();
+    stubMotion(false);
+    const view = render(<Loader pending={true} />);
+    advance(SHOW_DELAY_MS / 2);
+    view.rerender(<Loader pending={false} />);
+    advance(1);
+    expect(view.container.querySelector("[data-loader]")).toBeNull();
   });
 
   it("loader_hidden_when_content_exists", () => {
@@ -75,6 +89,7 @@ describe("loader", () => {
     const view = render(<Loader pending={true} />);
     const stage = view.container.querySelector("[data-loader]") as HTMLElement;
     expect(stage.dataset.still).toBe("");
+    advance(SHOW_DELAY_MS + MIN_SHOWN_MS);
     view.rerender(<Loader pending={false} />);
     advance(100);
     // no pass to wait for: straight to the finished logo

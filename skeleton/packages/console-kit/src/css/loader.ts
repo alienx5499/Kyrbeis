@@ -1,3 +1,5 @@
+import { SHOW_DELAY_MS } from "../loader/loaderModel.js";
+
 /** The loading screen from the approved mock (N1). Fixed, so it never shifts the layout. Reduced
  * motion is handled by the final prefers-reduced-motion: reduce block of the stylesheet, which
  * switches every animation off; `data-still` then shows the finished logo. */
@@ -29,8 +31,9 @@ const PAUSE = ["ln", "chisel", "tap", "sparks", "seal"]
   .join(",");
 
 export const loaderCss = `
-.kk-loader{position: fixed;inset:0;z-index:1000;display:grid;place-items:center;align-content:center;gap:8px;background:var(--color-bg);color:var(--color-text);transition:opacity .5s ease,visibility .5s}
-.kk-loader[data-phase="leaving"]{opacity:0;visibility:hidden}
+.kk-loader{position: fixed;inset:0;z-index:1000;display:grid;place-items:center;align-content:center;gap:8px;background:var(--color-bg);color:var(--color-text);transition:opacity .3s ease,visibility .3s;animation:kk-ldr-in .2s ease ${SHOW_DELAY_MS}ms both}
+@keyframes kk-ldr-in{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+.kk-loader[data-phase="leaving"]{animation:none;opacity:0;visibility:hidden}
 .kk-ldr-stage{width:min(300px,72vw);aspect-ratio:824/680}
 .kk-ldr-scene{display:block;width:100%;height:100%;overflow:visible}
 .kk-ldr-title{margin:0;font-family:var(--font-heading,"Comic Sans MS",cursive);font-size:1.5rem}

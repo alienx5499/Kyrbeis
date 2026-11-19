@@ -17,6 +17,7 @@ export interface LoaderModel {
 export type LoaderEvent =
   | { type: "pending"; pending: boolean }
   | { type: "seal" }
+  | { type: "skip" }
   | { type: "timeout" };
 
 export function initialLoader(pending: boolean): LoaderModel {
@@ -28,6 +29,8 @@ export function stepLoader(model: LoaderModel, event: LoaderEvent): LoaderModel 
   switch (event.type) {
     case "pending":
       return model.phase === "running" ? { ...model, ready: !event.pending } : model;
+    case "skip":
+      return model.phase === "running" && model.ready ? { ...model, phase: "hidden" } : model;
     case "seal":
       return model.phase === "running" && model.ready ? { ...model, phase: "final" } : model;
     case "timeout":
@@ -45,4 +48,32 @@ export function msUntilSeal(elapsed: number): number {
   const f = (elapsed / CYCLE_MS) % 1;
   if (f >= SEALED_AT && f <= SEAL_SHOWN_UNTIL) return 0;
   return (f < SEALED_AT ? SEALED_AT - f : 1 - f + SEALED_AT) * CYCLE_MS;
+}
+
+/** The loader stays invisible this long; a page ready sooner never shows it. */
+export const SHOW_DELAY_MS = 400;
+/** Once seen, it stays at least this long so it never flickers. */
+export const MIN_SHOWN_MS = 600;
+/** The rest of the carve plays this much faster once the page is ready. */
+export const FINISH_RATE = 3;
+
+export interface ExitPlan {
+  /** Leave without ever being seen. */
+  skip: boolean;
+  /** Ms until the seal (or until the minimum time) is reached. */
+  wait: number;
+  /** Playback rate for the rest of the carve. */
+  rate: number;
+}
+
+/** What to do when the page becomes ready `elapsed` ms after the loader started. */
+export function exitPlan(elapsed: number, still: boolean): ExitPlan {
+  if (elapsed < SHOW_DELAY_MS) return { skip: true, wait: 0, rate: 1 };
+  const minimum = Math.max(0, SHOW_DELAY_MS + MIN_SHOWN_MS - elapsed);
+  if (still) return { skip: false, wait: minimum, rate: 1 };
+  return {
+    skip: false,
+    wait: Math.max(msUntilSeal(elapsed) / FINISH_RATE, minimum),
+    rate: FINISH_RATE,
+  };
 }

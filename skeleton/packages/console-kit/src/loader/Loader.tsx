@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useReducer, useRef, useState } from "react";
 import { type Blink, LoaderScene } from "./LoaderScene.js";
-import { initialLoader, msUntilSeal, stepLoader } from "./loaderModel.js";
+import { exitPlan, initialLoader, stepLoader } from "./loaderModel.js";
 
 export interface LoaderProps {
   /** True while the page content is still loading. */
@@ -10,8 +10,8 @@ export interface LoaderProps {
   assetBase?: string;
 }
 
-const HOLD_MS = 1100;
-const FADE_MS = 500;
+const HOLD_MS = 700;
+const FADE_MS = 300;
 const STEADY: readonly [Blink, Blink] = [
   { duration: "2.6s", delay: "0s" },
   { duration: "2.6s", delay: "-1.3s" },
@@ -45,6 +45,12 @@ export function carvingElapsed(root: Element | null, fallback: number): number {
   return fallback;
 }
 
+/** Speeds every running animation in the loader; unsupported browsers keep the normal speed. */
+function playFaster(root: Element | null, rate: number): void {
+  if (root === null || typeof root.getAnimations !== "function") return;
+  for (const a of root.getAnimations({ subtree: true })) a.playbackRate = rate;
+}
+
 /**
  * The loading screen from the approved mock: the logo is carved pass after pass. Once the page is
  * ready it freezes on the next landed seal (the exact logo), says "Record sealed.", then fades (N1).
@@ -65,12 +71,17 @@ export function Loader({ pending, assetBase = "" }: LoaderProps) {
   useEffect(() => {
     dispatch({ type: "pending", pending });
   }, [pending]);
-  // Freeze on the next seal; with no motion there is no pass to wait for.
+  // Ready before anyone saw it: leave. Otherwise finish the carve fast and freeze on the seal.
   useEffect(() => {
     if (model.phase !== "running" || !model.ready) return;
     const elapsed = carvingElapsed(rootRef.current, performance.now() - started.current);
-    const wait = still ? 0 : msUntilSeal(elapsed);
-    const timer = setTimeout(() => dispatch({ type: "seal" }), wait);
+    const plan = exitPlan(elapsed, still);
+    if (plan.skip) {
+      dispatch({ type: "skip" });
+      return;
+    }
+    if (plan.rate !== 1) playFaster(rootRef.current, plan.rate);
+    const timer = setTimeout(() => dispatch({ type: "seal" }), plan.wait);
     return () => clearTimeout(timer);
   }, [model.phase, model.ready, still]);
   // One timer per phase: a phase change re-runs this effect, so a second timer here would be cleared.
@@ -115,17 +126,10 @@ export function Loader({ pending, assetBase = "" }: LoaderProps) {
   );
 }
 
-/** Mount once in a layout: pending until the browser has loaded the page, then finishes. */
+/** Mount once in a layout. The page is ready once React has hydrated it: the content is on screen and
+ * working, so the loader never waits for images to finish downloading. */
 export function PageLoader({ assetBase = "" }: { assetBase?: string }) {
   const [pending, setPending] = useState(true);
-  useEffect(() => {
-    if (document.readyState === "complete") {
-      setPending(false);
-      return;
-    }
-    const onLoad = () => setPending(false);
-    window.addEventListener("load", onLoad);
-    return () => window.removeEventListener("load", onLoad);
-  }, []);
+  useEffect(() => setPending(false), []);
   return <Loader pending={pending} assetBase={assetBase} />;
 }
