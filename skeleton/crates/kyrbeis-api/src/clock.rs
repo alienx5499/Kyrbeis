@@ -42,9 +42,11 @@ impl LoopClock for SystemLoopClock {
 }
 
 /// A loop clock moved by hand (the fake clock of the loop tests).
+#[cfg(feature = "test-support")]
 #[derive(Debug, Clone, Default)]
 pub struct FakeLoopClock(kyrbeis_anchoring::app::memory::clock::ManualClock);
 
+#[cfg(feature = "test-support")]
 impl FakeLoopClock {
     pub fn new(epoch_secs: u64) -> Self {
         Self(kyrbeis_anchoring::app::memory::clock::ManualClock::new(
@@ -59,6 +61,7 @@ impl FakeLoopClock {
     }
 }
 
+#[cfg(feature = "test-support")]
 impl LoopClock for FakeLoopClock {
     fn now_secs(&self) -> u64 {
         self.0.epoch()
@@ -66,9 +69,11 @@ impl LoopClock for FakeLoopClock {
 }
 
 /// A sandbox clock moved by hand: reads and moves a `FakeLoopClock`.
+#[cfg(feature = "test-support")]
 #[derive(Debug, Clone, Default)]
 pub struct FakeSandboxClock(FakeLoopClock);
 
+#[cfg(feature = "test-support")]
 impl FakeSandboxClock {
     pub fn new(epoch_secs: u64) -> Self {
         Self(FakeLoopClock::new(epoch_secs))
@@ -81,12 +86,14 @@ impl FakeSandboxClock {
     }
 }
 
+#[cfg(feature = "test-support")]
 impl Clock for FakeSandboxClock {
     fn now(&self) -> String {
         rfc3339_from_epoch(self.0.now_secs())
     }
 }
 
+#[cfg(feature = "test-support")]
 impl kyrbeis_sandbox::app::SandboxClock for FakeSandboxClock {
     fn now_secs(&self) -> u64 {
         self.0.now_secs()

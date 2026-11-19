@@ -3,7 +3,6 @@
 pub mod backend;
 pub mod backend_macro;
 pub mod catalog;
-pub mod catalog_pg;
 pub mod clock;
 pub mod compose;
 pub mod config;
@@ -12,7 +11,9 @@ pub mod ids;
 pub mod json;
 pub mod ledger_reads_macro;
 pub mod loops;
+#[cfg(feature = "test-support")]
 pub mod memory_sandbox;
+#[cfg(feature = "test-support")]
 pub mod memory_wiring;
 pub mod openapi;
 pub mod requests;

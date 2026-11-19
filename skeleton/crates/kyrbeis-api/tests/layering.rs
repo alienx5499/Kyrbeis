@@ -97,14 +97,11 @@ fn routes_and_loops_depend_only_on_backend_and_ports() {
     }
 }
 
+/// SQL lives in `kyrbeis-pg`; this crate only wires its adapters.
 #[test]
-fn sqlx_is_used_only_by_the_postgres_catalog_and_compose() {
+fn no_source_file_uses_sqlx() {
     for f in files_under("src") {
-        let name = rel(&f);
-        if name == "src/compose.rs" || name == "src/catalog_pg.rs" {
-            continue;
-        }
-        assert!(!code(&f).contains("sqlx"), "{name} uses sqlx");
+        assert!(!code(&f).contains("sqlx"), "{} uses sqlx", rel(&f));
     }
 }
 
@@ -112,7 +109,7 @@ fn sqlx_is_used_only_by_the_postgres_catalog_and_compose() {
 fn only_compose_builds_the_postgres_catalog_and_wiring() {
     for f in files_under("src") {
         let name = rel(&f);
-        if name == "src/compose.rs" || name == "src/catalog_pg.rs" {
+        if name == "src/compose.rs" {
             continue;
         }
         let text = code(&f);
@@ -261,4 +258,17 @@ fn http_dep_scan_flags_a_non_optional_dependency() {
         http_dep_problems(manifest),
         vec!["axum: not `optional = true`".to_string()]
     );
+}
+
+/// The memory wiring and fake clocks are test wiring: a release build leaves them out.
+#[test]
+fn test_wiring_is_behind_the_test_support_feature() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let lib = fs::read_to_string(root.join("src/lib.rs")).unwrap();
+    for m in ["memory_sandbox", "memory_wiring"] {
+        let gated = format!("#[cfg(feature = \"test-support\")]\npub mod {m};");
+        assert!(lib.contains(&gated), "{m} is not gated");
+    }
+    let anchoring = fs::read_to_string(root.join("../kyrbeis-anchoring/src/app/mod.rs")).unwrap();
+    assert!(anchoring.contains("#[cfg(any(test, feature = \"test-support\"))]\npub mod memory;"));
 }

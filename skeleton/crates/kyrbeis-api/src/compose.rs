@@ -1,7 +1,7 @@
 //! The composition root (API-1.2, CFG-1): the only file that builds the
 //! production adapters. Everything else sees `Backend` and the ports.
 use crate::backend::Backend;
-use crate::catalog_pg::PgCatalog;
+use crate::catalog::Catalog;
 use crate::clock::{LoopClock, SystemClock, SystemLoopClock};
 use crate::config::{Config, MirrorConfig};
 use crate::ids::UuidIds;
@@ -25,7 +25,7 @@ use kyrbeis_pg::sandbox::{
     PgSandboxRegistry, PgTamperer, SandboxDigests, SandboxJournal, connect_sandbox_schema,
     connect_url,
 };
-use kyrbeis_pg::{PgAnchorOutbox, PgAnchorStore, PgDigestStore, PgJournalStore};
+use kyrbeis_pg::{PgAnchorOutbox, PgAnchorStore, PgCatalog, PgDigestStore, PgJournalStore};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -88,6 +88,13 @@ pub struct SharedHeaders(Arc<CachedHeaders<DualSourceHeaders<EsploraSource, Espl
 impl BitcoinHeaders for SharedHeaders {
     async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AnchoringError> {
         self.0.header(height).await
+    }
+}
+
+/// The loops' catalog over the ledger ids in Postgres (design D2).
+impl Catalog for PgCatalog {
+    async fn ledger_ids(&self) -> Result<Vec<LedgerId>, AppError> {
+        self.list_ledger_ids().await
     }
 }
 
