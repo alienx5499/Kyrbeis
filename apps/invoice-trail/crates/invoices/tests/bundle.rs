@@ -15,7 +15,7 @@ use invoices::app::cancel::cancel_invoice;
 use invoices::app::digest::{find_covering_digest, issue_covering_digest};
 use invoices::app::edit::edit_invoice;
 use invoices::app::error::AppError;
-use invoices::app::export::export_invoice;
+use invoices::app::export::{export_invoice, export_with_digest};
 use invoices::app::fake_merkle::leaf_of;
 use invoices::app::issue::{InvoiceId, issue_invoice};
 use invoices::app::port::{AnchorView, Port};
@@ -222,4 +222,21 @@ async fn bundle_holds_every_revision_and_proof() {
         serde_json::to_string_pretty(&bundle).expect("text") + "\n",
     )
     .expect("write sample");
+}
+
+/// Export as one command: with write access it issues a covering digest first; without, it
+/// only reads and needs a digest to exist.
+#[tokio::test]
+async fn export_with_digest_issues_only_when_allowed() {
+    let (spy, one) = journal().await;
+    assert_eq!(
+        export_with_digest(&spy, &one, false).await.err(),
+        Some(AppError::NoCoveringDigest)
+    );
+    assert_eq!(spy.calls().issue_digest, 0);
+    let bundle = export_with_digest(&spy, &one, true).await.expect("export");
+    assert_eq!(spy.calls().issue_digest, 1);
+    export_with_digest(&spy, &one, true).await.expect("again");
+    assert_eq!(spy.calls().issue_digest, 1, "an existing digest is reused");
+    assert_eq!(as_json(&bundle)["anchor"], json!("not yet anchored"));
 }

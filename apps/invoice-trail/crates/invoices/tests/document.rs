@@ -79,3 +79,19 @@ fn document_bytes_unchanged() {
         "document bytes drifted from the golden"
     );
 }
+
+/// A stored invoice our own code cannot read is our fault, never "the ledger rejected".
+#[test]
+fn undecodable_stored_invoice_is_a_malformed_document_error() {
+    use invoices::app::error::AppError;
+    use invoices::app::port::Stored;
+    use invoices::app::stored::decode;
+    let bad = Stored {
+        version: 0,
+        seq: 0,
+        data: serde_json::json!({"kind": "invoice"}),
+    };
+    let e = decode(&bad).unwrap_err();
+    assert_eq!(e, AppError::MalformedDocument);
+    assert!(!e.to_string().contains("ledger"), "{e}");
+}

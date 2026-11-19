@@ -19,6 +19,8 @@ pub enum AppError {
     NotFound,
     /// No digest covers the newest revision and none may be issued.
     NoCoveringDigest,
+    /// A stored document does not have the shape this app writes.
+    MalformedDocument,
 }
 
 impl From<DomainError> for AppError {
@@ -53,6 +55,7 @@ impl fmt::Display for AppError {
             Self::IndexFull => f.write_str("the year's index is full"),
             Self::NotFound => f.write_str("not found"),
             Self::NoCoveringDigest => f.write_str("no digest covers this invoice yet"),
+            Self::MalformedDocument => f.write_str("a stored document could not be read"),
         }
     }
 }

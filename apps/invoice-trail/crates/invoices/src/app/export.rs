@@ -1,13 +1,13 @@
 //! Export one invoice with its proofs (I10.1, I10.2, I15.6).
-//! Requests: 3 + N. At most 8 proofs are in flight. A query: it never writes; issuing a
-//! covering digest first is the caller's command (`digest::issue_covering_digest`).
+//! Requests: 3 + N. At most 8 proofs are in flight. `export_invoice` is a query and never
+//! writes; `export_with_digest` is the command that may issue a covering digest first.
 use std::future::Future;
 use std::pin::Pin;
 use std::task::Poll;
 
 use super::bundle::{Bundle, build_bundle};
 use super::business::INVOICES_TABLE;
-use super::digest::find_covering_digest;
+use super::digest::{find_covering_digest, issue_covering_digest};
 use super::error::AppError;
 use super::issue::InvoiceId;
 use super::port::{InclusionView, Port};
@@ -43,6 +43,19 @@ async fn join_all<T>(mut jobs: Vec<Job<'_, T>>) -> Vec<T> {
 pub async fn newest_seq(port: &impl Port, id: &InvoiceId) -> Result<u64, AppError> {
     let history = port.history(INVOICES_TABLE, &id.0).await?;
     Ok(history.last().ok_or(AppError::NotFound)?.seq)
+}
+
+/// Export, first issuing a covering digest when `can_issue_digest` (the caller holds a token).
+/// Without it, export only reads and needs a covering digest to exist.
+pub async fn export_with_digest(
+    port: &impl Port,
+    id: &InvoiceId,
+    can_issue_digest: bool,
+) -> Result<Bundle, AppError> {
+    if can_issue_digest {
+        issue_covering_digest(port, newest_seq(port, id).await?).await?;
+    }
+    export_invoice(port, id).await
 }
 
 pub async fn export_invoice(port: &impl Port, id: &InvoiceId) -> Result<Bundle, AppError> {

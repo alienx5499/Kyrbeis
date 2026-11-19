@@ -15,9 +15,8 @@ use invoices::app::business::create_business;
 use invoices::app::cancel::cancel_invoice;
 use invoices::app::config::Config;
 use invoices::app::credit_note::issue_credit_note;
-use invoices::app::digest::issue_covering_digest;
 use invoices::app::edit::edit_invoice;
-use invoices::app::export::{export_invoice, newest_seq};
+use invoices::app::export::export_with_digest;
 use invoices::app::issue::{InvoiceId, issue_invoice};
 use invoices::app::seed::seed;
 use invoices::app::token::Token;
@@ -162,13 +161,9 @@ async fn run(command: Command, s: Settings) -> Result<String, Fail> {
             out,
         } => {
             let id = target(&gstin, &fy, &number)?;
-            if can_issue_digest {
-                let newest = newest_seq(&port, &id).await.map_err(cmd_err)?;
-                issue_covering_digest(&port, newest)
-                    .await
-                    .map_err(cmd_err)?;
-            }
-            let bundle = export_invoice(&port, &id).await.map_err(cmd_err)?;
+            let bundle = export_with_digest(&port, &id, can_issue_digest)
+                .await
+                .map_err(cmd_err)?;
             let text = serde_json::to_string_pretty(&bundle).map_err(cmd_err)? + "\n";
             let path = bundle_path(&number, out.as_deref());
             std::fs::write(&path, text)

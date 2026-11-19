@@ -2,7 +2,7 @@
 use super::business::{INDEX_TABLE, INVOICES_TABLE};
 use super::error::AppError;
 use super::issue::entry_of;
-use super::port::{Port, PortError, Stored, Write};
+use super::port::{Port, Stored, Write};
 use crate::app::document::{DocError, from_value, index_document, index_from_value, to_value};
 use crate::domain::fy::FinancialYear;
 use crate::domain::ids::index_id;
@@ -13,7 +13,7 @@ use crate::domain::invoice::Invoice;
 pub fn decode(stored: &Stored) -> Result<Invoice, AppError> {
     from_value(&stored.data).map_err(|e| match e {
         DocError::Domain(d) => AppError::from(d),
-        DocError::Field(_) => AppError::Port(PortError::Rejected("malformed document".to_owned())),
+        DocError::Field(_) => AppError::MalformedDocument,
     })
 }
 
