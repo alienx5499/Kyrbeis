@@ -131,3 +131,24 @@ async fn empty_and_inverted_ranges_return_nothing() {
             .is_empty()
     );
 }
+
+// The catalog lists every ledger id the database holds, ascending.
+#[tokio::test]
+async fn catalog_lists_created_ledgers_in_order() {
+    let Some(pool) = crate::common::test_pool().await else {
+        return;
+    };
+    let store = kyrbeis_pg::PgJournalStore::new(pool.clone());
+    let (a, b) = (crate::common::fresh_ledger(), crate::common::fresh_ledger());
+    for l in [&b, &a] {
+        kyrbeis_ledger::JournalStore::create_ledger(&store, l)
+            .await
+            .expect("ledger");
+    }
+    let ids = kyrbeis_pg::PgCatalog::new(pool)
+        .list_ledger_ids()
+        .await
+        .expect("ids");
+    assert!(ids.windows(2).all(|w| w[0] <= w[1]), "ascending");
+    assert!(ids.contains(&a) && ids.contains(&b));
+}

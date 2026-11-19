@@ -21,7 +21,7 @@ fn pool_error() -> AppError {
 
 /// Connects to `url`; every session runs `SET search_path TO sandbox`.
 pub async fn connect_sandbox_schema(url: &str) -> Result<PgPool, AppError> {
-    PgPoolOptions::new()
+    crate::pool_options()
         .max_connections(4)
         .after_connect(|conn, _meta| {
             Box::pin(async move {

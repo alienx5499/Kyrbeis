@@ -32,6 +32,7 @@
 mod anchor_outbox;
 mod anchors;
 mod block;
+mod catalog;
 mod digests;
 mod error;
 mod events;
@@ -44,20 +45,38 @@ pub mod sandbox;
 
 pub use anchor_outbox::PgAnchorOutbox;
 pub use anchors::PgAnchorStore;
+pub use catalog::PgCatalog;
 pub use digests::PgDigestStore;
 pub use journal::PgJournalStore;
 pub use outbox::{OutboxEvent, PgOutbox};
 
 use kyrbeis_ledger::AppError;
-use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
+use sqlx::{Connection, PgPool};
+use std::time::Duration;
+
+/// A connection idle this long may have been closed by the server (Neon
+/// suspends idle computes), so it is pinged before use.
+const PING_WHEN_IDLE: Duration = Duration::from_secs(30);
+
+/// Pool options shared by every pool: no ping on each acquire (one round trip
+/// per query saved), only on a connection idle for `PING_WHEN_IDLE` or more.
+pub(crate) fn pool_options() -> PgPoolOptions {
+    PgPoolOptions::new()
+        .test_before_acquire(false)
+        .before_acquire(|conn, meta| {
+            Box::pin(async move {
+                if meta.idle_for < PING_WHEN_IDLE {
+                    return Ok(true);
+                }
+                conn.ping().await.map(|()| true)
+            })
+        })
+}
 
 /// Connects to the database at `url`. The caller reads the URL.
 pub async fn connect(url: &str) -> Result<PgPool, AppError> {
-    PgPoolOptions::new()
-        .connect(url)
-        .await
-        .map_err(error::store_err)
+    pool_options().connect(url).await.map_err(error::store_err)
 }
 
 /// Applies pending migrations. A second run changes nothing.

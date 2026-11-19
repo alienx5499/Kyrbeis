@@ -37,3 +37,19 @@ async fn schema_tables_exist() {
         assert!(found.is_some(), "table {name} is missing");
     }
 }
+
+// A warm connection is handed out without a ping round trip; a connection idle
+// long enough to have been dropped by the server is still checked first.
+#[tokio::test]
+async fn pools_do_not_ping_on_every_acquire() {
+    let Some(pool) = test_pool().await else {
+        return;
+    };
+    assert!(!pool.options().get_test_before_acquire());
+    let sandbox =
+        kyrbeis_pg::sandbox::connect_sandbox_schema(&crate::common::require_db::database_url())
+            .await
+            .expect("sandbox pool");
+    assert!(!sandbox.options().get_test_before_acquire());
+    sqlx::query("SELECT 1").execute(&pool).await.expect("query");
+}

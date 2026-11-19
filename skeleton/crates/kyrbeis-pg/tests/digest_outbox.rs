@@ -117,7 +117,7 @@ async fn duplicate_tree_size_fails_and_adds_no_outbox_row() {
         .save(&ledger, &digest_id(&ledger, 2), &second, &created(&second))
         .await
         .expect_err("duplicate tree_size");
-    assert_eq!(err, AppError::Store("digest already stored".into()));
+    assert_eq!(err, AppError::DigestExists);
     assert_eq!(outbox_count(&pool, &ledger).await, 1);
     assert_eq!(store.list(&ledger).await.expect("list").len(), 1);
     assert_eq!(
