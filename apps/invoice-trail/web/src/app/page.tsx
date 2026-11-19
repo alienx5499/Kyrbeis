@@ -4,7 +4,8 @@ import { Hero } from "../components/Hero.js";
 import { InvoiceList } from "../components/InvoiceList.js";
 import { createClient } from "../lib/client.js";
 import { readConfig } from "../lib/config.js";
-import { currentFy, parseFy, yearsWithInvoices } from "../lib/fy.js";
+import { parseFy } from "../lib/fy.js";
+import { loadInvoiceHome } from "../lib/invoiceList.js";
 
 export const dynamic = "force-dynamic";
 
@@ -16,15 +17,13 @@ export default async function Page({
   const asked = parseFy((await searchParams).fy);
   const config = readConfig(process.env);
   const client = createClient(config.apiUrl, fetch);
-  const today = new Date();
-  const years = await yearsWithInvoices(client, config.ledgerId, today);
-  const fy = asked ?? years[0] ?? currentFy(today);
+  const { years, fy, list } = await loadInvoiceHome(client, config.ledgerId, new Date(), asked);
   return (
     <>
       <Hero />
       <FySwitch years={years} shown={fy} />
       <h2>Invoices, FY {fy}</h2>
-      <InvoiceList client={client} ledgerId={config.ledgerId} fy={fy} />
+      <InvoiceList list={list} fy={fy} />
     </>
   );
 }

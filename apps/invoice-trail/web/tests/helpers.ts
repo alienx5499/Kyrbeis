@@ -154,3 +154,14 @@ export function caRoutes(n: number, withDigest = true): Record<string, Route> {
   if (withDigest) routes[headUrl("dg-2")] = { body: headFor(n, n - 1) };
   return routes;
 }
+
+// ---- Business view helper ----
+import type { ApiClient } from "@kyrbeis/console-kit";
+import { createElement } from "react";
+import { InvoiceList } from "../src/components/InvoiceList.js";
+import { loadInvoiceList } from "../src/lib/invoiceList.js";
+
+/** Loads FY's list through lib, then renders InvoiceList with it, the way the page does. */
+export async function listView(client: ApiClient, fy: number = FY) {
+  return createElement(InvoiceList, { list: await loadInvoiceList(client, L, fy), fy });
+}

@@ -1,6 +1,3 @@
-import type { ApiClient } from "@kyrbeis/console-kit";
-import { loadInvoiceRows } from "./translate.js";
-
 /** How many financial years the home page probes: the current one and the four before it. */
 export const FY_WINDOW = 5;
 
@@ -14,16 +11,8 @@ export function parseFy(raw: string | string[] | undefined): number | null {
   return typeof raw === "string" && /^\d{4}$/.test(raw) ? Number(raw) : null;
 }
 
-/** Years in the window that have at least one index entry, newest first. One GET per year, in parallel. */
-export async function yearsWithInvoices(
-  client: ApiClient,
-  ledgerId: string,
-  today: Date,
-): Promise<number[]> {
+/** The probed years, newest first: the current one and the FY_WINDOW - 1 before it. */
+export function fyWindow(today: Date): number[] {
   const first = currentFy(today);
-  const window = Array.from({ length: FY_WINDOW }, (_, i) => first - i);
-  const counts = await Promise.all(
-    window.map(async (fy) => (await loadInvoiceRows(client, ledgerId, fy)).length),
-  );
-  return window.filter((_, i) => (counts[i] ?? 0) > 0);
+  return Array.from({ length: FY_WINDOW }, (_, i) => first - i);
 }

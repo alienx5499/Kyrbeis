@@ -1,7 +1,8 @@
-import { type ApiClient, ApiError, Card, EmptyView, ErrorView } from "@kyrbeis/console-kit";
+import { Card, EmptyView, ErrorView } from "@kyrbeis/console-kit";
 import { withBase } from "../lib/basePath.js";
 import { formatInr } from "../lib/inr.js";
-import { type InvoiceRow, loadInvoiceRows } from "../lib/translate.js";
+import type { InvoiceListResult } from "../lib/invoiceList.js";
+import type { InvoiceRow } from "../lib/translate.js";
 import { Status } from "./Status.js";
 
 function InvoiceNumber({ row }: { row: InvoiceRow }) {
@@ -35,30 +36,21 @@ function Row({ row }: { row: InvoiceRow }) {
   );
 }
 
-/** Business view: the invoices of one financial year from one Index_Document request. */
-export async function InvoiceList(props: { client: ApiClient; ledgerId: string; fy: number }) {
-  let rows: InvoiceRow[];
-  try {
-    rows = await loadInvoiceRows(props.client, props.ledgerId, props.fy);
-  } catch (e) {
-    if (e instanceof ApiError) return <ErrorView error={e} />;
-    throw e;
-  }
-  if (rows.length === 0) {
-    return <EmptyView message={`No invoices recorded for FY ${props.fy}.`} />;
-  }
-  const total = rows.reduce((sum, r) => sum + BigInt(r.total), 0n);
+/** Business view: renders one financial year's loaded list (see lib/invoiceList.ts). */
+export function InvoiceList({ list, fy }: { list: InvoiceListResult; fy: number }) {
+  if ("error" in list) return <ErrorView error={list.error} />;
+  if (list.rows.length === 0) return <EmptyView message={`No invoices recorded for FY ${fy}.`} />;
   return (
     <div className="kk-wrap">
       <Card>
         <ul className="kk-inv-list">
-          {rows.map((r) => (
+          {list.rows.map((r) => (
             <Row key={r.invoiceId} row={r} />
           ))}
         </ul>
       </Card>
       <p data-testid="invoice-total" className="kk-inv-total">
-        <strong>Total</strong> <span className="mono">{formatInr(total.toString())}</span>
+        <strong>Total</strong> <span className="mono">{formatInr(list.total)}</span>
       </p>
     </div>
   );
