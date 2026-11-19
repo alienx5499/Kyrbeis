@@ -99,7 +99,7 @@ async fn path_segments_are_percent_encoded() {
     let p = HttpPort::new(&srv.base_url, Some(Token::new(TOKEN)), Some("led/1 x"));
     let _ = p.read("a b", "x/y?z#w").await;
     let _ = p.anchor("d/1").await;
-    let _ = p.create_table("t").await;
+    let _ = p.create_table("led/1 x", "t").await;
     let paths: Vec<String> = srv.requests().into_iter().map(|r| r.path).collect();
     assert_eq!(
         paths[0],

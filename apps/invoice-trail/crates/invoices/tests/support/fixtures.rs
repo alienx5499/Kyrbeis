@@ -39,8 +39,12 @@ pub fn input(number: &str, date: &str, quantity: u32) -> InvoiceInput {
 /// A Spy whose two tables exist, as after `business create`.
 pub async fn ready() -> Spy {
     let spy = Spy::default();
-    spy.create_table("invoices").await.expect("table");
-    spy.create_table("index").await.expect("table");
+    spy.create_table("fake-ledger", "invoices")
+        .await
+        .expect("table");
+    spy.create_table("fake-ledger", "index")
+        .await
+        .expect("table");
     spy
 }
 

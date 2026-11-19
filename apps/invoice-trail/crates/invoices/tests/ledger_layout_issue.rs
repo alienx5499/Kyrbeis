@@ -129,7 +129,14 @@ async fn business_create_names_ledger_and_tables() {
         *spy.ledger_names.lock().expect("lock"),
         ["invoice-trail-27aaaaa0000a1z5"]
     );
-    assert_eq!(*spy.tables.lock().expect("lock"), ["invoices", "index"]);
+    assert_eq!(
+        *spy.tables.lock().expect("lock"),
+        [
+            (ledger_id.clone(), "invoices".to_owned()),
+            (ledger_id.clone(), "index".to_owned())
+        ],
+        "both tables go into the ledger just created"
+    );
     assert_eq!(
         *spy.ledger_ids.lock().expect("lock"),
         std::slice::from_ref(&ledger_id)
@@ -145,7 +152,7 @@ async fn business_create_names_ledger_and_tables() {
 async fn business_create_treats_existing_table_as_created() {
     // proves I8.1: a table that already exists does not fail the command.
     let spy = Spy::default();
-    spy.create_table("invoices")
+    spy.create_table("fake-ledger", "invoices")
         .await
         .expect("pre-existing table");
     let baseline = spy.calls().total();

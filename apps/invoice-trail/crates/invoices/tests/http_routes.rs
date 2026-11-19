@@ -2,7 +2,7 @@
 use crate::http_support::Reply;
 use crate::http_support::common::*;
 use invoices::adapters::http_port::HttpPort;
-use invoices::app::port::{Port, PortError, Stored};
+use invoices::app::port::{DigestOutcome, Port, PortError, Stored};
 use invoices::app::token::Token;
 use serde_json::json;
 
@@ -37,7 +37,10 @@ async fn create_ledger_posts_name_with_bearer_and_returns_id() {
 async fn create_table_posts_to_ledger_and_table_exists_is_success() {
     let path = format!("/ledgers/{L}/tables");
     let srv = start(vec![s("POST", &path, Reply::error(409, "table_exists"))]);
-    port(&srv.base_url).create_table("invoices").await.unwrap();
+    port(&srv.base_url)
+        .create_table(L, "invoices")
+        .await
+        .unwrap();
     let posts = srv.posts();
     assert_eq!(posts[0].path, path);
     assert_eq!(posts[0].body.as_ref().unwrap()["name"], "invoices");
@@ -52,7 +55,7 @@ async fn create_table_other_codes_are_rejected_with_the_code() {
         Reply::error(400, "invalid_table_name"),
     )]);
     let e = port(&srv.base_url)
-        .create_table("Bad Name")
+        .create_table(L, "Bad Name")
         .await
         .unwrap_err();
     assert_eq!(e, PortError::Rejected("invalid_table_name".into()));
@@ -200,7 +203,7 @@ async fn digests_lists_with_get_and_issues_with_post() {
         (DIGEST, 9, 10)
     );
     assert_eq!(d[0].root, "ab".repeat(32));
-    p.issue_digest().await.unwrap();
+    assert_eq!(p.issue_digest().await, Ok(DigestOutcome::Issued));
     let r = srv.requests();
     assert_eq!(
         (r[0].method.as_str(), r[1].method.as_str()),
