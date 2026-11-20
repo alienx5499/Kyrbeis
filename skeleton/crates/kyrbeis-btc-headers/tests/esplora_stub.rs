@@ -166,6 +166,7 @@ async fn a_slow_answer_times_out() {
         status: 200,
         body: HASH.as_bytes().to_vec(),
         delay_ms: 1500,
+        etag: None,
     })
     .await;
     let e = source(stub.url.clone(), 100, 4096)
@@ -192,6 +193,7 @@ async fn error_text_holds_no_url_or_body() {
         status: 500,
         body: BODY_MARK.as_bytes().to_vec(),
         delay_ms: 0,
+        etag: None,
     })
     .await;
     let e = source(stub.url.clone(), 2000, 4096)

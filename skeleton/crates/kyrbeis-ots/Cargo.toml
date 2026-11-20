@@ -17,6 +17,7 @@ hex = "0.4"
 tokio = { version = "1", features = ["rt", "time"], optional = true }
 
 [dev-dependencies]
+kyrbeis-test-support = { path = "../../test-support", features = ["http"] }
 proptest = "1.0"
 tokio = { version = "1", features = ["rt", "macros", "net", "io-util", "time"] }
 

@@ -145,6 +145,7 @@ async fn slow_calendar_times_out() {
         status: 200,
         body: pending_fragment("x"),
         delay_ms: 1500,
+        etag: None,
     })
     .await;
     let c = client(vec![s.url.clone()], 200, 4096);
