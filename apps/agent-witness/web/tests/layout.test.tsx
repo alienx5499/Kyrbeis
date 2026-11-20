@@ -72,7 +72,7 @@ describe("layout_fits_320px_both_themes", () => {
             startedAt: "2026-01-01T10:00:00Z",
             stoppedAt: null,
             mark: "waiting",
-            actionIds: ["a1"],
+            actionCount: 1,
           },
         ],
         olderIds: [],

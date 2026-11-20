@@ -59,7 +59,7 @@ describe("iso_shown_as_readable_time_element", () => {
             startedAt: "2026-01-02T10:00:00Z",
             stoppedAt: null,
             mark: "sealed",
-            actionIds: ["a1"],
+            actionCount: 1,
           },
         ]}
         selectedId="s1"
