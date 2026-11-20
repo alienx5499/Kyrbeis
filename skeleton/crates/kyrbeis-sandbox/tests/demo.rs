@@ -98,7 +98,7 @@ fn constants_have_the_designed_values() {
     assert_eq!(ID_PREFIX, "sandbox-");
     assert_eq!(TTL_SECS, 86_400);
     assert_eq!(PURGE_BATCH, 100);
-    assert_eq!(PURGE_INTERVAL_SECS, 600);
+    assert_eq!(PURGE_INTERVAL_SECS, 3600);
     assert!(NOTICE.contains("never anchored to Bitcoin"));
     assert!(NOTICE.contains("24 hours"));
     assert!(NOTICE.contains("does not prevent"));

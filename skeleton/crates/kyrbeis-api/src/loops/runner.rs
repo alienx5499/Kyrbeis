@@ -14,8 +14,11 @@ use std::time::Duration;
 use tokio::task::JoinHandle;
 
 pub const DIGEST_INTERVAL_SECS: u64 = 3600;
-pub const ANCHOR_INTERVAL_SECS: u64 = 60;
-pub const PURGE_INTERVAL_SECS: u64 = 600;
+// Neon suspends an idle compute after 5 minutes; these stay above that so the
+// database can sleep between passes. A Bitcoin confirmation takes about an hour.
+pub const ANCHOR_INTERVAL_SECS: u64 = 900;
+pub use kyrbeis_sandbox::domain::notice::PURGE_INTERVAL_SECS;
+const _: () = assert!(ANCHOR_INTERVAL_SECS > 300 && PURGE_INTERVAL_SECS > 300);
 const POLL: Duration = Duration::from_secs(1);
 
 /// A boxed pass, ready to spawn.

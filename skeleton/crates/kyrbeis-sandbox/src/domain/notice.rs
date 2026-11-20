@@ -13,4 +13,4 @@ pub const TTL_SECS: u64 = 86_400;
 pub const PURGE_BATCH: u32 = 100;
 
 /// Seconds between purge passes.
-pub const PURGE_INTERVAL_SECS: u64 = 600;
+pub const PURGE_INTERVAL_SECS: u64 = 3600;

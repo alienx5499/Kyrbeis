@@ -97,7 +97,7 @@ Out of scope: the "Be the DBA" button and console page (they call `POST /sandbox
 
 #### Acceptance Criteria
 
-1. THE API SHALL run a periodic task that deletes Sandbox_Ledgers older than 24 hours, at most 100 per pass, every 10 minutes.
+1. THE API SHALL run a periodic task that deletes Sandbox_Ledgers older than 24 hours, at most 100 per pass, every hour.
 2. THE Sandbox_Service SHALL decide age from a recorded creation time and an injected clock.
 3. WHEN a pass runs, THE Sandbox_Service SHALL keep every Sandbox_Ledger younger than 24 hours.
 4. IF a pass fails or panics, THEN THE task SHALL log the error code only and run again on schedule, as the existing loops do.

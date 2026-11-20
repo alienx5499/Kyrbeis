@@ -250,3 +250,15 @@ async fn loop_error_does_not_stop_server() {
         StepOutcome::Done
     );
 }
+
+#[test]
+fn background_loops_let_an_idle_database_sleep() {
+    // Neon suspends a compute after 5 idle minutes; loops that touch the
+    // database must run less often than that, or it never sleeps.
+    assert_eq!(DIGEST_INTERVAL_SECS, 3600);
+    assert_eq!(ANCHOR_INTERVAL_SECS, 900);
+    assert_eq!(
+        PURGE_INTERVAL_SECS,
+        kyrbeis_sandbox::domain::notice::PURGE_INTERVAL_SECS
+    );
+}

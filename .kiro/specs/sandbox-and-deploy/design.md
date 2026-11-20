@@ -41,7 +41,7 @@ New crate `kyrbeis-sandbox` depends on `kyrbeis-ledger` and `kyrbeis-verificatio
 |---|---|---|
 | **`kyrbeis-sandbox/src`** | | |
 | `domain/demo.rs` | core | Demo_Ledger: `TABLE`, `blocks(at) -> Vec<Vec<DocumentWrite>>`, `TAMPER_SEQ`, `ORIGINAL_AMOUNT`, `TAMPERED_AMOUNT` |
-| `domain/notice.rs` | core | `NOTICE`, `ID_PREFIX = "sandbox-"`, `TTL_SECS = 86_400`, `PURGE_BATCH = 100`, `PURGE_INTERVAL_SECS = 600` |
+| `domain/notice.rs` | core | `NOTICE`, `ID_PREFIX = "sandbox-"`, `TTL_SECS = 86_400`, `PURGE_BATCH = 100`, `PURGE_INTERVAL_SECS = 3600` |
 | `domain/rate_limit.rs` | core | `RateLimiter::admit(&mut self, ip, now_secs) -> bool` (S6) |
 | `domain/error.rs` | core | `SandboxError { Disabled, Store, TamperMismatch }` |
 | `app/ports.rs` | app | `SandboxRegistry`, `Tamperer`, `SandboxClock` |
@@ -123,7 +123,7 @@ WHERE ledger_id = $1 AND seq = 1
 - **Config:** `Config.sandbox_database_url: Option<String>` through the existing empty-is-unset filter; `Debug` prints `[redacted]`. `.env.example` gains `KYRBEIS_SANDBOX_DATABASE_URL=`, `VARS` in `tests/config.rs` gains the name, and the redaction test gains a sentinel (S8).
 - **compose.rs** (165 lines now, about 215 after): `build` returns `Arc<dyn Backend>`. With a Sandbox_Url it builds `connect_sandbox_schema()`, a lazy `connect_url(url)` pool, `struct PgSandbox { journal, digests, registry, tamper, clock, ids }`, `impl_sandbox_part!(PgSandbox)`, and wraps `PgWiring` in `RoutedBackend`. A wrong Sandbox_Url password shows as `internal` on `POST /sandbox` only; startup is unaffected.
 - **Clock:** `SystemClock` and a new `FakeSandboxClock` (wraps `FakeLoopClock`) implement `SandboxClock`.
-- **Cleanup task (S7):** `runner.rs` adds `PURGE_INTERVAL_SECS = 600` and `purge_job(&backend)` calling `backend.purge_sandboxes()`. `spawn_loops` starts it as a third task through the same `run`/`step`, so a failure logs the error code and a panic logs `panic`, and the schedule advances either way (S7.4). Unconfigured, each pass is a no-op.
+- **Cleanup task (S7):** `runner.rs` re-exports `PURGE_INTERVAL_SECS` (3600) from `domain/notice.rs` and `purge_job(&backend)` calling `backend.purge_sandboxes()`. `spawn_loops` starts it as a third task through the same `run`/`step`, so a failure logs the error code and a panic logs `panic`, and the schedule advances either way (S7.4). Unconfigured, each pass is a no-op.
 - **`deploy.md`:** `SANDBOX_DATABASE_URL` becomes `KYRBEIS_SANDBOX_DATABASE_URL` (one-line tasks item). It also names `OTS_CALENDARS`, which no code reads; left alone.
 
 ### Deploy files (S9, no secret values)
