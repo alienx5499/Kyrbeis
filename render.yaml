@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: kyrbeis-api
+    name: kyrbeis
     runtime: docker
     region: virginia
     plan: free
