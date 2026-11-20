@@ -13,16 +13,16 @@ use kyrbeis_mirror::codec::encode_line;
 use kyrbeis_mirror::git::GitMirror;
 use kyrbeis_mirror::git_config::GitConfig;
 
-const TOKEN: &str = "fake-token-7f3a9c1e-not-real";
-const LINE: &str = "/repos/o/r/contents/led.jsonl";
-const OTS1: &str = "/repos/o/r/contents/led/1.ots";
+pub(crate) const TOKEN: &str = "fake-token-7f3a9c1e-not-real";
+pub(crate) const LINE: &str = "/repos/o/r/contents/led.jsonl";
+pub(crate) const OTS1: &str = "/repos/o/r/contents/led/1.ots";
 
-fn mirror(url: &str, timeout_ms: u64, max: usize) -> GitMirror {
+pub(crate) fn mirror(url: &str, timeout_ms: u64, max: usize) -> GitMirror {
     let cfg = GitConfig::new("o/r".into(), TOKEN.into(), url.into()).unwrap();
     GitMirror::new(cfg, Duration::from_millis(timeout_ms), max).unwrap()
 }
 
-fn contents(sha: &str, text: &[u8]) -> Reply {
+pub(crate) fn contents(sha: &str, text: &[u8]) -> Reply {
     // GitHub wraps base64 in newlines.
     let b64 = STANDARD.encode(text);
     let wrapped: Vec<String> = b64
@@ -50,7 +50,7 @@ async fn stub_with(existing: Option<String>) -> Stub {
     .await
 }
 
-fn line_file(es: &[MirrorEntry]) -> String {
+pub(crate) fn line_file(es: &[MirrorEntry]) -> String {
     es.iter().map(|e| format!("{}\n", encode_line(e))).collect()
 }
 
@@ -254,6 +254,7 @@ async fn slow_server_times_out() {
         status: 200,
         body: b"{}".to_vec(),
         delay_ms: 1500,
+        etag: None,
     })
     .await;
     let e = mirror(&s.url, 200, 100_000)

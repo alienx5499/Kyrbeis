@@ -2,10 +2,13 @@
 //!
 //! Every request carries the bearer token; error values keep only the kind of
 //! failure, never a URL, body or header value (MIR-5.7).
+use std::collections::HashMap;
+use std::sync::Mutex;
 use std::time::Duration;
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
+use reqwest::header::ETAG;
 use reqwest::{Client, Response, StatusCode};
 use serde::{Deserialize, Serialize};
 
@@ -16,6 +19,7 @@ const USER_AGENT: &str = "kyrbeis-mirror";
 const ACCEPT: &str = "application/vnd.github+json";
 
 /// A file as the contents API returns it.
+#[derive(Clone)]
 pub struct Remote {
     pub sha: String,
     pub bytes: Vec<u8>,
@@ -35,11 +39,15 @@ struct PutBody<'a> {
     sha: Option<&'a str>,
 }
 
-/// Thin client over `GET` and `PUT` of repository contents.
+/// Thin client over `GET` and `PUT` of repository contents. Keeps the last
+/// copy and ETag of each file read, so a repeat read is a conditional `GET`.
 pub struct Api {
     http: Client,
     cfg: GitConfig,
     max_response: usize,
+    /// shortcut: one entry per file ever read, never evicted; fine for one
+    /// mirror repo of small files, bound it if the repo grows large.
+    kept: Mutex<HashMap<String, (String, Remote)>>,
 }
 
 impl Api {
@@ -56,6 +64,7 @@ impl Api {
             http,
             cfg,
             max_response,
+            kept: Mutex::new(HashMap::new()),
         })
     }
 
@@ -68,27 +77,57 @@ impl Api {
         format!("Bearer {}", self.cfg.token().expose())
     }
 
-    /// `None` on 404; any other non-200 status is `Http`.
+    /// `None` on 404; any other non-200 status is `Http`. A file read before is
+    /// asked for with `If-None-Match`; a `304` answers with the kept copy and,
+    /// on GitHub, does not count against the rate limit.
     pub async fn get(&self, path: &str) -> Result<Option<Remote>, MirrorError> {
-        let resp = self
+        let kept = self.kept_copy(path);
+        let mut req = self
             .http
             .get(self.url(path))
             .header("Authorization", self.auth())
             .header("Accept", ACCEPT)
-            .header("User-Agent", USER_AGENT)
-            .send()
-            .await
-            .map_err(map_err)?;
+            .header("User-Agent", USER_AGENT);
+        if let Some((tag, _)) = &kept {
+            req = req.header("If-None-Match", tag);
+        }
+        let resp = req.send().await.map_err(map_err)?;
         match resp.status() {
-            StatusCode::NOT_FOUND => return Ok(None),
+            StatusCode::NOT_MODIFIED => return kept.map(|(_, r)| Some(r)).ok_or(MirrorError::Http),
+            StatusCode::NOT_FOUND => {
+                self.keep(path, None);
+                return Ok(None);
+            }
             StatusCode::OK => {}
             _ => return Err(MirrorError::Http),
         }
+        let etag = resp
+            .headers()
+            .get(ETAG)
+            .and_then(|v| v.to_str().ok())
+            .map(str::to_owned);
         let body = self.read_bounded(resp).await?;
         let c: Contents = serde_json::from_slice(&body).map_err(|_| MirrorError::Http)?;
         let packed: String = c.content.chars().filter(|ch| !ch.is_whitespace()).collect();
         let bytes = STANDARD.decode(packed).map_err(|_| MirrorError::Http)?;
-        Ok(Some(Remote { sha: c.sha, bytes }))
+        let remote = Remote { sha: c.sha, bytes };
+        self.keep(path, etag.map(|t| (t, remote.clone())));
+        Ok(Some(remote))
+    }
+
+    /// The kept ETag and copy of `path`. A poisoned lock only skips the cache.
+    fn kept_copy(&self, path: &str) -> Option<(String, Remote)> {
+        self.kept.lock().ok()?.get(path).cloned()
+    }
+
+    /// Keeps (or with `None`, forgets) the copy of `path`.
+    fn keep(&self, path: &str, copy: Option<(String, Remote)>) {
+        if let Ok(mut kept) = self.kept.lock() {
+            match copy {
+                Some(c) => kept.insert(path.to_string(), c),
+                None => kept.remove(path),
+            };
+        }
     }
 
     /// Create or update a file. 409, 422 and every other non-2xx status is `Http`.

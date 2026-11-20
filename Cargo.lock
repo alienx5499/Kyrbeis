@@ -1233,6 +1233,7 @@ dependencies = [
  "hex",
  "kyrbeis-anchoring",
  "kyrbeis-ledger",
+ "kyrbeis-test-support",
  "proptest",
  "reqwest",
  "serde",
