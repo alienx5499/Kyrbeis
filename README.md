@@ -19,10 +19,10 @@ Built for Kiroween 2026, in the Skeleton Crew category.
 
 <p align="center"><img src="https://github.com/user-attachments/assets/e2c5f46d-f2ca-40b0-9da3-5bccb9b7a0b3" alt="Built with Kiro, Rust, Next.js, Neon, Render, Vercel, and Bitcoin through OpenTimestamps" width="860" height="136"></p>
 
-- **Live site:** SITE_URL (press **Be the DBA**)
-- **Agent Witness:** WITNESS_URL
-- **Invoice Trail:** INVOICES_URL
-- **API:** API_URL (OpenAPI document at `API_URL/openapi.json`)
+- **Live site:** https://kyrbeis.vercel.app (press **Be the DBA**)
+- **Agent Witness:** https://kyrbeis.vercel.app/witness
+- **Invoice Trail:** https://kyrbeis.vercel.app/invoices
+- **API:** https://kyrbeis.onrender.com (OpenAPI document at `https://kyrbeis.onrender.com/openapi.json`)
 - **Video (under 3 minutes):** VIDEO_URL
 - **Blog:** BLOG_URL
 - **Kiro Crew app (Night Auditor):** https://github.com/alienx5499/kyrbeis-crew
@@ -47,10 +47,10 @@ Video: [MM:SS](VIDEO_URL) the problem · [MM:SS](VIDEO_URL) Be the DBA: one row 
 
 No login is needed. Every page is read-only except the sandbox, which makes a throwaway ledger.
 
-1. Open SITE_URL. The home page says what Kyrbeis does, shows three sourced cases under "Why it matters", and links the two apps.
+1. Open https://kyrbeis.vercel.app. The home page says what Kyrbeis does, shows three sourced cases under "Why it matters", and links the two apps.
 2. Press **Be the DBA**, then **Create a sandbox**. The server has already changed one payment straight in Postgres: Royal Mail Group Ltd, £4,094.86, became £94,094.86. The result marks that row in red with `revision_altered` and adds `digest_mismatch`. Two rows for 3Gs Uk Ltd show a payment and the council's reversal of it. That correction went through the ledger, so it raises no alarm.
-3. Open WITNESS_URL. Each row is one tool call from a Kiro session, stored as hashes, never as raw content. Pick an action: its page shows the revision history, the inclusion proof checked in your browser, and the Bitcoin anchor. **Download this action's proof (JSON)** gives you the proof file.
-4. Open INVOICES_URL. `DEMO/002` was edited and `DEMO/004` was cancelled; both keep every earlier version. Open one and press **Download proof bundle**.
+3. Open https://kyrbeis.vercel.app/witness. Each row is one tool call from a Kiro session, stored as hashes, never as raw content. Pick an action: its page shows the revision history, the inclusion proof checked in your browser, and the Bitcoin anchor. **Download this action's proof (JSON)** gives you the proof file.
+4. Open https://kyrbeis.vercel.app/invoices. `DEMO/002` was edited and `DEMO/004` was cancelled; both keep every earlier version. Open one and press **Download proof bundle**.
 5. Open [`apps/invoice-trail/verifier/verify.html`](apps/invoice-trail/verifier/verify.html) from this repo in any browser and choose the bundle. The check runs on your device and sends nothing anywhere. It lists each revision with a tick and ends with "Every revision verified against the digest in this bundle."
 6. Read [`.kiro/`](.kiro) for the specs, steering, hooks, agents and the tamper-hunt workflow, and [How I built it with Kiro](#how-i-built-it-with-kiro) for what each one did.
 
@@ -166,9 +166,9 @@ The Rust and TypeScript hash code read the same [`skeleton/vectors/vectors.json`
 Ask the API for its digests, an inclusion proof for one revision (use a digest id from the first call as `DIGEST_ID`) and a full verification:
 
 ```sh
-curl -s API_URL/ledgers/AGENT_WITNESS_LEDGER_ID/digests
-curl -s "API_URL/ledgers/AGENT_WITNESS_LEDGER_ID/proofs/inclusion?seq=0&digest=DIGEST_ID"
-curl -s API_URL/ledgers/AGENT_WITNESS_LEDGER_ID/verify
+curl -s https://kyrbeis.onrender.com/ledgers/9bd1aeac-adfc-459e-ab03-16ac67fbe36a/digests
+curl -s "https://kyrbeis.onrender.com/ledgers/9bd1aeac-adfc-459e-ab03-16ac67fbe36a/proofs/inclusion?seq=0&digest=DIGEST_ID"
+curl -s https://kyrbeis.onrender.com/ledgers/9bd1aeac-adfc-459e-ab03-16ac67fbe36a/verify
 ```
 
 Then look up the anchor's block on a public explorer: `https://mempool.space/block/ANCHOR_BLOCK_HASH` (block ANCHOR_BLOCK_HEIGHT). The Merkle root in the OpenTimestamps receipt must lead to that block's header.

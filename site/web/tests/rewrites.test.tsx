@@ -34,8 +34,12 @@ describe("site_rewrites_both_zones", () => {
       source: string;
       destination: string;
     }[];
-    expect(rules.find((r) => r.source === "/witness")?.destination).toBe("https://aw.example/witness");
-    expect(rules.find((r) => r.source === "/invoices")?.destination).toBe("https://it.example/invoices");
+    expect(rules.find((r) => r.source === "/witness")?.destination).toBe(
+      "https://aw.example/witness",
+    );
+    expect(rules.find((r) => r.source === "/invoices")?.destination).toBe(
+      "https://it.example/invoices",
+    );
   });
 
   it("points both zones at the origins from the environment", async () => {
