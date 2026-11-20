@@ -21,9 +21,13 @@ const config: NextConfig = {
   async rewrites() {
     const witness = process.env.NEXT_PUBLIC_AGENT_WITNESS_URL || "http://localhost:3001";
     const invoices = process.env.NEXT_PUBLIC_INVOICE_TRAIL_URL || "http://localhost:3002";
+    // The bare root gets its own rule: ":path*" would send "/witness/", which the zone
+    // redirects back to "/witness", looping through this rewrite forever.
     return [
-      { source: "/witness/:path*", destination: `${origin(witness)}/witness/:path*` },
-      { source: "/invoices/:path*", destination: `${origin(invoices)}/invoices/:path*` },
+      { source: "/witness", destination: `${origin(witness)}/witness` },
+      { source: "/witness/:path+", destination: `${origin(witness)}/witness/:path+` },
+      { source: "/invoices", destination: `${origin(invoices)}/invoices` },
+      { source: "/invoices/:path+", destination: `${origin(invoices)}/invoices/:path+` },
     ];
   },
   // Sources import with ".js" specifiers (NodeNext style) that point at ".ts"/".tsx" files.

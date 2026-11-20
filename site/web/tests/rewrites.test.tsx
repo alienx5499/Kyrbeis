@@ -27,17 +27,32 @@ async function rewritesWith(aw: string | undefined, it: string | undefined) {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("site_rewrites_both_zones", () => {
+  // A bare zone root must not gain a trailing slash: the zone redirects "/witness/" to
+  // "/witness", which the site would rewrite again, looping forever.
+  it("rewrites a bare zone root without a trailing slash", async () => {
+    const rules = (await rewritesWith("https://aw.example", "https://it.example")) as {
+      source: string;
+      destination: string;
+    }[];
+    expect(rules.find((r) => r.source === "/witness")?.destination).toBe("https://aw.example/witness");
+    expect(rules.find((r) => r.source === "/invoices")?.destination).toBe("https://it.example/invoices");
+  });
+
   it("points both zones at the origins from the environment", async () => {
     expect(await rewritesWith("https://aw.example", "https://it.example")).toEqual([
-      { source: "/witness/:path*", destination: "https://aw.example/witness/:path*" },
-      { source: "/invoices/:path*", destination: "https://it.example/invoices/:path*" },
+      { source: "/witness", destination: "https://aw.example/witness" },
+      { source: "/witness/:path+", destination: "https://aw.example/witness/:path+" },
+      { source: "/invoices", destination: "https://it.example/invoices" },
+      { source: "/invoices/:path+", destination: "https://it.example/invoices/:path+" },
     ]);
   });
 
   it("falls back to the local origins when the variables are unset", async () => {
     expect(await rewritesWith(undefined, undefined)).toEqual([
-      { source: "/witness/:path*", destination: "http://localhost:3001/witness/:path*" },
-      { source: "/invoices/:path*", destination: "http://localhost:3002/invoices/:path*" },
+      { source: "/witness", destination: "http://localhost:3001/witness" },
+      { source: "/witness/:path+", destination: "http://localhost:3001/witness/:path+" },
+      { source: "/invoices", destination: "http://localhost:3002/invoices" },
+      { source: "/invoices/:path+", destination: "http://localhost:3002/invoices/:path+" },
     ]);
   });
 
