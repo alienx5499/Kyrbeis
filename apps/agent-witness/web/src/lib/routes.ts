@@ -1,4 +1,4 @@
-import { type ApiClient, ApiError } from "@kyrbeis/console-kit";
+import { type ApiClient, badRequest, routeError } from "@kyrbeis/console-kit";
 import { loadActionPage } from "./actions.js";
 import { loadAction } from "./detail.js";
 import { loadOlderSessions, readSessionIndex } from "./sessions.js";
@@ -13,10 +13,7 @@ export interface RouteReply {
 
 const ID_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
 const OFFSET_PATTERN = /^\d{1,9}$/;
-const BAD_QUERY = "Bad query.";
-const FAILED = "Could not reach the ledger.";
-
-const bad = (): RouteReply => ({ status: 400, body: { error: BAD_QUERY } });
+const bad = (): RouteReply => badRequest("Bad query.");
 
 /** A missing offset is 0; anything but plain digits is null. */
 export function parseOffset(raw: string | null): number | null {
@@ -29,15 +26,12 @@ export function parseId(raw: string | null): string | null {
   return raw !== null && ID_PATTERN.test(raw) && raw !== "." && raw !== ".." ? raw : null;
 }
 
-/** Runs a loader; an API error keeps its code and message, anything else is a fixed text. */
+/** Runs a loader; failures answer `{ error: code, message }` (see console-kit routeError). */
 async function reply(run: () => Promise<unknown>): Promise<RouteReply> {
   try {
     return { status: 200, body: await run() };
   } catch (e) {
-    if (e instanceof ApiError) {
-      return { status: e.code === "unknown_document" ? 404 : 502, body: { error: e.message } };
-    }
-    return { status: 502, body: { error: FAILED } };
+    return routeError(e);
   }
 }
 

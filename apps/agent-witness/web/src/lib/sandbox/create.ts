@@ -1,7 +1,7 @@
 import { ApiError } from "@kyrbeis/console-kit";
 
 /** Short handwritten lines for the two refusals the sandbox route can give. */
-const MESSAGES: Record<string, string> = {
+export const MESSAGES: Record<string, string> = {
   sandbox_rate_limited: "Too many tries. Wait a little, then try again.",
   sandbox_disabled: "The sandbox is switched off right now.",
 };

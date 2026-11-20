@@ -2,7 +2,7 @@
 // Query validation and handlers of the three route handlers, run against a real
 // client over a fake fetch. No Next runtime is needed: the handlers are pure.
 
-import { FIXED_ERROR } from "@kyrbeis/console-kit";
+import { ApiError, FIXED_ERROR } from "@kyrbeis/console-kit";
 import { describe, expect, it } from "vitest";
 import { createClient } from "../src/lib/client.js";
 import {
@@ -81,8 +81,7 @@ describe("handlers", () => {
     for (const q of ["", "session=a/b", "session=s01&offset=-1", "session=s01&offset=x"]) {
       const r = await handleActions(api, L, new URLSearchParams(q));
       expect(r.status).toBe(400);
-      expect(typeof (r.body as { error: string }).error).toBe("string");
-      expect((r.body as { error: string }).error.length).toBeLessThan(60);
+      expect(r.body).toEqual({ error: "bad_request", message: "Bad query." });
     }
     expect(urls).toEqual([]);
   });
@@ -135,7 +134,30 @@ describe("handlers", () => {
     expect(calls).toEqual(["act-1"]);
   });
 
-  it("an unexpected failure gives a fixed 502 text, not the raw message", async () => {
+  it("an API error keeps its code and message in { error, message }", async () => {
+    const { api } = client();
+    const missing = {
+      ...api,
+      history: async () => {
+        throw new ApiError("unknown_document", "No such document.");
+      },
+    };
+    const r = await handleAction(missing as never, L, new URLSearchParams("id=act-1"));
+    expect(r).toEqual({
+      status: 404,
+      body: { error: "unknown_document", message: "No such document." },
+    });
+  });
+
+  it("malformed upstream data is a 502 with the malformed code", async () => {
+    const { api } = client();
+    const odd = { ...api, history: async () => [], digests: async () => [] };
+    const r = await handleAction(odd as never, L, new URLSearchParams("id=act-1"));
+    expect(r.status).toBe(502);
+    expect((r.body as { error: string }).error).toBe("malformed");
+  });
+
+  it("an unexpected failure gives a fixed text, not the raw message", async () => {
     const { api } = client();
     const broken = {
       ...api,
@@ -144,8 +166,8 @@ describe("handlers", () => {
       },
     };
     const r = await handleAction(broken as never, L, new URLSearchParams("id=act-1"));
-    expect(r.status).toBe(502);
-    expect(JSON.stringify(r.body)).not.toContain("secret");
+    expect(r.status).toBe(500);
+    expect(r.body).toEqual({ error: "internal", message: "Something went wrong." });
   });
 });
 
