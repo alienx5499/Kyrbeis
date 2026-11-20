@@ -1,6 +1,8 @@
 //! Layering smoke test with `std::fs` only; checks ANC-1.1, ANC-1.2, ANC-1.6.
 
-use std::fs;
+use kyrbeis_test_support::layering::{
+    SELF_NAME, banned_hits, code_only, over_lines, read, rs_files, section_entries,
+};
 use std::path::{Path, PathBuf};
 
 fn root() -> PathBuf {
@@ -11,107 +13,21 @@ fn crates_dir() -> PathBuf {
     root().join("..")
 }
 
-fn rs_files(dir: &Path) -> Vec<PathBuf> {
-    let entries = fs::read_dir(dir).into_iter().flatten().flatten();
-    let mut out: Vec<PathBuf> = entries
-        .flat_map(|e| {
-            let p = e.path();
-            match (p.is_dir(), p.extension().is_some_and(|x| x == "rs")) {
-                (true, _) => rs_files(&p),
-                (false, true) => vec![p],
-                _ => Vec::new(),
-            }
-        })
-        .collect();
-    out.sort();
-    out
-}
-
-fn read(path: &Path) -> String {
-    fs::read_to_string(path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()))
-}
-
 fn rel(path: &Path) -> String {
-    path.strip_prefix(crates_dir())
-        .unwrap_or(path)
-        .display()
-        .to_string()
-}
-
-/// Source text with `//` comments and string-literal contents blanked out.
-fn code_only(text: &str) -> String {
-    let mut out = String::new();
-    for line in text.lines() {
-        let mut in_str = false;
-        let mut prev = ' ';
-        let mut kept = String::new();
-        let chars: Vec<char> = line.chars().collect();
-        let mut i = 0;
-        while i < chars.len() {
-            let c = chars[i];
-            if !in_str && c == '/' && chars.get(i + 1) == Some(&'/') {
-                break;
-            }
-            if c == '"' && prev != '\\' {
-                in_str = !in_str;
-                kept.push('"');
-            } else if !in_str {
-                kept.push(c);
-            }
-            prev = c;
-            i += 1;
-        }
-        out.push_str(&kept);
-        out.push('\n');
-    }
-    out
+    kyrbeis_test_support::layering::rel(&crates_dir(), path)
 }
 
 /// Every banned needle found in the code of every file under `dir`.
-/// A needle with `::` is matched as text; a plain word is matched as a whole token.
 fn violations(dir: &Path, banned: &[&str]) -> Vec<String> {
     let files = rs_files(dir);
     assert!(!files.is_empty(), "no files under {}", dir.display());
     let mut bad = Vec::new();
     for file in files {
-        let code = code_only(&read(&file));
-        for (n, line) in code.lines().enumerate() {
-            let tokens: Vec<&str> = line
-                .split(|c: char| !(c.is_alphanumeric() || c == '_'))
-                .collect();
-            for needle in banned {
-                let hit = if needle.contains("::") {
-                    line.contains(needle)
-                } else {
-                    tokens.contains(needle)
-                };
-                if hit {
-                    bad.push(format!("{}:{}: {needle}", rel(&file), n + 1));
-                }
-            }
+        for (n, needle) in banned_hits(&code_only(&read(&file)), banned) {
+            bad.push(format!("{}:{n}: {needle}", rel(&file)));
         }
     }
     bad
-}
-
-/// Entries (key, full line) of one `[section]` of a Cargo.toml.
-fn section_entries(manifest: &str, section: &str) -> Vec<(String, String)> {
-    let header = format!("[{section}]");
-    let mut inside = false;
-    let mut out = Vec::new();
-    for line in manifest.lines() {
-        let t = line.trim();
-        if t.starts_with('[') {
-            inside = t == header;
-        } else if inside
-            && !t.is_empty()
-            && !t.starts_with('#')
-            && let Some((k, _)) = t.split_once('=')
-        {
-            out.push((k.trim().to_string(), t.to_string()));
-        }
-    }
-    out
 }
 
 fn workspace_deps(manifest: &str) -> Vec<(String, String)> {
@@ -119,6 +35,7 @@ fn workspace_deps(manifest: &str) -> Vec<(String, String)> {
         .iter()
         .flat_map(|s| section_entries(manifest, s))
         .filter(|(k, line)| k.starts_with("kyrbeis-") || line.contains("path ="))
+        .filter(|(k, _)| k != SELF_NAME)
         .collect()
 }
 
@@ -151,6 +68,8 @@ fn anchoring_depends_only_on_ledger_hash_and_ots_without_http() {
     let mut names: Vec<String> = workspace_deps(&manifest)
         .into_iter()
         .filter(|(_, line)| line.contains("path ="))
+        // The self dev-dependency only turns on `test-support` for these tests.
+        .filter(|(k, _)| k != "kyrbeis-anchoring")
         .map(|(k, _)| k)
         .collect();
     names.sort();
@@ -209,11 +128,6 @@ fn new_crate_files_are_at_most_280_lines() {
         }
     }
     assert!(!files.is_empty());
-    let long: Vec<String> = files
-        .iter()
-        .map(|f| (rel(f), read(f).lines().count()))
-        .filter(|(_, n)| *n > 280)
-        .map(|(f, n)| format!("{f}: {n} lines"))
-        .collect();
+    let long = over_lines(&files, 280, &crates_dir());
     assert!(long.is_empty(), "files over 280 lines: {long:?}");
 }

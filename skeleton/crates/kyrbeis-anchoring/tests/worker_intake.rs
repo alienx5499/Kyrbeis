@@ -180,9 +180,11 @@ async fn ack_happens_only_after_the_anchor_is_in_the_store() {
 struct RacyStore {
     inner: MemoryAnchorStore,
     raced: Arc<Mutex<bool>>,
+    gets: Arc<Mutex<usize>>,
 }
 impl AnchorStore for RacyStore {
     async fn get(&self, id: &DigestId) -> Result<Option<Anchor>, AnchoringError> {
+        *self.gets.lock().unwrap() += 1;
         self.inner.get(id).await
     }
     async fn save(&self, a: &Anchor, expected: Option<u64>) -> Result<(), AnchoringError> {
@@ -206,9 +208,11 @@ async fn version_conflict_skips_the_work_and_leaves_it_unacknowledged() {
     // proves ANC-11.4
     let outbox = MemoryAnchorOutbox::new();
     let inner = MemoryAnchorStore::new();
+    let gets = Arc::new(Mutex::new(0));
     let store = RacyStore {
         inner: inner.clone(),
         raced: Arc::default(),
+        gets: gets.clone(),
     };
     hold_gap(&inner).await;
     let id = outbox.push(&ledger(), &did("d-1"), &digest(7));
@@ -216,6 +220,9 @@ async fn version_conflict_skips_the_work_and_leaves_it_unacknowledged() {
     let report = w.tick().await.unwrap();
     assert!(report.events.is_empty());
     assert_eq!(report.errors.len(), 1);
+    // Intake reads once and submit reads once; the conflict adds no reload, because the
+    // next tick reads every anchor fresh anyway.
+    assert_eq!(*gets.lock().unwrap(), 2);
     assert!(!outbox.is_acked(id));
     assert_eq!(inner.get(&did("d-1")).await.unwrap().unwrap().version, 0);
     let again = w.tick().await.unwrap();
