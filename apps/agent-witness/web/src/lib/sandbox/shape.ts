@@ -1,9 +1,5 @@
-import type { ReportJson } from "@kyrbeis/console-kit";
+import { isRecord, type ReportJson } from "@kyrbeis/console-kit";
 import type { SandboxView } from "./load.js";
-
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === "object" && v !== null && !Array.isArray(v);
-}
 
 function isRow(v: unknown): boolean {
   return (
@@ -13,7 +9,9 @@ function isRow(v: unknown): boolean {
     typeof v.version === "number" &&
     typeof v.seq === "number" &&
     typeof v.party === "string" &&
-    typeof v.amount === "string"
+    typeof v.amount === "string" &&
+    typeof v.transaction === "string" &&
+    typeof v.date === "string"
   );
 }
 

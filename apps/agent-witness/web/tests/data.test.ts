@@ -11,6 +11,7 @@
 //                         translateSession(data: unknown) -> { state, startedAt, stoppedAt, actions: string[] }
 //                         path is "redacted" when stored path is null; malformed data throws Error
 import { readFileSync } from "node:fs";
+import { ApiError } from "@kyrbeis/console-kit";
 import { describe, expect, it } from "vitest";
 import { createClient } from "../src/lib/client.js";
 import { readConfig } from "../src/lib/config.js";
@@ -156,15 +157,31 @@ describe("translate", () => {
     expect(s.stoppedAt).toBe("2026-01-01T00:01:00Z");
   });
 
-  it("rejects malformed data with an error", () => {
-    const badActions: unknown[] = [null, "text", 42, [], {}, { ...actionData(1), tool: 7 }];
-    for (const bad of badActions) expect(() => translateAction(bad)).toThrow(Error);
+  it("rejects malformed data with the malformed ApiError", () => {
+    const malformed = (f: () => unknown) => {
+      try {
+        f();
+      } catch (e) {
+        return e instanceof ApiError && e.code === "malformed";
+      }
+      return false;
+    };
+    const badActions: unknown[] = [
+      null,
+      "text",
+      42,
+      [],
+      {},
+      { ...actionData(1), tool: 7 },
+      { ...actionData(1), path: 7 },
+    ];
+    for (const bad of badActions) expect(malformed(() => translateAction(bad))).toBe(true);
     const badSessions: unknown[] = [
       null,
       {},
       { ...sessionData([]), actions: "x" },
       { ...sessionData([]), actions: [1] },
     ];
-    for (const bad of badSessions) expect(() => translateSession(bad)).toThrow(Error);
+    for (const bad of badSessions) expect(malformed(() => translateSession(bad))).toBe(true);
   });
 });
