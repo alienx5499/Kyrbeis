@@ -94,7 +94,7 @@ Work order: N4, N5, N6, N7, N8, N9, N11 first (live-review fixes), then N1, N2, 
 
 #### Acceptance Criteria
 
-1. WHILE no digest exists, THE home SHALL show one note, "The first seal is on its way; digests are made every few minutes.", in place of the proof and anchor boxes.
+1. WHILE no digest exists, THE home SHALL show one note, "The first seal is on its way; digests are made every hour.", in place of the proof and anchor boxes.
 2. WHEN a digest exists, THE proof card and the anchor card SHALL have equal heights.
 
 ### N8: Invoice list

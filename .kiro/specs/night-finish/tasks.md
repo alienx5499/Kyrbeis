@@ -56,7 +56,7 @@ Eleven items in two groups. Group 1 (live review): N4, N5, N6, N7, N8, N9, N11. 
     - Record the first failing line.
     - _Requirements: N7.1, N7.2_
   - [x] 4.2 Change the code
-    - Edit `AW/components/home/ProofSection.tsx` (note "The first seal is on its way; digests are made every few minutes." in place of both boxes) and `K/css/proof.ts` (grid `align-items: stretch` for equal heights).
+    - Edit `AW/components/home/ProofSection.tsx` (note "The first seal is on its way; digests are made every hour." in place of both boxes) and `K/css/proof.ts` (grid `align-items: stretch` for equal heights).
     - _Requirements: N7.1, N7.2_
   - [x] 4.3 Run the same target once, expect pass
     - Record the result and any departure.

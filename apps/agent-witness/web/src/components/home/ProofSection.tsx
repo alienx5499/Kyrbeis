@@ -21,7 +21,7 @@ const HEADINGS = {
   failed: (n: number) => `Action ${n} does not match.`,
 } as const;
 
-const NO_DIGEST_NOTE = "The first seal is on its way; digests are made every few minutes.";
+const NO_DIGEST_NOTE = "The first seal is on its way; digests are made every hour.";
 
 /**
  * Section 2: the selected action's proof path with its anchor beside it (D8.7, D6.3).

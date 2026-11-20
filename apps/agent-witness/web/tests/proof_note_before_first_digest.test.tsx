@@ -8,7 +8,7 @@ import { detailWith } from "./support/fixtures.js";
 
 afterEach(cleanup);
 
-const NOTE = "The first seal is on its way; digests are made every few minutes.";
+const NOTE = "The first seal is on its way; digests are made every hour.";
 
 describe("proof_note_before_first_digest", () => {
   it("shows only the note, and no proof or anchor card, while no digest exists", () => {
