@@ -2,6 +2,7 @@ services:
   - type: web
     name: kyrbeis-api
     runtime: docker
+    region: virginia
     plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
