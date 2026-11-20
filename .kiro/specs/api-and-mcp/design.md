@@ -121,6 +121,7 @@ pub fn route_table() -> Vec<RouteDef>;
 | `UnknownLedger`, `UnknownDigest`, `JournalError::UnknownTable`, `DeleteMissing`, absent document or anchor | 404 | `unknown_ledger`, `unknown_digest`, `unknown_table`, `unknown_document`, `unknown_anchor` |
 | `JournalError::VersionConflict` | 409 | `version_conflict` |
 | `TableExists`, `WriteAfterDelete`, `EmptyLedger` | 409 | `table_exists`, `document_deleted`, `empty_ledger` |
+| `AppError::DigestExists` (a digest at the current tree size is already stored) | 409 | `digest_exists`, message `a digest already covers this tree size` |
 | `EmptyBlock`, `InvalidTableName`, `DuplicateDocumentInBlock`, `Hash(_)`, `ProofOutOfRange`, bad path or query | 400 | `empty_block`, `invalid_table_name`, `duplicate_document`, `bad_request`, `proof_out_of_range` |
 | `AppError::Store`, `JournalError::Merkle`, `VerifyError::BadClock`, panics caught by `CatchPanicLayer` | 500 | `internal`, message `internal error` |
 | `VerifyError::Port(e)` | as `e` | |

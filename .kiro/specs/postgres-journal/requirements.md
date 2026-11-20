@@ -114,7 +114,7 @@ The ports in `app/ports.rs` are the contract.
 
 #### Acceptance Criteria
 
-1. IF `block.first_seq` differs from the stored next seq, or `block.height` differs from the stored next height, THEN THE Pg_Journal_Store SHALL return `AppError::Store("stale block position")` and store nothing.
+1. IF `block.first_seq` differs from the stored next seq, or `block.height` differs from the stored next height, THEN THE Pg_Journal_Store SHALL return `AppError::Journal(JournalError::VersionConflict)` (HTTP 409 `version_conflict`, T6) and store nothing; the memory adapter returns the same.
 
 ### PGJ-11: Tip and revision reads
 
@@ -143,7 +143,7 @@ The ports in `app/ports.rs` are the contract.
 #### Acceptance Criteria
 
 1. WHEN `save` succeeds, THE Pg_Digest_Store SHALL store the digest and its events as outbox rows in one transaction.
-2. IF the (`ledger_id`, `tree_size`) pair is already stored, THEN THE Pg_Digest_Store SHALL return `AppError::Store` and leave no new digest row and no new outbox row.
+2. IF the (`ledger_id`, `tree_size`) pair is already stored, THEN THE Pg_Digest_Store SHALL return `AppError::DigestExists` (HTTP 409 `digest_exists`) and leave no new digest row and no new outbox row; the memory adapter returns the same.
 3. WHEN `list` is called, THE Pg_Digest_Store SHALL return the ledger's digests in ascending `tree_size`; WHEN `get` is called for an unknown id, THE Pg_Digest_Store SHALL return `None`.
 
 ### PGJ-14: Outbox events

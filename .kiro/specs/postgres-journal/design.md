@@ -107,7 +107,7 @@ Rows map through `rows.rs`, then `LedgerTip::restore(id, tables, &revisions, nex
 
 1. `SELECT 1 FROM ledgers WHERE id = $1`; none returns `UnknownLedger` (PGJ-9.4).
 2. `SELECT COALESCE(MAX(last_seq) + 1, 0), COALESCE(MAX(height) + 1, 0) FROM blocks WHERE ledger_id = $1`.
-3. If `first_seq` or `height` differs, return `Store("stale block position")`; nothing was written (PGJ-10.1).
+3. If `first_seq` or `height` differs, return `Journal(VersionConflict)`; nothing was written (PGJ-10.1, T6).
 4. Insert the block row, each revision with `block_height = block.height` in seq order, then `insert_events`. One statement per revision; `UNNEST` batching is a later change if needed.
 5. Commit.
 
@@ -117,7 +117,7 @@ Deriving position from `blocks` is sound because a block and its revisions are w
 
 ### `PgDigestStore` (PGJ-13)
 
-**`save`**: `begin_locked`, then `INSERT INTO digests (id, ledger_id, tip_seq, tree_size, root, issued_at) VALUES (...) ON CONFLICT DO NOTHING`. Zero rows (duplicate `tree_size` or id) returns `Store("digest already stored")` before any outbox insert, and the dropped transaction leaves no row (PGJ-13.2). Otherwise `insert_events`, commit. A missing ledger breaks the foreign key and maps to `Store`; the memory twin does not check, so no `UnknownLedger` is promised.
+**`save`**: `begin_locked`, then `INSERT INTO digests (id, ledger_id, tip_seq, tree_size, root, issued_at) VALUES (...) ON CONFLICT (ledger_id, tree_size) DO NOTHING`. Zero rows (a digest at that `tree_size` exists) returns `DigestExists` before any outbox insert, and the dropped transaction leaves no row (PGJ-13.2). Otherwise `insert_events`, commit. A missing ledger breaks the foreign key and maps to `Store`; the memory twin does not check, so no `UnknownLedger` is promised.
 
 **`list`**: `WHERE ledger_id = $1 ORDER BY tree_size`. **`get`**: `WHERE ledger_id = $1 AND id = $2` with `fetch_optional` (PGJ-13.3).
 
@@ -268,7 +268,7 @@ Examples, not properties: concurrency and stale blocks (PGJ-19), trigger refusal
 pub(crate) fn store_err(_: sqlx::Error) -> AppError { AppError::Store("database error".into()) }
 ```
 
-It drops the sqlx error on purpose, because those errors can carry SQL text, constraint names or connection details (PGJ-16). All other messages are fixed strings: `"ledger already exists"`, `"table already stored"`, `"stale block position"`, `"digest already stored"`, `"bad stored row"`, `"bad outbox event"`, `"value out of range"`. The first three match the memory adapters.
+It drops the sqlx error on purpose, because those errors can carry SQL text, constraint names or connection details (PGJ-16). All other messages are fixed strings: `"ledger already exists"`, `"table already stored"`, `"bad stored row"`, `"bad outbox event"`, `"value out of range"`. The first two match the memory adapters. A stale block is `Journal(VersionConflict)` and a repeated digest size is `DigestExists` in both stores.
 
 Expected conflicts use `ON CONFLICT DO NOTHING` plus `rows_affected()`, not error-code parsing, so a conflict never aborts the transaction and the outcome is deterministic. `JournalError` never reaches this crate; handlers raise it before the store call.
 
@@ -298,7 +298,7 @@ skeleton/crates/kyrbeis-pg/tests/
 
 **Seeds and case counts.** Database properties (1 database half, 3) run 32 cases from a `TestRunner` with a fixed 32-byte ChaCha seed (`TestRng::from_seed`), so runs repeat (PGJ-18.2). Async work runs on a tokio runtime built in the test and driven by `block_on`; the proptest closure stays synchronous. Pure properties (2, 4 where it uses a fake, 6) run 256 cases, as the testing rule asks.
 
-**Concurrency test** (PGJ-19.1): two `tokio::spawn` tasks, each with a clone of the store, commit 25 single-write blocks. A block built from a stale `load_tip` is refused with `stale block position`; the task retries within a fixed bound. The test asserts seqs and heights are exactly `0..50`.
+**Concurrency test** (PGJ-19.1): two `tokio::spawn` tasks, each with a clone of the store, commit 25 single-write blocks. A block built from a stale `load_tip` is refused with `VersionConflict`; the task retries within a fixed bound. The test asserts seqs and heights are exactly `0..50`.
 
 **Trigger tests** run raw `UPDATE`, `DELETE` and `TRUNCATE` and assert an error for each protected table, and that `outbox.acked_at` accepts one set and rejects a second.
 

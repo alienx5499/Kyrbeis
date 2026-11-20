@@ -117,7 +117,7 @@ pub trait BitcoinHeaders { async fn header(&self, height: u64) -> Result<Option<
 2. **Submit** (ANC-7): group `Requested` anchors by ledger, oldest outbox id first. Allowed when `last_submitted_at` is absent or at least the gap old. One per ledger per tick: `calendar.submit`, `record_submission`, `save(Some(v))`, then `ack` the work's outbox id. A failure calls `record_attempt_failure`, saves, and leaves the event unacknowledged.
 3. **Upgrade** (ANC-5): for each pending anchor, `calendar.upgrade` per receipt. The first `Some(bytes)` is parsed, headers are fetched, and `upgrade` runs. A refusal counts as an attempt failure.
 4. **Fail** (ANC-6.3): after any attempt failure, try `mark_failed`; a budget rejection is the normal "not yet" answer, not an error. A saved `Failed` anchor has its event acknowledged.
-5. A `JournalError::VersionConflict` from `save` reloads the anchor with `get` and skips it this tick, leaving its event unacknowledged (ANC-11.4).
+5. A `JournalError::VersionConflict` from `save` skips the anchor this tick, leaving its event unacknowledged (ANC-11.4). Nothing is reloaded: the next tick reads every anchor fresh.
 
 **Memory adapters** (ANC-12.2): `MemoryAnchorStore`, `MemoryAnchorOutbox` (`push(ledger, digest_id, digest)` assigns increasing ids; ack marks), `MemoryHeaders` (`set(height, header)`), `MemoryCalendar` (built from receipt bytes and upgrade bytes given by the test, with a `fail_next` switch), `ManualClock` (`set`, `advance`, implements the ledger `Clock`). The Fixtures reach the fake calendar through the test, by `include_bytes!` on `../kyrbeis-ots/tests/fixtures/...`; `src` holds no fixture bytes.
 
