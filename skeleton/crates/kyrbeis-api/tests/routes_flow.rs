@@ -149,3 +149,20 @@ async fn health_verify_and_unknown_ledger_verify() {
         (StatusCode::NOT_FOUND, json!("unknown_ledger"))
     );
 }
+
+// A second digest at the same tree size is 409 `digest_exists`, not 500.
+#[tokio::test]
+async fn second_digest_at_same_size_is_409_digest_exists() {
+    let app = app();
+    let l = ledger(&app).await;
+    block(&app, &l, put(&doc(), 1, None)).await;
+    let uri = format!("/ledgers/{l}/digests");
+    let (s, _) = call(&app, Method::POST, &uri, None).await;
+    assert_eq!(s, StatusCode::CREATED);
+    let (s, v) = call(&app, Method::POST, &uri, None).await;
+    assert_eq!(s, StatusCode::CONFLICT);
+    assert_eq!(
+        v,
+        json!({"error": "digest_exists", "message": "a digest already covers this tree size"})
+    );
+}
