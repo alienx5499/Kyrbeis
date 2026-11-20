@@ -24,9 +24,7 @@ export function SessionChips({
         {chips.map((c) => (
           <Chip key={c.id} pressed={c.id === selectedId} onClick={() => onSelect(c.id)}>
             <Mark kind={c.mark}>
-              <span className="mono">
-                {chipLabel(c.startedAt, c.stoppedAt, c.actionIds.length)}
-              </span>
+              <span className="mono">{chipLabel(c.startedAt, c.stoppedAt, c.actionCount)}</span>
             </Mark>
           </Chip>
         ))}

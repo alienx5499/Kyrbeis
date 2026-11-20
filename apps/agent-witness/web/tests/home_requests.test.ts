@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { loadActionPage } from "../src/lib/actions.js";
 import { createClient } from "../src/lib/client.js";
 import { loadHome } from "../src/lib/home.js";
+import { ACTION_PAGE_SIZE } from "../src/lib/limit.js";
 import { loadOlderSessions } from "../src/lib/sessions.js";
 
 const BASE = "https://api.example.test";
@@ -100,31 +101,76 @@ function fakeLedger(newestCount: number) {
 
 describe("home_request_count_fixed", () => {
   for (const count of [10, 10_000]) {
-    it(`reads at most 76 documents with ${count} actions in the newest session`, async () => {
+    it(`makes a fixed number of requests with ${count} actions in the newest session`, async () => {
       const { client, urls } = fakeLedger(count);
       const home = await loadHome(client, L);
-      expect(urls.length).toBeLessThanOrEqual(76);
+      // index 1 + sessions 10 + digests 1 + anchors 10 + actions min(20, n) + history, proof, anchor 3
+      expect(urls).toHaveLength(25 + Math.min(ACTION_PAGE_SIZE, count));
+      expect(urls.filter((u) => u.endsWith("/digests"))).toHaveLength(1);
       expect(home.stats.sessions).toBe(12);
       expect(home.stats.actions).toBe(9 * 2 + count);
       expect(home.stats.capped).toBe(true);
-      expect(home.selected?.actions).toHaveLength(Math.min(50, count));
-      expect(home.selected?.nextOffset).toBe(count > 50 ? 50 : null);
+      expect(home.selected?.actions).toHaveLength(Math.min(ACTION_PAGE_SIZE, count));
+      expect(home.selected?.nextOffset).toBe(count > ACTION_PAGE_SIZE ? ACTION_PAGE_SIZE : null);
       expect(home.detail).not.toBeNull();
       expect(home.stats.lastBlock).toBe(800012);
     });
   }
+
+  it("loads the first page and the first action's detail in parallel", async () => {
+    const { client, urls } = fakeLedger(100);
+    await loadHome(client, L);
+    const history = urls.findIndex((u) => u.endsWith("/history"));
+    const actionReads = urls.flatMap((u, i) => (/\/documents\/actions\/[^/]+$/.test(u) ? [i] : []));
+    const lastAction = Math.max(...actionReads);
+    expect(history).toBeGreaterThan(-1);
+    expect(history).toBeLessThan(lastAction);
+  });
 });
 
-describe("actions_paged_by_50", () => {
-  it("reads one document per action, 50 per page, with the next offset", async () => {
-    const { client, urls } = fakeLedger(120);
-    const ids = actionIds(NEWEST, 120);
-    const second = await loadActionPage(client, L, ids, 50);
-    expect(urls).toHaveLength(50);
-    expect(second.actions.map((a) => a.id)).toEqual(ids.slice(50, 100));
-    expect(second.nextOffset).toBe(100);
-    const last = await loadActionPage(client, L, ids, 100);
-    expect(last.actions).toHaveLength(20);
+describe("home_props_stay_small", () => {
+  it("chips carry a count, never the session's action ids", async () => {
+    const { client } = fakeLedger(10_000);
+    const home = await loadHome(client, L);
+    for (const chip of home.chips) {
+      expect(Object.keys(chip).sort()).toEqual([
+        "actionCount",
+        "id",
+        "mark",
+        "startedAt",
+        "stoppedAt",
+      ]);
+    }
+    expect(home.chips.find((c) => c.id === NEWEST)?.actionCount).toBe(10_000);
+  });
+
+  it("serialises only the shown actions: no unshown id and a few KB", async () => {
+    const { client } = fakeLedger(10_000);
+    const text = JSON.stringify(await loadHome(client, L));
+    expect(text).toContain(`${NEWEST}-a${ACTION_PAGE_SIZE - 1}"`);
+    expect(text).not.toContain(`${NEWEST}-a${ACTION_PAGE_SIZE}"`);
+    expect(text).not.toContain("s11-a0");
+    expect(text.length).toBeLessThan(12_000);
+  });
+
+  it("older sessions from the route carry counts too", async () => {
+    const { client } = fakeLedger(10);
+    const older = await loadOlderSessions(client, L, ["s01", "s02"]);
+    expect(JSON.stringify(older)).not.toContain("-a0");
+    expect(older.chips.map((c) => c.actionCount)).toEqual([2, 2]);
+  });
+});
+
+describe("actions_paged_by_page_size", () => {
+  it("reads one document per action, one page at a time, with the next offset", async () => {
+    const { client, urls } = fakeLedger(50);
+    const ids = actionIds(NEWEST, 50);
+    const second = await loadActionPage(client, L, ids, ACTION_PAGE_SIZE);
+    expect(urls).toHaveLength(ACTION_PAGE_SIZE);
+    expect(second.actions.map((a) => a.id)).toEqual(ids.slice(20, 40));
+    expect(second.nextOffset).toBe(40);
+    const last = await loadActionPage(client, L, ids, 40);
+    expect(last.actions).toHaveLength(10);
     expect(last.nextOffset).toBeNull();
     expect(second.actions[0]).toMatchObject({
       tool: "fsWrite",

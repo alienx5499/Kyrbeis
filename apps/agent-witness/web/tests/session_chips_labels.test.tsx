@@ -21,7 +21,7 @@ const session = (n: number): SessionChip => ({
   startedAt: `2026-11-${String(n).padStart(2, "0")}T13:09:00Z`,
   stoppedAt: `2026-11-${String(n).padStart(2, "0")}T14:02:00Z`,
   mark: "sealed",
-  actionIds: Array.from({ length: 1000 }, (_, i) => `a${n}-${i}`),
+  actionCount: 1000,
 });
 
 describe("chip_label_shows_own_range_and_count", () => {

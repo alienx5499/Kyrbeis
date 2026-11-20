@@ -23,10 +23,11 @@ export interface HomeData {
 }
 
 /**
- * Loads everything Home needs in a fixed number of requests (at most 76): the index,
- * the newest 10 sessions, digests, their anchors, the first 50 actions of the newest
- * session and the detail of its first action. JSON-serialisable; called by the page,
- * never from a render.
+ * Loads everything Home needs in a fixed number of requests (at most 45), all through one
+ * limiter: the index; the newest 10 sessions with the digests; their anchors; then, together,
+ * the first page of the newest session's actions and the detail of its first action (history,
+ * proof, anchor; the digests are passed through). JSON-serialisable; chips carry counts, not
+ * ids. Called by the page, never from a render.
  */
 export async function loadHome(
   client: ApiClient,
@@ -35,19 +36,24 @@ export async function loadHome(
   const run = limiter();
   const ids = await readSessionIndex(client, ledgerId, run);
   const { newest, olderIds } = splitTail(ids);
-  const { chips, lastBlock } = await loadChips(client, ledgerId, newest, run);
+  const { chips, lastBlock, actionIds, digests } = await loadChips(client, ledgerId, newest, run);
   const first = chips[0];
   const stats: HomeStats = {
     sessions: ids.length,
-    actions: chips.reduce((n, c) => n + c.actionIds.length, 0),
+    actions: chips.reduce((n, c) => n + c.actionCount, 0),
     capped: olderIds.length > 0,
     lastBlock,
   };
   if (first === undefined) return { stats, chips, olderIds, selected: null, detail: null };
 
-  const page = await loadActionPage(client, ledgerId, first.actionIds, 0, run);
-  const firstAction = page.actions[0];
-  const detail =
-    firstAction === undefined ? null : await loadAction(client, ledgerId, firstAction.id);
+  const firstIds = actionIds[0] ?? [];
+  const firstActionId = firstIds[0];
+  // The detail goes first in the limiter queue: it is the longer chain (2 waves).
+  const [detail, page] = await Promise.all([
+    firstActionId === undefined
+      ? null
+      : loadAction(client, ledgerId, firstActionId, { digests, run }),
+    loadActionPage(client, ledgerId, firstIds, 0, run),
+  ]);
   return { stats, chips, olderIds, selected: { sessionId: first.id, ...page }, detail };
 }

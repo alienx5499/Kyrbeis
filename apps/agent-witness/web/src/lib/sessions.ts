@@ -1,4 +1,11 @@
-import { type ApiClient, ApiError, type DigestJson, smallestCovering } from "@kyrbeis/console-kit";
+import {
+  type ApiClient,
+  ApiError,
+  anchorOrNull,
+  type DigestJson,
+  MALFORMED,
+  smallestCovering,
+} from "@kyrbeis/console-kit";
 import { type Limited, limiter } from "./limit.js";
 import { INDEX_ID, revisionData } from "./timeline.js";
 import { translateSession } from "./translate.js";
@@ -10,12 +17,19 @@ export interface SessionChip {
   startedAt: string;
   stoppedAt: string | null;
   mark: "sealed" | "waiting";
-  actionIds: string[];
+  /** Only the count is sent to the browser; the ids stay on the server (the route re-reads them). */
+  actionCount: number;
 }
 
 export interface ChipsResult {
   chips: SessionChip[];
   lastBlock: number | null;
+}
+
+/** Server side only: each chip's action ids, in chip order, and the digests already read. */
+export interface LoadedChips extends ChipsResult {
+  actionIds: string[][];
+  digests: DigestJson[];
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -55,7 +69,7 @@ export async function readSessionIndex(
         ? (data as Record<string, unknown>).sessions
         : undefined;
     if (!Array.isArray(sessions) || !sessions.every((s) => typeof s === "string")) {
-      throw new Error("malformed index: sessions");
+      throw MALFORMED;
     }
     return sessions as string[];
   } catch (e) {
@@ -70,8 +84,8 @@ export async function loadChips(
   ledgerId: string,
   ids: string[],
   run: Limited = limiter(),
-): Promise<ChipsResult> {
-  if (ids.length === 0) return { chips: [], lastBlock: null };
+): Promise<LoadedChips> {
+  if (ids.length === 0) return { chips: [], lastBlock: null, actionIds: [], digests: [] };
   const [docs, digests] = await Promise.all([
     Promise.all(ids.map((id) => run(() => client.document(ledgerId, "sessions", id)))),
     run(() => client.digests(ledgerId)),
@@ -81,16 +95,12 @@ export async function loadChips(
   const confirmed = new Map<string, number>();
   await Promise.all(
     distinct.map(async (digestId) => {
-      try {
-        const anchor = await run(() => client.anchor(ledgerId, digestId));
-        if (anchor.state === "confirmed") confirmed.set(digestId, anchor.bitcoin_height);
-      } catch (e) {
-        if (!(e instanceof ApiError && e.code === "unknown_anchor")) throw e;
-      }
+      const anchor = await anchorOrNull(run(() => client.anchor(ledgerId, digestId)));
+      if (anchor?.state === "confirmed") confirmed.set(digestId, anchor.bitcoin_height);
     }),
   );
-  const chips = docs.map((doc, i): SessionChip => {
-    const s = translateSession(revisionData(doc));
+  const sessions = docs.map((doc) => translateSession(revisionData(doc)));
+  const chips = sessions.map((s, i): SessionChip => {
     const digest = covering[i];
     const id = ids[i];
     if (id === undefined) throw new Error("session id missing for document");
@@ -99,11 +109,16 @@ export async function loadChips(
       startedAt: s.startedAt,
       stoppedAt: s.stoppedAt,
       mark: digest !== undefined && confirmed.has(digest.id) ? "sealed" : "waiting",
-      actionIds: s.actions,
+      actionCount: s.actions.length,
     };
   });
   const heights = [...confirmed.values()];
-  return { chips, lastBlock: heights.length > 0 ? Math.max(...heights) : null };
+  return {
+    chips,
+    lastBlock: heights.length > 0 ? Math.max(...heights) : null,
+    actionIds: sessions.map((s) => s.actions),
+    digests,
+  };
 }
 
 /** Splits index ids into the newest `CHIP_COUNT` (newest first) and the older ids (oldest first). */
@@ -123,5 +138,6 @@ export async function loadOlderSessions(
   olderIds: string[],
 ): Promise<OlderSessions> {
   const { newest, olderIds: rest } = splitTail(olderIds);
-  return { ...(await loadChips(client, ledgerId, newest)), olderIds: rest };
+  const { chips, lastBlock } = await loadChips(client, ledgerId, newest);
+  return { chips, lastBlock, olderIds: rest };
 }

@@ -1,13 +1,14 @@
 import {
   type AnchorJson,
   type ApiClient,
-  ApiError,
+  anchorOrNull,
   type DigestJson,
   type InclusionJson,
+  MALFORMED,
   type RevisionJson,
   smallestCovering,
 } from "@kyrbeis/console-kit";
-import { DEFAULT_LEDGER } from "./timeline.js";
+import { type Limited, limiter } from "./limit.js";
 
 export interface ActionDetail {
   /** Every revision of the action document, oldest first, for RevisionHistory. */
@@ -22,31 +23,35 @@ export interface ActionDetail {
   anchor?: AnchorJson;
 }
 
-export async function loadAction(client: ApiClient, actionId: string): Promise<ActionDetail>;
+/** What a caller has already read: the digests, and the limiter it shares. */
+export interface Known {
+  digests?: DigestJson[];
+  run?: Limited;
+}
+
+/** At most 4 requests in 2 waves: history with digests (unless known), then proof with anchor. */
 export async function loadAction(
   client: ApiClient,
   ledgerId: string,
   actionId: string,
-): Promise<ActionDetail>;
-export async function loadAction(client: ApiClient, a: string, b?: string): Promise<ActionDetail> {
-  const ledgerId = b === undefined ? DEFAULT_LEDGER : a;
-  const actionId = b === undefined ? a : b;
-
-  const history = await client.history(ledgerId, "actions", actionId);
+  known: Known = {},
+): Promise<ActionDetail> {
+  const run = known.run ?? limiter();
+  const [history, digests] = await Promise.all([
+    run(() => client.history(ledgerId, "actions", actionId)),
+    known.digests ?? run(() => client.digests(ledgerId)),
+  ]);
   const revision = history[history.length - 1];
-  if (revision === undefined) throw new Error("malformed history: empty");
+  if (revision === undefined) throw MALFORMED;
 
-  const digest = smallestCovering(await client.digests(ledgerId), revision.seq);
+  const digest = smallestCovering(digests, revision.seq);
   if (digest === undefined) return { history, revision };
 
-  const proof = await client.inclusionProof(ledgerId, revision.seq, digest.id);
-  try {
-    const anchor = await client.anchor(ledgerId, digest.id);
-    return { history, revision, digest, proof, anchor };
-  } catch (e) {
-    if (e instanceof ApiError && e.code === "unknown_anchor") {
-      return { history, revision, digest, proof };
-    }
-    throw e;
-  }
+  const [proof, anchor] = await Promise.all([
+    run(() => client.inclusionProof(ledgerId, revision.seq, digest.id)),
+    anchorOrNull(run(() => client.anchor(ledgerId, digest.id))),
+  ]);
+  return anchor === null
+    ? { history, revision, digest, proof }
+    : { history, revision, digest, proof, anchor };
 }

@@ -1,9 +1,7 @@
 import type { ApiClient } from "@kyrbeis/console-kit";
-import { type Limited, limiter } from "./limit.js";
+import { ACTION_PAGE_SIZE, type Limited, limiter } from "./limit.js";
 import { revisionData } from "./timeline.js";
 import { type ActionView, translateAction } from "./translate.js";
-
-export const ACTION_PAGE_SIZE = 50;
 
 export interface ActionRow extends ActionView {
   id: string;
@@ -16,7 +14,7 @@ export interface ActionPage {
 }
 
 /**
- * Reads one page of at most 50 action documents (one request each, since no batch
+ * Reads one page of at most ACTION_PAGE_SIZE action documents (one request each, since no batch
  * read exists), through the shared limiter, keeping the stored order.
  */
 export async function loadActionPage(

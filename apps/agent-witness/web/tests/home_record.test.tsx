@@ -18,7 +18,7 @@ const chip = (n: number, mark: SessionChip["mark"] = "sealed"): SessionChip => (
   startedAt: `2026-01-${String(n).padStart(2, "0")}T10:00:00Z`,
   stoppedAt: null,
   mark,
-  actionIds: [`a${n}`],
+  actionCount: 1,
 });
 const chips = (n: number): SessionChip[] =>
   Array.from({ length: n }, (_, i) => chip(n - i, i === 1 ? "waiting" : "sealed"));
