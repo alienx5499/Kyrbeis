@@ -68,7 +68,19 @@ BEGIN
 END
 $$;
 
-ALTER ROLE sandbox_tamper NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+-- Strip extra rights only when present: managed hosts (Neon) refuse even
+-- NOSUPERUSER from a non-superuser owner, and a new role has none of them.
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM pg_roles
+        WHERE rolname = 'sandbox_tamper'
+          AND (rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls)
+    ) THEN
+        ALTER ROLE sandbox_tamper NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+    END IF;
+END
+$$;
 
 -- The tamper role sees nothing outside the sandbox schema.
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
