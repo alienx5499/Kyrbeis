@@ -1,6 +1,6 @@
 import { Button, Card, EmptyView, ErrorView } from "@kyrbeis/console-kit";
-import { withBase } from "../lib/basePath.js";
 import type { InvoiceDetailResult } from "../lib/invoiceDetail.js";
+import { bundleUrl } from "../lib/webFetch.js";
 import { HeadCheckNote } from "./HeadCheckNote.js";
 import { RevisionBlock } from "./RevisionBlock.js";
 import { Status } from "./Status.js";
@@ -19,7 +19,7 @@ export function InvoiceDetail(props: { detail: InvoiceDetailResult }) {
         <h2 className="kk-wrap">
           {view.number} <Status status={view.status} />
         </h2>
-        <Button variant="secondary" href={withBase(`/api/bundle/${encodeURIComponent(id)}`)}>
+        <Button variant="secondary" href={bundleUrl(id)}>
           Download proof bundle
         </Button>
         <HeadCheckNote check={head} />

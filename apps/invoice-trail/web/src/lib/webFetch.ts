@@ -1,6 +1,11 @@
 import { ApiError, FIXED_ERROR, type InclusionJson } from "@kyrbeis/console-kit";
 import { withBase } from "./basePath.js";
 
+/** The app route that downloads one invoice's proof bundle. */
+export function bundleUrl(id: string): string {
+  return withBase(`/api/bundle/${encodeURIComponent(id)}`);
+}
+
 /** Browser fetch of one inclusion proof through the app route. */
 export async function fetchProof(seq: number, digestId: string): Promise<InclusionJson> {
   const url = withBase(
