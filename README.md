@@ -379,6 +379,7 @@ Other commands:
 - `pnpm -r test`: TypeScript only
 - `pnpm test:scripts`, `pnpm test:hooks`, `pnpm test:vectors`
 - `pnpm lint` (Biome), `pnpm -r typecheck`, `cargo clippy --workspace -- -D warnings`, `cargo fmt --check`
+- `pnpm hooks:install`: once per clone, runs `pnpm lint` and `cargo fmt --check` before every push
 
 CI runs all of these on every push, against a Postgres 17 service ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Format and lint only, so a bad push fails here instead of in CI.
+set -e
+pnpm lint
+cargo fmt --check

@@ -4,11 +4,69 @@ on:
   push:
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
-  test:
+  # Level 0: fast checks with no database and no build cache.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@1.100.0
+        with:
+          components: rustfmt
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: cargo fmt --check
+      - run: pnpm -r typecheck
+
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          # Rust tests also read vectors, fixtures and Kiro settings outside the crates.
+          filters: |
+            rust:
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'rust-toolchain.toml'
+              - '.cargo/**'
+              - '.github/workflows/**'
+              - '.kiro/settings/**'
+              - 'skeleton/crates/**'
+              - 'skeleton/test-support/**'
+              - 'skeleton/vectors/**'
+              - 'skeleton/fixtures/**'
+              - 'apps/*/crates/**'
+              - 'e2e/**'
+
+  # Level 1: test suites, only after every level 0 job passes.
+  rust:
+    needs: [lint, changes]
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -26,27 +84,20 @@ jobs:
       DATABASE_URL: postgres://postgres@localhost:5432/postgres
       KYRBEIS_REQUIRE_DB: 1
       CARGO_TERM_COLOR: always
+      # The Merkle property tests run several times faster with workspace code at opt-level 1.
+      CARGO_PROFILE_TEST_OPT_LEVEL: 1
     steps:
       - uses: actions/checkout@v7
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.100.0
         with:
-          components: rustfmt, clippy
+          components: clippy
 
       - uses: Swatinem/rust-cache@v2
 
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-nextest
-
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
 
       - name: Create Tamper_Role login with a run-time random password
         run: |
@@ -56,12 +107,32 @@ jobs:
           echo "CREATE ROLE sandbox_tamper LOGIN PASSWORD :'pw'" | psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v pw="$PW"
           echo "KYRBEIS_SANDBOX_DATABASE_URL=postgres://sandbox_tamper:${PW}@localhost:5432/postgres" >> "$GITHUB_ENV"
 
-      - run: pnpm lint
-      - run: cargo fmt --check
       - run: cargo clippy --workspace --locked -- -D warnings
       - run: cargo nextest run --workspace --locked
-      - run: pnpm -r test
+
+  node:
+    needs: lint
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+
+      # test:scripts runs cargo check on a scaffolded app.
+      - uses: dtolnay/rust-toolchain@1.100.0
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      # Packages export source with no build step, so dependency order is not needed.
+      - run: pnpm -r --no-sort test
       - run: pnpm test:vectors
       - run: pnpm test:hooks
       - run: pnpm test:scripts
-      - run: pnpm -r typecheck
