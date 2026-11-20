@@ -1,9 +1,7 @@
 import { Button, Card, Timestamp } from "@kyrbeis/console-kit";
-import { useState } from "react";
 import type { ActionRow } from "../../lib/actions.js";
-import { withBase } from "../../lib/basePath.js";
-import { ACTION_PAGE_SIZE } from "../../lib/limit.js";
 import { type PathTone, pathLabel } from "../../lib/pathLabel.js";
+import { actionJsonUrl } from "../../lib/webFetch.js";
 
 export interface ActionListProps {
   sessionId: string;
@@ -28,17 +26,10 @@ export function ActionList({
   onSelect,
   onMore,
 }: ActionListProps) {
-  const [shown, setShown] = useState(ACTION_PAGE_SIZE);
-  const visible = actions.slice(0, shown);
-  const hiddenLocally = actions.length > shown;
-  const showMore = () => {
-    if (hiddenLocally) setShown(shown + ACTION_PAGE_SIZE);
-    else onMore();
-  };
   return (
     <Card>
       <ol className="kk-actions" aria-label="Actions">
-        {visible.map((a, i) => {
+        {actions.map((a, i) => {
           const label = pathLabel(a.pathKind, a.path);
           const selected = a.id === selectedActionId;
           return (
@@ -61,8 +52,8 @@ export function ActionList({
           );
         })}
       </ol>
-      {hiddenLocally || hasMore ? (
-        <Button variant="secondary" onClick={showMore}>
+      {hasMore ? (
+        <Button variant="secondary" onClick={onMore}>
           show more
         </Button>
       ) : null}
@@ -70,7 +61,7 @@ export function ActionList({
         {selectedActionId === null ? null : (
           <Button
             variant="primary"
-            href={withBase(`/api/action?id=${encodeURIComponent(selectedActionId)}`)}
+            href={actionJsonUrl(selectedActionId)}
             download="action-proof.json"
           >
             {"Download this action's proof (JSON)"}

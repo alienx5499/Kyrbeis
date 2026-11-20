@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { ActionList } from "../src/components/home/ActionList.js";
 import type { ActionRow } from "../src/lib/actions.js";
+import { ACTION_PAGE_SIZE } from "../src/lib/limit.js";
 
 afterEach(cleanup);
 
@@ -61,14 +62,33 @@ describe("action_rows_are_light", () => {
 });
 
 describe("twenty_per_page_then_show_more", () => {
-  it("shows 20, then 40, then all 45 and removes the button", () => {
-    const { container } = renderList(45);
+  const list = (n: number, hasMore: boolean, onMore: () => void) => (
+    <ActionList
+      sessionId="s1"
+      actions={rows(n)}
+      selectedActionId={null}
+      hasMore={hasMore}
+      onSelect={() => undefined}
+      onMore={onMore}
+    />
+  );
+
+  it("shows every loaded row, and one click asks for exactly one more page", () => {
+    let asked = 0;
+    const onMore = () => {
+      asked += 1;
+    };
+    const { container, rerender } = render(list(ACTION_PAGE_SIZE, true, onMore));
     const count = () => container.querySelectorAll("ol > li").length;
     const more = () => screen.queryByRole("button", { name: /show more/i });
     expect(count()).toBe(20);
     fireEvent.click(more() as HTMLElement);
+    expect(asked).toBe(1);
+    rerender(list(40, true, onMore));
     expect(count()).toBe(40);
     fireEvent.click(more() as HTMLElement);
+    expect(asked).toBe(2);
+    rerender(list(45, false, onMore));
     expect(count()).toBe(45);
     expect(more()).toBeNull();
   });
