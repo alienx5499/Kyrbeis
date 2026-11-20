@@ -17,8 +17,7 @@ use sqlx::postgres::PgPoolOptions;
 use std::sync::Arc;
 use tower::ServiceExt;
 
-#[path = "../../../../test-support/require_db.rs"]
-mod require_db;
+use kyrbeis_test_support::require_db;
 
 pub const SANDBOX_URL_VAR: &str = "KYRBEIS_SANDBOX_DATABASE_URL";
 

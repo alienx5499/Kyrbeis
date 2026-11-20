@@ -14,8 +14,7 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-#[path = "../../../../test-support/require_db.rs"]
-pub mod require_db;
+pub use kyrbeis_test_support::require_db;
 
 /// Tables the generators write to. Tests create them in each fresh ledger.
 pub const TABLES: [&str; 2] = ["invoices", "notes"];

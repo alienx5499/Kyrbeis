@@ -15,6 +15,7 @@ tokio = { version = "1", features = ["rt", "macros"] }
 sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-aws-lc-rs", "migrate", "macros"] }
 
 [dev-dependencies]
+kyrbeis-test-support = { path = "../../test-support" }
 kyrbeis-ots = { path = "../kyrbeis-ots", default-features = false }
 proptest = "1.0"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }

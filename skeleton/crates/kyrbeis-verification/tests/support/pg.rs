@@ -1,4 +1,4 @@
-//! Postgres test helpers, a copy of the `kyrbeis-pg` `tests/common` skip rule.
+//! Postgres test helpers with the shared database skip rule.
 //! Each test uses its own ledger id and shares no in-process state.
 use kyrbeis_ledger::IdGenerator;
 use kyrbeis_ledger::domain::journal::{DigestId, LedgerId};
@@ -7,8 +7,7 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-#[path = "../../../../test-support/require_db.rs"]
-mod require_db;
+use kyrbeis_test_support::require_db;
 
 /// Connects and migrates, or returns `None` after printing a skip notice.
 /// Panics instead when `KYRBEIS_REQUIRE_DB=1` and the URL is unset.
