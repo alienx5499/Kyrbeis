@@ -82,15 +82,15 @@ If the live site is down, the video chapters above show each step, and [Run loca
 
 <table>
 <tr><th width="160">Tool</th><th>How Kyrbeis uses it</th><th>Where</th></tr>
-<tr><td>Kiro</td><td>Built the project from specs, steering, hooks and custom agents. Its hooks also feed Agent Witness, and its MCP settings run the Kyrbeis server for the Auditor agent and the tamper-hunt workflow.</td><td><a href=".kiro"><code>.kiro/</code></a><br><a href="power"><code>power/</code></a></td></tr>
-<tr><td>Rust (axum, sqlx, proptest)</td><td>The ledger, hashing, proofs, verification, anchoring, mirror, the HTTP API, the MCP server and the two app command-line tools. One Cargo workspace, edition 2024.</td><td><a href="skeleton/crates"><code>skeleton/crates/</code></a><br><a href="apps/agent-witness/crates/witness"><code>witness</code></a>, <a href="apps/invoice-trail/crates/invoices"><code>invoices</code></a></td></tr>
-<tr><td>Postgres on Neon</td><td>Stores the journal, digests, anchors and the outbox. The API runs the migrations on start. A separate <code>sandbox_tamper</code> role may only update one column in the sandbox schema, for Be the DBA.</td><td><a href="skeleton/crates/kyrbeis-pg"><code>kyrbeis-pg</code></a><br><a href="docs/sandbox-setup.md"><code>docs/sandbox-setup.md</code></a></td></tr>
-<tr><td>OpenTimestamps</td><td>Each digest root is submitted to the public calendars (no account, no key, no coins), and the receipt is upgraded until a Bitcoin attestation arrives.</td><td><a href="skeleton/crates/kyrbeis-ots"><code>kyrbeis-ots</code></a><br><a href="skeleton/crates/kyrbeis-anchoring"><code>kyrbeis-anchoring</code></a></td></tr>
-<tr><td>Bitcoin block headers</td><td>Fetched from mempool.space and blockstream.info. If the two disagree, verification reports <code>headers_disagree</code> instead of picking one.</td><td><a href="skeleton/crates/kyrbeis-btc-headers"><code>kyrbeis-btc-headers</code></a></td></tr>
-<tr><td>GitHub (public mirror)</td><td>Digests and anchor receipts are also written to a public git repo, so a digest deleted from the database can still be noticed.</td><td><a href="skeleton/crates/kyrbeis-mirror"><code>kyrbeis-mirror</code></a></td></tr>
-<tr><td>Next.js 16</td><td>Three zones behind one address: the site at <code>/</code>, Agent Witness at <code>/witness</code> and Invoice Trail at <code>/invoices</code>. They share a React component kit and a TypeScript hash package that checks proofs in the browser.</td><td><a href="site/web"><code>site/web</code></a><br><a href="skeleton/packages/console-kit"><code>console-kit</code></a>, <a href="skeleton/packages/hash"><code>hash</code></a></td></tr>
-<tr><td>Render</td><td>Runs the API as a Docker web service with a <code>/health</code> check.</td><td><a href="render.yaml"><code>render.yaml</code></a><br><a href="Dockerfile"><code>Dockerfile</code></a></td></tr>
-<tr><td>Vercel</td><td>Hosts the three Next.js zones.</td><td><a href="site/web/next.config.ts"><code>site/web/next.config.ts</code></a></td></tr>
+<tr><td><img src="https://github.com/user-attachments/assets/2aacbafb-43a5-4710-aefd-9ceefb4dcf34" alt="Kiro logo" height="22" align="top"><br>Kiro</td><td>Built the project from specs, steering, hooks and custom agents. Its hooks also feed Agent Witness, and its MCP settings run the Kyrbeis server for the Auditor agent and the tamper-hunt workflow.</td><td><a href=".kiro"><code>.kiro/</code></a><br><a href="power"><code>power/</code></a></td></tr>
+<tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/8329dd3f-3222-47f0-95eb-88bc36153dc5"><img src="https://github.com/user-attachments/assets/5cd64936-ab87-4484-822e-b267391057e4" alt="Rust logo" height="22" align="top"></picture><br>Rust (axum, sqlx, proptest)</td><td>The ledger, hashing, proofs, verification, anchoring, mirror, the HTTP API, the MCP server and the two app command-line tools. One Cargo workspace, edition 2024.</td><td><a href="skeleton/crates"><code>skeleton/crates/</code></a><br><a href="apps/agent-witness/crates/witness"><code>witness</code></a>, <a href="apps/invoice-trail/crates/invoices"><code>invoices</code></a></td></tr>
+<tr><td><img src="https://github.com/user-attachments/assets/f1c3f91c-9b85-4d60-95d9-e626ba3eab9d" alt="PostgreSQL logo" height="22" align="top"> <img src="https://github.com/user-attachments/assets/d8f340b9-bd43-40ea-bbf9-829e1f949cab" alt="Neon logo" height="22" align="top"><br>Postgres on Neon</td><td>Stores the journal, digests, anchors and the outbox. The API runs the migrations on start. A separate <code>sandbox_tamper</code> role may only update one column in the sandbox schema, for Be the DBA.</td><td><a href="skeleton/crates/kyrbeis-pg"><code>kyrbeis-pg</code></a><br><a href="docs/sandbox-setup.md"><code>docs/sandbox-setup.md</code></a></td></tr>
+<tr><td><img src="https://github.com/user-attachments/assets/73af7f6f-6709-44e3-81ad-c3d606ce7c20" alt="OpenTimestamps logo" height="22" align="top"><br>OpenTimestamps</td><td>Each digest root is submitted to the public calendars (no account, no key, no coins), and the receipt is upgraded until a Bitcoin attestation arrives.</td><td><a href="skeleton/crates/kyrbeis-ots"><code>kyrbeis-ots</code></a><br><a href="skeleton/crates/kyrbeis-anchoring"><code>kyrbeis-anchoring</code></a></td></tr>
+<tr><td><img src="https://github.com/user-attachments/assets/4c4a6c80-52ee-41e6-bd96-e57c6d297083" alt="Bitcoin logo" height="22" align="top"><br>Bitcoin block headers</td><td>Fetched from two independent public explorers (mempool.space and blockstream.info by default; the live API pairs mempool.emzy.de with blockstream.info, because mempool.space drops requests from Render's network). If the two disagree, verification reports <code>headers_disagree</code> instead of picking one.</td><td><a href="skeleton/crates/kyrbeis-btc-headers"><code>kyrbeis-btc-headers</code></a></td></tr>
+<tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/77b36d42-fab7-4903-8a6f-92d3145ca06f"><img src="https://github.com/user-attachments/assets/ced8c8eb-e07d-49ea-b732-2e7924e3657f" alt="GitHub logo" height="22" align="top"></picture><br>GitHub (public mirror)</td><td>Digests and anchor receipts are also written to a public git repo, so a digest deleted from the database can still be noticed.</td><td><a href="skeleton/crates/kyrbeis-mirror"><code>kyrbeis-mirror</code></a></td></tr>
+<tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/fb7cfc23-eae0-46cb-b3da-2a96a838cf7f"><img src="https://github.com/user-attachments/assets/691c55ad-f648-48df-a470-6f82bd3a98de" alt="Next.js logo" height="22" align="top"></picture><br>Next.js 16</td><td>Three zones behind one address: the site at <code>/</code>, Agent Witness at <code>/witness</code> and Invoice Trail at <code>/invoices</code>. They share a React component kit and a TypeScript hash package that checks proofs in the browser.</td><td><a href="site/web"><code>site/web</code></a><br><a href="skeleton/packages/console-kit"><code>console-kit</code></a>, <a href="skeleton/packages/hash"><code>hash</code></a></td></tr>
+<tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/52242fbf-7f7e-4d16-882b-e5e773890407"><img src="https://github.com/user-attachments/assets/232e764b-b429-4090-a6a3-9906388683c9" alt="Render logo" height="22" align="top"></picture><br>Render</td><td>Runs the API as a Docker web service with a <code>/health</code> check.</td><td><a href="render.yaml"><code>render.yaml</code></a><br><a href="Dockerfile"><code>Dockerfile</code></a></td></tr>
+<tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/55ab795b-814c-4973-91ad-9b5add4338a9"><img src="https://github.com/user-attachments/assets/a7a45676-0dd5-4fa7-ad7b-49c906e2b15f" alt="Vercel logo" height="22" align="top"></picture><br>Vercel</td><td>Hosts the three Next.js zones.</td><td><a href="site/web/next.config.ts"><code>site/web/next.config.ts</code></a></td></tr>
 </table>
 
 ## The problem
@@ -158,24 +158,25 @@ The Rust and TypeScript hash code read the same [`skeleton/vectors/vectors.json`
 - Every leaf hashes the full revision. Leaf = SHA-256(`0x00` ‖ canonical JSON of the revision). The canonical form is RFC 8785, so the same data always gives the same bytes. Change one field and that leaf changes, and so does every root above it.
 - The tree covers the whole journal. A revision's position is its sequence number. Reordering, inserting or removing a row moves the leaves and breaks the root.
 - Digests are kept in three places. In Postgres, in the public mirror and, once confirmed, in a Bitcoin block. To hide an edit, someone would have to change all three, and the Bitcoin one cannot be changed.
-- Headers come from two sources. The anchor's block header is fetched from mempool.space and from blockstream.info. Kyrbeis does not trust a single explorer, and it does not need a wallet or a local node.
+- Headers come from two sources. The anchor's block header is fetched from two independent public explorers (mempool.space and blockstream.info by default; the deployment swaps in mempool.emzy.de because mempool.space drops Render's requests). Kyrbeis does not trust a single explorer, and it does not need a wallet or a local node.
 - Checking does not require trusting the server. The browser rebuilds the leaf from the revision's bytes and walks the proof path to the root with the `@kyrbeis/hash` package. The Invoice Trail verifier does the same offline from a downloaded bundle.
 
 ### Check it yourself
 
-Ask the API for its digests, an inclusion proof for one revision (use a digest id from the first call as `DIGEST_ID`) and a full verification:
+Ask the API for its digests, an inclusion proof for one revision, the Bitcoin anchor of a digest and a full verification (the digest id below is the first one the live ledger issued; any id from the first call works):
 
 ```sh
 curl -s https://kyrbeis.onrender.com/ledgers/9bd1aeac-adfc-459e-ab03-16ac67fbe36a/digests
-curl -s "https://kyrbeis.onrender.com/ledgers/9bd1aeac-adfc-459e-ab03-16ac67fbe36a/proofs/inclusion?seq=0&digest=DIGEST_ID"
+curl -s "https://kyrbeis.onrender.com/ledgers/9bd1aeac-adfc-459e-ab03-16ac67fbe36a/proofs/inclusion?seq=0&digest=c8f36568-f182-4b83-9907-9daba9e26ca9"
+curl -s https://kyrbeis.onrender.com/ledgers/9bd1aeac-adfc-459e-ab03-16ac67fbe36a/anchors/c8f36568-f182-4b83-9907-9daba9e26ca9
 curl -s https://kyrbeis.onrender.com/ledgers/9bd1aeac-adfc-459e-ab03-16ac67fbe36a/verify
 ```
 
-Then look up the anchor's block on a public explorer: `https://mempool.space/block/ANCHOR_BLOCK_HASH` (block ANCHOR_BLOCK_HEIGHT). The Merkle root in the OpenTimestamps receipt must lead to that block's header.
+Then look up the anchor's block on a public explorer: [`https://mempool.space/block/00000000000000000000749d37c2f8b55e61c8ff57490953efbc9fc37fe37d7c`](https://mempool.space/block/00000000000000000000749d37c2f8b55e61c8ff57490953efbc9fc37fe37d7c) (block 976796, the `bitcoin_height` and `bitcoin_block_hash` the anchor call returns). The Merkle root in the OpenTimestamps receipt must lead to that block's header.
 
 For an invoice, press **Download proof bundle** on its page and open [`verify.html`](apps/invoice-trail/verifier/verify.html). It checks every revision in the bundle against the bundle's digest, on your device.
 
-SCREENSHOT:verify-html
+<p align="center"><img src="https://github.com/user-attachments/assets/8c249e81-dbe7-4b2f-a420-60b90ebc5fd4" alt="verify.html after checking a proof bundle on the device: every revision matches the digest" width="720" height="838"></p>
 
 ### Where Kyrbeis sits
 
@@ -217,7 +218,7 @@ While I built Kyrbeis in Kiro, that hook wrote 15,374 lines between 31 October a
 
 The web app lists sessions and actions, shows each action's revision history, checks its inclusion proof in the browser and shows its Bitcoin anchor. The Be the DBA page lives here too.
 
-SCREENSHOT:witness-action
+<p align="center"><img src="https://github.com/user-attachments/assets/ef1dddea-6566-4a28-9251-e681bca9632e" alt="Agent Witness action page: the revision history, the inclusion proof checked in the browser and the Bitcoin anchor" width="560" height="1094"></p>
 
 ### Invoice Trail
 
@@ -239,13 +240,13 @@ invoices seed
 
 `invoices seed` loads one fake business with six invoices in financial year 2025-26, then edits `DEMO/002`, cancels `DEMO/004` and issues credit note `DEMO/CN-001`. No name or GSTIN in the seed is real. The web app shows the list by financial year, each invoice's changed fields per revision, its proof and its anchor, and offers the proof bundle for the offline verifier.
 
-SCREENSHOT:invoice-detail
+<p align="center"><img src="https://github.com/user-attachments/assets/fa5870bf-dcc2-49d0-9b7f-0b91ba57e419" alt="Invoice Trail invoice page: the invoice, its revision history, its proof and its anchor" width="560" height="1045"></p>
 
 ### Be the DBA
 
 The sandbox writes eleven real payments from Bristol City Council's October 2026 spending data through the normal ledger path, then a twelfth revision: the council's own reversal of the £15,336.75 payment to 3Gs Uk Ltd. Then the server connects as the `sandbox_tamper` role and changes the Royal Mail amount from £4,094.86 to £94,094.86 directly in Postgres, the way an admin could. Verify flags that row and leaves the recorded reversal alone. Two changes that look alike get opposite verdicts.
 
-SCREENSHOT:dba-alarm
+<p align="center"><img src="https://github.com/user-attachments/assets/6a75a505-4d75-4462-90d2-08ed8d96e1c0" alt="Be the DBA after a direct database edit: verification names the changed revision" width="720" height="649"></p>
 
 ### Use Kyrbeis from an agent
 
@@ -462,7 +463,7 @@ The hooks live in [`.kiro/hooks/`](.kiro/hooks). Each command hook runs a Node s
 
 Witness Local fed Agent Witness the whole time I built Kyrbeis ([numbers above](#agent-witness)). Context Refresh is configured and tested, but I never saw it fire, because the IDE compacts on its own schedule; [`context-refresh.evidence.md`](.kiro/hooks/context-refresh.evidence.md) records that.
 
-SCREENSHOT:kiro-hook-firing
+<!-- SCREENSHOT:kiro-hook-firing -->
 
 ### Custom agents
 
@@ -502,7 +503,7 @@ Not that I can show. proptest saved 15 shrunk failing cases in the `tests/regres
 
 [kyrbeis-crew](https://github.com/alienx5499/kyrbeis-crew) is a separate repo, as the rules require for Crew apps. A Crew bot re-verifies each ledger on a schedule with the `verify` tool, keeps the last 48 checks per ledger on a status page, and on a new finding calls `prove` and `history` and sends one alert with an incident note. It is read-only.
 
-SCREENSHOT:night-auditor
+<p align="center"><img src="https://github.com/user-attachments/assets/e316d869-1bb1-4088-b43e-aa3220819b74" alt="Kiro Crew status page showing a ledger changed without a record" width="720"></p>
 
 ## License
 

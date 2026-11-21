@@ -24,3 +24,6 @@ services:
         sync: false
       - key: KYRBEIS_TRUSTED_PROXY
         value: "1"
+      # mempool.space drops Render's outbound addresses; this instance of the same explorer answers.
+      - key: KYRBEIS_HEADERS_URL_A
+        value: https://mempool.emzy.de
