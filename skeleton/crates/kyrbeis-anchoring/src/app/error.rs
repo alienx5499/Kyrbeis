@@ -16,6 +16,8 @@ pub enum AnchoringError {
     HeaderDisagreement,
     /// A header could not be obtained or accepted, for any other reason.
     HeaderUnavailable,
+    /// One named header source failed; `kind` is a fixed text or HTTP status.
+    HeaderSource { source: &'static str, kind: String },
     /// An adapter fault whose free text comes from outside, as `AppError::Store`.
     Port(String),
 }
@@ -43,7 +45,9 @@ impl From<AnchoringError> for AppError {
         match e {
             AnchoringError::StoreConflict => AppError::Journal(JournalError::VersionConflict),
             AnchoringError::HeaderDisagreement => AppError::HeaderDisagreement,
-            AnchoringError::HeaderUnavailable => AppError::HeaderUnavailable,
+            AnchoringError::HeaderUnavailable | AnchoringError::HeaderSource { .. } => {
+                AppError::HeaderUnavailable
+            }
             AnchoringError::Port(m) => AppError::Store(m),
             AnchoringError::Anchor(a) => AppError::Store(a.text().to_string()),
         }
@@ -57,6 +61,7 @@ impl fmt::Display for AnchoringError {
             Self::StoreConflict => f.write_str("anchor store: version conflict"),
             Self::HeaderDisagreement => f.write_str("header sources disagree"),
             Self::HeaderUnavailable => f.write_str("header unavailable"),
+            Self::HeaderSource { source, kind } => write!(f, "header source {source}: {kind}"),
             Self::Port(m) => write!(f, "store: {m}"),
         }
     }

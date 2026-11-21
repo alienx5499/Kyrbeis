@@ -9,7 +9,8 @@ pub enum HeaderError {
     BadPow,
     Disagreement,
     SourceFailed,
-    Status,
+    /// A non-200, non-404 answer, with its HTTP status code.
+    Status(u16),
     BadText,
     BadHex,
     Timeout,
@@ -26,12 +27,22 @@ impl HeaderError {
             Self::BadPow => "header proof of work",
             Self::Disagreement => "header disagreement",
             Self::SourceFailed => "header source failed",
-            Self::Status => "header source status",
+            Self::Status(_) => "header source status",
             Self::BadText => "header source bad text",
             Self::BadHex => "header source bad hex",
             Self::Timeout => "header source timeout",
             Self::Oversize => "header source oversize",
             Self::Transport => "header source transport",
+        }
+    }
+}
+
+/// The fixed text, plus the status code for `Status`.
+impl std::fmt::Display for HeaderError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Status(code) => write!(f, "{} {code}", self.text()),
+            other => f.write_str(other.text()),
         }
     }
 }

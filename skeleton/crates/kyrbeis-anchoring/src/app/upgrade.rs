@@ -17,6 +17,7 @@ use crate::domain::state::{AnchorState, BlockHeader};
 use crate::domain::upgrade::{UpgradeResult, upgrade};
 use kyrbeis_ledger::Clock;
 use kyrbeis_ots::calendar::Calendar;
+use kyrbeis_ots::error::OtsError;
 use kyrbeis_ots::proof::Attestation;
 use std::collections::BTreeMap;
 
@@ -27,7 +28,15 @@ enum Answer {
     /// The first proof any calendar returned.
     Proof(Vec<u8>),
     /// A calendar failed and none returned a proof.
-    Failed(UpgradeFault),
+    Failed(OtsError),
+}
+
+/// A refused attempt: the fault, the step that failed and its error kind.
+type Refusal = (UpgradeFault, String, String);
+
+fn refusal(fault: UpgradeFault, step: &str) -> Refusal {
+    let kind = fault.to_string();
+    (fault, step.to_string(), kind)
 }
 
 /// Run the upgrade step over every pending anchor. Per-anchor problems go into
@@ -47,7 +56,11 @@ pub async fn run<S: AnchorStore, C: Calendar, H: BitcoinHeaders, K: Clock>(
     for anchor in store.list_pending(config.poll_limit).await? {
         let outcome = match ask(calendar, &anchor).await {
             Answer::NotYet => continue,
-            Answer::Failed(fault) => Err(fault),
+            Answer::Failed(e) => Err((
+                UpgradeFault::Calendar,
+                "calendar upgrade".to_string(),
+                e.text().to_string(),
+            )),
             Answer::Proof(bytes) => confirm(headers, &anchor, bytes).await,
         };
         match outcome {
@@ -56,9 +69,10 @@ pub async fn run<S: AnchorStore, C: Calendar, H: BitcoinHeaders, K: Clock>(
                     report.events.push(event);
                 }
             }
-            Err(fault) => {
+            Err((fault, step, kind)) => {
                 let text = fault.to_string();
                 report.errors.push(fault);
+                report.fail(&anchor.digest_id, &step, &kind);
                 fail_attempt(store, config, now, &anchor, text, report).await?;
             }
         }
@@ -76,7 +90,7 @@ async fn ask<C: Calendar>(calendar: &C, anchor: &Anchor) -> Answer {
         match calendar.upgrade(&anchor.root, receipt).await {
             Ok(Some(bytes)) => return Answer::Proof(bytes),
             Ok(None) => {}
-            Err(_) => failure = Some(UpgradeFault::Calendar),
+            Err(e) => failure = Some(e),
         }
     }
     failure.map_or(Answer::NotYet, Answer::Failed)
@@ -88,11 +102,14 @@ async fn confirm<H: BitcoinHeaders>(
     headers: &H,
     anchor: &Anchor,
     proof_bytes: Vec<u8>,
-) -> Result<(Anchor, crate::domain::events::AnchorEvent), UpgradeFault> {
-    let proof = kyrbeis_ots::parse::parse(&proof_bytes).map_err(|_| UpgradeFault::Parse)?;
-    let reached =
-        kyrbeis_ots::verify::verify(&proof, &anchor.root).map_err(|_| UpgradeFault::Verify)?;
+) -> Result<(Anchor, crate::domain::events::AnchorEvent), Refusal> {
+    let proof = kyrbeis_ots::parse::parse(&proof_bytes)
+        .map_err(|_| refusal(UpgradeFault::Parse, "verify"))?;
+    let reached = kyrbeis_ots::verify::verify(&proof, &anchor.root)
+        .map_err(|_| refusal(UpgradeFault::Verify, "verify"))?;
     let mut found: BTreeMap<u64, BlockHeader> = BTreeMap::new();
+    // The last header fault, so a refusal can name the source that failed.
+    let mut header_fault = None;
     for r in &reached {
         let Attestation::Bitcoin { height } = r.attestation else {
             continue;
@@ -100,13 +117,26 @@ async fn confirm<H: BitcoinHeaders>(
         if found.contains_key(&height) {
             continue;
         }
-        if let Ok(Some(h)) = headers.header(height).await {
-            found.insert(height, h);
+        match headers.header(height).await {
+            Ok(Some(h)) => {
+                found.insert(height, h);
+            }
+            Ok(None) => {}
+            Err(e) => header_fault = Some(e),
         }
     }
     let result = UpgradeResult {
         root: anchor.root,
         proof_bytes,
     };
-    upgrade(anchor, result, &found).map_err(UpgradeFault::Domain)
+    upgrade(anchor, result, &found).map_err(|e| {
+        let fault = UpgradeFault::Domain(e);
+        match header_fault {
+            Some(AnchoringError::HeaderSource { source, kind }) => {
+                (fault, format!("header source {source}"), kind)
+            }
+            Some(other) => (fault, "header".to_string(), other.to_string()),
+            None => refusal(fault, "verify"),
+        }
+    })
 }

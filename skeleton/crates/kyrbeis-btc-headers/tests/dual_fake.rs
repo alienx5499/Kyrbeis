@@ -59,7 +59,13 @@ async fn both_asked_in_order_a_then_b() {
 async fn failing_a_still_asks_b() {
     let (d, log) = dual(Err(AppError::Store("x".into())), Ok(Some(hdr(1))));
     let e = d.header(3).await.unwrap_err();
-    assert_eq!(e, AnchoringError::HeaderUnavailable);
+    assert_eq!(
+        e,
+        AnchoringError::HeaderSource {
+            source: "A",
+            kind: "header source failed".to_string()
+        }
+    );
     assert_eq!(*log.lock().unwrap(), vec![("a", 3), ("b", 3)]);
 }
 

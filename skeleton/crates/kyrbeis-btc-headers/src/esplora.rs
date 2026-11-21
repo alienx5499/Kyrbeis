@@ -55,7 +55,7 @@ impl EsploraSource {
         match resp.status() {
             StatusCode::NOT_FOUND => return Ok(None),
             StatusCode::OK => {}
-            _ => return Err(HeaderError::Status),
+            other => return Err(HeaderError::Status(other.as_u16())),
         }
         let bytes = self.read_bounded(resp).await?;
         let text = String::from_utf8(bytes).map_err(|_| HeaderError::BadText)?;
@@ -87,7 +87,7 @@ impl EsploraSource {
             .try_into()
             .map_err(|_| HeaderError::BadLength)?;
         let Some(header_text) = self.get(&format!("/api/block/{hash_text}/header")).await? else {
-            return Err(HeaderError::Status);
+            return Err(HeaderError::Status(404));
         };
         let bytes = hexutil::decode(&header_text)?;
         accept_header(&bytes, &named).map(Some)
@@ -97,6 +97,10 @@ impl EsploraSource {
 impl HeaderSource for EsploraSource {
     async fn header(&self, h: u64) -> Result<Option<BlockHeader>, AppError> {
         self.fetch(h).await.map_err(AppError::from)
+    }
+
+    async fn try_header(&self, h: u64) -> Result<Option<BlockHeader>, HeaderError> {
+        self.fetch(h).await
     }
 }
 

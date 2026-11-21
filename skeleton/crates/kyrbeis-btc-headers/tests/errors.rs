@@ -9,7 +9,7 @@ const ALL: [(HeaderError, &str); 11] = [
     (BadPow, "header proof of work"),
     (Disagreement, "header disagreement"),
     (SourceFailed, "header source failed"),
-    (Status, "header source status"),
+    (Status(429), "header source status"),
     (BadText, "header source bad text"),
     (BadHex, "header source bad hex"),
     (Timeout, "header source timeout"),
@@ -45,4 +45,10 @@ fn texts_hold_no_url_and_no_hex_run() {
             assert!(longest < 16, "{s}");
         }
     }
+}
+
+#[test]
+fn status_display_adds_only_the_code() {
+    assert_eq!(Status(429).to_string(), "header source status 429");
+    assert_eq!(Timeout.to_string(), "header source timeout");
 }

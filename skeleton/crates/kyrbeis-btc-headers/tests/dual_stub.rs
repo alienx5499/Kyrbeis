@@ -126,12 +126,12 @@ async fn one_erroring_source_is_a_source_failure() {
     let a = fixture_stub().await;
     let b = start(|_, _, _| Reply::status(500)).await;
     let e = dual(&a, &b).header(358391).await.unwrap_err();
-    assert_eq!(e, AnchoringError::HeaderUnavailable);
+    assert_eq!(e, source_failed("B", "header source status 500"));
     // The healthy source was still asked.
     assert_eq!(a.hits.lock().unwrap().len(), 2);
 
     let e = dual(&b, &a).header(358391).await.unwrap_err();
-    assert_eq!(e, AnchoringError::HeaderUnavailable);
+    assert_eq!(e, source_failed("A", "header source status 500"));
 }
 
 // proves HDR-5.1, HDR-5.7, TST-1.4 (named hash mismatch)
@@ -141,7 +141,7 @@ async fn a_header_not_matching_its_named_hash_is_a_source_failure() {
     let wrong = format!("11{}", &HASH[2..]);
     let b = serving(HEADER_HEX.trim().to_owned(), wrong).await;
     let e = dual(&a, &b).header(358391).await.unwrap_err();
-    assert_eq!(e, AnchoringError::HeaderUnavailable);
+    assert_eq!(e, source_failed("B", "header hash mismatch"));
 }
 
 // proves HDR-5.7
@@ -152,9 +152,16 @@ async fn disagreement_and_source_failure_are_distinct_variants() {
     let c = start(|_, _, _| Reply::status(500)).await;
     let failure = dual(&a, &c).header(1).await.unwrap_err();
     assert_eq!(disagreement, AnchoringError::HeaderDisagreement);
-    assert_eq!(failure, AnchoringError::HeaderUnavailable);
+    assert_eq!(failure, source_failed("B", "header source status 500"));
     assert_ne!(disagreement, failure);
     for t in [disagreement.to_string(), failure.to_string()] {
         assert!(!t.contains("127.0.0.1") && !t.contains(HASH));
+    }
+}
+
+fn source_failed(source: &'static str, kind: &str) -> AnchoringError {
+    AnchoringError::HeaderSource {
+        source,
+        kind: kind.to_string(),
     }
 }

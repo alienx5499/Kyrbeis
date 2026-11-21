@@ -1,5 +1,6 @@
 //! One test binary for the crate: each file in tests/ is a module here.
 mod app_lookup;
+mod attempt_log;
 mod docs;
 mod domain_failure;
 mod domain_request;

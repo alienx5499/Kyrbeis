@@ -21,8 +21,18 @@ impl<A, B> DualSourceHeaders<A, B> {
 
 impl<A: HeaderSource, B: HeaderSource> BitcoinHeaders for DualSourceHeaders<A, B> {
     async fn header(&self, height: u64) -> Result<Option<BlockHeader>, AnchoringError> {
-        let ra = self.a.header(height).await;
-        let rb = self.b.header(height).await;
-        agree(ra, rb).map_err(|e| AnchoringError::from(AppError::from(e)))
+        let ra = self.a.try_header(height).await;
+        let rb = self.b.try_header(height).await;
+        // A failed source is named, with its kind, so the worker can log it.
+        for (source, r) in [("A", &ra), ("B", &rb)] {
+            if let Err(e) = r {
+                return Err(AnchoringError::HeaderSource {
+                    source,
+                    kind: e.to_string(),
+                });
+            }
+        }
+        agree(ra.map_err(AppError::from), rb.map_err(AppError::from))
+            .map_err(|e| AnchoringError::from(AppError::from(e)))
     }
 }

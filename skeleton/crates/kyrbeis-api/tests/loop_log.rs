@@ -58,3 +58,44 @@ fn loop_failure_is_logged() {
         assert!(!lines.iter().any(|l| l.contains(secret)), "{secret} in log");
     }
 }
+
+const PASS_FLAG: &str = "KYRBEIS_ANCHOR_PASS_LOG_CHILD";
+
+/// Runs only inside the child process started by `anchor_pass_failures_are_logged`.
+#[test]
+fn anchor_pass_log_child() {
+    if std::env::var(PASS_FLAG).is_err() {
+        return;
+    }
+    let mut tick = kyrbeis_anchoring::app::report::TickReport::default();
+    tick.failures
+        .push(kyrbeis_anchoring::app::report::AttemptFailure {
+            digest_id: kyrbeis_ledger::domain::journal::DigestId::new("d-1".to_string()),
+            step: "header source B".to_string(),
+            kind: "header source status 429".to_string(),
+        });
+    kyrbeis_api::loops::anchor::log_pass(&kyrbeis_api::backend::AnchorPass { tick, published: 0 });
+}
+
+#[test]
+fn anchor_pass_failures_are_logged() {
+    let out = Command::new(std::env::current_exe().unwrap())
+        .args(["loop_log::anchor_pass_log_child", "--exact", "--nocapture"])
+        .env(PASS_FLAG, "1")
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "child failed");
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    let lines: Vec<&str> = stderr
+        .lines()
+        .filter(|l| l.starts_with("kyrbeis-api: anchor "))
+        .collect();
+    assert_eq!(
+        lines,
+        [
+            "kyrbeis-api: anchor attempt failed: digest=d-1 step=header source B error=header source status 429",
+            "kyrbeis-api: anchor pass: submitted 0, confirmed 0, failed 1",
+        ],
+        "stderr: {stderr}"
+    );
+}

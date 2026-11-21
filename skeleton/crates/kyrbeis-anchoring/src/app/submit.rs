@@ -85,9 +85,10 @@ async fn submit_one<S: AnchorStore, O: AnchorOutbox, C: Calendar>(
                 root: anchor.root,
                 receipts,
             };
-            record_submission(&anchor, result, ctx.now).map_err(UpgradeFault::Domain)
+            record_submission(&anchor, result, ctx.now)
+                .map_err(|e| (UpgradeFault::Domain(e), e.text()))
         }
-        Err(_) => Err(UpgradeFault::Calendar),
+        Err(e) => Err((UpgradeFault::Calendar, e.text())),
     };
     match outcome {
         Ok((next, event)) => {
@@ -96,9 +97,10 @@ async fn submit_one<S: AnchorStore, O: AnchorOutbox, C: Calendar>(
                 ctx.outbox.ack(work.outbox_id).await?;
             }
         }
-        Err(fault) => {
+        Err((fault, kind)) => {
             let text = fault.to_string();
             report.errors.push(fault);
+            report.fail(&anchor.digest_id, "calendar submit", kind);
             // ANC-6.4 / ANC-11.3: a failed submission counts against the budget.
             if fail_attempt(ctx.store, ctx.config, ctx.now, &anchor, text, report).await? {
                 ctx.outbox.ack(work.outbox_id).await?;

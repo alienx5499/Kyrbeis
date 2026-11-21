@@ -31,6 +31,7 @@ pub(super) async fn save_or_skip<S: AnchorStore>(
     match store.save(next, expected).await {
         Ok(()) => Ok(true),
         Err(AnchoringError::StoreConflict) => {
+            report.fail(&next.digest_id, "store", "version conflict");
             report
                 .errors
                 .push(UpgradeFault::Store(AnchoringError::StoreConflict));

@@ -200,6 +200,7 @@ impl From<AnchoringError> for ApiError {
             AnchoringError::Anchor(_)
             | AnchoringError::HeaderDisagreement
             | AnchoringError::HeaderUnavailable
+            | AnchoringError::HeaderSource { .. }
             | AnchoringError::Port(_) => Self::internal(),
         }
     }
