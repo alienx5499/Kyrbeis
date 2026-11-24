@@ -110,6 +110,30 @@ impl PgJournalStore {
             .map_err(store_err)?;
         known_ledger(&mut conn, id, rows).await
     }
+
+    /// The rows of one document, `order` appended to the query, as stored.
+    async fn document_rows(
+        &self,
+        ledger: &LedgerId,
+        table: &TableName,
+        doc: &DocumentId,
+        order: &str,
+    ) -> Result<Vec<PgRow>, AppError> {
+        let mut conn = self.pool.acquire().await.map_err(store_err)?;
+        let sql = format!(
+            "SELECT {REVISION_COLUMNS} FROM revisions \
+             WHERE ledger_id = $1 AND table_name = $2 AND document_id = $3 {order}"
+        );
+        // Only constant column lists and orderings are formatted in; every value is bound.
+        let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
+            .bind(ledger.as_str())
+            .bind(table.as_str())
+            .bind(doc.as_str())
+            .fetch_all(&mut *conn)
+            .await
+            .map_err(store_err)?;
+        known_ledger(&mut conn, ledger, rows).await
+    }
 }
 
 impl JournalStore for PgJournalStore {
@@ -234,19 +258,23 @@ impl JournalStore for PgJournalStore {
         table: &TableName,
         doc: &DocumentId,
     ) -> Result<Vec<RevisionRecord>, AppError> {
-        let mut conn = self.pool.acquire().await.map_err(store_err)?;
-        let sql = format!(
-            "SELECT {REVISION_COLUMNS} FROM revisions \
-             WHERE ledger_id = $1 AND table_name = $2 AND document_id = $3 ORDER BY seq"
-        );
-        // Only constant column lists are formatted in; every value is bound.
-        let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
-            .bind(ledger.as_str())
-            .bind(table.as_str())
-            .bind(doc.as_str())
-            .fetch_all(&mut *conn)
-            .await
-            .map_err(store_err)?;
-        records(&known_ledger(&mut conn, ledger, rows).await?)
+        records(
+            &self
+                .document_rows(ledger, table, doc, "ORDER BY seq")
+                .await?,
+        )
+    }
+
+    /// One row; per document, version order is seq order, so the index serves it.
+    async fn latest_revision(
+        &self,
+        ledger: &LedgerId,
+        table: &TableName,
+        doc: &DocumentId,
+    ) -> Result<Option<RevisionRecord>, AppError> {
+        let rows = self
+            .document_rows(ledger, table, doc, "ORDER BY version DESC LIMIT 1")
+            .await?;
+        Ok(records(&rows)?.pop())
     }
 }

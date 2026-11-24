@@ -20,8 +20,8 @@ pub async fn get_document<S: JournalStore>(
     table: &TableName,
     document: &DocumentId,
 ) -> Result<Option<RevisionRecord>, AppError> {
-    let history = get_history(store, ledger, table, document).await?;
-    Ok(history.into_iter().last().filter(|r| !r.deleted))
+    let latest = store.latest_revision(ledger, table, document).await?;
+    Ok(latest.filter(|r| !r.deleted))
 }
 
 /// A stored digest, or `UnknownDigest`.

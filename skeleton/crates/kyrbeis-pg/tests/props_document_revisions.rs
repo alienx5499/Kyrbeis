@@ -1,4 +1,5 @@
-//! `document_revisions` equals a full scan filtered by document (S4.1, S4.2, S4.3).
+//! `document_revisions` equals a full scan filtered by document (S4.1, S4.2, S4.3),
+//! and `latest_revision` is its last row.
 //! Needs `DATABASE_URL`, else skips.
 
 use crate::common::{TABLES, arb_blocks, doc_id, fresh_ledger, table, test_pool};
@@ -58,6 +59,11 @@ proptest! {
                         .document_revisions(&id, &t, &d)
                         .await
                         .expect("document revisions");
+                    let latest = store
+                        .latest_revision(&id, &t, &d)
+                        .await
+                        .expect("latest revision");
+                    prop_assert_eq!(latest.as_ref(), scan.last());
                     prop_assert_eq!(direct, scan);
                 }
             }

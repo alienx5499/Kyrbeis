@@ -56,6 +56,16 @@ pub trait JournalStore {
         table: &TableName,
         doc: &DocumentId,
     ) -> Result<Vec<RevisionRecord>, AppError>;
+    /// The newest revision of one document, deleted or not; `None` when it has none.
+    /// The default reads the whole history; a store that can read one row overrides it.
+    async fn latest_revision(
+        &self,
+        ledger: &LedgerId,
+        table: &TableName,
+        doc: &DocumentId,
+    ) -> Result<Option<RevisionRecord>, AppError> {
+        Ok(self.document_revisions(ledger, table, doc).await?.pop())
+    }
 }
 
 /// Storage of issued digests.

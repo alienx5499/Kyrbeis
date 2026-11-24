@@ -2,12 +2,12 @@
 //! a ledger check or a proof, and the journal at most once per head request.
 use kyrbeis_ledger::app::{
     CommitBlock, CreateLedger, CreateTable, IssueDigest, MemoryClock, MemoryDigestStore, MemoryIds,
-    MemoryJournalStore, commit_block, create_ledger, create_table, get_head, issue_digest,
-    list_digests_checked, prove_consistency, prove_inclusion,
+    MemoryJournalStore, commit_block, create_ledger, create_table, get_document, get_head,
+    issue_digest, list_digests_checked, prove_consistency, prove_inclusion,
 };
 use kyrbeis_ledger::domain::journal::{
     CommittedBlock, DigestId, DocumentId, DocumentWrite, JournalEvent, LedgerId, LedgerTip,
-    RevisionMeta, RevisionRecord, RevisionSeq, TableName, WriteOp,
+    RevisionMeta, RevisionRecord, RevisionSeq, TableName, Version, WriteOp,
 };
 use kyrbeis_ledger::{AppError, Hash, JournalStore};
 use serde_json::json;
@@ -95,6 +95,16 @@ impl JournalStore for Counting {
         let rows = self.inner.document_revisions(l, t, d).await?;
         add(&self.rows, rows.len());
         Ok(rows)
+    }
+    async fn latest_revision(
+        &self,
+        l: &LedgerId,
+        t: &TableName,
+        d: &DocumentId,
+    ) -> Result<Option<RevisionRecord>, AppError> {
+        let row = self.inner.latest_revision(l, t, d).await?;
+        add(&self.rows, usize::from(row.is_some()));
+        Ok(row)
     }
 }
 
@@ -197,6 +207,30 @@ async fn head_reads_one_document_and_the_hashes_once() {
     let no_ledger = LedgerId::new("nope".to_string());
     assert_eq!(
         get_head(&s, &d, &no_ledger, &table(), &doc(4), &new).await,
+        Err(AppError::UnknownLedger)
+    );
+}
+
+#[tokio::test]
+async fn document_reads_only_the_newest_revision() {
+    let (s, d) = (Counting::default(), MemoryDigestStore::default());
+    let (l, _, _) = ledger(&s, &d, 2).await;
+    for v in 0..2 {
+        let mut w = put(0);
+        w.expected_version = Some(Version(v));
+        let c = CommitBlock {
+            ledger: l.clone(),
+            writes: vec![w],
+        };
+        commit_block(&s, c).await.expect("commit");
+    }
+    s.reset();
+    let current = get_document(&s, &l, &table(), &doc(0)).await.unwrap();
+    assert_eq!(current.expect("document").version, Version(2));
+    assert_eq!(s.seen(), (1, 0, 0), "one row for three revisions");
+    let no_ledger = LedgerId::new("nope".to_string());
+    assert_eq!(
+        get_document(&s, &no_ledger, &table(), &doc(0)).await,
         Err(AppError::UnknownLedger)
     );
 }

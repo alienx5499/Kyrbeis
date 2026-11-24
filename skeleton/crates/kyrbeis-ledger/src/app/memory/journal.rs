@@ -151,4 +151,18 @@ impl JournalStore for MemoryJournalStore {
             .cloned()
             .collect())
     }
+
+    async fn latest_revision(
+        &self,
+        ledger: &LedgerId,
+        table: &TableName,
+        doc: &DocumentId,
+    ) -> Result<Option<RevisionRecord>, AppError> {
+        let s = lock(&self.inner)?;
+        let l = s.ledgers.get(ledger).ok_or(AppError::UnknownLedger)?;
+        Ok(l.revisions
+            .iter()
+            .rfind(|r| &r.table == table && &r.document_id == doc)
+            .cloned())
+    }
 }
