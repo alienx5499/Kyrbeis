@@ -6,7 +6,6 @@ import { must } from "./must.js";
 
 const ALLOWED = [
   "kk-wobble",
-  "kk-ldr-in",
   "kk-state-in",
   "kk-draw",
   "kk-spin",

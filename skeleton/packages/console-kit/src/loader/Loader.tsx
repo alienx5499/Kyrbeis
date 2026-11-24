@@ -71,15 +71,11 @@ export function Loader({ pending, assetBase = "" }: LoaderProps) {
   useEffect(() => {
     dispatch({ type: "pending", pending });
   }, [pending]);
-  // Ready before anyone saw it: leave. Otherwise finish the carve fast and freeze on the seal.
+  // Ready: finish the carve fast and freeze on the seal.
   useEffect(() => {
     if (model.phase !== "running" || !model.ready) return;
     const elapsed = carvingElapsed(rootRef.current, performance.now() - started.current);
     const plan = exitPlan(elapsed, still);
-    if (plan.skip) {
-      dispatch({ type: "skip" });
-      return;
-    }
     if (plan.rate !== 1) playFaster(rootRef.current, plan.rate);
     const timer = setTimeout(() => dispatch({ type: "seal" }), plan.wait);
     return () => clearTimeout(timer);

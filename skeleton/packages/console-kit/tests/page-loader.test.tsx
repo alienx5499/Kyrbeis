@@ -14,8 +14,12 @@ it("leaves without waiting for images to finish loading", () => {
   vi.useFakeTimers();
   vi.spyOn(document, "readyState", "get").mockReturnValue("interactive");
   const view = render(<PageLoader />);
-  act(() => {
-    vi.advanceTimersByTime(1);
-  });
+  // on screen from the first paint, then seal, hold and fade: one timer per phase
+  expect(view.container.querySelector("[data-loader]")).not.toBeNull();
+  for (let i = 0; i < 4; i++) {
+    act(() => {
+      vi.advanceTimersByTime(6000);
+    });
+  }
   expect(view.container.querySelector("[data-loader]")).toBeNull();
 });
