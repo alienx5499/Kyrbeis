@@ -23,11 +23,11 @@ Built for Kiroween 2026, in the Skeleton Crew category.
 - **Agent Witness:** https://kyrbeis.vercel.app/witness
 - **Invoice Trail:** https://kyrbeis.vercel.app/invoices
 - **API:** https://kyrbeis.onrender.com (OpenAPI document at `https://kyrbeis.onrender.com/openapi.json`)
-- **Video (under 3 minutes):** VIDEO_URL
+- **Video (under 3 minutes):** https://youtu.be/FoizhpcAelg
 - **Blog:** BLOG_URL
 - **Kiro Crew app (Night Auditor):** https://github.com/alienx5499/kyrbeis-crew
 
-VIDEO_EMBED_URL
+https://github.com/user-attachments/assets/535b3bcc-6523-4b74-b0b3-3bdf0f82d12b
 
 Kyrbeis detects tampering. It does not prevent it. The limits are listed in [What it detects and what it does not](#what-it-detects-and-what-it-does-not).
 
@@ -43,7 +43,7 @@ Kyrbeis detects tampering. It does not prevent it. The limits are listed in [Wha
 
 ## For judges: 5-minute path
 
-Video: [MM:SS](VIDEO_URL) the problem · [MM:SS](VIDEO_URL) Be the DBA: one row changed in Postgres, found at the exact row · [MM:SS](VIDEO_URL) the Bitcoin seal · [MM:SS](VIDEO_URL) Agent Witness records a Kiro session · [MM:SS](VIDEO_URL) Invoice Trail: an edit, a cancellation and the offline check · [MM:SS](VIDEO_URL) how Kiro built it.
+Video: [0:00](https://youtu.be/FoizhpcAelg) Be the DBA: one row changed in Postgres, found at the exact row · [0:29](https://youtu.be/FoizhpcAelg?t=29) the problem · [1:22](https://youtu.be/FoizhpcAelg?t=82) Agent Witness records a Kiro session · [1:41](https://youtu.be/FoizhpcAelg?t=101) Invoice Trail: an edit, a cancellation and the offline check · [2:01](https://youtu.be/FoizhpcAelg?t=121) the Bitcoin seal · [2:26](https://youtu.be/FoizhpcAelg?t=146) how Kiro built it.
 
 No login is needed. Every page is read-only except the sandbox, which makes a throwaway ledger.
 
