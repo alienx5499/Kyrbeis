@@ -17,7 +17,7 @@
 
 Built for Kiroween 2026, in the Skeleton Crew category.
 
-<p align="center"><img src="https://github.com/user-attachments/assets/e2c5f46d-f2ca-40b0-9da3-5bccb9b7a0b3" alt="Built with Kiro, Rust, Next.js, Neon, Render, Vercel, and Bitcoin through OpenTimestamps" width="860" height="136"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/1fb94eca-c0e8-4663-bc09-c242f893978a"><img src="https://github.com/user-attachments/assets/57c8e260-6b63-46c8-89a8-6d77231b03a7" alt="Built with Kiro, Kiro Crew, Rust, Next.js, PostgreSQL, Neon, Render, Vercel, OpenTimestamps, Bitcoin, GitHub and MCP" width="860" height="132"></picture></p>
 
 - **Live site:** https://kyrbeis.vercel.app (press **Be the DBA**)
 - **Agent Witness:** https://kyrbeis.vercel.app/witness
@@ -83,6 +83,8 @@ If the live site is down, the video chapters above show each step, and [Run loca
 <table>
 <tr><th width="160">Tool</th><th>How Kyrbeis uses it</th><th>Where</th></tr>
 <tr><td><img src="https://github.com/user-attachments/assets/2aacbafb-43a5-4710-aefd-9ceefb4dcf34" alt="Kiro logo" height="22" align="top"><br>Kiro</td><td>Built the project from specs, steering, hooks and custom agents. Its hooks also feed Agent Witness, and its MCP settings run the Kyrbeis server for the Auditor agent and the tamper-hunt workflow.</td><td><a href=".kiro"><code>.kiro/</code></a><br><a href="power"><code>power/</code></a></td></tr>
+<tr><td><img src="https://github.com/user-attachments/assets/0b69fafd-d4c7-4782-916b-38efaa820f3b" alt="Kiro Crew logo" height="22" align="top"><br>Kiro Crew</td><td>Runs the Night Auditor: it re-verifies each ledger every six hours, keeps the last 48 checks per ledger on a status page, and sends one alert with proof when a row changes. Read only, it holds no token.</td><td><a href="https://github.com/alienx5499/kyrbeis-crew"><code>kyrbeis-crew</code></a></td></tr>
+<tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/e045f8b6-7d4d-491c-8e7f-94f741b5f8d4"><img src="https://github.com/user-attachments/assets/2a94f060-7c51-4c75-ad30-b6e760a29008" alt="MCP logo" height="22" align="top"></picture><br>MCP</td><td>The Kyrbeis MCP server gives agents the verification and proof tools. The Auditor agent calls it in the tamper-hunt workflow, and the <code>power/</code> folder packages it as a Kiro power.</td><td><a href="skeleton/crates/kyrbeis-mcp"><code>kyrbeis-mcp</code></a><br><a href="power"><code>power/</code></a></td></tr>
 <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/8329dd3f-3222-47f0-95eb-88bc36153dc5"><img src="https://github.com/user-attachments/assets/5cd64936-ab87-4484-822e-b267391057e4" alt="Rust logo" height="22" align="top"></picture><br>Rust (axum, sqlx, proptest)</td><td>The ledger, hashing, proofs, verification, anchoring, mirror, the HTTP API, the MCP server and the two app command-line tools. One Cargo workspace, edition 2024.</td><td><a href="skeleton/crates"><code>skeleton/crates/</code></a><br><a href="apps/agent-witness/crates/witness"><code>witness</code></a>, <a href="apps/invoice-trail/crates/invoices"><code>invoices</code></a></td></tr>
 <tr><td><img src="https://github.com/user-attachments/assets/f1c3f91c-9b85-4d60-95d9-e626ba3eab9d" alt="PostgreSQL logo" height="22" align="top"> <img src="https://github.com/user-attachments/assets/d8f340b9-bd43-40ea-bbf9-829e1f949cab" alt="Neon logo" height="22" align="top"><br>Postgres on Neon</td><td>Stores the journal, digests, anchors and the outbox. The API runs the migrations on start. A separate <code>sandbox_tamper</code> role may only update one column in the sandbox schema, for Be the DBA.</td><td><a href="skeleton/crates/kyrbeis-pg"><code>kyrbeis-pg</code></a><br><a href="docs/sandbox-setup.md"><code>docs/sandbox-setup.md</code></a></td></tr>
 <tr><td><img src="https://github.com/user-attachments/assets/73af7f6f-6709-44e3-81ad-c3d606ce7c20" alt="OpenTimestamps logo" height="22" align="top"><br>OpenTimestamps</td><td>Each digest root is submitted to the public calendars (no account, no key, no coins), and the receipt is upgraded until a Bitcoin attestation arrives.</td><td><a href="skeleton/crates/kyrbeis-ots"><code>kyrbeis-ots</code></a><br><a href="skeleton/crates/kyrbeis-anchoring"><code>kyrbeis-anchoring</code></a></td></tr>
@@ -176,7 +178,7 @@ Then look up the anchor's block on a public explorer: [`https://mempool.space/bl
 
 For an invoice, press **Download proof bundle** on its page and open [`verify.html`](apps/invoice-trail/verifier/verify.html). It checks every revision in the bundle against the bundle's digest, on your device.
 
-<p align="center"><img src="https://github.com/user-attachments/assets/8c249e81-dbe7-4b2f-a420-60b90ebc5fd4" alt="verify.html after checking a proof bundle on the device: every revision matches the digest" width="720" height="838"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/d9fd7a26-65eb-449f-9545-621b0e710de0" alt="verify.html after checking a proof bundle on the device: every revision matches the digest" width="720" height="838"></p>
 
 ### Where Kyrbeis sits
 
@@ -218,7 +220,7 @@ While I built Kyrbeis in Kiro, that hook wrote 15,374 lines between 31 October a
 
 The web app lists sessions and actions, shows each action's revision history, checks its inclusion proof in the browser and shows its Bitcoin anchor. The Be the DBA page lives here too.
 
-<p align="center"><img src="https://github.com/user-attachments/assets/ef1dddea-6566-4a28-9251-e681bca9632e" alt="Agent Witness action page: the revision history, the inclusion proof checked in the browser and the Bitcoin anchor" width="560" height="1094"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/59b2626d-81bc-4ebb-ba83-4d6a2df05d06" alt="Agent Witness action page: the revision history, the inclusion proof checked in the browser and the Bitcoin anchor" width="560" height="1094"></p>
 
 ### Invoice Trail
 
@@ -240,13 +242,13 @@ invoices seed
 
 `invoices seed` loads one fake business with six invoices in financial year 2025-26, then edits `DEMO/002`, cancels `DEMO/004` and issues credit note `DEMO/CN-001`. No name or GSTIN in the seed is real. The web app shows the list by financial year, each invoice's changed fields per revision, its proof and its anchor, and offers the proof bundle for the offline verifier.
 
-<p align="center"><img src="https://github.com/user-attachments/assets/fa5870bf-dcc2-49d0-9b7f-0b91ba57e419" alt="Invoice Trail invoice page: the invoice, its revision history, its proof and its anchor" width="560" height="1045"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/00449400-8521-4f88-9ea1-e7876ed6f9b4" alt="Invoice Trail invoice page: the invoice, its revision history, its proof and its anchor" width="560" height="1045"></p>
 
 ### Be the DBA
 
 The sandbox writes eleven real payments from Bristol City Council's October 2026 spending data through the normal ledger path, then a twelfth revision: the council's own reversal of the £15,336.75 payment to 3Gs Uk Ltd. Then the server connects as the `sandbox_tamper` role and changes the Royal Mail amount from £4,094.86 to £94,094.86 directly in Postgres, the way an admin could. Verify flags that row and leaves the recorded reversal alone. Two changes that look alike get opposite verdicts.
 
-<p align="center"><img src="https://github.com/user-attachments/assets/6a75a505-4d75-4462-90d2-08ed8d96e1c0" alt="Be the DBA after a direct database edit: verification names the changed revision" width="720" height="649"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/4cfd3767-cdd7-4e5a-9c1a-1f043499f287" alt="Be the DBA after a direct database edit: verification names the changed revision" width="720" height="649"></p>
 
 ### Use Kyrbeis from an agent
 
@@ -414,6 +416,12 @@ The OpenTimestamps test fixtures come from the [opentimestamps-client](https://g
 
 I built Kyrbeis and the Night Auditor in the Kiro IDE, and the Night Auditor runs in Kiro Crew. Kiro wrote the features from specs. I wrote one prompt per spec, and Kiro wrote the requirements, design and tasks, then worked through the tasks with tests first and stopped before each spec's final-checks task. I then ran the final checks myself (format, Clippy, the full test run on Postgres, file sizes), fixed the bugs they found, and did a performance pass on the hot paths. After that, the Reviewer agent read the change against the steering files in report-only mode, and I fixed what it reported.
 
+### Where Kiro surprised me
+
+I built a Tamperer agent in Kiro to attack my own ledger. I thought it would just confirm my checks worked. On 16 November it found a bug in my code instead: when it inserted a fake revision, my verify crashed with a generic error and never named the bad row. Kiro stopped and called it "a product finding", and I turned it into a fix task in a new spec. Now verification names all five attacks, and on 24 November the full [tamper-hunt workflow](#workflow-the-tamper-hunt) confirmed it, with the Auditor checking the result through my MCP server.
+
+The hooks surprised me too. My Secret Guard hook blocked a test file Kiro was writing because it held a Postgres URL with a password, and Kiro respected the block instead of working around it.
+
 ### IDE, CLI, Web and Crew
 
 *Kiro IDE, CLI, Web, Crew? How did they differ, if you tried multiple?*
@@ -477,13 +485,13 @@ The agents in [`.kiro/agents/`](.kiro/agents) each have their own tool permissio
 
 [`.kiro/workflows/tamper-hunt.workflow.json`](.kiro/workflows/tamper-hunt.workflow.json) chains the agents. A preflight step (Tamperer, Claude Haiku 4.5, low effort) checks the setup and a clean baseline. A repeat loop (Tamperer, Claude Sonnet 4.6) applies the five attacks, verifies after each, restores the baseline and writes evidence, up to three times, until `status.json` says every attack was detected. Then two judges run in parallel: the Auditor calls `verify` through MCP and copies the result, and the Reviewer (Claude Opus 4.6, high effort) compares the recorded evidence with the expected finding for each attack. Each step's prompt says why it uses that model. The result is the table in [Measured: the tamper hunt](#measured-the-tamper-hunt).
 
-<p align="center"><img src="https://github.com/user-attachments/assets/0b368e80-64da-420e-99ab-d78d9edeacc7" alt="The tamper-hunt workflow in Kiro: preflight, the attack loop and the two parallel judges all completed, and the Reviewer marks all five attacks as matching" width="1459" height="775"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/b868f872-8f46-4b15-87e8-b689c27b3634" alt="The tamper-hunt workflow in Kiro: preflight, the attack loop and the two parallel judges all completed, and the Reviewer marks all five attacks as matching" width="1459" height="775"></p>
 
 ### MCP
 
 [`.kiro/settings/mcp.json`](.kiro/settings/mcp.json) adds two servers. Context7, added late in the build, gives Kiro current library docs. The Kyrbeis server, built from this repo, lets Kiro's agents read and verify real ledgers: the Auditor agent calls it inside the tamper-hunt workflow, and the Night Auditor in Kiro Crew uses it too.
 
-<p align="center"><img src="https://github.com/user-attachments/assets/9fb15f97-0b4c-4399-ae4f-6f693570c9ec" alt="The Auditor step of the tamper-hunt workflow calls verify on the ledger through the Kyrbeis MCP server and reports: clean, no tamper findings" width="1459" height="330"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/22e1d01f-f27b-46dc-90fa-f38c842007fd" alt="The Auditor step of the tamper-hunt workflow calls verify on the ledger through the Kyrbeis MCP server and reports: clean, no tamper findings" width="1459" height="330"></p>
 
 ### Power and skills
 
@@ -505,7 +513,7 @@ Not that I can show. proptest saved 15 shrunk failing cases in the `tests/regres
 
 [kyrbeis-crew](https://github.com/alienx5499/kyrbeis-crew) is a separate repo, as the rules require for Crew apps. A Crew bot re-verifies each ledger on a schedule with the `verify` tool, keeps the last 48 checks per ledger on a status page, and on a new finding calls `prove` and `history` and sends one alert with an incident note. It is read-only.
 
-<p align="center"><img src="https://github.com/user-attachments/assets/e316d869-1bb1-4088-b43e-aa3220819b74" alt="Kiro Crew status page showing a ledger changed without a record" width="720"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/00f8b5b8-fc2d-41a6-9cb1-171d2f486f5d" alt="Kiro Crew status page showing a ledger changed without a record" width="720"></p>
 
 ## License
 
