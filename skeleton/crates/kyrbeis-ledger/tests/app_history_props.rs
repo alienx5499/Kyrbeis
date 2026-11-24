@@ -1,14 +1,14 @@
 //! Property 10: history and current document match the commits (JRN-15.1, JRN-15.2).
 
-use crate::common::{Model, ModelRevision, TABLES, arb_block, to_reals};
+use crate::app_writes_support::draw_block;
+use crate::common::{Model, ModelRevision, TABLES, to_reals};
 use kyrbeis_ledger::app::{
     CommitBlock, CreateLedger, CreateTable, IdGenerator, MemoryJournalStore, commit_block,
     create_ledger, create_table, get_document, get_history,
 };
 use kyrbeis_ledger::domain::journal::{DigestId, DocumentId, LedgerId, RevisionRecord, TableName};
 use proptest::prelude::*;
-use proptest::strategy::ValueTree;
-use proptest::test_runner::{Config, FileFailurePersistence, RngAlgorithm, TestRng, TestRunner};
+use proptest::test_runner::FileFailurePersistence;
 
 fn config() -> ProptestConfig {
     ProptestConfig {
@@ -18,20 +18,6 @@ fn config() -> ProptestConfig {
         ))),
         ..ProptestConfig::default()
     }
-}
-
-/// Draws a block for the model's current state, deterministically from `seed`.
-fn draw_block(model: &Model, seed: u64) -> Vec<crate::common::PlainWrite> {
-    let mut bytes = [0u8; 32];
-    for chunk in bytes.chunks_mut(8) {
-        chunk.copy_from_slice(&seed.to_le_bytes());
-    }
-    let rng = TestRng::from_seed(RngAlgorithm::ChaCha, &bytes);
-    let mut runner = TestRunner::new_with_rng(Config::default(), rng);
-    arb_block(model)
-        .new_tree(&mut runner)
-        .expect("strategy never rejects")
-        .current()
 }
 
 /// Names the ledger like the model does, so preimages (which hold the ledger id) match.

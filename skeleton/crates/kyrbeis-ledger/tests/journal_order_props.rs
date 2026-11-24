@@ -1,14 +1,12 @@
 //! Property 4: the first failing check is the reported one
 //! (JRN-6.3, JRN-7.2 to JRN-7.4, JRN-10.1, JRN-10.2, JRN-10.3, JRN-10.5).
 
-use crate::common::{
-    Model, ModelError, PlainWrite, TABLES, arb_block, has_float, new_tip, to_reals,
-};
+use crate::app_writes_support::draw_block;
+use crate::common::{Model, ModelError, PlainWrite, TABLES, has_float, new_tip, to_reals};
 use kyrbeis_hash::HashError;
 use kyrbeis_ledger::domain::journal::JournalError;
 use proptest::prelude::*;
-use proptest::strategy::ValueTree;
-use proptest::test_runner::{Config, FileFailurePersistence, RngAlgorithm, TestRng, TestRunner};
+use proptest::test_runner::FileFailurePersistence;
 
 fn config() -> ProptestConfig {
     ProptestConfig {
@@ -29,20 +27,6 @@ struct Step {
 
 fn arb_step() -> impl Strategy<Value = Step> {
     (any::<u64>(), prop::bool::weighted(0.4)).prop_map(|(seed, single)| Step { seed, single })
-}
-
-/// Draws a block for the model's current state, deterministically from `seed`.
-fn draw_block(model: &Model, seed: u64) -> Vec<PlainWrite> {
-    let mut bytes = [0u8; 32];
-    for chunk in bytes.chunks_mut(8) {
-        chunk.copy_from_slice(&seed.to_le_bytes());
-    }
-    let rng = TestRng::from_seed(RngAlgorithm::ChaCha, &bytes);
-    let mut runner = TestRunner::new_with_rng(Config::default(), rng);
-    arb_block(model)
-        .new_tree(&mut runner)
-        .expect("strategy never rejects")
-        .current()
 }
 
 fn to_journal_error(e: ModelError) -> JournalError {

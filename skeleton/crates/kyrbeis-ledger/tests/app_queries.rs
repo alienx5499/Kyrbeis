@@ -1,8 +1,8 @@
 // Examples for the journal query handlers over the memory adapters (task 5.2).
+use crate::app_commands_support::{World, ledger_with_table, world};
 use kyrbeis_ledger::app::{
-    AppError, CommitBlock, CreateLedger, CreateTable, IssueDigest, MemoryClock, MemoryDigestStore,
-    MemoryIds, MemoryJournalStore, commit_block, create_ledger, create_table, get_digest,
-    get_document, get_history, issue_digest,
+    AppError, CommitBlock, IssueDigest, commit_block, get_digest, get_document, get_history,
+    issue_digest,
 };
 use kyrbeis_ledger::domain::journal::{
     DigestId, DocumentId, DocumentWrite, LedgerId, RevisionMeta, TableName, Version, WriteOp,
@@ -11,22 +11,6 @@ use serde_json::json;
 
 const DOC: &str = "00000000-0000-4000-8000-000000000001";
 const OTHER: &str = "00000000-0000-4000-8000-000000000002";
-
-struct World {
-    store: MemoryJournalStore,
-    digests: MemoryDigestStore,
-    clock: MemoryClock,
-    ids: MemoryIds,
-}
-
-fn world() -> World {
-    World {
-        store: MemoryJournalStore::default(),
-        digests: MemoryDigestStore::default(),
-        clock: MemoryClock::default(),
-        ids: MemoryIds::default(),
-    }
-}
 
 fn write(doc: &str, expected: Option<Version>, op: WriteOp) -> DocumentWrite {
     DocumentWrite {
@@ -50,28 +34,6 @@ fn put(doc: &str, expected: Option<Version>, n: i64) -> DocumentWrite {
             data: json!({ "n": n }),
         },
     )
-}
-
-async fn ledger_with_table(w: &World) -> LedgerId {
-    let id = create_ledger(
-        &w.store,
-        &w.ids,
-        CreateLedger {
-            name: "books".into(),
-        },
-    )
-    .await
-    .expect("ledger");
-    create_table(
-        &w.store,
-        CreateTable {
-            ledger: id.clone(),
-            name: "invoices".into(),
-        },
-    )
-    .await
-    .expect("table");
-    id
 }
 
 async fn commit(w: &World, ledger: &LedgerId, writes: Vec<DocumentWrite>) {

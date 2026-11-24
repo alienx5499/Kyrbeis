@@ -1,11 +1,11 @@
 //! Property 7: a digest summarizes the whole journal (JRN-8.1, JRN-8.2).
 
-use crate::common::{Model, TABLES, arb_block, new_tip, to_reals};
+use crate::app_writes_support::draw_block;
+use crate::common::{Model, Step, TABLES, arb_step, new_tip, to_reals};
 use kyrbeis_ledger::MerkleTree;
 use kyrbeis_ledger::domain::journal::{Digest, JournalError, LedgerId, LedgerTip, TableName};
 use proptest::prelude::*;
-use proptest::strategy::ValueTree;
-use proptest::test_runner::{Config, FileFailurePersistence, RngAlgorithm, TestRng, TestRunner};
+use proptest::test_runner::FileFailurePersistence;
 
 fn config() -> ProptestConfig {
     ProptestConfig {
@@ -15,34 +15,6 @@ fn config() -> ProptestConfig {
         ))),
         ..ProptestConfig::default()
     }
-}
-
-/// One step: a block drawn from the seed, or a table creation.
-#[derive(Debug, Clone)]
-enum Step {
-    Block(u64),
-    CreateTable(usize),
-}
-
-fn arb_step() -> impl Strategy<Value = Step> {
-    prop_oneof![
-        4 => any::<u64>().prop_map(Step::Block),
-        1 => (0..TABLES.len()).prop_map(Step::CreateTable),
-    ]
-}
-
-/// Draws a block for the model's current state, deterministically from `seed`.
-fn draw_block(model: &Model, seed: u64) -> Vec<crate::common::PlainWrite> {
-    let mut bytes = [0u8; 32];
-    for chunk in bytes.chunks_mut(8) {
-        chunk.copy_from_slice(&seed.to_le_bytes());
-    }
-    let rng = TestRng::from_seed(RngAlgorithm::ChaCha, &bytes);
-    let mut runner = TestRunner::new_with_rng(Config::default(), rng);
-    arb_block(model)
-        .new_tree(&mut runner)
-        .expect("strategy never rejects")
-        .current()
 }
 
 /// Issues a digest and checks it against the model, and that the tip did not change.

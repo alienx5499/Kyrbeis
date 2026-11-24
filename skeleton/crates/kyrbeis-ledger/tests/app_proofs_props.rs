@@ -1,6 +1,7 @@
 //! Property 8: proofs from the handlers verify against the digests (JRN-16.1, JRN-16.2, JRN-18.3).
 
-use crate::common::{Model, TABLES, arb_block, to_reals};
+use crate::app_writes_support::draw_block;
+use crate::common::{Model, TABLES, to_reals};
 use kyrbeis_ledger::app::{
     CommitBlock, CreateLedger, CreateTable, IssueDigest, MemoryClock, MemoryDigestStore, MemoryIds,
     MemoryJournalStore, commit_block, create_ledger, create_table, get_digest, issue_digest,
@@ -9,8 +10,7 @@ use kyrbeis_ledger::app::{
 use kyrbeis_ledger::domain::journal::DigestId;
 use kyrbeis_ledger::domain::merkle::{verify_consistency, verify_inclusion};
 use proptest::prelude::*;
-use proptest::strategy::ValueTree;
-use proptest::test_runner::{Config, FileFailurePersistence, RngAlgorithm, TestRng, TestRunner};
+use proptest::test_runner::FileFailurePersistence;
 
 fn config() -> ProptestConfig {
     ProptestConfig {
@@ -34,20 +34,6 @@ fn arb_step() -> impl Strategy<Value = Step> {
         4 => any::<u64>().prop_map(Step::Block),
         2 => Just(Step::Digest),
     ]
-}
-
-/// Draws a block for the model's current state, deterministically from `seed`.
-fn draw_block(model: &Model, seed: u64) -> Vec<crate::common::PlainWrite> {
-    let mut bytes = [0u8; 32];
-    for chunk in bytes.chunks_mut(8) {
-        chunk.copy_from_slice(&seed.to_le_bytes());
-    }
-    let rng = TestRng::from_seed(RngAlgorithm::ChaCha, &bytes);
-    let mut runner = TestRunner::new_with_rng(Config::default(), rng);
-    arb_block(model)
-        .new_tree(&mut runner)
-        .expect("strategy never rejects")
-        .current()
 }
 
 /// Runs the steps through the real handlers, then checks every proof.

@@ -1,8 +1,8 @@
 // Use cases that left the HTTP crate (structure-cleanup S3), over the memory adapters.
+use crate::app_commands_support::{World, ledger_with_table, world};
 use kyrbeis_ledger::app::{
-    AppError, CommitBlock, CreateLedger, CreateTable, DigestStore, IssueDigest, MemoryClock,
-    MemoryDigestStore, MemoryIds, MemoryJournalStore, commit_block, create_ledger, create_table,
-    digest_if_behind, get_head, issue_digest, list_digests_checked,
+    AppError, CommitBlock, DigestStore, IssueDigest, commit_block, digest_if_behind, get_head,
+    issue_digest, list_digests_checked,
 };
 use kyrbeis_ledger::domain::journal::{
     DigestId, DocumentId, DocumentWrite, LedgerId, RevisionMeta, TableName, Version, WriteOp,
@@ -10,22 +10,6 @@ use kyrbeis_ledger::domain::journal::{
 use serde_json::json;
 
 const DOC: &str = "00000000-0000-4000-8000-000000000001";
-
-struct World {
-    store: MemoryJournalStore,
-    digests: MemoryDigestStore,
-    clock: MemoryClock,
-    ids: MemoryIds,
-}
-
-fn world() -> World {
-    World {
-        store: MemoryJournalStore::default(),
-        digests: MemoryDigestStore::default(),
-        clock: MemoryClock::default(),
-        ids: MemoryIds::default(),
-    }
-}
 
 fn table() -> TableName {
     TableName::new("invoices").expect("table")
@@ -49,28 +33,6 @@ fn put(expected: Option<Version>, n: i64) -> DocumentWrite {
             at: "2026-01-01T00:00:00Z".into(),
         },
     }
-}
-
-async fn ledger_with_table(w: &World) -> LedgerId {
-    let id = create_ledger(
-        &w.store,
-        &w.ids,
-        CreateLedger {
-            name: "books".into(),
-        },
-    )
-    .await
-    .expect("ledger");
-    create_table(
-        &w.store,
-        CreateTable {
-            ledger: id.clone(),
-            name: "invoices".into(),
-        },
-    )
-    .await
-    .expect("table");
-    id
 }
 
 async fn commit(w: &World, ledger: &LedgerId, write: DocumentWrite) {

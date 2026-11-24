@@ -133,3 +133,17 @@ pub fn arb_block(model: &Model) -> impl Strategy<Value = Vec<PlainWrite>> {
             writes
         })
 }
+
+/// One step: a block drawn from the seed, or a table creation.
+#[derive(Debug, Clone)]
+pub enum Step {
+    Block(u64),
+    CreateTable(usize),
+}
+
+pub fn arb_step() -> impl Strategy<Value = Step> {
+    prop_oneof![
+        4 => any::<u64>().prop_map(Step::Block),
+        1 => (0..TABLES.len()).prop_map(Step::CreateTable),
+    ]
+}
