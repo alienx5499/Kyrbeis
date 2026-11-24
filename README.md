@@ -123,17 +123,17 @@ The findings are `revision_altered`, `revision_missing`, `revision_injected`, `r
 
 ### Measured: the tamper hunt
 
-The tamper-hunt workflow runs five attacks against a throwaway ledger, straight in Postgres, and restores the baseline between attacks. The last run, from [`last-run.md`](.kiro/workflows/tamper-hunt/last-run.md):
+The tamper-hunt workflow runs five attacks against a throwaway ledger, straight in Postgres, and restores the baseline between attacks. Then two judges check the result in parallel: the Auditor calls verify through the Kyrbeis MCP server, and the Reviewer checks the recorded evidence. I ran it in Kiro on 24 November; the table is from that run's [`last-run.md`](.kiro/workflows/tamper-hunt/last-run.md):
 
 | Attack | What verification reported | Result |
 | --- | --- | --- |
 | Edit a row | `revision_altered` seq 2, `digest_mismatch` | pass |
-| Delete a row | `revision_missing` seq 3, `digest_mismatch` | pass |
+| Delete a row | `revision_missing` seq 3, `digest_mismatch`, `tip_regressed` (the mirror holds 6 revisions, the database 5) | pass |
 | Reorder two rows | `revision_altered` seq 2 and 3, `digest_mismatch` | pass |
 | Insert a fake revision | `revision_undecodable` seq 3, `revision_altered` seq 4, 5, 6, `digest_mismatch` | pass |
 | Change a digest | `digest_mismatch` | pass |
 
-The first run caught only four of the five. For the insert, the Tamperer wrote a row whose document id was not a valid id, and verify stopped with an internal error and no finding, which is the wrong answer for a tool whose job is to report damage. I wrote that up in the [`trust-fixes`](.kiro/specs/trust-fixes) spec (T14). Verify now reads a ledger with unreadable rows and reports `revision_undecodable` at the exact seq, and the hunt's insert attack became an in-range insert. Since then, five passes of the five attacks gave the same result each time.
+The first hunt, which the Tamperer agent ran by hand on 16 November, caught only four of the five. For the insert, it wrote a row whose document id was not a valid id, and verify stopped with an internal error and no finding, which is the wrong answer for a tool whose job is to report damage. I wrote that up in the [`trust-fixes`](.kiro/specs/trust-fixes) spec (T14). Verify now reads a ledger with unreadable rows and reports `revision_undecodable` at the exact seq, and the hunt's insert attack became an in-range insert. Every hunt since has named all five.
 
 One case stays unnamed: a well-formed row added after the newest digest. Verify cannot tell it from a normal later write. I list it under the limits below.
 
@@ -463,8 +463,6 @@ The hooks live in [`.kiro/hooks/`](.kiro/hooks). Each command hook runs a Node s
 
 Witness Local fed Agent Witness the whole time I built Kyrbeis ([numbers above](#agent-witness)). Context Refresh is configured and tested, but I never saw it fire, because the IDE compacts on its own schedule; [`context-refresh.evidence.md`](.kiro/hooks/context-refresh.evidence.md) records that.
 
-<!-- SCREENSHOT:kiro-hook-firing -->
-
 ### Custom agents
 
 The agents in [`.kiro/agents/`](.kiro/agents) each have their own tool permissions, and I ran all of them in the Kiro IDE:
@@ -479,9 +477,13 @@ The agents in [`.kiro/agents/`](.kiro/agents) each have their own tool permissio
 
 [`.kiro/workflows/tamper-hunt.workflow.json`](.kiro/workflows/tamper-hunt.workflow.json) chains the agents. A preflight step (Tamperer, Claude Haiku 4.5, low effort) checks the setup and a clean baseline. A repeat loop (Tamperer, Claude Sonnet 4.6) applies the five attacks, verifies after each, restores the baseline and writes evidence, up to three times, until `status.json` says every attack was detected. Then two judges run in parallel: the Auditor calls `verify` through MCP and copies the result, and the Reviewer (Claude Opus 4.6, high effort) compares the recorded evidence with the expected finding for each attack. Each step's prompt says why it uses that model. The result is the table in [Measured: the tamper hunt](#measured-the-tamper-hunt).
 
+<p align="center"><img src="https://github.com/user-attachments/assets/0b368e80-64da-420e-99ab-d78d9edeacc7" alt="The tamper-hunt workflow in Kiro: preflight, the attack loop and the two parallel judges all completed, and the Reviewer marks all five attacks as matching" width="1459" height="775"></p>
+
 ### MCP
 
-[`.kiro/settings/mcp.json`](.kiro/settings/mcp.json) adds two servers. Context7, added late in the build, gives Kiro current library docs. The Kyrbeis server, built from this repo, let Kiro's agents read and verify real ledgers while building: the Auditor agent and the tamper-hunt workflow use it, and so does the Night Auditor in Kiro Crew.
+[`.kiro/settings/mcp.json`](.kiro/settings/mcp.json) adds two servers. Context7, added late in the build, gives Kiro current library docs. The Kyrbeis server, built from this repo, lets Kiro's agents read and verify real ledgers: the Auditor agent calls it inside the tamper-hunt workflow, and the Night Auditor in Kiro Crew uses it too.
+
+<p align="center"><img src="https://github.com/user-attachments/assets/9fb15f97-0b4c-4399-ae4f-6f693570c9ec" alt="The Auditor step of the tamper-hunt workflow calls verify on the ledger through the Kyrbeis MCP server and reports: clean, no tamper findings" width="1459" height="330"></p>
 
 ### Power and skills
 
