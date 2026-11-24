@@ -31,6 +31,9 @@ const PAUSE = ["ln", "chisel", "tap", "sparks", "seal"]
 export const loaderCss = `
 .kk-loader{position: fixed;inset:0;z-index:1000;display:grid;place-items:center;align-content:center;gap:8px;background:var(--color-bg);color:var(--color-text);transition:opacity .3s ease,visibility .3s}
 .kk-loader[data-phase="leaving"]{opacity:0;visibility:hidden}
+.kk-ldr-dk{display:none}
+[data-theme="dark"] .kk-ldr-lt{display:none}[data-theme="dark"] .kk-ldr-dk{display:inline}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kk-ldr-lt{display:none}:root:not([data-theme="light"]) .kk-ldr-dk{display:inline}}
 .kk-ldr-stage{width:min(300px,72vw);aspect-ratio:824/680}
 .kk-ldr-scene{display:block;width:100%;height:100%;overflow:visible}
 .kk-ldr-title{margin:0;font-family:var(--font-heading,"Comic Sans MS",cursive);font-size:1.5rem}

@@ -156,4 +156,21 @@ describe("loader model", () => {
       }),
     );
   });
+
+  it("swaps to the cream pillar in dark mode, like the header mark", () => {
+    const view = render(<Loader pending={true} />);
+    const twins = [...view.container.querySelectorAll("image[data-dark-layer]")].map((i) => [
+      (i as SVGImageElement).dataset.darkLayer,
+      i.getAttribute("href"),
+    ]);
+    expect(twins).toEqual(
+      ["base", "lines", "chisel", "sparks"].map((n) => [n, `/logo/${n}-dark.png`]),
+    );
+    // the amber seal reads on both backgrounds, so it has no twin
+    expect(view.container.querySelector('image[data-dark-layer="seal"]')).toBeNull();
+    expect(loaderCss).toContain('[data-theme="dark"] .kk-ldr-lt{display:none}');
+    expect(loaderCss).toContain(
+      '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kk-ldr-lt{display:none}',
+    );
+  });
 });

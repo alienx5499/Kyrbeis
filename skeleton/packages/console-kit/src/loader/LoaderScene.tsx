@@ -16,6 +16,32 @@ interface SceneProps {
 const blinkStyle = (b: Blink) =>
   ({ "--kk-blink-dur": b.duration, "--kk-blink-delay": b.delay }) as CSSProperties;
 
+/** A logo layer drawn in ink and cream, with its swapped twin for dark mode (as the header mark). */
+function ThemedLayer({ name, layer }: { name: string; layer: (name: string) => string }) {
+  return (
+    <>
+      <image
+        data-layer={name}
+        className="kk-ldr-lt"
+        href={layer(name)}
+        x="0"
+        y="0"
+        width="1024"
+        height="1024"
+      />
+      <image
+        data-dark-layer={name}
+        className="kk-ldr-dk"
+        href={layer(`${name}-dark`)}
+        x="0"
+        y="0"
+        width="1024"
+        height="1024"
+      />
+    </>
+  );
+}
+
 /** Two blinking lanterns either side of the logo being carved: chisel, lines, sparks, then the seal. */
 export function LoaderScene({ assetBase, maskId, blinks }: SceneProps) {
   const layer = (name: string) => `${assetBase}/logo/${name}.png`;
@@ -49,36 +75,17 @@ export function LoaderScene({ assetBase, maskId, blinks }: SceneProps) {
           </svg>
         </g>
       ))}
-      <image data-layer="base" href={layer("base")} x="0" y="0" width="1024" height="1024" />
-      <image
-        data-layer="lines"
-        href={layer("lines")}
-        x="0"
-        y="0"
-        width="1024"
-        height="1024"
-        mask={`url(#${maskId})`}
-      />
+      <ThemedLayer name="base" layer={layer} />
+      <g mask={`url(#${maskId})`}>
+        <ThemedLayer name="lines" layer={layer} />
+      </g>
       <g className="kk-ldr-chisel">
         <g className="kk-ldr-tap">
-          <image
-            data-layer="chisel"
-            href={layer("chisel")}
-            x="0"
-            y="0"
-            width="1024"
-            height="1024"
-          />
+          <ThemedLayer name="chisel" layer={layer} />
         </g>
-        <image
-          data-layer="sparks"
-          className="kk-ldr-sparks"
-          href={layer("sparks")}
-          x="0"
-          y="0"
-          width="1024"
-          height="1024"
-        />
+        <g className="kk-ldr-sparks">
+          <ThemedLayer name="sparks" layer={layer} />
+        </g>
       </g>
       <image
         data-layer="seal"
