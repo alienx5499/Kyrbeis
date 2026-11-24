@@ -1,7 +1,9 @@
 {
   "name": "tamper-hunt",
   "description": "Five attacks on a throwaway ledger, then two independent checks of what verification reported. The Reviewer has no MCP access, so its branch checks the recorded evidence and not the live ledger.",
-  "inputs": {},
+  "inputs": {
+    "ledger": "string"
+  },
   "modelId": "claude-sonnet-4.6",
   "effortLevel": "medium",
   "steps": [
@@ -11,7 +13,7 @@
       "agent": "Tamperer",
       "modelId": "claude-haiku-4.5",
       "effortLevel": "low",
-      "prompt": "Run `node scripts/tamper-hunt/preflight.mjs`. If it exits non-zero, apply no attack and stop with its message. Then call verify on the untouched ledger through the API route; it must be Clean.\nWhy this model: it only checks one variable and a Clean baseline, so the cheap model with low effort is enough."
+      "prompt": "Run `node scripts/tamper-hunt/preflight.mjs`. If it exits non-zero, apply no attack and stop with its message. Then call verify on the untouched ledger {{ledger}} through the API route; it must be Clean.\nWhy this model: it only checks one variable and a Clean baseline, so the cheap model with low effort is enough."
     },
     {
       "id": "attack-loop",
@@ -36,7 +38,7 @@
             "evidence": ".kiro/workflows/tamper-hunt/evidence.json",
             "status": ".kiro/workflows/tamper-hunt/status.json"
           },
-          "prompt": "Follow your instructions. Apply exactly five attacks to the ledger in the throwaway database, in this order: edit a row, delete a row, reorder two rows, insert a fake revision, change a digest. After each attack call verify through the API route, record what it reported, restore the baseline with `scripts/tamper-hunt/baseline.sh restore`, and confirm verify is Clean before the next attack. Write the evidence and status artifacts. Refer to the database only as $TAMPER_DATABASE_URL.\nWhy this model: exact SQL and shell work with no deep reasoning, so the mid model at medium effort."
+          "prompt": "Follow your instructions. Apply exactly five attacks to the ledger {{ledger}} in the throwaway database, in this order: edit a row, delete a row, reorder two rows, insert a fake revision, change a digest. After each attack call verify through the API route, record what it reported, restore the baseline with `scripts/tamper-hunt/baseline.sh restore`, and confirm verify is Clean before the next attack. Write the evidence and status artifacts. Refer to the database only as $TAMPER_DATABASE_URL.\nWhy this model: exact SQL and shell work with no deep reasoning, so the mid model at medium effort."
         }
       ]
     },
@@ -51,7 +53,7 @@
           "agent": "Auditor",
           "modelId": "claude-sonnet-4.6",
           "effortLevel": "low",
-          "prompt": "Call verify on the ledger through the Kyrbeis MCP server and report the result verbatim, with no added interpretation.\nWhy this model: it calls one tool and copies the result, so low effort is enough."
+          "prompt": "Call verify on the ledger {{ledger}} through the Kyrbeis MCP server and report the result verbatim, with no added interpretation.\nWhy this model: it calls one tool and copies the result, so low effort is enough."
         },
         {
           "id": "reviewer-compare",

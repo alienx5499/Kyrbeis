@@ -188,3 +188,16 @@ test("no tamper-hunt file holds a secret", () => {
     }
   }
 });
+
+test("the ledger id is a declared input and every step that calls verify names it", () => {
+  assert.ok(
+    Object.hasOwn(recipe().inputs ?? {}, "ledger"),
+    "inputs must declare ledger, or no agent knows which ledger to verify",
+  );
+  for (const id of ["preflight", "attack", "auditor-verify"]) {
+    assert.ok(
+      String(byId(id).prompt).includes("{{ledger}}"),
+      `step ${id} calls verify but never names the ledger`,
+    );
+  }
+});
