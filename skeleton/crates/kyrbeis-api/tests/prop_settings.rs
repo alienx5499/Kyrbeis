@@ -1,24 +1,13 @@
 // proves NFR-1.3, NFR-1.4: every property test runs at least 256 cases, names
 // its requirement id and persists failures under tests/regressions/.
+use kyrbeis_test_support::layering::rs_files;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 const MIN_CASES: u64 = 256;
 // Built from parts so this file does not match its own scan.
 fn marker() -> String {
     format!("{}{}", "proptest", "!")
-}
-
-fn rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(rd) = fs::read_dir(dir) else { return };
-    for e in rd.flatten() {
-        let p = e.path();
-        if p.is_dir() {
-            rs_files(&p, out);
-        } else if p.extension().is_some_and(|x| x == "rs") {
-            out.push(p);
-        }
-    }
 }
 
 /// True when a `// proves` comment carries an id such as API-3.1 or LOOP-1.1.
@@ -128,7 +117,7 @@ fn every_property_test_conforms() {
     let mut files = vec![];
     for krate in ["kyrbeis-api", "kyrbeis-mcp"] {
         for sub in ["tests", "src"] {
-            rs_files(&root.join(krate).join(sub), &mut files);
+            files.extend(rs_files(&root.join(krate).join(sub)));
         }
     }
     let mut failures = vec![];

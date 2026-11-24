@@ -1,22 +1,12 @@
 //! Layering checks read `Cargo.toml` and `src/` as text.
 //! proves V-LAY.1, V-LAY.2, V-LAY.4, V-LAY.5, V-LAY.7
 
+use kyrbeis_test_support::layering::rs_files;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-}
-
-fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    for entry in fs::read_dir(dir).expect("read dir") {
-        let path = entry.expect("entry").path();
-        if path.is_dir() {
-            rust_files(&path, out);
-        } else if path.extension().is_some_and(|e| e == "rs") {
-            out.push(path);
-        }
-    }
 }
 
 fn dependencies_section(manifest: &str) -> String {
@@ -56,8 +46,7 @@ fn dependencies_exclude_adapters() {
 #[test]
 fn domain_has_no_io_or_async() {
     // proves V-LAY.1
-    let mut files = Vec::new();
-    rust_files(&root().join("src/domain"), &mut files);
+    let files = rs_files(&root().join("src/domain"));
     assert!(!files.is_empty(), "src/domain has no files");
     for file in files {
         let text = fs::read_to_string(&file).expect("read source");

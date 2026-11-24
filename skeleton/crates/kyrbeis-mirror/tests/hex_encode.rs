@@ -1,18 +1,7 @@
 //! Structure_Test (S12.3): `kyrbeis-mirror` encodes hex with `hex::encode`.
+use kyrbeis_test_support::layering::rs_files;
 use std::fs;
-use std::path::{Path, PathBuf};
-fn rs_files(dir: &Path) -> Vec<PathBuf> {
-    let mut out = Vec::new();
-    for e in fs::read_dir(dir).into_iter().flatten().flatten() {
-        let p = e.path();
-        if p.is_dir() {
-            out.extend(rs_files(&p));
-        } else if p.extension().is_some_and(|x| x == "rs") {
-            out.push(p);
-        }
-    }
-    out
-}
+use std::path::PathBuf;
 #[test]
 fn hex_encode_matches_vectors() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));

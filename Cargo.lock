@@ -1182,6 +1182,7 @@ dependencies = [
  "axum",
  "invoices",
  "kyrbeis-api",
+ "kyrbeis-test-support",
  "reqwest",
  "serde_json",
  "tokio",
@@ -1192,6 +1193,7 @@ name = "kyrbeis-hash"
 version = "0.1.0"
 dependencies = [
  "hex",
+ "kyrbeis-test-support",
  "proptest",
  "serde",
  "serde_json",

@@ -1,8 +1,9 @@
 //! Source rules for core code: no unwrap, unsafe, floats, IO or async.
 //! proves HSH-10, MRK-6 (H17.2)
 
+use kyrbeis_test_support::layering::rs_files;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 /// Text patterns that must not appear in non-test core code, with a class name.
 const FORBIDDEN: &[(&str, &str)] = &[
@@ -93,24 +94,12 @@ fn violations(source: &str) -> Vec<&'static str> {
     found
 }
 
-fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    for entry in fs::read_dir(dir).expect("source dir is readable") {
-        let path = entry.expect("dir entry is readable").path();
-        if path.is_dir() {
-            rust_files(&path, out);
-        } else if path.extension().is_some_and(|e| e == "rs") {
-            out.push(path);
-        }
-    }
-}
-
 #[test]
 fn hash_and_merkle_sources_have_no_unwrap_unsafe_float_or_io() {
     let hash_src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let merkle = Path::new(env!("CARGO_MANIFEST_DIR")).join("../kyrbeis-ledger/src/domain/merkle");
-    let mut files = Vec::new();
-    rust_files(&hash_src, &mut files);
-    rust_files(&merkle, &mut files);
+    let mut files = rs_files(&hash_src);
+    files.extend(rs_files(&merkle));
     assert!(
         files.len() >= 6,
         "expected hash and merkle sources, found {files:?}"

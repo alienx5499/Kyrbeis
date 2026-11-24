@@ -1,5 +1,6 @@
 // proves API-1.2, API-1.4: compose.rs is the only composition root, and no
 // file of the crate is longer than 280 lines.
+use kyrbeis_test_support::layering::rs_files;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -15,24 +16,8 @@ fn crate_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
-fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    for entry in fs::read_dir(dir).unwrap() {
-        let path = entry.unwrap().path();
-        if path.is_dir() {
-            rust_files(&path, out);
-        } else if path.extension().is_some_and(|e| e == "rs") {
-            out.push(path);
-        }
-    }
-}
-
 fn files_under(rel: &str) -> Vec<PathBuf> {
-    let mut out = Vec::new();
-    let dir = crate_dir().join(rel);
-    if dir.exists() {
-        rust_files(&dir, &mut out);
-    }
-    out
+    rs_files(&crate_dir().join(rel))
 }
 
 fn rel(path: &Path) -> String {

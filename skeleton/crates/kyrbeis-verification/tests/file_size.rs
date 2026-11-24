@@ -1,21 +1,11 @@
 //! Source files stay small: every `.rs` file under `src/` and `tests/` has at most 280 lines.
 //! proves H17.4
 
+use kyrbeis_test_support::layering::rs_files;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 const LIMIT: usize = 280;
-
-fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    for entry in fs::read_dir(dir).expect("read dir") {
-        let path = entry.expect("entry").path();
-        if path.is_dir() {
-            rust_files(&path, out);
-        } else if path.extension().is_some_and(|e| e == "rs") {
-            out.push(path);
-        }
-    }
-}
 
 fn exceeds_limit(text: &str) -> bool {
     text.lines().count() > LIMIT
@@ -25,9 +15,8 @@ fn exceeds_limit(text: &str) -> bool {
 fn verification_files_are_at_most_280_lines() {
     // proves H17.4
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let mut files = Vec::new();
-    rust_files(&root.join("src"), &mut files);
-    rust_files(&root.join("tests"), &mut files);
+    let mut files = rs_files(&root.join("src"));
+    files.extend(rs_files(&root.join("tests")));
     assert!(!files.is_empty(), "no source files found");
     let too_long: Vec<String> = files
         .iter()

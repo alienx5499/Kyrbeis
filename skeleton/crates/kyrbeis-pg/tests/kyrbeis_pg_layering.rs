@@ -2,6 +2,7 @@
 //! no API crate, no app crate, in `[dependencies]` or in `src`. It needs no
 //! database. Dev-dependencies are test-only and are not scanned.
 //! proves PGJ-1.2 (H17.3)
+use kyrbeis_test_support::layering::rs_files;
 use std::fs;
 use std::path::Path;
 
@@ -62,24 +63,12 @@ fn source_violations(source: &str) -> Vec<String> {
     found
 }
 
-fn rust_files(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
-    for entry in fs::read_dir(dir).expect("read dir") {
-        let path = entry.expect("entry").path();
-        if path.is_dir() {
-            rust_files(&path, out);
-        } else if path.extension().is_some_and(|e| e == "rs") {
-            out.push(path);
-        }
-    }
-}
-
 #[test]
 fn kyrbeis_pg_layering() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let manifest = fs::read_to_string(root.join("Cargo.toml")).expect("Cargo.toml");
     let mut found = manifest_violations(&manifest);
-    let mut files = Vec::new();
-    rust_files(&root.join("src"), &mut files);
+    let files = rs_files(&root.join("src"));
     assert!(!files.is_empty(), "no source files found under src");
     for file in files {
         let text = fs::read_to_string(&file).expect("source file");
