@@ -13,6 +13,7 @@ mod limits;
 mod loop_isolation;
 mod loop_log;
 mod loops;
+mod mirror_sync_order;
 mod narrow_handlers;
 mod openapi;
 mod pg_flow;

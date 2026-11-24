@@ -1,12 +1,12 @@
 //! Mirror sync (LOOP-2.2, LOOP-2.3). Publishing is idempotent in the Mirror
 //! (LOOP-2.4), so a repeat or a restart writes nothing new.
 use crate::catalog::Catalog;
-use kyrbeis_anchoring::app::lookup::anchor_for_ledger;
 use kyrbeis_anchoring::app::mirror::{Mirror, MirrorEntry};
 use kyrbeis_anchoring::app::ports::AnchorStore;
 use kyrbeis_anchoring::domain::state::AnchorState;
 use kyrbeis_ledger::domain::journal::LedgerId;
 use kyrbeis_ledger::{AppError, DigestStore};
+use std::collections::HashMap;
 
 /// Publishes every digest the mirror lacks without a proof, then publishes the
 /// entry again with the `.ots` bytes once its anchor is confirmed. Returns the
@@ -47,9 +47,28 @@ where
     A: AnchorStore,
     M: Mirror,
 {
-    let entries = mirror.entries(ledger).await?;
-    for (id, d) in digests.list(ledger).await? {
-        let known = entries.iter().find(|e| e.digest_id == id);
+    let mirrored = mirror.entries(ledger).await?;
+    let mut entries = HashMap::with_capacity(mirrored.len());
+    for e in &mirrored {
+        // The first entry of an id wins, as a front-to-back search would.
+        entries.entry(e.digest_id.as_str()).or_insert(e);
+    }
+    let list = digests.list(ledger).await?;
+    // One anchor read for every digest that still lacks its proof in the mirror.
+    let wanted: Vec<_> = list
+        .iter()
+        .filter(|(id, _)| !entries.get(id.as_str()).is_some_and(|e| e.ots.is_some()))
+        .map(|(id, _)| id.clone())
+        .collect();
+    let found: HashMap<String, _> = anchors
+        .get_many(&wanted)
+        .await?
+        .into_iter()
+        .filter(|a| &a.ledger == ledger)
+        .map(|a| (a.digest_id.as_str().to_owned(), a.state))
+        .collect();
+    for (id, d) in list {
+        let known = entries.get(id.as_str()).copied();
         let base = MirrorEntry {
             ledger: ledger.clone(),
             digest_id: id.clone(),
@@ -65,11 +84,10 @@ where
         if known.is_some_and(|e| e.ots.is_some()) {
             continue;
         }
-        let anchor = anchor_for_ledger(anchors, ledger, &id).await?;
-        if let Some(AnchorState::Confirmed { proof_bytes, .. }) = anchor.map(|a| a.state) {
+        if let Some(AnchorState::Confirmed { proof_bytes, .. }) = found.get(id.as_str()) {
             mirror
                 .publish(&MirrorEntry {
-                    ots: Some(proof_bytes),
+                    ots: Some(proof_bytes.clone()),
                     ..base
                 })
                 .await?;
