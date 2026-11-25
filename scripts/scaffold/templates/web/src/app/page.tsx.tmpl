@@ -1,5 +1,5 @@
 // Composition root of the web app: builds the client from the environment.
-import { createClient } from "../lib/client.js";
+import { createApiClient } from "@kyrbeis/console-kit";
 import { readConfig } from "../lib/config.js";
 import { apiStatus } from "../lib/translate.js";
 
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Page() {
   const config = readConfig(process.env);
-  const client = createClient(config.apiUrl, fetch);
+  const client = createApiClient(config.apiUrl, fetch);
   const status = await apiStatus(client);
   return (
     <>

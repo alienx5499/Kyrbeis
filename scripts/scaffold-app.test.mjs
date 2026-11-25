@@ -113,7 +113,9 @@ function referenceLists() {
   const list = (dirRel, fromName) => {
     const files = listFiles(path.join(ROOT, dirRel))
       .filter((f) => !SKIP.test(`${f}`) && !/(^|\/)(public|tests)\//.test(f))
-      .filter((f) => !f.endsWith("tsbuildinfo"));
+      .filter((f) => !f.endsWith("tsbuildinfo"))
+      // App icons are per-app brand images, like public/; the text templates cannot hold them.
+      .filter((f) => !/(^|\/)src\/app\/(favicon\.ico|apple-icon\.png|icon\.png)$/.test(f));
     const ignored = gitIgnored(dirRel, files);
     const named = (f) => f.split(fromName).join("<name>");
     return { all: files.map(named), tracked: files.filter((f) => !ignored.has(f)).map(named) };
