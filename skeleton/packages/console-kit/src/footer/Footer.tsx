@@ -17,7 +17,13 @@ function BrandMark({ brand: b, assetBase }: { brand: Brand; assetBase: string })
       {b.tile === undefined ? null : (
         <rect width={w} height={h} rx={Number(w) * 0.22} fill={b.tile} />
       )}
-      {b.path === undefined ? null : <path d={b.path} fill={b.color ?? "currentColor"} />}
+      {b.path === undefined ? null : (
+        <path
+          className={b.liftInDark ? "kk-mark-lift" : undefined}
+          d={b.path}
+          fill={b.color ?? "currentColor"}
+        />
+      )}
       {(b.shapes ?? []).map((s) => (
         <path key={s.fill} d={s.d} fill={s.fill} />
       ))}

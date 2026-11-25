@@ -114,3 +114,12 @@ it("gives every tool its own mark, never a borrowed one", () => {
   const marks = BUILT_WITH.map((b) => b.path ?? b.image ?? JSON.stringify(b.shapes));
   expect(new Set(marks).size).toBe(marks.length);
 });
+
+it("lifts the dark PostgreSQL blue to the text colour in dark mode only", () => {
+  const html = renderToStaticMarkup(<Footer />);
+  expect(html).toMatch(/<path[^>]*class="kk-mark-lift"[^>]*fill="#4169E1"/);
+  expect(footerCss).toContain('[data-theme="dark"] .kk-mark-lift{fill:currentColor}');
+  expect(footerCss).toContain(
+    '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kk-mark-lift{fill:currentColor}}',
+  );
+});

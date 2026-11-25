@@ -8,5 +8,7 @@ export const footerCss = `
 .kk-built-with-title{margin:0;font-size:1rem;font-weight:600}
 .kk-brand-list{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:var(--space-2);margin:0;padding:0;list-style:none}
 .kk-root .kk-brand-chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:2px solid var(--color-text);border-radius:6px 12px 8px 10px / 10px 6px 12px 8px;background:var(--color-surface);color:var(--color-text);font-weight:600;font-size:0.95rem;text-decoration:none}
+[data-theme="dark"] .kk-mark-lift{fill:currentColor}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kk-mark-lift{fill:currentColor}}
 .kk-root .kk-brand-chip:hover,.kk-root .kk-brand-chip:focus-visible{background:var(--color-amber);color:var(--kk-on-amber,var(--color-text))}
 `;
