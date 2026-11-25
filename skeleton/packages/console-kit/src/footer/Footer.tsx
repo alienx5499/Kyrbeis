@@ -1,4 +1,5 @@
 import { type Brand, BUILT_WITH } from "./brands.js";
+import { FooterPumpkins } from "./FooterPumpkins.js";
 
 /** A brand's mark: one path in its colour (or the text colour), Kiro's tile of coloured shapes, or a raster icon. */
 function BrandMark({ brand: b, assetBase }: { brand: Brand; assetBase: string }) {
@@ -44,6 +45,7 @@ export interface FooterProps {
 export function Footer({ howItWorksHref = "/#how-it-works", assetBase = "" }: FooterProps) {
   return (
     <footer className="kk-footer">
+      <FooterPumpkins assetBase={assetBase} />
       <div className="kk-footer-inner">
         <section className="kk-built-with" aria-labelledby="kk-built-with-title">
           <h2 id="kk-built-with-title" className="kk-built-with-title">

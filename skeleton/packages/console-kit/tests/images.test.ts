@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ART } from "../src/art.js";
+import { PUMPKINS } from "../src/footer/FooterPumpkins.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 const WEBS = ["apps/agent-witness/web", "apps/invoice-trail/web", "site/web"];
@@ -54,13 +55,18 @@ function sources(dir: string): string[] {
 }
 
 describe("images_have_sizes_and_quality", () => {
-  const byFile = new Map<string, { width: number; height: number }>(
-    Object.values(ART).map((a) => [a.file, a]),
-  );
+  const byFile = new Map<string, { width: number; height: number }>([
+    ...Object.values(ART).map((a) => [a.file, a] as const),
+    ...PUMPKINS.flatMap((p) =>
+      ["dark", "lit"].map((k) => [`pumpkins/pk${p.n}-${k}.png`, p] as const),
+    ),
+  ]);
 
   it.each(WEBS)("%s: every art file matches the manifest pixel size", (web) => {
     const dir = join(ROOT, web, "public", "art");
-    const files = readdirSync(dir);
+    const files = readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) =>
+      /\.\w+$/.test(f),
+    );
     expect(files.length).toBeGreaterThan(0);
     for (const f of files) {
       const entry = byFile.get(f);

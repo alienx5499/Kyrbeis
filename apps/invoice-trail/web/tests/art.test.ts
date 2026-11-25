@@ -62,6 +62,7 @@ describe("art_files_exist_and_are_used", () => {
 
   it("has no file in public/art that the app does not use", () => {
     const files = readdirSync(ART_DIR).sort();
-    expect(files).toEqual([...used.map((n) => ART[n].file), ...iconFiles()].sort());
+    // pumpkins/ holds the shared footer's art, checked by the console kit's footer tests
+    expect(files).toEqual([...used.map((n) => ART[n].file), ...iconFiles(), "pumpkins"].sort());
   });
 });
