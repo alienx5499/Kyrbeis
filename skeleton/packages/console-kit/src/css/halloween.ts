@@ -3,8 +3,12 @@
  * prefers-reduced-motion: reduce block of the stylesheet; the components also stop moving. */
 export const halloweenCss = `
 .kk-halloween{position: fixed;inset:0;z-index:20;pointer-events: none;overflow:hidden}
+.kk-lantern-layer{position:absolute;left:0;top:0;width:100%;height:100vh;overflow:clip;pointer-events:none;z-index:20}
 .kk-rope{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.kk-rope path{fill:none;stroke:var(--color-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kk-rope use{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.kk-rope-shadow{stroke:color-mix(in srgb,var(--color-text) 22%,transparent);stroke-width:4;transform:translate(1.5px,1px)}
+.kk-rope-cord{stroke:var(--color-text);stroke-width:3}
+.kk-rope-strand{stroke:color-mix(in srgb,var(--color-text) 50%,var(--color-bg));stroke-width:1.6;stroke-linecap:butt;stroke-dasharray:2.5 2.5}
 .kk-hang{position:absolute;left:0;top:0;width:64px;transform-origin:50% 0;touch-action:none;cursor:grab;will-change:transform;pointer-events:auto}
 .kk-hang[data-held]{cursor:grabbing}
 .kk-hang-art{position:relative}

@@ -2,6 +2,7 @@
 // proves N2
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { baseCss } from "../src/css/base.js";
 import { halloweenCss } from "../src/css/halloween.js";
 import { Halloween } from "../src/halloween/Halloween.js";
 
@@ -96,6 +97,44 @@ describe("halloween layer", () => {
     });
     expect(still.container.querySelector<HTMLElement>(".kk-pk-face")?.style.opacity).toBe("0.95");
     vi.useRealTimers();
+  });
+
+  it("draws the rope as twisted strands over a darker cord with a soft shadow", () => {
+    stubMedia(() => false);
+    const { container } = render(<Halloween />);
+    const path = container.querySelector(".kk-rope defs path") as SVGPathElement;
+    const uses = [...container.querySelectorAll(".kk-rope use")];
+    expect(uses.map((u) => u.getAttribute("class"))).toEqual([
+      "kk-rope-shadow",
+      "kk-rope-cord",
+      "kk-rope-strand",
+    ]);
+    for (const u of uses) expect(u.getAttribute("href")).toBe(`#${path.id}`);
+    expect(halloweenCss).toMatch(/\.kk-rope-strand\{[^}]*stroke-dasharray:/);
+    expect(halloweenCss).toMatch(/\.kk-rope-cord\{[^}]*stroke:var\(--color-text\)/);
+    expect(halloweenCss).toMatch(/\.kk-rope-shadow\{[^}]*transform:translate/);
+    expect(halloweenCss).toMatch(/\.kk-rope use\{[^}]*stroke-linecap:round/);
+  });
+
+  it("ties the lantern's rope to the header, so they always move together", () => {
+    stubMedia(() => false);
+    const { container } = render(
+      <>
+        <header className="kk-header" />
+        <Halloween />
+      </>,
+    );
+    const header = container.querySelector(".kk-header") as HTMLElement;
+    const layer = header.querySelector(".kk-lantern-layer") as HTMLElement;
+    expect(layer.getAttribute("aria-hidden")).toBe("true");
+    expect(layer.querySelector("[data-lantern]")).not.toBeNull();
+    expect(layer.querySelector(".kk-rope")).not.toBeNull();
+    expect(container.querySelector(".kk-halloween [data-lantern]")).toBeNull();
+    // no rubber-band bounce that would pull the page away from a fixed layer
+    expect(baseCss).toContain("html,body{overscroll-behavior-y:none}");
+    expect(halloweenCss).toMatch(
+      /\.kk-lantern-layer\{position:absolute;left:0;top:0;width:100%;height:100vh;overflow:clip;pointer-events:none/,
+    );
   });
 
   it("renders without matchMedia", () => {

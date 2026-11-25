@@ -2,6 +2,7 @@
 export const baseCss = `
 body,.kk-root{background-color:var(--color-bg);background-image:radial-gradient(color-mix(in srgb,var(--color-text) 6%,transparent) 1px,transparent 1.6px),radial-gradient(color-mix(in srgb,var(--color-text) 4%,transparent) 1px,transparent 1.6px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px}
 body{margin:0}
+html,body{overscroll-behavior-y:none}
 .kk-root{color:var(--color-text);font-family:var(--font-body,"Comic Sans MS",cursive);font-size:18px;line-height:1.5;min-height:100%}
 .kk-root *,.kk-root *::before,.kk-root *::after{box-sizing:border-box}
 .kk-root h1,.kk-root h2,.kk-root h3{font-family:var(--font-heading,"Comic Sans MS",cursive);font-weight:400;margin:0 0 var(--space-3);line-height:1.2}

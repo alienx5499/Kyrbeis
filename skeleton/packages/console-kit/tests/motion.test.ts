@@ -51,7 +51,7 @@ describe("reduced_motion_disables_animation", () => {
 
   it("has no scroll-driven motion", () => {
     expect(styles).not.toMatch(
-      /scroll-behavior|animation-timeline|scroll-timeline|view-timeline|IntersectionObserver/,
+      /(?<!over)scroll-behavior|animation-timeline|scroll-timeline|view-timeline|IntersectionObserver/,
     );
   });
 });

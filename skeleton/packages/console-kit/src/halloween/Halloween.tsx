@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Bat } from "./Bat.js";
 import { Lantern } from "./Lantern.js";
 
@@ -10,6 +11,8 @@ function matches(query: string): boolean {
 interface Mounted {
   still: boolean;
   bat: boolean;
+  /** The sticky header the rope is tied to; the lantern renders inside it so the two never part. */
+  header: Element | null;
 }
 
 /**
@@ -22,13 +25,24 @@ export function Halloween({ assetBase = "" }: { assetBase?: string }) {
   useEffect(() => {
     const still = matches("(prefers-reduced-motion: reduce)");
     const fine = matches("(hover: hover) and (pointer: fine)");
-    setMounted({ still, bat: fine && !still });
+    setMounted({ still, bat: fine && !still, header: document.querySelector(".kk-header") });
   }, []);
   if (mounted === null) return null;
+  const lantern = <Lantern still={mounted.still} assetBase={assetBase} />;
   return (
-    <div className="kk-halloween" aria-hidden="true">
-      <Lantern still={mounted.still} assetBase={assetBase} />
-      {mounted.bat ? <Bat /> : null}
-    </div>
+    <>
+      <div className="kk-halloween" aria-hidden="true">
+        {mounted.header === null ? lantern : null}
+        {mounted.bat ? <Bat /> : null}
+      </div>
+      {mounted.header === null
+        ? null
+        : createPortal(
+            <div className="kk-lantern-layer" aria-hidden="true">
+              {lantern}
+            </div>,
+            mounted.header,
+          )}
+    </>
   );
 }

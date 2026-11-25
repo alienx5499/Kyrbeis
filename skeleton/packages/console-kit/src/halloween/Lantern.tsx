@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { LIT, startFlicker } from "./flicker.js";
 import { LINKS, makeRope, type RopePoint, ropeLength, ropeShape, stepRope } from "./rope.js";
 
@@ -22,6 +22,7 @@ export function Lantern({ still, assetBase }: { still: boolean; assetBase: strin
   const hangRef = useRef<HTMLDivElement>(null);
   const ropeRef = useRef<SVGPathElement>(null);
   const faceRef = useRef<HTMLImageElement>(null);
+  const ropeId = `kk-rope${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
   useEffect(() => {
     if (still || faceRef.current === null) return;
@@ -39,7 +40,9 @@ export function Lantern({ still, assetBase }: { still: boolean; assetBase: strin
     const end = () => pts[LINKS - 1] as RopePoint;
 
     const render = () => {
-      const s = ropeShape(pts, window.screenX, window.screenY);
+      // Drawn relative to its layer (the header, or the fixed layer), so it moves with the header.
+      const at = hang.parentElement?.getBoundingClientRect();
+      const s = ropeShape(pts, window.screenX + (at?.left ?? 0), window.screenY + (at?.top ?? 0));
       rope.setAttribute("d", s.d);
       hang.style.transform = `translate(${s.x - hang.offsetWidth / 2}px, ${s.y - 2}px) rotate(${s.angle}rad)`;
     };
@@ -150,7 +153,12 @@ export function Lantern({ still, assetBase }: { still: boolean; assetBase: strin
   return (
     <>
       <svg className="kk-rope" aria-hidden="true" focusable="false">
-        <path ref={ropeRef} d="" />
+        <defs>
+          <path id={ropeId} ref={ropeRef} d="" />
+        </defs>
+        <use className="kk-rope-shadow" href={`#${ropeId}`} />
+        <use className="kk-rope-cord" href={`#${ropeId}`} />
+        <use className="kk-rope-strand" href={`#${ropeId}`} />
       </svg>
       <div className="kk-hang" ref={hangRef} data-lantern="">
         <div className="kk-hang-glow" />
