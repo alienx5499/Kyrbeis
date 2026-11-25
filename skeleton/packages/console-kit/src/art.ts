@@ -56,12 +56,17 @@ export const ART = {
     alt: "A hand-drawn diagram of the ledger, the anchors and the public mirror",
   },
   seal: { file: "seal.webp", width: 640, height: 640, alt: "A round wax seal stamped on a page" },
-  "logo-mark-32": { file: "logo-mark-32.png", width: 32, height: 32, alt: "Kyrbeis logo mark" },
+  "logo-mark-256": {
+    file: "logo-mark-256.png",
+    width: 256,
+    height: 256,
+    alt: "Kyrbeis logo mark",
+  },
   "logo-mark-180": { file: "logo-mark-180.png", width: 180, height: 180, alt: "Kyrbeis logo mark" },
-  "logo-mark-ink-32": {
-    file: "logo-mark-ink-32.png",
-    width: 32,
-    height: 32,
+  "logo-mark-ink-256": {
+    file: "logo-mark-ink-256.png",
+    width: 256,
+    height: 256,
     alt: "Kyrbeis logo mark",
   },
   "logo-mark-ink-180": {
