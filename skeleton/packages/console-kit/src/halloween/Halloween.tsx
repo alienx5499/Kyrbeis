@@ -17,7 +17,7 @@ interface Mounted {
  * and a bat that follows a fine pointer. Decorative only (N2): hidden from assistive tech, never
  * focusable, never in the way of text. Reduced motion: the lantern hangs still and the bat stays away.
  */
-export function Halloween() {
+export function Halloween({ assetBase = "" }: { assetBase?: string }) {
   const [mounted, setMounted] = useState<Mounted | null>(null);
   useEffect(() => {
     const still = matches("(prefers-reduced-motion: reduce)");
@@ -27,7 +27,7 @@ export function Halloween() {
   if (mounted === null) return null;
   return (
     <div className="kk-halloween" aria-hidden="true">
-      <Lantern still={mounted.still} />
+      <Lantern still={mounted.still} assetBase={assetBase} />
       {mounted.bat ? <Bat /> : null}
     </div>
   );

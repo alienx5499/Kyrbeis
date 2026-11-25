@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { PumpkinArt } from "./PumpkinArt.js";
+import { LIT, startFlicker } from "./flicker.js";
 import { LINKS, makeRope, type RopePoint, ropeLength, ropeShape, stepRope } from "./rope.js";
 
 /** Where the rope is tied: under the header, near its right edge, as in the approved mock. */
@@ -18,9 +18,15 @@ function pivotOnScreen(): [number, number] {
  * simulated in screen pixels, so moving the window drags the top while the rest keeps its inertia.
  * Grab it, throw it, brush past it, or scroll. With reduced motion it hangs still.
  */
-export function Lantern({ still }: { still: boolean }) {
+export function Lantern({ still, assetBase }: { still: boolean; assetBase: string }) {
   const hangRef = useRef<HTMLDivElement>(null);
   const ropeRef = useRef<SVGPathElement>(null);
+  const faceRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    if (still || faceRef.current === null) return;
+    return startFlicker([faceRef.current]);
+  }, [still]);
 
   useEffect(() => {
     const hang = hangRef.current;
@@ -148,9 +154,25 @@ export function Lantern({ still }: { still: boolean }) {
       </svg>
       <div className="kk-hang" ref={hangRef} data-lantern="">
         <div className="kk-hang-glow" />
-        <svg viewBox="0 0 120 110" aria-hidden="true" focusable="false">
-          <PumpkinArt />
-        </svg>
+        <div className="kk-hang-art">
+          <img src={`${assetBase}/art/pumpkins/pk0-dark.png`} width={153} height={147} alt="" />
+          <img
+            className="kk-pk-hole"
+            src={`${assetBase}/art/pumpkins/pk0-hole.png`}
+            width={153}
+            height={147}
+            alt=""
+          />
+          <img
+            ref={faceRef}
+            style={{ opacity: LIT }}
+            className="kk-pk-face"
+            src={`${assetBase}/art/pumpkins/pk0-lit.png`}
+            width={153}
+            height={147}
+            alt=""
+          />
+        </div>
       </div>
     </>
   );

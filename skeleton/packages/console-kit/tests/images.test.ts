@@ -58,7 +58,7 @@ describe("images_have_sizes_and_quality", () => {
   const byFile = new Map<string, { width: number; height: number }>([
     ...Object.values(ART).map((a) => [a.file, a] as const),
     ...PUMPKINS.flatMap((p) =>
-      ["dark", "lit"].map((k) => [`pumpkins/pk${p.n}-${k}.png`, p] as const),
+      ["dark", "hole", "lit"].map((k) => [`pumpkins/pk${p.n}-${k}.png`, p] as const),
     ),
   ]);
 

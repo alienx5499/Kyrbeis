@@ -53,9 +53,7 @@ export const loaderCss = `
 @keyframes kk-seal{0%,74%{transform:translateY(-50px) scale(1.4);opacity:0}82%,96%{transform:none;opacity:1}100%{transform:none;opacity:0}}
 ${PAUSE}{animation-play-state:paused}
 .kk-ldr-halo{transform-box:fill-box;transform-origin:center;animation:kk-blinkhalo var(--kk-blink-dur,2.6s) linear var(--kk-blink-delay,0s) infinite}
-.kk-ldr-scene .kk-pk-face{animation:kk-blinkface var(--kk-blink-dur,2.6s) linear var(--kk-blink-delay,0s) infinite}
 @keyframes kk-blinkhalo{0%{opacity:.9;transform:scale(1)}9%{opacity:.35;transform:scale(.93)}13%{opacity:1;transform:scale(1.04)}31%{opacity:.85}34%{opacity:.2;transform:scale(.9)}37%{opacity:.95;transform:scale(1.02)}58%{opacity:.8}71%{opacity:.5;transform:scale(.96)}74%{opacity:1;transform:scale(1.05)}88%{opacity:.75}100%{opacity:.9;transform:scale(1)}}
-@keyframes kk-blinkface{0%{fill:var(--kk-pk-flame)}9%{fill:var(--kk-pk-ember-1)}13%{fill:var(--kk-pk-flame-hot)}31%{fill:var(--kk-pk-flame)}34%{fill:var(--kk-pk-ember-2)}37%{fill:var(--kk-pk-flame-3)}58%{fill:var(--kk-pk-flame-4)}71%{fill:var(--kk-pk-ember-3)}74%{fill:var(--kk-pk-flame-hot)}88%{fill:var(--kk-pk-flame-4)}100%{fill:var(--kk-pk-flame)}}
 .kk-ldr-dots i{font-style:normal;animation:kk-dot 1.2s infinite;opacity:0}
 .kk-ldr-dots i:nth-child(2){animation-delay:.2s}.kk-ldr-dots i:nth-child(3){animation-delay:.4s}
 @keyframes kk-dot{0%,20%{opacity:0}40%,100%{opacity:1}}

@@ -46,10 +46,21 @@ describe("footer pumpkins", () => {
     }
   });
 
+  it("puts a dark carved hole under each face, between the body and the lit face", () => {
+    const html = renderToStaticMarkup(<FooterPumpkins assetBase="/z" />);
+    for (let i = 0; i < 5; i++) {
+      expect(html).toMatch(
+        new RegExp(
+          `pk${i}-dark\\.png"[^>]*/><img[^>]*class="kk-pk-hole"[^>]*src="/z/art/pumpkins/pk${i}-hole\\.png"[^>]*/><img[^>]*class="kk-pumpkin-face"`,
+        ),
+      );
+    }
+  });
+
   it("is decorative and starts with faces lit before hydration", () => {
     const html = renderToStaticMarkup(<FooterPumpkins assetBase="" />);
     expect(html).toMatch(/^<div[^>]*class="kk-footer-pumpkins"[^>]*aria-hidden="true"/);
-    expect(html.match(/class="kk-pumpkin-face"[^>]*style="opacity:0.9"/g)).toHaveLength(5);
+    expect(html.match(/class="kk-pumpkin-face"[^>]*style="opacity:0.95"/g)).toHaveLength(5);
   });
 
   it("keeps the film's relative widths with the tallest pumpkin 96px high, from 2x files", () => {
@@ -84,7 +95,7 @@ describe("footer pumpkins", () => {
     stubMedia(true);
     const { container } = render(<FooterPumpkins assetBase="" />);
     act(() => vi.advanceTimersByTime(5000));
-    expect(faces(container)).toEqual(Array(5).fill("0.9"));
+    expect(faces(container)).toEqual(Array(5).fill("0.95"));
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -97,7 +108,7 @@ describe("footer pumpkins", () => {
   it("ships every pumpkin image at its listed size in all three zones", () => {
     for (const web of ["site/web", "apps/agent-witness/web", "apps/invoice-trail/web"]) {
       for (const p of PUMPKINS) {
-        for (const kind of ["dark", "lit"]) {
+        for (const kind of ["dark", "hole", "lit"]) {
           const b = readFileSync(
             join(ROOT, web, "public", "art", "pumpkins", `pk${p.n}-${kind}.png`),
           );

@@ -8,7 +8,7 @@ export const footerCss = `
 .kk-footer-pumpkins{position:absolute;bottom:calc(100% + 1.5px);right:calc(var(--space-4) + max(0px, (100% - 2 * var(--space-4) - 68rem) / 2));display:flex;align-items:flex-end;gap:calc(14px * var(--kk-pk-scale));pointer-events:none}
 .kk-pumpkin{position:relative;display:block}
 .kk-pumpkin img{display:block;width:100%;height:auto}
-.kk-pumpkin .kk-pumpkin-face{position:absolute;left:0;top:0}
+.kk-pumpkin .kk-pk-hole,.kk-pumpkin .kk-pumpkin-face{position:absolute;left:0;top:0}
 @media (max-width: 640px){.kk-footer{--kk-pk-scale:0.3333}}
 .kk-built-with-title{margin:0;font-size:1rem;font-weight:600}
 .kk-brand-list{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:var(--space-2);margin:0;padding:0;list-style:none}

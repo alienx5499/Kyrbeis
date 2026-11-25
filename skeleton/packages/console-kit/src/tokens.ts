@@ -101,31 +101,12 @@ export function tokensToCss(t: Tokens): string {
   return out.join("");
 }
 
-/** The jack-o'-lantern palette from the approved mock: the same in light and dark. */
-const PUMPKIN: Record<string, string> = {
-  body: "#e0843a",
-  leaf: "#5c7a3a",
-  outline: "#14161c",
-  flame: "#ffd36b",
-  "flame-2": "#ffb43c",
-  "flame-3": "#ffe69a",
-  "flame-4": "#ffc65a",
-  "flame-5": "#ffa82e",
-  "flame-hot": "#fff0b0",
-  "ember-1": "#c98a2e",
-  "ember-2": "#a8721f",
-  "ember-3": "#d9962f",
-};
-const pumpkinCss = Object.entries(PUMPKIN)
-  .map(([k, v]) => `--kk-pk-${k}:${v};`)
-  .join("");
-
 /** The four theme blocks: root, forced light, forced dark, and dark when the system asks and nothing is forced. */
 export function themeBlocks(): string {
   const l = tokensToCss(light);
   const d = tokensToCss(dark);
   return [
-    `:root{${l}${pumpkinCss}color-scheme:light}`,
+    `:root{${l}color-scheme:light}`,
     `[data-theme="light"]{${l}color-scheme:light}`,
     `[data-theme="dark"]{${d}color-scheme:dark}`,
     `@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dark"]){${d}color-scheme:dark}}`,

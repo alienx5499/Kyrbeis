@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useId, useReducer, useRef, useState } from "react";
+import { startFlicker } from "../halloween/flicker.js";
 import { type Blink, LoaderScene } from "./LoaderScene.js";
 import { exitPlan, initialLoader, stepLoader } from "./loaderModel.js";
 
@@ -71,6 +72,12 @@ export function Loader({ pending, assetBase = "" }: LoaderProps) {
   useEffect(() => {
     dispatch({ type: "pending", pending });
   }, [pending]);
+  // The faces are lit from the first paint; after hydration each flickers on its own random clock.
+  const shown = model.phase !== "hidden";
+  useEffect(() => {
+    if (!shown || prefersReducedMotion() || rootRef.current === null) return;
+    return startFlicker(rootRef.current.querySelectorAll<SVGElement>(".kk-pk-face"));
+  }, [shown]);
   // Ready: finish the carve fast and freeze on the seal.
   useEffect(() => {
     if (model.phase !== "running" || !model.ready) return;

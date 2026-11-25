@@ -5,7 +5,7 @@ import { PageLoader } from "../loader/Loader.js";
 import { ThemeScope } from "../theme.js";
 
 export interface AppShellProps {
-  /** The zone's basePath, for loader art and footer marks ("" for the site). */
+  /** The zone's basePath, for loader, lantern and footer art ("" for the site). */
   assetBase: string;
   /** The zone's header (it reads the current path, which the Kit cannot). */
   header: ReactNode;
@@ -17,7 +17,7 @@ export function AppShell({ assetBase, header, children }: AppShellProps) {
   return (
     <ThemeScope theme="system">
       <PageLoader assetBase={assetBase} />
-      <Halloween />
+      <Halloween assetBase={assetBase} />
       {header}
       <main id="main" className="kk-page kk-main">
         {children}

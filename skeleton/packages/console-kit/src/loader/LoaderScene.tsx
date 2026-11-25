@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { PumpkinArt } from "../halloween/PumpkinArt.js";
+import { LIT } from "../halloween/flicker.js";
 
 export interface Blink {
   duration: string;
@@ -12,7 +12,7 @@ interface SceneProps {
   blinks: readonly [Blink, Blink];
 }
 
-// Custom properties inherit, so the halo and the face inside share one clock.
+// The halo blinks on its own CSS clock; the face flickers at random once the page hydrates.
 const blinkStyle = (b: Blink) =>
   ({ "--kk-blink-dur": b.duration, "--kk-blink-delay": b.delay }) as CSSProperties;
 
@@ -42,7 +42,7 @@ function ThemedLayer({ name, layer }: { name: string; layer: (name: string) => s
   );
 }
 
-/** Two blinking lanterns either side of the logo being carved: chisel, lines, sparks, then the seal. */
+/** Two blinking lanterns (the film's painted pumpkins, one of each kind) either side of the logo being carved: chisel, lines, sparks, then the seal. */
 export function LoaderScene({ assetBase, maskId, blinks }: SceneProps) {
   const layer = (name: string) => `${assetBase}/logo/${name}.png`;
   return (
@@ -60,19 +60,29 @@ export function LoaderScene({ assetBase, maskId, blinks }: SceneProps) {
           </g>
         </mask>
       </defs>
-      {([212, 812] as const).map((cx, k) => (
+      {(
+        [
+          [212, 4],
+          [812, 1],
+        ] as const
+      ).map(([cx, pk], k) => (
         <g key={cx} data-pumpkin="" style={blinkStyle(blinks[k] as Blink)}>
           <circle className="kk-ldr-halo" cx={cx} cy="765" r="150" fill={`url(#${maskId}-glow)`} />
-          <svg
-            x={cx - 100}
-            y="666"
-            width="200"
-            height="184"
-            viewBox="0 0 120 110"
-            aria-hidden="true"
-          >
-            <PumpkinArt />
-          </svg>
+          {(["dark", "hole", "lit"] as const).map((kind) => (
+            <image
+              key={kind}
+              className={
+                kind === "dark" ? undefined : kind === "hole" ? "kk-pk-hole" : "kk-pk-face"
+              }
+              href={`${assetBase}/art/pumpkins/pk${pk}-${kind}.png`}
+              x={cx - 100}
+              y="666"
+              width="200"
+              height="184"
+              preserveAspectRatio="xMidYMax meet"
+              style={kind === "lit" ? { opacity: LIT } : undefined}
+            />
+          ))}
         </g>
       ))}
       <ThemedLayer name="base" layer={layer} />

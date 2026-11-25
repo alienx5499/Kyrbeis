@@ -111,6 +111,54 @@ describe("loader", () => {
     const clocks = pumpkins.map((p) => p.style.getPropertyValue("--kk-blink-delay"));
     expect(clocks.every((c) => c !== "")).toBe(true);
   });
+
+  it("draws each lantern from the film's painted pumpkins, a different one each side", () => {
+    stubMotion(false);
+    const view = render(<Loader pending={true} assetBase="/zone" />);
+    const pumpkins = [...view.container.querySelectorAll<SVGGElement>("[data-pumpkin]")];
+    const files = pumpkins.map((p) => {
+      expect(p.querySelector("circle.kk-ldr-halo")).not.toBeNull(); // the glow shows before the art loads
+      const [dark, hole, face] = [...p.querySelectorAll("image")];
+      expect(face?.style.opacity).toBe("0.95"); // lit on the first frame
+      const href = dark?.getAttribute("href") ?? "";
+      expect(hole?.getAttribute("class")).toBe("kk-pk-hole");
+      expect(hole?.getAttribute("href")).toBe(href.replace("-dark", "-hole"));
+      expect(href).toMatch(/^\/zone\/art\/pumpkins\/pk\d-dark\.png$/);
+      expect(face?.getAttribute("class")).toBe("kk-pk-face");
+      expect(face?.getAttribute("href")).toBe(href.replace("-dark", "-lit"));
+      for (const img of [dark, hole, face]) {
+        expect(img?.getAttribute("width")).toBe("200");
+        expect(img?.getAttribute("height")).toBe("184");
+      }
+      return href;
+    });
+    expect(new Set(files).size).toBe(2);
+    expect(view.container.querySelector("[data-pumpkin] svg")).toBeNull();
+  });
+
+  it("flickers each lit face at random after hydration, and keeps them lit when still", () => {
+    expect(loaderCss).not.toContain("kk-blinkface");
+    expect(loaderCss).not.toMatch(/\.kk-pk-face\{[^}]*animation/);
+    vi.useFakeTimers();
+    stubMotion(false);
+    const view = render(<Loader pending={true} />);
+    const faces = [...view.container.querySelectorAll<SVGElement>("image.kk-pk-face")];
+    const seen = faces.map(() => new Set<string>());
+    for (let k = 0; k < 60; k++) {
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+      for (const [i, f] of faces.entries()) seen[i]?.add(f.style.opacity);
+    }
+    for (const s of seen) expect(s.size).toBeGreaterThan(3);
+    cleanup();
+    stubMotion(true);
+    const still = render(<Loader pending={true} />);
+    advance(3000);
+    for (const f of still.container.querySelectorAll<SVGElement>("image.kk-pk-face")) {
+      expect(f.style.opacity).toBe("0.95");
+    }
+  });
 });
 
 describe("loader model", () => {
