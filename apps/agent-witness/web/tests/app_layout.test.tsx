@@ -31,7 +31,7 @@ describe("layout_has_boot_header_and_main", () => {
   it("renders one 40px header mark per theme, ink mark for light and plain mark for dark", () => {
     const logos = [...html.matchAll(/<img[^>]*>/g)]
       .map((m) => m[0])
-      .filter((l) => !l.includes("kk-loader-layer"));
+      .filter((l) => l.includes("kk-mark-")); // the footer credits use images too
     expect(logos).toHaveLength(2);
     const light = logos.find((l) => l.includes("kk-mark-ink")) ?? "";
     const dark = logos.find((l) => l.includes("kk-mark-dark")) ?? "";

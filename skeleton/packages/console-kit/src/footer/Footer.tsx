@@ -1,7 +1,9 @@
 import { type Brand, BUILT_WITH } from "./brands.js";
 
-/** A brand's mark: one path in its colour (or the text colour), or Kiro's tile of coloured shapes. */
-function BrandMark({ brand: b }: { brand: Brand }) {
+/** A brand's mark: one path in its colour (or the text colour), Kiro's tile of coloured shapes, or a raster icon. */
+function BrandMark({ brand: b, assetBase }: { brand: Brand; assetBase: string }) {
+  if (b.image !== undefined)
+    return <img src={`${assetBase}/${b.image}`} width={16} height={16} alt="" />;
   if (b.path === undefined && b.shapes === undefined) return null;
   const [, , w = "24", h = "24"] = (b.viewBox ?? "0 0 24 24").split(" ");
   return (
@@ -28,10 +30,12 @@ const LICENSE_URL = `${SOURCE_URL}/blob/main/LICENSE`;
 
 export interface FooterProps {
   howItWorksHref?: string;
+  /** Where the zone serves /public files from (its basePath); empty at the site root. */
+  assetBase?: string;
 }
 
 /** The shared footer of every page (N11): what Kyrbeis is built with, then how it works, source and licence. */
-export function Footer({ howItWorksHref = "/#how-it-works" }: FooterProps) {
+export function Footer({ howItWorksHref = "/#how-it-works", assetBase = "" }: FooterProps) {
   return (
     <footer className="kk-footer">
       <div className="kk-footer-inner">
@@ -49,7 +53,7 @@ export function Footer({ howItWorksHref = "/#how-it-works" }: FooterProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <BrandMark brand={b} />
+                  <BrandMark brand={b} assetBase={assetBase} />
                   <span>{b.name}</span>
                 </a>
               </li>

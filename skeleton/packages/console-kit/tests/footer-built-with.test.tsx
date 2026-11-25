@@ -1,26 +1,91 @@
 // The shared footer credits what Kyrbeis runs on, with real links, and its links animate like the rest.
+
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { baseCss } from "../src/css/base.js";
 import { footerCss } from "../src/css/footer.js";
+import { BUILT_WITH } from "../src/footer/brands.js";
 import { Footer } from "../src/footer/Footer.js";
 
 const html = renderToStaticMarkup(<Footer />);
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
+
+// The README's tools table, top to bottom.
+const README_ORDER = [
+  "Kiro",
+  "Kiro Crew",
+  "MCP",
+  "Rust",
+  "PostgreSQL",
+  "Neon",
+  "OpenTimestamps",
+  "Bitcoin",
+  "GitHub",
+  "Next.js",
+  "Render",
+  "Vercel",
+];
 
 describe("footer built with", () => {
+  it("credits the same twelve tools as the README, in its order", () => {
+    expect(BUILT_WITH.map((b) => b.name)).toEqual(README_ORDER);
+    const readme = readFileSync(join(ROOT, "README.md"), "utf8");
+    const table = readme.slice(readme.indexOf("## Tools and where they are used"));
+    let at = 0;
+    for (const name of README_ORDER) {
+      const i = table.indexOf(`alt="${name} logo"`, at);
+      expect(i, `${name} in README tools table after the previous tool`).toBeGreaterThan(-1);
+      at = i;
+    }
+  });
+
+  it("gives every tool a mark and an https link to its official site", () => {
+    const hosts: Record<string, string> = {
+      "Kiro Crew": "kiro.dev",
+      MCP: "modelcontextprotocol.io",
+      PostgreSQL: "www.postgresql.org",
+      Bitcoin: "bitcoin.org",
+      GitHub: "github.com",
+    };
+    for (const b of BUILT_WITH) {
+      expect(b.path ?? b.shapes ?? b.image, `${b.name} mark`).toBeDefined();
+      const url = new URL(b.href);
+      expect(url.protocol, b.name).toBe("https:");
+      if (hosts[b.name] !== undefined) expect(url.host, b.name).toBe(hosts[b.name]);
+      expect(b.use.length, `${b.name} tooltip`).toBeGreaterThan(0);
+    }
+  });
+
+  it("serves raster marks from the zone's own public folder", () => {
+    for (const b of BUILT_WITH.filter((x) => x.image !== undefined)) {
+      for (const web of ["site/web", "apps/agent-witness/web", "apps/invoice-trail/web"]) {
+        expect(() => readFileSync(join(ROOT, web, "public", b.image as string))).not.toThrow();
+      }
+      const zoned = renderToStaticMarkup(<Footer assetBase="/witness" />);
+      expect(zoned).toMatch(
+        new RegExp(`<img[^>]*src="/witness/${b.image}"[^>]*width="16"[^>]*height="16"[^>]*alt=""`),
+      );
+    }
+  });
+
   it("lists each tool as a chip that opens its site in a new tab", () => {
     expect(html).toContain(">Built with<");
-    for (const name of ["Kiro", "Rust", "Next.js", "Neon", "Render", "Vercel", "OpenTimestamps"]) {
+    for (const name of README_ORDER) {
       expect(html).toMatch(
         new RegExp(
-          `class="kk-brand-chip"[^>]*target="_blank" rel="noopener noreferrer"[^>]*>(?:<svg[^>]*aria-hidden="true"[^>]*>.*?</svg>)?<span>${name.replace(".", "\\.")}</span>`,
+          `class="kk-brand-chip"[^>]*target="_blank" rel="noopener noreferrer"[^>]*>(?:<svg[^>]*aria-hidden="true"[^>]*>.*?</svg>|<img[^>]*alt=""/>)<span>${name.replace(".", "\\.")}</span>`,
         ),
       );
     }
   });
 
   it("shows every mark, in the brand colour where the brand has one", () => {
-    expect(html.match(/class="kk-brand-chip"[^>]*><svg/g)).toHaveLength(7);
+    expect(html.match(/class="kk-brand-chip"[^>]*><svg/g)).toHaveLength(10);
+    expect(html.match(/class="kk-brand-chip"[^>]*><img/g)).toHaveLength(2); // Kiro Crew, OpenTimestamps
+    expect(html).toContain('fill="#4169E1"'); // PostgreSQL blue
     expect(html).toMatch(/<rect[^>]*fill="#9046FF"/); // Kiro's purple tile
     expect(html).toContain('fill="#34D59A"'); // Neon green
     expect(html).toContain('fill="#F7931A"'); // Bitcoin orange
@@ -43,4 +108,9 @@ describe("footer built with", () => {
     );
     expect(baseCss).toMatch(/\.kk-root \.kk-footer-link::after/);
   });
+});
+
+it("gives every tool its own mark, never a borrowed one", () => {
+  const marks = BUILT_WITH.map((b) => b.path ?? b.image ?? JSON.stringify(b.shapes));
+  expect(new Set(marks).size).toBe(marks.length);
 });
