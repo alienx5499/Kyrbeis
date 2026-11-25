@@ -7,18 +7,40 @@ export const MESSAGES: Record<string, string> = {
 };
 const FAILED = "Could not reach the ledger.";
 
+/** The visitor address and the proxy key the API trusts it with; both are needed to forward. */
+export interface Forward {
+  ip?: string;
+  key?: string;
+}
+
 /**
- * The one POST in this app, and it carries no credentials: `POST /sandbox` needs no token.
+ * The visitor address Vercel sets on the incoming request: the first `x-forwarded-for` entry, else
+ * `x-real-ip`. Vercel overwrites both, so a browser cannot choose them.
+ */
+export function visitorIp(headers: Headers): string | undefined {
+  const ip =
+    headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip")?.trim();
+  return ip || undefined;
+}
+
+/**
+ * The one POST in this app. `POST /sandbox` needs no token; with an address and the proxy key it
+ * names the visitor so each one has their own rate limit.
  * Returns only the new ledger id; a refusal throws an ApiError with a short message.
  */
 export async function createSandbox(
   baseUrl: string,
   fetchImpl: typeof fetch,
+  forward?: Forward,
 ): Promise<{ id: string }> {
+  const headers: Record<string, string> =
+    forward?.ip && forward.key
+      ? { "x-kyrbeis-client-ip": forward.ip, "x-kyrbeis-proxy-key": forward.key }
+      : {};
   let res: Response;
   let body: unknown;
   try {
-    res = await fetchImpl(`${baseUrl}/sandbox`, { method: "POST" });
+    res = await fetchImpl(`${baseUrl}/sandbox`, { method: "POST", headers });
     body = JSON.parse(await res.text());
   } catch {
     throw new ApiError("network", FAILED);

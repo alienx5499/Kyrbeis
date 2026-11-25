@@ -25,6 +25,7 @@ const down = () => {
 };
 const reply = (status: number, body: string) => () => new Response(body, { status });
 const get = (path: string) => new Request(`http://localhost${path}`);
+const post = () => new Request("http://localhost/api/sandbox", { method: "POST" });
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
 
 async function seen(res: Response) {
@@ -101,7 +102,7 @@ describe("GET /api/action", () => {
 describe("POST /api/sandbox", () => {
   it("answers 200 with only the id", async () => {
     upstream(reply(200, '{"sandbox_ledger_id":"sb1","extra":"x"}'));
-    expect(await seen(await sandboxRoute.POST())).toEqual({
+    expect(await seen(await sandboxRoute.POST(post()))).toEqual({
       status: 200,
       type: "application/json",
       text: '{"id":"sb1"}',
@@ -109,7 +110,7 @@ describe("POST /api/sandbox", () => {
   });
   it("answers 429 when rate limited", async () => {
     upstream(reply(429, '{"error":"sandbox_rate_limited","message":"raw"}'));
-    expect(await seen(await sandboxRoute.POST())).toEqual({
+    expect(await seen(await sandboxRoute.POST(post()))).toEqual({
       status: 429,
       type: "application/json",
       text: '{"error":"sandbox_rate_limited","message":"Too many tries. Wait a little, then try again."}',
@@ -117,7 +118,7 @@ describe("POST /api/sandbox", () => {
   });
   it("answers 503 when switched off", async () => {
     upstream(reply(503, '{"error":"sandbox_disabled"}'));
-    expect(await seen(await sandboxRoute.POST())).toEqual({
+    expect(await seen(await sandboxRoute.POST(post()))).toEqual({
       status: 503,
       type: "application/json",
       text: '{"error":"sandbox_disabled","message":"The sandbox is switched off right now."}',
@@ -125,13 +126,13 @@ describe("POST /api/sandbox", () => {
   });
   it("answers 502 when the ledger is down or the body is not JSON", async () => {
     upstream(down);
-    expect(await seen(await sandboxRoute.POST())).toEqual(NETWORK);
+    expect(await seen(await sandboxRoute.POST(post()))).toEqual(NETWORK);
     upstream(reply(200, "nope"));
-    expect(await seen(await sandboxRoute.POST())).toEqual(NETWORK);
+    expect(await seen(await sandboxRoute.POST(post()))).toEqual(NETWORK);
   });
   it("answers 502 on another upstream 4xx code", async () => {
     upstream(reply(418, '{"error":"teapot","message":"raw"}'));
-    expect(await seen(await sandboxRoute.POST())).toEqual({
+    expect(await seen(await sandboxRoute.POST(post()))).toEqual({
       status: 502,
       type: "application/json",
       text: '{"error":"teapot","message":"Could not reach the ledger."}',
