@@ -65,7 +65,10 @@ fn new_model() -> Model {
 fn assert_matches_model(tip: &LedgerTip, model: &Model) {
     assert_eq!(tip.next_seq(), model.next_seq);
     assert_eq!(tip.next_height(), model.next_height);
-    assert_eq!(tip.tree(), &MerkleTree::from_leaves(model.leaves.clone()));
+    assert_eq!(
+        tip.frontier(),
+        &MerkleTree::from_leaves(model.leaves.clone()).frontier()
+    );
     for ((t, d), (v, del)) in &model.current {
         let key = (table(t), DocumentId::new(d).expect("doc"));
         assert_eq!(tip.current().get(&key), Some(&(Version(*v), *del)));
@@ -80,7 +83,7 @@ fn new_tip_is_empty() {
     assert_eq!(tip.id().as_str(), "demo");
     assert_eq!(tip.next_seq(), 0);
     assert_eq!(tip.next_height(), 0);
-    assert_eq!(tip.tree(), &MerkleTree::new());
+    assert_eq!(tip.frontier(), &MerkleTree::new().frontier());
     assert!(tip.tables().is_empty());
     assert!(tip.current().is_empty());
 }

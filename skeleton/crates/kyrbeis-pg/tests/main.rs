@@ -23,6 +23,7 @@ mod props_outbox;
 mod props_pure;
 mod props_range;
 mod props_roundtrip;
+mod props_tip;
 mod require_db;
 mod sandbox_migration;
 mod sandbox_registry;

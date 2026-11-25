@@ -91,7 +91,7 @@ impl MerkleTree {
 
     /// The frontier of this tree: its size and the roots of its perfect subtrees.
     pub fn frontier(&self) -> Frontier {
-        Frontier::from_leaves(&self.leaves)
+        Frontier::from_leaves(self.leaves.iter().copied())
     }
 }
 

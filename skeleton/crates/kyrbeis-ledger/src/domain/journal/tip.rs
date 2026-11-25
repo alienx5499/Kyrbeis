@@ -1,9 +1,8 @@
-// LedgerTip: the aggregate that numbers revisions and keeps the Merkle tree.
-// Not Clone, because MerkleTree is not Clone.
+// LedgerTip: the aggregate that numbers revisions and keeps the Merkle frontier.
 use super::error::JournalError;
 use super::ids::{DocumentId, LedgerId, TableName, Version};
-use super::record::{JournalEvent, RevisionRecord};
-use crate::domain::merkle::MerkleTree;
+use super::record::JournalEvent;
+use crate::domain::merkle::{Frontier, Hash};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Current state of one document: its newest version and whether it is deleted.
@@ -15,7 +14,7 @@ pub struct LedgerTip {
     pub(super) id: LedgerId,
     pub(super) next_seq: u64,
     pub(super) next_height: u64,
-    pub(super) tree: MerkleTree,
+    pub(super) frontier: Frontier,
     pub(super) tables: BTreeSet<TableName>,
     pub(super) current: BTreeMap<(TableName, DocumentId), DocState>,
 }
@@ -27,34 +26,30 @@ impl LedgerTip {
             id,
             next_seq: 0,
             next_height: 0,
-            tree: MerkleTree::new(),
+            frontier: Frontier::empty(),
             tables: BTreeSet::new(),
             current: BTreeMap::new(),
         }
     }
 
-    /// Rebuilds a tip from stored data: the tree from the leaf hashes in seq
-    /// order, and `current` from the last record of each document.
+    /// Rebuilds a tip from stored data: the frontier from the leaf hashes in seq
+    /// order, and `current` from each document's state. A document given twice
+    /// keeps its last state, so replaying every record in seq order also works.
     pub fn restore(
         id: LedgerId,
         tables: BTreeSet<TableName>,
-        revisions: &[RevisionRecord],
+        leaf_hashes: impl IntoIterator<Item = Hash>,
+        latest: impl IntoIterator<Item = ((TableName, DocumentId), (Version, bool))>,
         next_height: u64,
     ) -> Self {
-        let mut tree = MerkleTree::new();
+        let frontier = Frontier::from_leaves(leaf_hashes);
         let mut current = BTreeMap::new();
-        for r in revisions {
-            tree.push(r.leaf_hash);
-            current.insert(
-                (r.table.clone(), r.document_id.clone()),
-                (r.version, r.deleted),
-            );
-        }
+        current.extend(latest);
         LedgerTip {
             id,
-            next_seq: tree.size(),
+            next_seq: frontier.size(),
             next_height,
-            tree,
+            frontier,
             tables,
             current,
         }
@@ -78,8 +73,8 @@ impl LedgerTip {
     pub fn next_height(&self) -> u64 {
         self.next_height
     }
-    pub fn tree(&self) -> &MerkleTree {
-        &self.tree
+    pub fn frontier(&self) -> &Frontier {
+        &self.frontier
     }
     pub fn tables(&self) -> &BTreeSet<TableName> {
         &self.tables

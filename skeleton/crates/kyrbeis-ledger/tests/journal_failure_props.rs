@@ -43,7 +43,10 @@ fn assert_unchanged(
     model: &Model,
 ) -> Result<(), TestCaseError> {
     prop_assert_eq!(&snapshot(tip), before);
-    prop_assert_eq!(tip.tree(), &MerkleTree::from_leaves(model.leaves.clone()));
+    prop_assert_eq!(
+        tip.frontier(),
+        &MerkleTree::from_leaves(model.leaves.clone()).frontier()
+    );
     Ok(())
 }
 

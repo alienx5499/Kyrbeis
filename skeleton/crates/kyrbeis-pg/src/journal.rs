@@ -1,19 +1,24 @@
 //! `JournalStore` over Postgres: ledger, table and read methods (PGJ-11, PGJ-12).
 use crate::error::store_err;
 use crate::outbox::insert_events;
-use crate::rows::{RevisionRow, hash_from_db, i64_to_db, table_from_db, u64_from_db};
+use crate::rows::{
+    RevisionRow, document_from_db, hash_from_db, i64_to_db, table_from_db, u64_from_db,
+};
 use kyrbeis_ledger::domain::journal::{
     CommittedBlock, DocumentId, JournalEvent, LedgerId, LedgerTip, RevisionRecord, RevisionSeq,
-    TableName,
+    TableName, Version,
 };
 use kyrbeis_ledger::{AppError, Hash, JournalStore};
 use sqlx::postgres::PgRow;
 use sqlx::{PgConnection, PgPool, Row};
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::ops::Range;
 
 const REVISION_COLUMNS: &str =
     "seq, table_name, document_id, version, deleted, canonical_bytes, leaf_hash";
+/// Per revision in seq order, only what `LedgerTip::restore` needs: no preimage.
+const TIP_SQL: &str = "SELECT table_name, document_id, version, deleted, leaf_hash \
+     FROM revisions WHERE ledger_id = $1 ORDER BY seq";
 
 /// Holds a cloned pool and nothing else.
 #[derive(Clone)]
@@ -59,6 +64,35 @@ fn revision_row(row: &PgRow) -> Result<RevisionRow, AppError> {
         canonical_bytes: row.try_get("canonical_bytes").map_err(store_err)?,
         leaf_hash: row.try_get("leaf_hash").map_err(store_err)?,
     })
+}
+
+type DocState = ((TableName, DocumentId), (Version, bool));
+
+/// Leaf hashes in seq order and the last state of each document. Rows are read in
+/// seq order, so the last row of a document is its newest; only those get decoded.
+fn tip_parts(rows: &[PgRow]) -> Result<(Vec<Hash>, Vec<DocState>), AppError> {
+    let mut hashes = Vec::with_capacity(rows.len());
+    let mut last: HashMap<(&str, &str), (i64, bool)> = HashMap::new();
+    for r in rows {
+        hashes.push(hash_from_db(r.try_get("leaf_hash").map_err(store_err)?)?);
+        let key = (
+            r.try_get("table_name").map_err(store_err)?,
+            r.try_get("document_id").map_err(store_err)?,
+        );
+        let state = (
+            r.try_get("version").map_err(store_err)?,
+            r.try_get("deleted").map_err(store_err)?,
+        );
+        last.insert(key, state);
+    }
+    let states = last
+        .into_iter()
+        .map(|((table, doc), (version, deleted))| {
+            let key = (table_from_db(table)?, document_from_db(doc)?);
+            Ok((key, (Version(u64_from_db(version)?), deleted)))
+        })
+        .collect::<Result<_, AppError>>()?;
+    Ok((hashes, states))
 }
 
 fn records(rows: &[PgRow]) -> Result<Vec<RevisionRecord>, AppError> {
@@ -169,10 +203,7 @@ impl JournalStore for PgJournalStore {
             let name: String = row.try_get("name").map_err(store_err)?;
             tables.insert(table_from_db(&name)?);
         }
-        let sql =
-            format!("SELECT {REVISION_COLUMNS} FROM revisions WHERE ledger_id = $1 ORDER BY seq");
-        // Only constant column lists are formatted in; every value is bound.
-        let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
+        let rows = sqlx::query(TIP_SQL)
             .bind(id.as_str())
             .fetch_all(&mut *tx)
             .await
@@ -184,11 +215,12 @@ impl JournalStore for PgJournalStore {
         .fetch_one(&mut *tx)
         .await
         .map_err(store_err)?;
-        let revisions = records(&rows)?;
+        let (hashes, states) = tip_parts(&rows)?;
         Ok(LedgerTip::restore(
             id.clone(),
             tables,
-            &revisions,
+            hashes,
+            states,
             u64_from_db(next_height)?,
         ))
     }

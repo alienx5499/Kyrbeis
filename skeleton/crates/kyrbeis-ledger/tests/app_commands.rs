@@ -103,7 +103,7 @@ async fn each_successful_command_adds_one_write() {
 async fn stale_first_seq_is_rejected_and_writes_unchanged() {
     let w = world();
     let ledger = ledger_with_table(&w).await;
-    let mut tip = LedgerTip::restore(ledger.clone(), Default::default(), &[], 0);
+    let mut tip = LedgerTip::restore(ledger.clone(), Default::default(), [], [], 0);
     let _ = tip.create_table(TableName::new("invoices").expect("t"));
     let block = tip.commit_block(&[put("invoices")]).expect("block");
     w.store

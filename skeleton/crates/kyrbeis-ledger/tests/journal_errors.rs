@@ -185,8 +185,8 @@ fn table_exists_leaves_the_whole_tip_unchanged() {
     let mut tip = tip_with_deleted_a();
     tip.commit_block(&[w("payments", DOC_B, None, Some(json!("x")))])
         .expect("put");
-    let leaves = tip.tree().size();
-    let root = tip.tree().root_at(leaves).expect("root");
+    let leaves = tip.frontier().size();
+    let root = tip.frontier().root();
     let (seq, height) = (tip.next_seq(), tip.next_height());
     let (tables, current) = (tip.tables().clone(), tip.current().clone());
     assert_eq!(
@@ -196,9 +196,9 @@ fn table_exists_leaves_the_whole_tip_unchanged() {
     assert_eq!((tip.next_seq(), tip.next_height()), (seq, height));
     assert_eq!(tip.tables(), &tables);
     assert_eq!(tip.current(), &current);
-    assert_eq!(tip.tree().size(), leaves);
-    assert_eq!(tip.tree().root_at(leaves), Ok(root));
-    assert_ne!(tip.tree(), &MerkleTree::new());
+    assert_eq!(tip.frontier().size(), leaves);
+    assert_eq!(tip.frontier().root(), root);
+    assert_ne!(tip.frontier(), &MerkleTree::new().frontier());
 }
 
 // JRN-11.1: a fresh table yields exactly TableCreated and no revision

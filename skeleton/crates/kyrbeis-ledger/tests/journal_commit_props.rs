@@ -111,7 +111,7 @@ proptest! {
             added.iter().map(|m| m.leaf_hash).collect::<Vec<_>>(),
             committed.revisions.iter().map(|r| r.leaf_hash).collect::<Vec<_>>()
         );
-        prop_assert_eq!(tip.tree().size(), expected_leaves.len() as u64);
-        prop_assert_eq!(tip.tree(), &MerkleTree::from_leaves(expected_leaves));
+        prop_assert_eq!(tip.frontier().size(), expected_leaves.len() as u64);
+        prop_assert_eq!(tip.frontier(), &MerkleTree::from_leaves(expected_leaves).frontier());
     }
 }

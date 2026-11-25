@@ -59,12 +59,12 @@ impl Frontier {
         Ok(Self { size, edge: hashes })
     }
 
-    /// The frontier of a slice of leaf hashes. Cannot fail.
-    pub(super) fn from_leaves(leaves: &[Hash]) -> Self {
+    /// The frontier of leaf hashes in order. Cannot fail.
+    pub(crate) fn from_leaves(leaves: impl IntoIterator<Item = Hash>) -> Self {
         let mut edge = Vec::new();
         let mut size: u64 = 0;
         for leaf in leaves {
-            merge_in(&mut edge, size, *leaf);
+            merge_in(&mut edge, size, leaf);
             size = size.saturating_add(1);
         }
         Self { size, edge }

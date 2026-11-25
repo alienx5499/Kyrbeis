@@ -28,7 +28,7 @@ fn check_digest(tip: &LedgerTip, model: &Model, at: &str) -> Result<Option<Diges
     prop_assert_eq!(tip.next_seq(), seq_before);
     prop_assert_eq!(tip.next_height(), height_before);
     prop_assert_eq!(tip.current(), &current_before);
-    prop_assert_eq!(tip.tree(), &expected_tree);
+    prop_assert_eq!(tip.frontier(), &expected_tree.frontier());
 
     if model.next_seq == 0 {
         // proves JRN-8.2: an empty tip has nothing to digest

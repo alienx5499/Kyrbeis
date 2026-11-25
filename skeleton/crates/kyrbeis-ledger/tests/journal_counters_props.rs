@@ -31,8 +31,11 @@ fn check_invariants(
         prop_assert_eq!(r.seq.0, i as u64);
     }
     prop_assert_eq!(tip.next_seq(), model.next_seq);
-    prop_assert_eq!(tip.tree().size(), tip.next_seq());
-    prop_assert_eq!(tip.tree(), &MerkleTree::from_leaves(model.leaves.clone()));
+    prop_assert_eq!(tip.frontier().size(), tip.next_seq());
+    prop_assert_eq!(
+        tip.frontier(),
+        &MerkleTree::from_leaves(model.leaves.clone()).frontier()
+    );
     // proves JRN-3.1: next_height is the number of successful commits
     prop_assert_eq!(tip.next_height(), commits);
     prop_assert_eq!(tip.next_height(), model.next_height);

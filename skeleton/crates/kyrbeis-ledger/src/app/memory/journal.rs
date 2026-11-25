@@ -63,10 +63,15 @@ impl JournalStore for MemoryJournalStore {
     async fn load_tip(&self, id: &LedgerId) -> Result<LedgerTip, AppError> {
         let s = lock(&self.inner)?;
         let l = s.ledgers.get(id).ok_or(AppError::UnknownLedger)?;
+        let latest = l.revisions.iter().map(|r| {
+            let key = (r.table.clone(), r.document_id.clone());
+            (key, (r.version, r.deleted))
+        });
         Ok(LedgerTip::restore(
             id.clone(),
             l.tables.clone(),
-            &l.revisions,
+            l.revisions.iter().map(|r| r.leaf_hash),
+            latest,
             l.next_height,
         ))
     }

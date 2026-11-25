@@ -3,6 +3,7 @@ use super::error::JournalError;
 use super::ids::RevisionSeq;
 use super::record::Digest;
 use super::tip::LedgerTip;
+use crate::domain::merkle::MerkleError;
 
 impl LedgerTip {
     /// Digest of every revision so far, or `EmptyLedger`. Never changes the tip.
@@ -11,7 +12,10 @@ impl LedgerTip {
         if tree_size == 0 {
             return Err(JournalError::EmptyLedger);
         }
-        let root = self.tree.root_at(tree_size).map_err(JournalError::Merkle)?;
+        if self.frontier.size() != tree_size {
+            return Err(JournalError::Merkle(MerkleError::SizeOutOfRange));
+        }
+        let root = self.frontier.root();
         Ok(Digest {
             tip_seq: RevisionSeq(tree_size.saturating_sub(1)),
             tree_size,
@@ -25,9 +29,8 @@ impl LedgerTip {
 mod tests {
     use super::*;
     use crate::domain::journal::ids::LedgerId;
-    use crate::domain::merkle::MerkleError;
 
-    // proves JRN-8.3: a tip whose counter runs ahead of its tree reports the Merkle error.
+    // proves JRN-8.3: a tip whose counter differs from its frontier reports the Merkle error.
     #[test]
     fn root_at_failure_maps_to_merkle() {
         let mut tip = LedgerTip::new(LedgerId::new("l".to_string()));

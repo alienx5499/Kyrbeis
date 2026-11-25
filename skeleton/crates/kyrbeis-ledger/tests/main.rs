@@ -35,3 +35,4 @@ mod merkle_rules;
 mod merkle_sweeps;
 mod merkle_vectors;
 mod merkle_vectors_support;
+mod tip_restore_props;

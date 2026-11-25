@@ -1,4 +1,4 @@
-// commit_block: check and stage in locals, touch the tree last (JRN-4, 6, 7, 9, 10).
+// commit_block: check and stage in locals, touch the frontier last (JRN-4, 6, 7, 9, 10).
 use super::error::JournalError;
 use super::ids::{BlockHeight, RevisionSeq, Version};
 use super::preimage::build_input;
@@ -45,9 +45,13 @@ impl LedgerTip {
             version: r.version,
             leaf_hash: r.leaf_hash,
         }));
-        // Nothing below can fail: the tip changes only now.
+        let mut frontier = self.frontier.clone();
         for r in &stage {
-            self.tree.push(r.leaf_hash);
+            frontier.push(r.leaf_hash).map_err(JournalError::Merkle)?;
+        }
+        // Nothing below can fail: the tip changes only now.
+        self.frontier = frontier;
+        for r in &stage {
             self.current.insert(
                 (r.table.clone(), r.document_id.clone()),
                 (r.version, r.deleted),

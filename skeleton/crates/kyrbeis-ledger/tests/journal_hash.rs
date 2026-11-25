@@ -120,7 +120,10 @@ fn issue_digest_leaves_tip_unchanged() {
     tip.issue_digest("2026-11-02T00:00:00Z").unwrap();
     assert_eq!((tip.next_seq(), tip.next_height()), (seq, height));
     assert_eq!(tip.current(), &current);
-    assert_eq!(tip.tree(), &MerkleTree::from_leaves(model.leaves.clone()));
+    assert_eq!(
+        tip.frontier(),
+        &MerkleTree::from_leaves(model.leaves.clone()).frontier()
+    );
 }
 
 #[test]
@@ -128,5 +131,5 @@ fn empty_ledger_issue_leaves_tip_unchanged() {
     let (tip, _) = fresh();
     let _ = tip.issue_digest(AT);
     assert_eq!(tip.next_seq(), 0);
-    assert_eq!(tip.tree(), &MerkleTree::new());
+    assert_eq!(tip.frontier(), &MerkleTree::new().frontier());
 }

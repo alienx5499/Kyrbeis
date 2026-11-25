@@ -77,7 +77,10 @@ fn assert_failure_changes_nothing(
     assert_eq!(tip.next_height(), height);
     assert_eq!(tip.tables(), &tables);
     assert_eq!(tip.current(), &current);
-    assert_eq!(tip.tree(), &MerkleTree::from_leaves(model.leaves.clone()));
+    assert_eq!(
+        tip.frontier(),
+        &MerkleTree::from_leaves(model.leaves.clone()).frontier()
+    );
 }
 
 // JRN-4.1, JRN-10.1, JRN-10.2, JRN-10.3
@@ -173,7 +176,13 @@ fn restore_equals_the_tip_built_by_commits() {
     let restored = LedgerTip::restore(
         LedgerId::new(LEDGER.to_string()),
         tables,
-        &records,
+        records.iter().map(|r| r.leaf_hash),
+        records.iter().map(|r| {
+            (
+                (r.table.clone(), r.document_id.clone()),
+                (r.version, r.deleted),
+            )
+        }),
         tip.next_height(),
     );
     assert_eq!(restored, tip);
@@ -186,8 +195,8 @@ fn restore_equals_the_tip_built_by_commits() {
 #[test]
 fn restore_with_no_revisions_is_empty_with_tables() {
     let tables: BTreeSet<TableName> = [table("invoices")].into_iter().collect();
-    let tip = LedgerTip::restore(LedgerId::new("demo".to_string()), tables.clone(), &[], 0);
+    let tip = LedgerTip::restore(LedgerId::new("demo".to_string()), tables.clone(), [], [], 0);
     assert_eq!(tip.next_seq(), 0);
     assert_eq!(tip.tables(), &tables);
-    assert_eq!(tip.tree(), &MerkleTree::new());
+    assert_eq!(tip.frontier(), &MerkleTree::new().frontier());
 }
