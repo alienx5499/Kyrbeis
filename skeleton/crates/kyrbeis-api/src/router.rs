@@ -49,6 +49,7 @@ pub fn router_with_clock(
             backend,
             gate: Arc::new(SandboxGate::new(clock)),
             trusted_proxy: cfg.trusted_proxy,
+            sandbox_proxy_key: cfg.sandbox_proxy_key.as_deref().map(Arc::from),
         });
     match cors_layer(&cfg.cors_origins) {
         Some(cors) => app.layer(cors),

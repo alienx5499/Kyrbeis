@@ -24,6 +24,7 @@ fn app(origins: &[&str]) -> Router {
         token: Some("placeholder-write-token".into()),
         cors_origins: origins.iter().map(|o| o.to_string()).collect(),
         trusted_proxy: false,
+        sandbox_proxy_key: None,
     };
     router(Arc::new(MemoryWiring::new()), &cfg)
 }

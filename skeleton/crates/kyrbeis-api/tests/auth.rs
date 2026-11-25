@@ -18,6 +18,7 @@ fn app(token: Option<&str>) -> Router {
         token: token.map(String::from),
         cors_origins: vec![],
         trusted_proxy: false,
+        sandbox_proxy_key: None,
     };
     router(Arc::new(MemoryWiring::new()), &cfg)
 }

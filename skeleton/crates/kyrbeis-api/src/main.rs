@@ -27,6 +27,7 @@ async fn run() -> Result<(), String> {
         token: cfg.token.clone(),
         cors_origins: cfg.console_origins.clone(),
         trusted_proxy: cfg.trusted_proxy,
+        sandbox_proxy_key: cfg.sandbox_proxy_key.clone(),
     };
     // Loops run as separate tasks; a failing pass never stops the server.
     let clock = compose::loop_clock();

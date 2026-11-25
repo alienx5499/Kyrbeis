@@ -52,6 +52,7 @@ async fn run(total: usize, per_block: usize, past: u64) -> Result<(), String> {
             token: Some("placeholder-write-token".into()),
             cors_origins: vec![],
             trusted_proxy: false,
+            sandbox_proxy_key: None,
         },
     );
     let (_, v) = call(

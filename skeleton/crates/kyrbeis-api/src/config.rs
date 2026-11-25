@@ -1,6 +1,6 @@
 //! Configuration read only from the environment (CFG-1).
 //!
-//! Secrets (database URL, write token, mirror token) never appear in Debug
+//! Secrets (database URL, write token, mirror token, proxy key) never appear in Debug
 //! output or error text.
 
 use std::fmt;
@@ -8,6 +8,8 @@ use std::fmt;
 const DEFAULT_HEADERS_A: &str = "https://mempool.space";
 const DEFAULT_HEADERS_B: &str = "https://blockstream.info";
 const DEFAULT_ADDR: &str = "0.0.0.0:8080";
+/// A shorter proxy key is treated as unset.
+const MIN_PROXY_KEY_LEN: usize = 32;
 
 /// Where the public mirror is kept.
 #[derive(Clone, PartialEq, Eq)]
@@ -65,6 +67,8 @@ pub struct Config {
     pub trusted_proxy: bool,
     /// Where the HTTP server listens (`KYRBEIS_API_ADDR`).
     pub listen_addr: String,
+    /// Shared secret of the web proxy (`KYRBEIS_SANDBOX_PROXY_KEY`), at least 32 bytes.
+    pub sandbox_proxy_key: Option<String>,
 }
 
 impl fmt::Debug for Config {
@@ -85,6 +89,10 @@ impl fmt::Debug for Config {
             .field("headers_url_b", &self.headers_url_b)
             .field("trusted_proxy", &self.trusted_proxy)
             .field("listen_addr", &self.listen_addr)
+            .field(
+                "sandbox_proxy_key",
+                &self.sandbox_proxy_key.as_ref().map(|_| "[redacted]"),
+            )
             .finish()
     }
 }
@@ -118,6 +126,8 @@ impl Config {
             headers_url_b: get("KYRBEIS_HEADERS_URL_B").unwrap_or_else(|| DEFAULT_HEADERS_B.into()),
             trusted_proxy: get("KYRBEIS_TRUSTED_PROXY").as_deref() == Some("1"),
             listen_addr: get("KYRBEIS_API_ADDR").unwrap_or_else(|| DEFAULT_ADDR.into()),
+            sandbox_proxy_key: get("KYRBEIS_SANDBOX_PROXY_KEY")
+                .filter(|k| k.len() >= MIN_PROXY_KEY_LEN),
         })
     }
 }

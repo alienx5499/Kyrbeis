@@ -21,6 +21,7 @@ pub(crate) async fn serve() -> String {
         token: Some(TOKEN.into()),
         cors_origins: vec![],
         trusted_proxy: false,
+        sandbox_proxy_key: None,
     };
     let app = router(Arc::new(MemoryWiring::new()), &cfg);
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

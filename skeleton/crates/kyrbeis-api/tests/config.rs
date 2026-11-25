@@ -165,3 +165,39 @@ fn mcp_json_registers_kyrbeis_with_only_variable_references() {
     }
     assert!(env.contains_key("KYRBEIS_API_URL") && env.contains_key("KYRBEIS_API_TOKEN"));
 }
+
+#[test]
+fn sandbox_proxy_key_needs_at_least_32_bytes() {
+    let long = "k".repeat(32);
+    for (value, want) in [
+        (None, None),
+        (Some(""), None),
+        (Some(&long[..31]), None),
+        (Some(long.as_str()), Some(long.clone())),
+    ] {
+        let mut pairs = vec![("KYRBEIS_MIRROR_DIR", "/m")];
+        if let Some(v) = value {
+            pairs.push(("KYRBEIS_SANDBOX_PROXY_KEY", v));
+        }
+        let cfg = Config::from_lookup(lookup(&pairs)).unwrap();
+        assert_eq!(
+            cfg.sandbox_proxy_key,
+            want,
+            "length {:?}",
+            value.map(str::len)
+        );
+    }
+}
+
+#[test]
+fn debug_output_redacts_the_sandbox_proxy_key() {
+    let key = "proxy-key-value-0123456789abcdef";
+    let cfg = Config::from_lookup(lookup(&[
+        ("KYRBEIS_MIRROR_DIR", "/m"),
+        ("KYRBEIS_SANDBOX_PROXY_KEY", key),
+    ]))
+    .unwrap();
+    let shown = format!("{cfg:?}");
+    assert!(!shown.contains(key), "leaked the proxy key");
+    assert!(shown.contains("sandbox_proxy_key: Some(\"[redacted]\")"));
+}

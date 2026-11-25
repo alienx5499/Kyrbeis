@@ -16,6 +16,7 @@ pub fn router_for(backend: Arc<dyn Backend>) -> Router {
         token: Some("placeholder-write-token".into()),
         cors_origins: vec![],
         trusted_proxy: false,
+        sandbox_proxy_key: None,
     };
     router_with_clock(backend, &cfg, Arc::new(FakeLoopClock::new(1_000_000)))
 }

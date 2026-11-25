@@ -29,6 +29,32 @@ fn app(backend: Arc<dyn Backend>, trusted_proxy: bool) -> Router {
     router_with_clock(backend, &http, Arc::new(FakeLoopClock::new(1_000_000)))
 }
 
+const PROXY_KEY: &str = "proxy-key-0123456789abcdef-0123456";
+
+fn proxied_app() -> Router {
+    let http = HttpConfig {
+        sandbox_proxy_key: Some(PROXY_KEY.into()),
+        ..HttpConfig::default()
+    };
+    router_with_clock(
+        MemoryWiring::with_sandbox(),
+        &http,
+        Arc::new(FakeLoopClock::new(1_000_000)),
+    )
+}
+
+/// `POST /sandbox` with the two proxy headers.
+async fn post_proxied(app: &Router, key: &str, ip: &str) -> StatusCode {
+    let req = Request::builder()
+        .method(Method::POST)
+        .uri("/sandbox")
+        .header("x-kyrbeis-proxy-key", key)
+        .header("x-kyrbeis-client-ip", ip)
+        .body(Body::empty())
+        .unwrap();
+    app.clone().oneshot(req).await.unwrap().status()
+}
+
 /// `POST /sandbox`, with a `true-client-ip` header when `ip` is given.
 async fn post(app: &Router, ip: Option<&str>) -> (StatusCode, Value) {
     let mut req = Request::builder().method(Method::POST).uri("/sandbox");
@@ -99,6 +125,54 @@ async fn sandbox_spoofed_client_ip_header_cannot_bypass_limit() {
     let (status, body) = post(&app_trusted, Some("192.0.2.1")).await;
     assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
     assert_eq!(body["error"], "sandbox_rate_limited");
+}
+
+#[tokio::test]
+async fn proxy_with_the_key_gives_each_visitor_their_own_limit() {
+    let app = proxied_app();
+    for i in 0..6 {
+        let ip = format!("198.51.100.{}", i + 1);
+        assert_eq!(post_proxied(&app, PROXY_KEY, &ip).await, StatusCode::OK);
+    }
+    for _ in 0..5 {
+        assert_eq!(
+            post_proxied(&app, PROXY_KEY, "2001:db8::1").await,
+            StatusCode::OK
+        );
+    }
+    assert_eq!(
+        post_proxied(&app, PROXY_KEY, "2001:db8::1").await,
+        StatusCode::TOO_MANY_REQUESTS
+    );
+}
+
+#[tokio::test]
+async fn proxy_headers_without_the_key_cannot_bypass_limit() {
+    let app = proxied_app();
+    let wrong = "proxy-key-0123456789abcdef-0123457";
+    let mut statuses = Vec::new();
+    for i in 0..8 {
+        let ip = format!("203.0.113.{}", i + 1);
+        statuses.push(post_proxied(&app, wrong, &ip).await);
+    }
+    let ok = statuses.iter().filter(|s| **s == StatusCode::OK).count();
+    assert_eq!(ok, 5, "rotating the address with a wrong key: {statuses:?}");
+    assert!(
+        statuses[5..]
+            .iter()
+            .all(|s| *s == StatusCode::TOO_MANY_REQUESTS)
+    );
+}
+
+#[test]
+fn http_config_debug_redacts_the_proxy_key() {
+    let http = HttpConfig {
+        sandbox_proxy_key: Some(PROXY_KEY.into()),
+        ..HttpConfig::default()
+    };
+    let shown = format!("{http:?}");
+    assert!(!shown.contains(PROXY_KEY));
+    assert!(shown.contains("[redacted]"));
 }
 
 fn block() -> BlockRequest {

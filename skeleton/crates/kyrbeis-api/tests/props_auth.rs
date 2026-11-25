@@ -47,6 +47,7 @@ fn cfg(token: Option<String>) -> HttpConfig {
         token,
         cors_origins: vec![],
         trusted_proxy: false,
+        sandbox_proxy_key: None,
     }
 }
 

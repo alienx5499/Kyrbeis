@@ -1,7 +1,7 @@
 // Property 3: the client address follows the trust setting.
 // proves S6.3, H5.1, H5.2
 use axum::http::{HeaderMap, HeaderValue};
-use kyrbeis_api::sandbox::client_ip;
+use kyrbeis_api::sandbox::{client_ip, proxied_ip};
 use proptest::prelude::*;
 use proptest::test_runner::FileFailurePersistence;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
@@ -81,4 +81,62 @@ fn header_is_ignored_unless_trusted() {
         client_ip(&h, sock, true),
         IpAddr::V4(Ipv4Addr::new(203, 0, 113, 9))
     );
+}
+
+const KEY: &str = "proxy-key-0123456789abcdef-0123456";
+
+fn proxied(key: Option<&str>, ip: Option<&str>) -> HeaderMap {
+    let mut h = HeaderMap::new();
+    if let Some(k) = key {
+        h.insert("x-kyrbeis-proxy-key", HeaderValue::from_str(k).unwrap());
+    }
+    if let Some(ip) = ip {
+        h.insert("x-kyrbeis-client-ip", HeaderValue::from_str(ip).unwrap());
+    }
+    h
+}
+
+#[test]
+fn proxy_ip_is_used_with_the_configured_key() {
+    let v4 = proxied(Some(KEY), Some("203.0.113.7"));
+    assert_eq!(
+        proxied_ip(&v4, Some(KEY)),
+        Some(IpAddr::V4(Ipv4Addr::new(203, 0, 113, 7)))
+    );
+    let v6 = proxied(Some(KEY), Some("2001:db8::1"));
+    assert_eq!(proxied_ip(&v6, Some(KEY)), "2001:db8::1".parse().ok());
+}
+
+#[test]
+fn proxy_ip_is_ignored_without_a_matching_key() {
+    let ip = Some("203.0.113.7");
+    let other = "proxy-key-0123456789abcdef-0123457";
+    for h in [
+        proxied(Some(other), ip),
+        proxied(Some("short"), ip),
+        proxied(Some(""), ip),
+        proxied(None, ip),
+    ] {
+        assert_eq!(proxied_ip(&h, Some(KEY)), None);
+    }
+    // No key configured: even the header pair that would match is ignored.
+    assert_eq!(proxied_ip(&proxied(Some(KEY), ip), None), None);
+}
+
+#[test]
+fn proxy_ip_that_is_not_an_address_is_ignored() {
+    for bad in [
+        "",
+        "not-an-ip",
+        "203.0.113.7, 198.51.100.1",
+        "[2001:db8::1]",
+        "203.0.113.7:80",
+    ] {
+        assert_eq!(
+            proxied_ip(&proxied(Some(KEY), Some(bad)), Some(KEY)),
+            None,
+            "{bad:?}"
+        );
+    }
+    assert_eq!(proxied_ip(&proxied(Some(KEY), None), Some(KEY)), None);
 }

@@ -40,6 +40,7 @@ pub(crate) async fn rig() -> Option<Rig> {
         token: Some(TOKEN.into()),
         cors_origins: vec![],
         trusted_proxy: false,
+        sandbox_proxy_key: None,
     };
     let pool = kyrbeis_pg::connect(&crate::support::sandbox_rig::database_url())
         .await

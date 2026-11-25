@@ -72,6 +72,7 @@ pub async fn rig() -> Option<SandboxRig> {
         token: Some("placeholder-write-token".into()),
         cors_origins: vec![],
         trusted_proxy: false,
+        sandbox_proxy_key: None,
     };
     let app = router_with_clock(backend.clone(), &http, Arc::new(clock.clone()));
     Some(SandboxRig {

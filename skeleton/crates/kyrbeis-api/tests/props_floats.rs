@@ -50,6 +50,7 @@ async fn run(data: String) -> (StatusCode, Value, usize) {
         token: Some(TOKEN.into()),
         cors_origins: vec![],
         trusted_proxy: false,
+        sandbox_proxy_key: None,
     };
     let app = router(Arc::new(MemoryWiring::new()), &cfg);
     let (_, v) = call(

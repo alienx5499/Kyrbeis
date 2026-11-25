@@ -10,6 +10,7 @@ use kyrbeis_sandbox::domain::rate_limit::RateLimiter;
 use serde_json::{Value, json};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::{Arc, Mutex};
+use subtle::ConstantTimeEq;
 
 /// The visitor address. When `trusted` (the deploy sits behind a proxy that
 /// sets the header), `True-Client-IP` wins if it parses as an address; else
@@ -24,6 +25,24 @@ pub fn client_ip(headers: &HeaderMap, socket: Option<SocketAddr>, trusted: bool)
     from_header
         .or_else(|| socket.map(|s| s.ip()))
         .unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED))
+}
+
+/// The visitor address named by the web proxy: used only when a proxy key is
+/// configured, `x-kyrbeis-proxy-key` equals it (constant time) and
+/// `x-kyrbeis-client-ip` parses as an address. Anything else is `None`, so the
+/// caller falls back to `client_ip`; a wrong key is never an error.
+pub fn proxied_ip(headers: &HeaderMap, key: Option<&str>) -> Option<IpAddr> {
+    let key = key?;
+    let sent = headers.get("x-kyrbeis-proxy-key")?;
+    if !bool::from(sent.as_bytes().ct_eq(key.as_bytes())) {
+        return None;
+    }
+    headers
+        .get("x-kyrbeis-client-ip")?
+        .to_str()
+        .ok()?
+        .parse()
+        .ok()
 }
 
 /// Per-address request limit for `POST /sandbox`, timed by the loop clock.
@@ -65,7 +84,8 @@ pub async fn create_sandbox(
         .extensions()
         .get::<ConnectInfo<SocketAddr>>()
         .map(|c| c.0);
-    let ip = client_ip(&headers, socket, s.trusted_proxy);
+    let ip = proxied_ip(&headers, s.sandbox_proxy_key.as_deref())
+        .unwrap_or_else(|| client_ip(&headers, socket, s.trusted_proxy));
     if !s.gate.admit(ip) {
         return Err(ApiError::sandbox_rate_limited());
     }

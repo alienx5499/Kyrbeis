@@ -12,6 +12,8 @@ pub struct HttpConfig {
     pub cors_origins: Vec<String>,
     /// True when a proxy sets `True-Client-IP` (`KYRBEIS_TRUSTED_PROXY=1`).
     pub trusted_proxy: bool,
+    /// When set, the web proxy may name the visitor address (`KYRBEIS_SANDBOX_PROXY_KEY`).
+    pub sandbox_proxy_key: Option<String>,
 }
 
 impl fmt::Debug for HttpConfig {
@@ -20,6 +22,10 @@ impl fmt::Debug for HttpConfig {
             .field("token", &self.token.as_ref().map(|_| "[redacted]"))
             .field("cors_origins", &self.cors_origins)
             .field("trusted_proxy", &self.trusted_proxy)
+            .field(
+                "sandbox_proxy_key",
+                &self.sandbox_proxy_key.as_ref().map(|_| "[redacted]"),
+            )
             .finish()
     }
 }
@@ -29,6 +35,7 @@ pub struct AppState {
     pub backend: Arc<dyn Backend>,
     pub gate: Arc<SandboxGate>,
     pub trusted_proxy: bool,
+    pub sandbox_proxy_key: Option<Arc<str>>,
 }
 
 impl AppState {
