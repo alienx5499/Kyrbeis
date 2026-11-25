@@ -108,8 +108,10 @@ describe("proof section honesty", () => {
   it("proof_heading_matches_verdict", async () => {
     const good = await provableDetail();
     const first = render(<ProofSection detail={good} number={3} />);
-    await waitFor(() =>
-      expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Action 3 holds."),
+    await waitFor(
+      () => expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Action 3 holds."),
+      // the browser hash check can take over a second on a busy CI runner
+      { timeout: 5000 },
     );
     first.unmount();
     // Same proof against a different root: the browser check fails, so the heading must not say "holds".
@@ -120,10 +122,13 @@ describe("proof section honesty", () => {
       anchor: { ...must(bad.anchor), root: hex("9") },
     };
     const { container } = render(<ProofSection detail={tampered} number={3} />);
-    await waitFor(() =>
-      expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
-        "Action 3 does not match.",
-      ),
+    await waitFor(
+      () =>
+        expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
+          "Action 3 does not match.",
+        ),
+      // the browser hash check can take over a second on a busy CI runner
+      { timeout: 5000 },
     );
     expect(container.textContent).toContain("Tamper alarm");
     expect(container.textContent).not.toContain("holds.");
