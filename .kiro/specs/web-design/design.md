@@ -109,7 +109,7 @@ The Kit `SiteHeader` is server-safe; the menu is a `<details>` (no JS). `current
 - `console-kit/src/art.ts` holds the manifest, with real sizes: `hero`, `agent-witness`, `invoice-trail`, `problem`, `tamper` 1920x1081; `how-it-works`, `not-found` 1920x640; `architecture` 1920x1280; `seal` 512x512; logo marks 32 and 180. Alt text says what the picture shows.
 - Each app has `components/ArtImage.tsx` (about 12 lines): `<Image src={"/art/" + art.file} width height alt quality={90} sizes={sizes} />`. It is repeated in three apps because the Kit may not import `next`.
 - Files are copied once with `cp` from `../assets/web/` into `public/art/` and committed unchanged. Agent Witness: `agent-witness.webp`, `tamper.webp`, `seal.webp`, `logo-mark-32.png`, `logo-mark-ink-32.png`. Invoice Trail: `invoice-trail.webp`, `seal.webp`, both 32 px marks. Site: `hero.webp`, `agent-witness.webp`, `invoice-trail.webp`, `how-it-works.webp`, `not-found.webp`, both 32 px marks. `problem`, `architecture` and the 180 px marks are not used and not copied.
-- Favicon: layout `metadata.icons` lists `/art/logo-mark-ink-32.png` with `media: "(prefers-color-scheme: light)"` and `/art/logo-mark-32.png` with the dark media query. No build step.
+- Favicon: layout `metadata.icons` lists `/art/logo-mark-ink-256.png` with `media: "(prefers-color-scheme: light)"` and `/art/logo-mark-256.png` with the dark media query, both 256 px for sharp tabs on high-density screens. Each app folder also has `favicon.ico` (16 to 256 px) and a 180 px `apple-icon.png` for tools that only ask for those. No build step.
 
 ## Pages and request plan (D9, NFR.5)
 

@@ -34,8 +34,8 @@ describe("site_layout", () => {
 
   it("declares favicons with colour-scheme media queries", () => {
     expect(metadata.icons).toEqual([
-      { url: "/art/logo-mark-ink-32.png", media: "(prefers-color-scheme: light)" },
-      { url: "/art/logo-mark-32.png", media: "(prefers-color-scheme: dark)" },
+      { url: "/art/logo-mark-ink-256.png", media: "(prefers-color-scheme: light)" },
+      { url: "/art/logo-mark-256.png", media: "(prefers-color-scheme: dark)" },
     ]);
   });
 

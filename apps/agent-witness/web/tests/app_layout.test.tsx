@@ -52,8 +52,8 @@ describe("layout_has_boot_header_and_main", () => {
   it("declares favicons with colour-scheme media queries", () => {
     const icons = metadata.icons as { url: string; media: string }[];
     expect(icons).toEqual([
-      { url: "/witness/art/logo-mark-ink-32.png", media: "(prefers-color-scheme: light)" },
-      { url: "/witness/art/logo-mark-32.png", media: "(prefers-color-scheme: dark)" },
+      { url: "/witness/art/logo-mark-ink-256.png", media: "(prefers-color-scheme: light)" },
+      { url: "/witness/art/logo-mark-256.png", media: "(prefers-color-scheme: dark)" },
     ]);
   });
 });

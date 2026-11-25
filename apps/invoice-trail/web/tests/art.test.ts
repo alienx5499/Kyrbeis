@@ -43,8 +43,8 @@ function iconFiles(): string[] {
 describe("art_files_exist_and_are_used", () => {
   const used = usedArt();
 
-  it("uses both 32 px logo marks as favicons, and ships the header marks", () => {
-    expect(iconFiles()).toEqual(["logo-mark-32.png", "logo-mark-ink-32.png"]);
+  it("uses both 256 px logo marks as favicons, and ships the header marks", () => {
+    expect(iconFiles()).toEqual(["logo-mark-256.png", "logo-mark-ink-256.png"]);
     expect(existsSync(join(ROOT, "public", "header-mark.png"))).toBe(true);
     expect(existsSync(join(ROOT, "public", "header-mark-ink.png"))).toBe(true);
   });
