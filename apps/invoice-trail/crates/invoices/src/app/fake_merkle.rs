@@ -5,7 +5,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 pub fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
+    hex::encode(bytes)
 }
 
 pub fn unhex(text: &str) -> [u8; 32] {
@@ -143,5 +143,14 @@ pub fn audit_path(index: usize, leaves: &[String]) -> Vec<String> {
         let mut path = audit_path(index - k, &leaves[k..]);
         path.push(root(&leaves[..k]));
         path
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn hex_is_lowercase_two_digits_per_byte() {
+        assert_eq!(super::hex(&[0x00, 0x0f, 0xa5, 0xff, 0x10]), "000fa5ff10");
+        assert_eq!(super::hex(&[]), "");
     }
 }

@@ -12,19 +12,9 @@ fn sha256(bytes: &[u8]) -> [u8; 32] {
     Sha256::digest(bytes).into()
 }
 
-fn hex(bytes: &[u8]) -> String {
-    const DIGITS: &[u8; 16] = b"0123456789abcdef";
-    let mut out = String::with_capacity(bytes.len() * 2);
-    for b in bytes {
-        out.push(DIGITS[(b >> 4) as usize] as char);
-        out.push(DIGITS[(b & 0x0f) as usize] as char);
-    }
-    out
-}
-
 /// Lowercase hyphenated 8-4-4-4-12 text of the first 16 bytes of `digest`.
 fn uuid_text(digest: &[u8; 32]) -> String {
-    let h = hex(&digest[..16]);
+    let h = hex::encode(&digest[..16]);
     format!(
         "{}-{}-{}-{}-{}",
         &h[0..8],
@@ -37,7 +27,7 @@ fn uuid_text(digest: &[u8; 32]) -> String {
 
 /// Lowercase hex SHA-256 of the Line's exact bytes (no trailing newline).
 pub fn line_id(line: &[u8]) -> String {
-    hex(&sha256(line))
+    hex::encode(sha256(line))
 }
 
 /// Action document id: UUID from the first 16 bytes of SHA-256 of the Line bytes.

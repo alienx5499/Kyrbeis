@@ -1024,6 +1024,7 @@ dependencies = [
 name = "invoices"
 version = "0.1.0"
 dependencies = [
+ "hex",
  "invoices",
  "proptest",
  "reqwest",
@@ -3017,6 +3018,7 @@ dependencies = [
 name = "witness"
 version = "0.1.0"
 dependencies = [
+ "hex",
  "proptest",
  "reqwest",
  "serde",

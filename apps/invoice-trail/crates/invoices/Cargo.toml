@@ -13,7 +13,7 @@ name = "invoices"
 path = "src/main.rs"
 
 [features]
-test-support = []
+test-support = ["dep:hex"]
 http = []
 
 [dependencies]
@@ -22,6 +22,8 @@ reqwest = { version = "0.13", default-features = false, features = ["rustls", "j
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
+# Only for the fake Port behind `test-support`.
+hex = { version = "0.4", optional = true }
 
 [dev-dependencies]
 proptest = "1.0"
