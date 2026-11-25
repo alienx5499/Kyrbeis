@@ -1,7 +1,6 @@
-import { ApiError, ErrorView } from "@kyrbeis/console-kit";
+import { ApiError, createApiClient, ErrorView } from "@kyrbeis/console-kit";
 import { ActionDetailView } from "../../../components/ActionDetailView.js";
 
-import { createClient } from "../../../lib/client.js";
 import { readConfig } from "../../../lib/config.js";
 import { loadAction } from "../../../lib/detail.js";
 
@@ -11,7 +10,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   const config = readConfig(process.env);
   try {
-    const detail = await loadAction(createClient(config.apiUrl, fetch), config.ledgerId, id);
+    const detail = await loadAction(createApiClient(config.apiUrl, fetch), config.ledgerId, id);
     return <ActionDetailView detail={detail} />;
   } catch (e) {
     if (e instanceof ApiError) return <ErrorView error={e} />;

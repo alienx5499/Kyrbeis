@@ -1,7 +1,8 @@
 // Composition root of the CA view: builds the client from the environment.
+
+import { createApiClient } from "@kyrbeis/console-kit";
 import { notFound } from "next/navigation";
 import { InvoiceDetail } from "../../../components/InvoiceDetail.js";
-import { createClient } from "../../../lib/client.js";
 import { readConfig } from "../../../lib/config.js";
 import { loadInvoiceDetail } from "../../../lib/invoiceDetail.js";
 
@@ -13,7 +14,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const config = readConfig(process.env);
-  const client = createClient(config.apiUrl, fetch);
+  const client = createApiClient(config.apiUrl, fetch);
   const detail = await loadInvoiceDetail(client, config.ledgerId, id);
   return <InvoiceDetail detail={detail} />;
 }

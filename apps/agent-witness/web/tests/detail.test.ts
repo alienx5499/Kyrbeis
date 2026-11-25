@@ -1,6 +1,7 @@
 // Tests for loadAction (task 12.3; proves W9.4). No network: a fake fetch serves routes.
+
+import { createApiClient } from "@kyrbeis/console-kit";
 import { describe, expect, it } from "vitest";
-import { createClient } from "../src/lib/client.js";
 import { loadAction } from "../src/lib/detail.js";
 
 const BASE = "https://api.example.test";
@@ -60,7 +61,7 @@ describe("loadAction", () => {
       [`${BASE}/ledgers/${L}/proofs/inclusion?seq=5&digest=d2`]: { body: inclusion },
       [`${BASE}/ledgers/${L}/anchors/d2`]: { body: anchor },
     });
-    const d = await loadAction(createClient(BASE, fetchImpl), L, "x1");
+    const d = await loadAction(createApiClient(BASE, fetchImpl), L, "x1");
     expect(d.history.map((r) => r.version)).toEqual([1, 2]);
     expect(d.digest?.id).toBe("d2");
     expect(d.proof).toEqual(inclusion);
@@ -73,7 +74,7 @@ describe("loadAction", () => {
       [historyUrl]: { body: [rev(8, 1)] },
       [digestsUrl]: { body: [digest("d1", 4)] },
     });
-    const d = await loadAction(createClient(BASE, fetchImpl), L, "x1");
+    const d = await loadAction(createApiClient(BASE, fetchImpl), L, "x1");
     expect(d.history).toHaveLength(1);
     expect(d.digest).toBeUndefined();
     expect(d.proof).toBeUndefined();
@@ -91,7 +92,7 @@ describe("loadAction", () => {
         body: { error: "unknown_anchor", message: "none" },
       },
     });
-    const d = await loadAction(createClient(BASE, fetchImpl), L, "x1");
+    const d = await loadAction(createApiClient(BASE, fetchImpl), L, "x1");
     expect(d.proof).toEqual(inclusion);
     expect(d.anchor).toBeUndefined();
   });

@@ -1,8 +1,9 @@
 // Composition root of the web app: builds the client from the environment.
+
+import { createApiClient } from "@kyrbeis/console-kit";
 import { FySwitch } from "../components/FySwitch.js";
 import { Hero } from "../components/Hero.js";
 import { InvoiceList } from "../components/InvoiceList.js";
-import { createClient } from "../lib/client.js";
 import { readConfig } from "../lib/config.js";
 import { parseFy } from "../lib/fy.js";
 import { loadInvoiceHome } from "../lib/invoiceList.js";
@@ -16,7 +17,7 @@ export default async function Page({
 }) {
   const asked = parseFy((await searchParams).fy);
   const config = readConfig(process.env);
-  const client = createClient(config.apiUrl, fetch);
+  const client = createApiClient(config.apiUrl, fetch);
   const { years, fy, list } = await loadInvoiceHome(client, config.ledgerId, new Date(), asked);
   return (
     <>

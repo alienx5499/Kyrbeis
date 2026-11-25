@@ -2,8 +2,6 @@
 // No network: every request goes to a fake fetch defined in this file.
 //
 // Module interfaces these tests define (12.2 and 12.3 must implement them):
-//   src/lib/client.ts     createClient(baseUrl: string, fetchImpl: typeof fetch): ApiClient
-//                         (console-kit createApiClient; GET only, no Authorization header)
 //   src/lib/config.ts     readConfig(env: Record<string, string | undefined>)
 //                         -> { apiUrl: string; ledgerId: string }; reads only
 //                         KYRBEIS_API_URL and AGENT_WITNESS_LEDGER_ID
@@ -11,9 +9,8 @@
 //                         translateSession(data: unknown) -> { state, startedAt, stoppedAt, actions: string[] }
 //                         path is "redacted" when stored path is null; malformed data throws Error
 import { readFileSync } from "node:fs";
-import { ApiError } from "@kyrbeis/console-kit";
+import { ApiError, createApiClient } from "@kyrbeis/console-kit";
 import { describe, expect, it } from "vitest";
-import { createClient } from "../src/lib/client.js";
 import { readConfig } from "../src/lib/config.js";
 import { readSessionIndex } from "../src/lib/sessions.js";
 import { translateAction, translateSession } from "../src/lib/translate.js";
@@ -80,7 +77,7 @@ describe("web_sends_only_get_and_holds_no_token", () => {
       [`${BASE}/health`]: { body: { status: "ok" } },
     };
     const { fetchImpl, calls } = fakeFetch(routes);
-    const client = createClient(BASE, fetchImpl);
+    const client = createApiClient(BASE, fetchImpl);
     await readSessionIndex(client, L);
     await client.digests(L);
     await client.health();
@@ -124,7 +121,7 @@ describe("web_sends_only_get_and_holds_no_token", () => {
   });
 
   it("web sources mention no API token", () => {
-    for (const f of ["config", "client", "translate", "timeline"]) {
+    for (const f of ["config", "translate", "timeline"]) {
       const src = readFileSync(new URL(`../src/lib/${f}.ts`, import.meta.url), "utf8");
       expect(src).not.toMatch(/API_TOKEN/);
       expect(src).not.toMatch(/authorization/i);

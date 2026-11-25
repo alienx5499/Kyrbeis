@@ -1,4 +1,4 @@
-import { createClient } from "../../../lib/client.js";
+import { createApiClient } from "@kyrbeis/console-kit";
 import { readConfig } from "../../../lib/config.js";
 import { badRequest, errorResponse } from "../../../lib/http.js";
 
@@ -14,7 +14,7 @@ export async function GET(request: Request): Promise<Response> {
   if (digest === "") return badRequest("digest is required");
   const config = readConfig(process.env);
   try {
-    const proof = await createClient(config.apiUrl, fetch).inclusionProof(
+    const proof = await createApiClient(config.apiUrl, fetch).inclusionProof(
       config.ledgerId,
       seq,
       digest,

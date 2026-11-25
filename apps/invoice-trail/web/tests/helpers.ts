@@ -59,7 +59,6 @@ export const indexDoc = (entries: unknown[]) =>
   rev(1, 0, { kind: "index", financial_year: 2025, entries });
 
 // ---- Web view helpers (task 15.1) ----
-import { createClient } from "../src/lib/client.js";
 import { indexId } from "../src/lib/index-id.js";
 
 export const DOC = "inv-doc-1";
@@ -70,7 +69,7 @@ export const FILLED_NUMBERS = ["INV-1", "INV-2", "INV-3"];
 /** A client over the fake fetch; returns the recorded calls too. */
 export function clientOver(routes: Record<string, Route>) {
   const { fetchImpl, calls } = fakeFetch(routes);
-  return { client: createClient(BASE, fetchImpl), calls, fetchImpl };
+  return { client: createApiClient(BASE, fetchImpl), calls, fetchImpl };
 }
 
 /** Route table holding the Index_Document of FY with the given entries. */
@@ -157,6 +156,7 @@ export function caRoutes(n: number, withDigest = true): Record<string, Route> {
 
 // ---- Business view helper ----
 import type { ApiClient } from "@kyrbeis/console-kit";
+import { createApiClient } from "@kyrbeis/console-kit";
 import { createElement } from "react";
 import { InvoiceList } from "../src/components/InvoiceList.js";
 import { loadInvoiceList } from "../src/lib/invoiceList.js";

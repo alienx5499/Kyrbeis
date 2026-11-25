@@ -6,8 +6,6 @@
 //   src/lib/config.ts    readConfig(env: Record<string, string | undefined>)
 //                        -> { apiUrl: string; ledgerId: string }; reads only
 //                        KYRBEIS_API_URL and INVOICE_TRAIL_LEDGER_ID
-//   src/lib/client.ts    createClient(baseUrl: string, fetchImpl: typeof fetch): ApiClient
-//                        (console-kit createApiClient; GET only, no Authorization header)
 //   src/lib/index-id.ts  indexId(fy: number): Promise<string>   (Web Crypto, "index|<fy>")
 //   src/lib/inr.ts       formatInr(paisa: string): string       (BigInt/string math only)
 //   src/lib/diff.ts      changedFields(a, b): string[]  top-level keys whose values differ, sorted
@@ -21,9 +19,8 @@
 //                            revisions: Array<{ seq, version, actor, reason, at, data }> in stored order }
 //                          empty history throws Error
 import { readFileSync } from "node:fs";
-import { ApiError, type RevisionJson } from "@kyrbeis/console-kit";
+import { ApiError, createApiClient, type RevisionJson } from "@kyrbeis/console-kit";
 import { describe, expect, it } from "vitest";
-import { createClient } from "../src/lib/client.js";
 import { readConfig } from "../src/lib/config.js";
 import { changedFields } from "../src/lib/diff.js";
 import { indexId } from "../src/lib/index-id.js";
@@ -47,7 +44,7 @@ describe("web_sends_only_get_and_holds_no_token", () => {
       [`${BASE}/ledgers/${L}/digests`]: { body: [] },
       [`${BASE}/health`]: { body: { status: "ok" } },
     });
-    const client = createClient(BASE, fetchImpl);
+    const client = createApiClient(BASE, fetchImpl);
     await loadInvoiceRows(client, L, 2025);
     await client.history(L, "invoices", "d");
     await client.digests(L);
@@ -90,7 +87,7 @@ describe("web_sends_only_get_and_holds_no_token", () => {
   });
 
   it("web sources mention no API token, no write method and no float parsing", () => {
-    for (const f of ["config", "client", "translate", "index-id", "inr", "diff", "bundle"]) {
+    for (const f of ["config", "translate", "index-id", "inr", "diff", "bundle"]) {
       const src = readFileSync(new URL(`../src/lib/${f}.ts`, import.meta.url), "utf8");
       expect(src).not.toMatch(/API_TOKEN/);
       expect(src).not.toMatch(/authorization/i);
@@ -136,7 +133,7 @@ describe("translate", () => {
 
   it("loadInvoiceRows reads the index with one request and maps 404 to empty", async () => {
     const { fetchImpl, calls } = fakeFetch({});
-    const rows = await loadInvoiceRows(createClient(BASE, fetchImpl), L, 2025);
+    const rows = await loadInvoiceRows(createApiClient(BASE, fetchImpl), L, 2025);
     expect(rows).toEqual([]);
     expect(calls).toHaveLength(1);
     expect(must(calls[0]).url).toBe(docUrl("index", await indexId(2025)));
@@ -147,7 +144,7 @@ describe("translate", () => {
     const { fetchImpl, calls } = fakeFetch({
       [docUrl("index", id)]: { body: indexDoc([entry("A1", "2026-04-01", "100")]) },
     });
-    const rows = await loadInvoiceRows(createClient(BASE, fetchImpl), L, 2025);
+    const rows = await loadInvoiceRows(createApiClient(BASE, fetchImpl), L, 2025);
     expect(rows.map((r) => r.number)).toEqual(["A1"]);
     expect(calls).toHaveLength(1);
   });
@@ -157,7 +154,7 @@ describe("translate", () => {
     const { fetchImpl } = fakeFetch({
       [docUrl("index", id)]: { status: 500, body: { error: "internal", message: "boom" } },
     });
-    await expect(loadInvoiceRows(createClient(BASE, fetchImpl), L, 2025)).rejects.toMatchObject({
+    await expect(loadInvoiceRows(createApiClient(BASE, fetchImpl), L, 2025)).rejects.toMatchObject({
       code: "internal",
     });
   });

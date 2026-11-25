@@ -2,9 +2,8 @@
 // Query validation and handlers of the three route handlers, run against a real
 // client over a fake fetch. No Next runtime is needed: the handlers are pure.
 
-import { ApiError, FIXED_ERROR } from "@kyrbeis/console-kit";
+import { ApiError, createApiClient, FIXED_ERROR } from "@kyrbeis/console-kit";
 import { describe, expect, it } from "vitest";
-import { createClient } from "../src/lib/client.js";
 import {
   handleAction,
   handleActions,
@@ -49,7 +48,7 @@ function client() {
     if (path === `/ledgers/${L}/digests`) return json([]);
     return json({ error: "unknown_document", message: "none" }, 404);
   }) as typeof fetch;
-  return { api: createClient(BASE, fetchImpl), urls };
+  return { api: createApiClient(BASE, fetchImpl), urls };
 }
 
 describe("parseOffset", () => {

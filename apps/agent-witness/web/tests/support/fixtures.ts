@@ -1,6 +1,7 @@
 // Shared fixtures for the web component tests (task 13.1). No network: the fake
 // fetch serves canned JSON from a route table.
-import { createClient } from "../../src/lib/client.js";
+
+import { createApiClient } from "@kyrbeis/console-kit";
 import type { ActionDetail } from "../../src/lib/detail.js";
 
 export const BASE = "https://api.example.test";
@@ -63,7 +64,7 @@ export const filledRoutes: Record<string, Route> = {
 };
 
 export function clientFor(routes: Record<string, Route>) {
-  return createClient(BASE, fakeFetch(routes));
+  return createApiClient(BASE, fakeFetch(routes));
 }
 
 const anchorBase = {

@@ -1,9 +1,10 @@
 // proves D9.1, D9.2, D9.3, D9.4, D9.5, D8.2, D8.4
 // Request-count tests for the Home loaders. No network: a counting fake fetch
 // builds every document from the URL, so 10,000 actions need no table.
+
+import { createApiClient } from "@kyrbeis/console-kit";
 import { describe, expect, it } from "vitest";
 import { loadActionPage } from "../src/lib/actions.js";
-import { createClient } from "../src/lib/client.js";
 import { loadHome } from "../src/lib/home.js";
 import { ACTION_PAGE_SIZE } from "../src/lib/limit.js";
 import { loadOlderSessions } from "../src/lib/sessions.js";
@@ -96,7 +97,7 @@ function fakeLedger(newestCount: number) {
     }
     return missing("unknown_document");
   }) as typeof fetch;
-  return { client: createClient(BASE, fetchImpl), urls };
+  return { client: createApiClient(BASE, fetchImpl), urls };
 }
 
 describe("home_request_count_fixed", () => {
@@ -200,7 +201,7 @@ describe("sessions_capped_at_ten_with_show_older", () => {
   });
 
   it("an empty ledger gives empty data", async () => {
-    const client = createClient(BASE, (async () => missing("unknown_document")) as typeof fetch);
+    const client = createApiClient(BASE, (async () => missing("unknown_document")) as typeof fetch);
     const home = await loadHome(client, L);
     expect(home.chips).toEqual([]);
     expect(home.selected).toBeNull();

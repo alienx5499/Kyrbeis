@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
   type AnchorJson,
+  createApiClient,
   type DigestJson,
   type InclusionJson,
   type RevisionJson,
@@ -10,7 +11,6 @@ import {
 import { verifyBundle } from "@kyrbeis/invoice-trail-verifier/check";
 import { describe, expect, it } from "vitest";
 import { assembleBundle } from "../src/lib/bundle.js";
-import { createClient } from "../src/lib/client.js";
 import { IN_FLIGHT, mapLimit } from "../src/lib/covering.js";
 
 // Real Rust API replies written by kyrbeis-api/tests/web_fixtures.rs.
@@ -40,7 +40,7 @@ function fixtureFetch(): typeof fetch {
 }
 
 async function assembleFromFixtures() {
-  const client = createClient("http://api.example", fixtureFetch());
+  const client = createApiClient("http://api.example", fixtureFetch());
   const ledgerId = fixture<{ id: string }>("ledger").id;
   const history = fixture<RevisionJson[]>("history");
   const documentId = (history[0] as RevisionJson).document_id;

@@ -1,7 +1,8 @@
 // Tests for the Be the DBA data layer (task 11.1; proves D14.1, D14.2, D14.3).
 // No network: a fake fetch serves routes and records each call.
+
+import { createApiClient } from "@kyrbeis/console-kit";
 import { describe, expect, it } from "vitest";
-import { createClient } from "../src/lib/client.js";
 import { MAX_CONCURRENT } from "../src/lib/limit.js";
 import { parseId } from "../src/lib/routes.js";
 import { createSandbox } from "../src/lib/sandbox/create.js";
@@ -120,7 +121,7 @@ describe("parseId for sandbox ids", () => {
 describe("loadSandbox", () => {
   it("reads rows from the constant ids and finds the altered row", async () => {
     const { fetchImpl, calls } = fakeFetch(full);
-    const v = await loadSandbox(createClient(BASE, fetchImpl), SB);
+    const v = await loadSandbox(createApiClient(BASE, fetchImpl), SB);
     expect(v.rows.map((r) => r.documentId)).toEqual([A1, A2, A3]);
     expect(v.rows[1]).toMatchObject({
       party: "Royal Mail Group Ltd",
@@ -147,7 +148,7 @@ describe("loadSandbox", () => {
       },
     };
     const { fetchImpl } = fakeFetch(routes);
-    const v = await loadSandbox(createClient(BASE, fetchImpl), SB);
+    const v = await loadSandbox(createApiClient(BASE, fetchImpl), SB);
     expect(v.proofs.map((p) => p.ref.document_id)).toEqual([A2, A3]);
     expect(v.proofs.map((p) => p.proof?.leaf_index)).toEqual([1, 2]);
   });
@@ -168,7 +169,7 @@ describe("loadSandbox", () => {
       routes[`${BASE}/ledgers/${SB}/proofs/inclusion?seq=${seq}&digest=g1`] = { body: inclusion };
     }
     const { fetchImpl, calls } = fakeFetch(routes);
-    const v = await loadSandbox(createClient(BASE, fetchImpl), SB);
+    const v = await loadSandbox(createApiClient(BASE, fetchImpl), SB);
     expect(MAX_PROOFS).toBe(3);
     expect(v.proofs).toHaveLength(MAX_PROOFS);
     expect(calls.filter((c) => c.url.includes("/proofs/"))).toHaveLength(MAX_PROOFS);
@@ -179,13 +180,13 @@ describe("loadSandbox", () => {
     const partial = { ...full };
     delete partial[docUrl(A3)];
     const { fetchImpl } = fakeFetch(partial);
-    const v = await loadSandbox(createClient(BASE, fetchImpl), SB);
+    const v = await loadSandbox(createApiClient(BASE, fetchImpl), SB);
     expect(v.rows.map((r) => r.documentId)).toEqual([A1, A2]);
   });
 
   it("gives the report only when there is no revision_altered finding", async () => {
     const { fetchImpl, calls } = fakeFetch({ ...rows, [verifyUrl]: { body: clean } });
-    const v = await loadSandbox(createClient(BASE, fetchImpl), SB);
+    const v = await loadSandbox(createApiClient(BASE, fetchImpl), SB);
     expect(v.report).toEqual(clean);
     expect(v.proofs).toEqual([]);
     expect(calls.some((c) => c.url.includes("/proofs/"))).toBe(false);
@@ -205,7 +206,7 @@ describe("readRows_bounded_concurrency", () => {
         status: 404,
       });
     }) as typeof fetch;
-    expect(await readRows(createClient(BASE, fetchImpl), SB)).toEqual([]);
+    expect(await readRows(createApiClient(BASE, fetchImpl), SB)).toEqual([]);
     expect(peak).toBe(MAX_CONCURRENT);
   });
 });
