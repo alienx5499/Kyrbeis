@@ -1,3 +1,4 @@
+import { ZONE_PATHS } from "@kyrbeis/console-kit/zones";
 import type { NextConfig } from "next";
 
 const origin = (url: string) => url.trim().replace(/\/+$/, "");
@@ -23,12 +24,15 @@ const config: NextConfig = {
     const invoices = process.env.NEXT_PUBLIC_INVOICE_TRAIL_URL || "http://localhost:3002";
     // The bare root gets its own rule: ":path*" would send "/witness/", which the zone
     // redirects back to "/witness", looping through this rewrite forever.
-    return [
-      { source: "/witness", destination: `${origin(witness)}/witness` },
-      { source: "/witness/:path+", destination: `${origin(witness)}/witness/:path+` },
-      { source: "/invoices", destination: `${origin(invoices)}/invoices` },
-      { source: "/invoices/:path+", destination: `${origin(invoices)}/invoices/:path+` },
-    ];
+    return (
+      [
+        [ZONE_PATHS.witness, origin(witness)],
+        [ZONE_PATHS.invoices, origin(invoices)],
+      ] as const
+    ).flatMap(([base, to]) => [
+      { source: base, destination: `${to}${base}` },
+      { source: `${base}/:path+`, destination: `${to}${base}/:path+` },
+    ]);
   },
   // Sources import with ".js" specifiers (NodeNext style) that point at ".ts"/".tsx" files.
   webpack(webpackConfig) {

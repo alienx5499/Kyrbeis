@@ -1,4 +1,5 @@
 // proves H13.1, H13.2, H13.5
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import config from "../next.config.js";
@@ -64,6 +65,15 @@ describe("site_rewrites_both_zones", () => {
     const before = { aw: process.env[AW], it: process.env[IT] };
     await rewritesWith("https://aw.example", undefined);
     expect({ aw: process.env[AW], it: process.env[IT] }).toEqual(before);
+  });
+});
+
+describe("site_rewrites_use_shared_zone_paths", () => {
+  it("builds rewrite sources from the shared zone list, not path literals", () => {
+    const source = readFileSync(new URL("../next.config.ts", import.meta.url), "utf8");
+    expect(source).toContain("ZONE_PATHS.witness");
+    expect(source).toContain("ZONE_PATHS.invoices");
+    expect(source).not.toMatch(/source:\s*["`]\//);
   });
 });
 

@@ -3,9 +3,11 @@
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { ZONE_PATHS } from "@kyrbeis/console-kit";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import config from "../next.config.js";
 import RootLayout, { metadata } from "../src/app/layout.js";
 import { Hero } from "../src/components/Hero.js";
 import { LazyProof } from "../src/components/LazyProof.js";
@@ -94,13 +96,21 @@ describe("every_href_stays_inside_base_path", () => {
 });
 
 describe("base_path_matches_next_config", () => {
-  it("has the same literal in basePath.ts and next.config.ts", () => {
-    const config = readFileSync(resolve(process.cwd(), "next.config.ts"), "utf8");
-    const lib = readFileSync(resolve(process.cwd(), "src/lib/basePath.ts"), "utf8");
-    const inConfig = /basePath:\s*"([^"]+)"/.exec(config)?.[1];
-    const inLib = /BASE_PATH\s*=\s*"([^"]+)"/.exec(lib)?.[1];
-    expect(inConfig).toBe("/invoices");
-    expect(inLib).toBe(inConfig);
+  it("takes the zone path from the shared zone list", () => {
+    expect(BASE_PATH).toBe(ZONE_PATHS.invoices);
+  });
+
+  it("gives next.config.ts the same basePath", () => {
+    expect(config.basePath).toBe(BASE_PATH);
+  });
+
+  it("writes the path literal in neither basePath.ts nor next.config.ts", () => {
+    for (const file of [
+      resolve(process.cwd(), "next.config.ts"),
+      resolve(process.cwd(), "src/lib/basePath.ts"),
+    ]) {
+      expect(readFileSync(file, "utf8")).not.toContain('"/invoices"');
+    }
   });
 });
 

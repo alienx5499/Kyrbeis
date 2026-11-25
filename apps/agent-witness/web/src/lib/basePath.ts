@@ -1,5 +1,7 @@
-/** Where this app lives on the one public address (H13). Must equal `basePath` in next.config.ts. */
-export const BASE_PATH = "/witness";
+import { ZONE_PATHS } from "@kyrbeis/console-kit/zones";
+
+/** Where this app lives on the one public address (H13); next.config.ts reads it as `basePath`. */
+export const BASE_PATH = ZONE_PATHS.witness;
 
 /** An in-app path as a browser must request it: `/` is the app's root, others get the prefix. */
 export function withBase(path: string): string {

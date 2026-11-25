@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
+// No ".js" here: Next loads this config with plain require, which does not map ".js" to ".ts".
+import { BASE_PATH } from "./src/lib/basePath";
 
 const config: NextConfig = {
-  basePath: "/witness",
+  basePath: BASE_PATH,
   images: { qualities: [75, 95] },
   transpilePackages: ["@kyrbeis/console-kit", "@kyrbeis/hash"],
   // Rewrites barrel imports to direct modules so server files do not pull in hook-using client components.
