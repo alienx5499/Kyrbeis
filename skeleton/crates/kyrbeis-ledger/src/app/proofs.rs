@@ -1,4 +1,5 @@
-// Proof queries: read-only. Each call rebuilds the Merkle tree from stored leaf hashes; no cache.
+// Proof queries: read-only. Each call rebuilds the Merkle tree from stored leaf hashes;
+// the API wraps the store in `CachedLeaves` so repeat sizes skip the read.
 use super::error::AppError;
 use super::ports::{DigestStore, JournalStore};
 use super::queries::get_digest;

@@ -5,4 +5,5 @@ mod support;
 
 pub use digests::MemoryDigestStore;
 pub use journal::MemoryJournalStore;
+pub(super) use support::lock;
 pub use support::{MemoryClock, MemoryIds};

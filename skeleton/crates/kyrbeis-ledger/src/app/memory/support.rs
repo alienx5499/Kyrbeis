@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 /// Locks a mutex; a poisoned lock becomes `Store`.
-pub(super) fn lock<T>(m: &Mutex<T>) -> Result<MutexGuard<'_, T>, AppError> {
+pub(in crate::app) fn lock<T>(m: &Mutex<T>) -> Result<MutexGuard<'_, T>, AppError> {
     m.lock()
         .map_err(|_| AppError::Store("lock poisoned".to_string()))
 }

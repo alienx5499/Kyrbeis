@@ -16,6 +16,7 @@ use kyrbeis_btc_headers::cache::CachedHeaders;
 use kyrbeis_btc_headers::dual::DualSourceHeaders;
 use kyrbeis_btc_headers::esplora::EsploraSource;
 use kyrbeis_ledger::AppError;
+use kyrbeis_ledger::app::CachedLeaves;
 use kyrbeis_ledger::domain::journal::LedgerId;
 use kyrbeis_mirror::dir::DirMirror;
 use kyrbeis_mirror::git::GitMirror;
@@ -33,6 +34,8 @@ const HTTP_TIMEOUT: Duration = Duration::from_secs(20);
 const MAX_RESPONSE: usize = 1 << 20;
 /// Deep headers kept in memory (64 bytes each).
 const HEADER_CACHE: usize = 4096;
+/// Tree sizes whose leaf hashes proofs keep in memory (32 bytes per leaf).
+const LEAF_CACHE: usize = 4;
 const POLL_LIMIT: u32 = 50;
 const MAX_ATTEMPTS: u32 = 20;
 const MAX_AGE_SECS: u64 = 7 * 86_400;
@@ -103,7 +106,7 @@ type PgWorker =
 
 /// Production wiring: Postgres stores, public calendars, two header sources.
 pub struct PgWiring {
-    journal: PgJournalStore,
+    journal: CachedLeaves<PgJournalStore>,
     digests: PgDigestStore,
     anchors: PgAnchorStore,
     mirror: AnyMirror,
@@ -206,7 +209,7 @@ pub async fn build(cfg: &Config) -> Result<Arc<dyn Backend>, ComposeError> {
         },
     );
     let wiring = Arc::new(PgWiring {
-        journal: PgJournalStore::new(pool.clone()),
+        journal: CachedLeaves::new(PgJournalStore::new(pool.clone()), LEAF_CACHE),
         digests: PgDigestStore::new(pool.clone()),
         anchors,
         mirror: build_mirror(&cfg.mirror)?,

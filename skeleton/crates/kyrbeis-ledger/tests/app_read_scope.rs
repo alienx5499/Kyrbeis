@@ -12,15 +12,17 @@ use kyrbeis_ledger::domain::journal::{
 use kyrbeis_ledger::{AppError, Hash, JournalStore};
 use serde_json::json;
 use std::ops::Range;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Counts full rows handed out, `load_tip` calls and leaf hashes handed out.
-#[derive(Default)]
-struct Counting {
-    inner: MemoryJournalStore,
-    rows: AtomicU64,
-    tips: AtomicU64,
-    hashes: AtomicU64,
+/// Clones share the counters, so a clone can be moved into a wrapper.
+#[derive(Clone, Default)]
+pub(crate) struct Counting {
+    pub(crate) inner: MemoryJournalStore,
+    rows: Arc<AtomicU64>,
+    tips: Arc<AtomicU64>,
+    hashes: Arc<AtomicU64>,
 }
 
 fn add(c: &AtomicU64, n: usize) {
@@ -28,12 +30,12 @@ fn add(c: &AtomicU64, n: usize) {
 }
 
 impl Counting {
-    fn reset(&self) {
+    pub(crate) fn reset(&self) {
         for c in [&self.rows, &self.tips, &self.hashes] {
             c.store(0, Ordering::SeqCst);
         }
     }
-    fn seen(&self) -> (u64, u64, u64) {
+    pub(crate) fn seen(&self) -> (u64, u64, u64) {
         let g = |c: &AtomicU64| c.load(Ordering::SeqCst);
         (g(&self.rows), g(&self.tips), g(&self.hashes))
     }
@@ -133,7 +135,11 @@ fn put(n: u64) -> DocumentWrite {
 }
 
 /// A ledger of `n` one-revision blocks, with a digest after the first block and one at the end.
-async fn ledger(s: &Counting, d: &MemoryDigestStore, n: u64) -> (LedgerId, DigestId, DigestId) {
+pub(crate) async fn ledger(
+    s: &Counting,
+    d: &MemoryDigestStore,
+    n: u64,
+) -> (LedgerId, DigestId, DigestId) {
     let (clock, ids) = (MemoryClock::default(), MemoryIds::default());
     let l = create_ledger(s, &ids, CreateLedger { name: "b".into() })
         .await

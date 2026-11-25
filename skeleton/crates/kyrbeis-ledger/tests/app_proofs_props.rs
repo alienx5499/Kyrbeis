@@ -3,9 +3,9 @@
 use crate::app_writes_support::draw_block;
 use crate::common::{Model, TABLES, to_reals};
 use kyrbeis_ledger::app::{
-    CommitBlock, CreateLedger, CreateTable, IssueDigest, MemoryClock, MemoryDigestStore, MemoryIds,
-    MemoryJournalStore, commit_block, create_ledger, create_table, get_digest, issue_digest,
-    prove_consistency, prove_inclusion,
+    CachedLeaves, CommitBlock, CreateLedger, CreateTable, IssueDigest, MemoryClock,
+    MemoryDigestStore, MemoryIds, MemoryJournalStore, commit_block, create_ledger, create_table,
+    get_digest, issue_digest, prove_consistency, prove_inclusion,
 };
 use kyrbeis_ledger::domain::journal::DigestId;
 use kyrbeis_ledger::domain::merkle::{verify_consistency, verify_inclusion};
@@ -112,6 +112,22 @@ async fn run(steps: Vec<Step>) -> Result<(), TestCaseError> {
             id.clone(),
             get_digest(&digests, &ledger, id).await.expect("get"),
         ));
+    }
+    // A small cache over the same store answers every proof exactly as the store does.
+    let cached = CachedLeaves::new(store.clone(), 2);
+    for (id, d) in &stored {
+        for seq in 0..d.tree_size {
+            prop_assert_eq!(
+                prove_inclusion(&cached, &digests, &ledger, seq, id).await,
+                prove_inclusion(&store, &digests, &ledger, seq, id).await
+            );
+        }
+        for (new_id, _) in &stored {
+            prop_assert_eq!(
+                prove_consistency(&cached, &digests, &ledger, id, new_id).await,
+                prove_consistency(&store, &digests, &ledger, id, new_id).await
+            );
+        }
     }
     // proves JRN-16.1, JRN-18.3: each revision below tree_size verifies against that root
     for (id, d) in &stored {

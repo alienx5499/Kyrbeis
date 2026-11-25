@@ -4,6 +4,7 @@ mod app_commands_support;
 mod app_digest_sources;
 mod app_history_props;
 mod app_history_scope;
+mod app_leaf_cache;
 mod app_proofs;
 mod app_proofs_props;
 mod app_queries;
