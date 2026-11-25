@@ -1,6 +1,4 @@
-import { badRequest as badRequestReply, type ErrorReply, routeError } from "@kyrbeis/console-kit";
-
-const toResponse = ({ status, body }: ErrorReply) => Response.json(body, { status });
+import { badRequest as badRequestReply, routeError, toResponse } from "@kyrbeis/console-kit";
 
 /** JSON { error, message } for an upstream or input error; never echoes anything else. */
 export function errorResponse(e: unknown): Response {

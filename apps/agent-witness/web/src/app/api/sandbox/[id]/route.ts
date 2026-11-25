@@ -1,4 +1,4 @@
-import { badRequest, routeError } from "@kyrbeis/console-kit";
+import { badRequest, routeError, toResponse } from "@kyrbeis/console-kit";
 import { createClient } from "../../../../lib/client.js";
 import { readConfig } from "../../../../lib/config.js";
 import { parseId } from "../../../../lib/routes.js";
@@ -21,6 +21,5 @@ export async function GET(
       return routeError(e);
     }
   };
-  const { status, body } = await reply();
-  return Response.json(body, { status });
+  return toResponse(await reply());
 }

@@ -1,4 +1,4 @@
-import { FIXED_ERROR } from "@kyrbeis/console-kit";
+import { FIXED_ERROR, fetchOwnJson } from "@kyrbeis/console-kit";
 import type { ActionPage } from "./actions.js";
 import { withBase } from "./basePath.js";
 import type { ActionDetail } from "./detail.js";
@@ -11,13 +11,9 @@ export function actionJsonUrl(id: string): string {
 
 /** GET one of the app's own route handlers; any failure becomes the fixed error. */
 async function get<T>(url: string, fetchImpl: typeof fetch): Promise<T> {
-  try {
-    const res = await fetchImpl(url);
-    if (!res.ok) throw FIXED_ERROR;
-    return (await res.json()) as T;
-  } catch {
-    throw FIXED_ERROR;
-  }
+  const { ok, body } = await fetchOwnJson(url, fetchImpl);
+  if (!ok) throw FIXED_ERROR;
+  return body as T;
 }
 
 export function fetchActions(
