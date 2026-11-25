@@ -13,33 +13,31 @@ import { Footer } from "../src/footer/Footer.js";
 const html = renderToStaticMarkup(<Footer />);
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 
-// The README's tools table, top to bottom.
+// The README's logo strip, left to right.
 const README_ORDER = [
   "Kiro",
   "Kiro Crew",
-  "MCP",
   "Rust",
+  "Next.js",
   "PostgreSQL",
   "Neon",
+  "Render",
+  "Vercel",
   "OpenTimestamps",
   "Bitcoin",
   "GitHub",
-  "Next.js",
-  "Render",
-  "Vercel",
+  "MCP",
 ];
 
 describe("footer built with", () => {
-  it("credits the same twelve tools as the README, in its order", () => {
+  it("credits the same twelve tools as the README logo strip, in its order", () => {
     expect(BUILT_WITH.map((b) => b.name)).toEqual(README_ORDER);
     const readme = readFileSync(join(ROOT, "README.md"), "utf8");
+    const strip = readme.match(/alt="Built with ([^"]+)"/)?.[1] ?? "";
+    expect(strip.split(/, | and /)).toEqual(README_ORDER);
+    // every tool also has its row in the tools table
     const table = readme.slice(readme.indexOf("## Tools and where they are used"));
-    let at = 0;
-    for (const name of README_ORDER) {
-      const i = table.indexOf(`alt="${name} logo"`, at);
-      expect(i, `${name} in README tools table after the previous tool`).toBeGreaterThan(-1);
-      at = i;
-    }
+    for (const name of README_ORDER) expect(table, name).toContain(`alt="${name} logo"`);
   });
 
   it("gives every tool a mark and an https link to its official site", () => {
@@ -92,9 +90,25 @@ describe("footer built with", () => {
   });
 
   it("lines the footer up with the page's left edge", () => {
-    expect(footerCss).toMatch(/\.kk-brand-list\{[^}]*justify-content:flex-start/);
+    expect(footerCss).toMatch(/\.kk-built-with\{[^}]*justify-items:start/);
     expect(footerCss).toMatch(/\.kk-footer-nav\{[^}]*justify-content:flex-start/);
     expect(footerCss).toMatch(/\.kk-footer-inner\{[^}]*max-width:68rem/);
+  });
+
+  it("sets the chips in two tight rows of six, in README logo strip order, as one list", () => {
+    const rows = [...html.matchAll(/<ul class="kk-brand-row">(.*?)<\/ul>/g)].map((m) =>
+      [...(m[1] ?? "").matchAll(/<span>([^<]+)<\/span>/g)].map((n) => n[1]),
+    );
+    expect(rows).toEqual([README_ORDER.slice(0, 6), README_ORDER.slice(6)]);
+    expect(html.match(/<ul class="kk-brand-list">/g)).toHaveLength(1);
+    expect(footerCss).not.toContain("grid-template-columns");
+    expect(footerCss).toMatch(
+      /\.kk-brand-row\{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:var\(--space-2\)/,
+    );
+    expect(footerCss).toMatch(
+      /\.kk-brand-list\{display:flex;flex-direction:column;[^}]*gap:var\(--space-2\)/,
+    );
+    expect(footerCss).toMatch(/\.kk-root \.kk-brand-chip\{display:inline-flex;align-items:center;/);
   });
 
   it("links the source and the licence", () => {

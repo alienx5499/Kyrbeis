@@ -34,6 +34,8 @@ function BrandMark({ brand: b, assetBase }: { brand: Brand; assetBase: string })
 
 export const SOURCE_URL = "https://github.com/alienx5499/Kyrbeis";
 const LICENSE_URL = `${SOURCE_URL}/blob/main/LICENSE`;
+/** The credits in two even rows of six. */
+const ROWS = [BUILT_WITH.slice(0, 6), BUILT_WITH.slice(6)];
 
 export interface FooterProps {
   howItWorksHref?: string;
@@ -52,18 +54,24 @@ export function Footer({ howItWorksHref = "/#how-it-works", assetBase = "" }: Fo
             Built with
           </h2>
           <ul className="kk-brand-list">
-            {BUILT_WITH.map((b) => (
-              <li key={b.name}>
-                <a
-                  className="kk-brand-chip"
-                  href={b.href}
-                  title={b.use}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <BrandMark brand={b} assetBase={assetBase} />
-                  <span>{b.name}</span>
-                </a>
+            {ROWS.map((row) => (
+              <li key={row[0]?.name}>
+                <ul className="kk-brand-row">
+                  {row.map((b) => (
+                    <li key={b.name}>
+                      <a
+                        className="kk-brand-chip"
+                        href={b.href}
+                        title={b.use}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <BrandMark brand={b} assetBase={assetBase} />
+                        <span>{b.name}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ul>
