@@ -36,7 +36,7 @@ Kyrbeis detects tampering. It does not prevent it. The limits are listed in [Wha
 | Model         | QLDB's journal, revisions, digests and proofs, kept in Postgres. Merkle hashing follows RFC 6962 (leaf prefix `0x00`, node prefix `0x01`)           |
 | Seal          | Each digest goes to the public OpenTimestamps calendars and is checked against Bitcoin block headers from two explorers                              |
 | Tamper hunt   | 5 of 5 scripted attacks on the database named with the exact finding ([results](#measured-the-tamper-hunt))                                         |
-| Tests         | 1,082 Rust tests and 1,771 TypeScript tests, plus 144 script, hook and vector tests ([how to run](#tests))                                            |
+| Tests         | 1,101 Rust tests and 1,897 TypeScript tests, plus 145 script, hook and vector tests ([how to run](#tests))                                            |
 | Property tests | 94 `proptest!` blocks and 12 fast-check properties; tests carry 803 `proves <ID>` tags that point at spec requirements ([how counted](#specs)) |
 | Real data     | The Be the DBA sandbox uses real Bristol City Council payments (Open Government Licence v3.0)                                                         |
 | Kiro          | Specs, steering, hooks, custom agents, a workflow, a power, skills, MCP and Kiro Crew ([counts](#kiro-at-a-glance), [how I used them](#how-i-built-it-with-kiro)) |
@@ -145,8 +145,8 @@ One case stays unnamed: a well-formed row added after the newest digest. Verify 
 
 | Suite | Count | Command |
 | --- | --- | --- |
-| Rust | 1,082 tests (plus 6 ignored tests that call the live calendars and explorers) | `cargo nextest run --workspace --all-features` |
-| TypeScript | 1,771 tests: hash 874, console-kit 474, Agent Witness web 190, Invoice Trail web 126, verifier 62, site 45 | `pnpm -r test` |
+| Rust | 1,101 tests (plus 6 ignored tests that call the live calendars and explorers) | `cargo nextest run --workspace --all-features` |
+| TypeScript | 1,897 tests: hash 874, console-kit 522, Agent Witness web 243, Invoice Trail web 140, verifier 62, site 56 | `pnpm -r test` |
 | Repo scripts | 119 tests | `pnpm test:scripts` |
 | Hook scripts | 20 tests, plus a 30-case self-test | `pnpm test:hooks` |
 | Shared vectors | 5 tests | `pnpm test:vectors` |
@@ -206,7 +206,7 @@ Other limits:
 - A digest is only as strong as its anchor. Until OpenTimestamps confirms it, which takes a few hours, the stored digest and the mirror are the only outside copies.
 - A row that was false when it was first written stays false. Kyrbeis shows changes to the record, not whether the record was true.
 - The sandbox ledger has no mirror and is never anchored, so it shows altered rows and digest mismatches but not deleted rows or a shortened tail. It is deleted within 24 hours.
-- Each write loads the ledger's current tip from Postgres, so write cost grows with the size of the ledger. A smaller tip read is on the list below.
+- Each write rebuilds the ledger's tip from Postgres. It reads only each revision's leaf hash and each document's latest state, not the stored rows, and folds the hashes into the Merkle frontier, but write cost still grows with the size of the ledger. A stored frontier is on the list below.
 
 ## The apps
 
@@ -409,7 +409,7 @@ The OpenTimestamps test fixtures come from the [opentimestamps-client](https://g
 ## What's next
 
 - Signed writes, so a well-formed row added after the newest digest is caught on the next write.
-- A tip read that returns only the tree frontier and counters, so a write no longer loads every revision.
+- A stored tree frontier and counters, so a write no longer reads every leaf hash.
 - A Kiro CLI reviewer step in CI that reads each push against the steering files.
 
 ## How I built it with Kiro
