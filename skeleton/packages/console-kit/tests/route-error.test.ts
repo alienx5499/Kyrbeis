@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ApiError, badRequest, routeError } from "../src/index.js";
+import { ApiError, badRequest, routeError, toResponse } from "../src/index.js";
 
 describe("route error replies share one shape: { error: code, message }", () => {
   it("maps unknown_* to 404 and keeps code and message", () => {
@@ -28,5 +28,12 @@ describe("route error replies share one shape: { error: code, message }", () => 
       status: 400,
       body: { error: "bad_request", message: "Bad query." },
     });
+  });
+
+  it("sends a reply as JSON with its status", async () => {
+    const res = toResponse(badRequest("Bad query."));
+    expect(res.status).toBe(400);
+    expect(res.headers.get("content-type")).toBe("application/json");
+    expect(await res.text()).toBe('{"error":"bad_request","message":"Bad query."}');
   });
 });

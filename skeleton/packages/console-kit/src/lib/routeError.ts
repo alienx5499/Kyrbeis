@@ -20,3 +20,8 @@ export function routeError(e: unknown): ErrorReply {
 export function badRequest(message: string): ErrorReply {
   return { status: 400, body: { error: "bad_request", message } };
 }
+
+/** Sends a route reply as JSON with its status. */
+export function toResponse({ status, body }: { status: number; body: unknown }): Response {
+  return Response.json(body, { status });
+}
