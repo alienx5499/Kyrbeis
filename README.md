@@ -393,9 +393,9 @@ CI runs all of these on every push, against a Postgres 17 service ([`.github/wor
 <details>
 <summary>Render, Neon, Vercel and the mirror</summary>
 
-- API: a Docker web service on Render, defined in [`render.yaml`](render.yaml) and built from the [`Dockerfile`](Dockerfile). The image runs `kyrbeis-api` as a non-root user on port 8080, with the health check at `/health`. Set `DATABASE_URL`, `KYRBEIS_SANDBOX_DATABASE_URL`, `KYRBEIS_API_TOKEN`, `KYRBEIS_MIRROR_REPO`, `KYRBEIS_MIRROR_TOKEN` and `KYRBEIS_CONSOLE_ORIGINS` in the Render dashboard.
+- API: a Docker web service on Render, defined in [`render.yaml`](render.yaml) and built from the [`Dockerfile`](Dockerfile). The image runs `kyrbeis-api` as a non-root user on port 8080, with the health check at `/health`. Set `DATABASE_URL`, `KYRBEIS_SANDBOX_DATABASE_URL`, `KYRBEIS_API_TOKEN`, `KYRBEIS_MIRROR_REPO`, `KYRBEIS_MIRROR_TOKEN`, `KYRBEIS_CONSOLE_ORIGINS` and `KYRBEIS_SANDBOX_PROXY_KEY` in the Render dashboard.
 - Database: Neon Postgres, using the direct (unpooled) endpoint, because the sandbox pool sets a session `search_path` ([`docs/sandbox-setup.md`](docs/sandbox-setup.md)).
-- Web: three Vercel projects with root directories `site/web`, `apps/agent-witness/web` and `apps/invoice-trail/web`. Set `NEXT_PUBLIC_AGENT_WITNESS_URL` and `NEXT_PUBLIC_INVOICE_TRAIL_URL` on the site so its rewrites reach the zones, and `KYRBEIS_API_URL` plus the ledger id on each app.
+- Web: three Vercel projects with root directories `site/web`, `apps/agent-witness/web` and `apps/invoice-trail/web`. Set `NEXT_PUBLIC_AGENT_WITNESS_URL` and `NEXT_PUBLIC_INVOICE_TRAIL_URL` on the site so its rewrites reach the zones, and `KYRBEIS_API_URL` plus the ledger id on each app. On Agent Witness also set `SANDBOX_PROXY_KEY` to the API's `KYRBEIS_SANDBOX_PROXY_KEY`, so each visitor has their own sandbox limit.
 - Mirror: a public GitHub repo for digests and receipts, written with `KYRBEIS_MIRROR_TOKEN`.
 
 </details>

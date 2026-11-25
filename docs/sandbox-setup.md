@@ -10,6 +10,8 @@ Variables used:
 |---|---|
 | `DATABASE_URL` | App-role connection used by the API and the migration |
 | `KYRBEIS_SANDBOX_DATABASE_URL` | Connection for the `sandbox_tamper` login. Unset means `POST /sandbox` answers 503 `sandbox_disabled` |
+| `KYRBEIS_SANDBOX_PROXY_KEY` | API only: shared secret (32 bytes or more) that lets the Agent Witness route name the visitor address for the per-visitor limit. Unset or shorter means the header is ignored |
+| `SANDBOX_PROXY_KEY` | Agent Witness on Vercel only (server side): the same secret, sent with the visitor address on `POST /sandbox` |
 | `PW` | The generated password, held only in a shell variable |
 
 ## Local

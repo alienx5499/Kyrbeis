@@ -22,6 +22,8 @@ services:
         sync: false
       - key: KYRBEIS_CONSOLE_ORIGINS
         sync: false
+      - key: KYRBEIS_SANDBOX_PROXY_KEY
+        sync: false
       - key: KYRBEIS_TRUSTED_PROXY
         value: "1"
       # mempool.space drops Render's outbound addresses; this instance of the same explorer answers.
