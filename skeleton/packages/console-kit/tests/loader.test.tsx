@@ -96,9 +96,7 @@ describe("loader", () => {
     expect(view.getByText("Record sealed.")).not.toBeNull();
     // the stylesheet's final reduce block switches every animation off; data-still draws the lines
     expect(styles).toContain(loaderCss);
-    expect(styles.trim().endsWith("animation:none !important;transition:none !important}}")).toBe(
-      true,
-    );
+    expect(styles.trim().endsWith("animation:none !important;mask:none}}")).toBe(true);
     expect(loaderCss).toContain(".kk-loader[data-still] .kk-ldr-ln{stroke-dashoffset:0}");
     expect(loaderCss).toContain("position: fixed");
   });

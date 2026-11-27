@@ -22,6 +22,12 @@ const ALLOWED = [
   "kk-flicker",
   "kk-breathe",
   "kk-flap",
+  "kk-reveal",
+  "kk-bat-fly",
+  "kk-bat-weave",
+  "kk-pose-0",
+  "kk-pose-1",
+  "kk-pose-2",
 ];
 
 describe("reduced_motion_disables_animation", () => {
@@ -45,7 +51,7 @@ describe("reduced_motion_disables_animation", () => {
     expect(blocks).toHaveLength(1);
     const tail = styles.slice(must(blocks[0]).index).trim();
     expect(tail).toBe(
-      "@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}}",
+      "@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}.kk-swarm{display:none !important}::view-transition-old(root),::view-transition-new(root){animation:none !important;mask:none}}",
     );
   });
 

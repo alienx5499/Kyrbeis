@@ -76,11 +76,11 @@ export function SiteHeader({ app, logo, assetBase = "", nav, current, decor }: S
         <summary className="kk-menu-button">Menu</summary>
         <nav className="kk-menu-list" aria-label="Menu">
           <NavLinks nav={nav} current={current} />
-          <ThemeSwitch />
+          <ThemeSwitch assetBase={assetBase} />
         </nav>
       </details>
       <div className="kk-header-theme">
-        <ThemeSwitch />
+        <ThemeSwitch assetBase={assetBase} />
       </div>
       <div className="kk-header-decor">{decor}</div>
     </header>
