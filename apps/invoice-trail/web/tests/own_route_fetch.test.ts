@@ -38,9 +38,17 @@ describe("fetchProof", () => {
     expect(e).toEqual(new ApiError("bad_request", "digest is required"));
   });
   it("passes a 5xx JSON error body through as an ApiError", async () => {
-    answer(502, '{"error":"network","message":"Could not reach the ledger."}');
+    answer(
+      502,
+      `{"error":"network","message":"The night crew can't reach the ledger right now. Try again in a minute."}`,
+    );
     const e = await fetchProof(1, "d").catch((x: unknown) => x);
-    expect(e).toEqual(new ApiError("network", "Could not reach the ledger."));
+    expect(e).toEqual(
+      new ApiError(
+        "network",
+        "The night crew can't reach the ledger right now. Try again in a minute.",
+      ),
+    );
     expect(e).not.toBe(FIXED_ERROR);
   });
   it("throws the fixed error itself on an error body without a message", async () => {

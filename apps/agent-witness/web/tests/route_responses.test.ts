@@ -40,7 +40,7 @@ const BAD = {
 const NETWORK = {
   status: 502,
   type: "application/json",
-  text: '{"error":"network","message":"Could not reach the ledger."}',
+  text: `{"error":"network","message":"The night crew can't reach the ledger right now. Try again in a minute."}`,
 };
 const UNKNOWN = {
   status: 404,
@@ -113,7 +113,7 @@ describe("POST /api/sandbox", () => {
     expect(await seen(await sandboxRoute.POST(post()))).toEqual({
       status: 429,
       type: "application/json",
-      text: '{"error":"sandbox_rate_limited","message":"Too many tries. Wait a little, then try again."}',
+      text: `{"error":"sandbox_rate_limited","message":"You've made a lot of sandboxes this hour. Try again a little later."}`,
     });
   });
   it("answers 503 when switched off", async () => {
@@ -121,7 +121,7 @@ describe("POST /api/sandbox", () => {
     expect(await seen(await sandboxRoute.POST(post()))).toEqual({
       status: 503,
       type: "application/json",
-      text: '{"error":"sandbox_disabled","message":"The sandbox is switched off right now."}',
+      text: '{"error":"sandbox_disabled","message":"The sandbox is closed for now. The rest of the site still works."}',
     });
   });
   it("answers 502 when the ledger is down or the body is not JSON", async () => {
@@ -135,7 +135,7 @@ describe("POST /api/sandbox", () => {
     expect(await seen(await sandboxRoute.POST(post()))).toEqual({
       status: 502,
       type: "application/json",
-      text: '{"error":"teapot","message":"Could not reach the ledger."}',
+      text: `{"error":"teapot","message":"The night crew can't reach the ledger right now. Try again in a minute."}`,
     });
   });
 });

@@ -8,7 +8,7 @@ describe("PageError", () => {
   it("shows a fixed alert and calls retry", () => {
     const retry = vi.fn();
     render(<PageError retry={retry} />);
-    expect(screen.getByRole("alert").textContent).toContain("could not be shown");
+    expect(screen.getByRole("alert").textContent).toContain("didn't load");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(retry).toHaveBeenCalledOnce();
   });

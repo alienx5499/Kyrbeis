@@ -24,6 +24,8 @@ describe("site_not_found", () => {
 
   it("links back home", () => {
     expect(html).toMatch(/<a[^>]*href="\/"[^>]*>[^<]*home[^<]*<\/a>/i);
+    expect(html).toContain("This page wandered off into the fog.");
+    expect(html).toContain("Head back to the home page");
   });
 
   it("has no inline style object except next/image's own, and no em dash", () => {

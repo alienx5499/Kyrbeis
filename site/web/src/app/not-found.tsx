@@ -7,8 +7,8 @@ export default function NotFound() {
     <div className="kk-home kk-notfound">
       <div className="kk-notfound-text">
         <h1>404: nothing is written here.</h1>
-        <p>This page is not in the ledger. Try the home page.</p>
-        <Button href="/">Back to the home page</Button>
+        <p>This page wandered off into the fog.</p>
+        <Button href="/">Head back to the home page</Button>
       </div>
       <div className="kk-notfound-art">
         <Plate caption="An empty shelf.">

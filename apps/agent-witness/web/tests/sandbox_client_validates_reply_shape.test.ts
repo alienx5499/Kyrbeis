@@ -78,7 +78,7 @@ describe("sandbox_client_validates_reply_shape", () => {
       postSandbox(reply(429, { error: "sandbox_rate_limited", message: RAW })),
     );
     expect(limited.code).toBe("sandbox_rate_limited");
-    expect(limited.message).toMatch(/Too many tries/);
+    expect(limited.message).toMatch(/You've made a lot/);
     const odd = await failure(() => postSandbox(reply(502, { error: "weird", message: RAW })));
     expect(odd.code).toBe("network");
   });

@@ -103,7 +103,7 @@ describe("be the DBA flow", () => {
       create: async () => {
         throw new ApiError(
           "sandbox_rate_limited",
-          "Too many tries. Wait a little, then try again.",
+          "You've made a lot of sandboxes this hour. Try again a little later.",
         );
       },
       load: async () => view(),
@@ -111,19 +111,26 @@ describe("be the DBA flow", () => {
     const first = render(<DbaFlow api={limited} />);
     start();
     await waitFor(() =>
-      expect(screen.getByText("Too many tries. Wait a little, then try again.")).toBeTruthy(),
+      expect(
+        screen.getByText("You've made a lot of sandboxes this hour. Try again a little later."),
+      ).toBeTruthy(),
     );
     first.unmount();
     const off: DbaFetchers = {
       create: async () => {
-        throw new ApiError("sandbox_disabled", "The sandbox is switched off right now.");
+        throw new ApiError(
+          "sandbox_disabled",
+          "The sandbox is closed for now. The rest of the site still works.",
+        );
       },
       load: async () => view(),
     };
     const second = render(<DbaFlow api={off} />);
     start();
     await waitFor(() =>
-      expect(screen.getByText("The sandbox is switched off right now.")).toBeTruthy(),
+      expect(
+        screen.getByText("The sandbox is closed for now. The rest of the site still works."),
+      ).toBeTruthy(),
     );
     second.unmount();
     render(<DbaFlow api={api(view({ rows: [], proofs: [] }))} />);

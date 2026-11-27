@@ -19,7 +19,10 @@ describe("route error replies share one shape: { error: code, message }", () => 
   it("never echoes a non-API error", () => {
     expect(routeError(new Error("secret detail"))).toEqual({
       status: 500,
-      body: { error: "internal", message: "Something went wrong." },
+      body: {
+        error: "internal",
+        message: "Something went wrong on the server. Reload to try again.",
+      },
     });
   });
 

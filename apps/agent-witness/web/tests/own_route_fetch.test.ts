@@ -60,14 +60,22 @@ describe("sandbox route fetches", () => {
       answer(429, '{"error":"sandbox_rate_limited","message":"raw"}'),
     ).catch((x: unknown) => x);
     expect(e).toEqual(
-      new ApiError("sandbox_rate_limited", "Too many tries. Wait a little, then try again."),
+      new ApiError(
+        "sandbox_rate_limited",
+        "You've made a lot of sandboxes this hour. Try again a little later.",
+      ),
     );
   });
   it("postSandbox maps an unknown 5xx code to a fresh network error", async () => {
     const e = await postSandbox(answer(502, '{"error":"weird","message":"raw"}')).catch(
       (x: unknown) => x,
     );
-    expect(e).toEqual(new ApiError("network", "Could not reach the ledger."));
+    expect(e).toEqual(
+      new ApiError(
+        "network",
+        "The night crew can't reach the ledger right now. Try again in a minute.",
+      ),
+    );
     expect(e).not.toBe(FIXED_ERROR);
   });
   it("postSandbox sends a POST to the sandbox route", async () => {

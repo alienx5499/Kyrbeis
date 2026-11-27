@@ -27,7 +27,10 @@ async function seen(res: Response) {
   return { status: res.status, type: res.headers.get("content-type"), text: await res.text() };
 }
 const json = (status: number, text: string) => ({ status, type: "application/json", text });
-const NETWORK = json(502, '{"error":"network","message":"Could not reach the ledger."}');
+const NETWORK = json(
+  502,
+  `{"error":"network","message":"The night crew can't reach the ledger right now. Try again in a minute."}`,
+);
 
 describe("GET /api/proof errors", () => {
   it("answers 400 with the reason", async () => {

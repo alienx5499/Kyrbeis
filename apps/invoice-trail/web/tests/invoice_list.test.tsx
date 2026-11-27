@@ -55,7 +55,13 @@ describe("invoice_list_error_state", () => {
   it("an ApiError shows only the error view and no invoice data", async () => {
     const url = docUrl("index", await indexId(FY));
     const { client } = clientOver({
-      [url]: { status: 500, body: { error: "internal", message: "Something went wrong." } },
+      [url]: {
+        status: 500,
+        body: {
+          error: "internal",
+          message: "Something went wrong on the server. Reload to try again.",
+        },
+      },
     });
     const { container } = render(await listView(client));
     expect(screen.getByRole("alert").textContent).toContain("internal");

@@ -91,7 +91,13 @@ describe("invoice_detail_empty_and_error_states", () => {
   it("an ApiError shows only the error view and no invoice data", async () => {
     const routes = {
       ...caRoutes(3),
-      [digestsUrl]: { status: 500, body: { error: "internal", message: "Something went wrong." } },
+      [digestsUrl]: {
+        status: 500,
+        body: {
+          error: "internal",
+          message: "Something went wrong on the server. Reload to try again.",
+        },
+      },
     };
     const { client } = clientOver(routes);
     const { container } = render(await view(client));

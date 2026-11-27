@@ -166,7 +166,10 @@ describe("handlers", () => {
     };
     const r = await handleAction(broken as never, L, new URLSearchParams("id=act-1"));
     expect(r.status).toBe(500);
-    expect(r.body).toEqual({ error: "internal", message: "Something went wrong." });
+    expect(r.body).toEqual({
+      error: "internal",
+      message: "Something went wrong on the server. Reload to try again.",
+    });
   });
 });
 

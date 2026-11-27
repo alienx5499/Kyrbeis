@@ -14,7 +14,13 @@ export function routeError(e: unknown): ErrorReply {
       body: { error: e.code, message: e.message },
     };
   }
-  return { status: 500, body: { error: "internal", message: "Something went wrong." } };
+  return {
+    status: 500,
+    body: {
+      error: "internal",
+      message: "Something went wrong on the server. Reload to try again.",
+    },
+  };
 }
 
 export function badRequest(message: string): ErrorReply {

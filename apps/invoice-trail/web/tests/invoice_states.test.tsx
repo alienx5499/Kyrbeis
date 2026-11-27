@@ -11,7 +11,10 @@ import { clientOver, docUrl, FY, historyUrl, listView } from "./helpers.js";
 
 afterEach(cleanup);
 
-const error500 = { status: 500, body: { error: "internal", message: "Something went wrong." } };
+const error500 = {
+  status: 500,
+  body: { error: "internal", message: "Something went wrong on the server. Reload to try again." },
+};
 
 describe("invoice_states_use_kit_classes", () => {
   it("has no local States component", () => {

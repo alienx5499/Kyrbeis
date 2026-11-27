@@ -3,7 +3,7 @@ import { ApiError } from "../api.js";
 import { Button } from "../shapes/Button.js";
 import { ErrorView } from "./StateViews.js";
 
-const PAGE_FAILED = new ApiError("error", "This page could not be shown. Try again.");
+const PAGE_FAILED = new ApiError("error", "This page didn't load. Use the Try again button.");
 
 /** A route error screen: a fixed message (the thrown text is never shown) and a retry button. */
 export function PageError({ retry }: { retry: () => void }) {

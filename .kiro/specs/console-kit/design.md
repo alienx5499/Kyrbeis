@@ -66,7 +66,7 @@ One Component per file; helpers live in `lib/` and `findings.ts` so each file st
 
 ```ts
 export class ApiError { constructor(readonly code: string, readonly message: string) {} }
-export const FIXED_ERROR = new ApiError("network", "Could not reach the ledger.");
+export const FIXED_ERROR = new ApiError("network", "The night crew can't reach the ledger right now. Try again in a minute.");
 export interface ApiClient {
   document(l: string, table: string, id: string): Promise<RevisionJson>;
   history(l: string, table: string, id: string): Promise<RevisionJson[]>;
