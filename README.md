@@ -36,7 +36,7 @@ Kyrbeis detects tampering. It does not prevent it. The limits are listed in [Wha
 | Model         | QLDB's journal, revisions, digests and proofs, kept in Postgres. Merkle hashing follows RFC 6962 (leaf prefix `0x00`, node prefix `0x01`)           |
 | Seal          | Each digest goes to the public OpenTimestamps calendars and is checked against Bitcoin block headers from two explorers                              |
 | Tamper hunt   | 5 of 5 scripted attacks on the database named with the exact finding ([results](#measured-the-tamper-hunt))                                         |
-| Tests         | 1,101 Rust tests and 1,897 TypeScript tests, plus 145 script, hook and vector tests ([how to run](#tests))                                            |
+| Tests         | 1,109 Rust tests and 1,928 TypeScript tests, plus 145 script, hook and vector tests ([how to run](#tests))                                            |
 | Property tests | 96 `proptest!` blocks and 12 fast-check properties; tests carry 803 `proves <ID>` tags that point at spec requirements ([how counted](#specs)) |
 | Real data     | The Be the DBA sandbox uses real Bristol City Council payments (Open Government Licence v3.0)                                                         |
 | Kiro          | Specs, steering, hooks, custom agents, a workflow, a power, skills, MCP and Kiro Crew ([counts](#kiro-at-a-glance), [how I used them](#how-i-built-it-with-kiro)) |
@@ -68,7 +68,7 @@ If the live site is down, the video chapters above show each step, and [Run loca
 | MCP servers | 2 (Context7, and Kyrbeis's own server) | [`.kiro/settings/mcp.json`](.kiro/settings/mcp.json) |
 | Power | 1, with 6 tools and 2 skills | [`power/`](power) |
 | Skills | 2 (OpenTimestamps, RFC 6962 proofs) | [`.kiro/skills/`](.kiro/skills) |
-| Kit for new apps | 4 steering files, 2 hooks, 1 agent | [`skeleton/kiro-kit/`](skeleton/kiro-kit) |
+| Kit for new apps | 4 steering files, 3 hooks in 2 files, 1 agent | [`skeleton/kiro-kit/`](skeleton/kiro-kit) |
 | Kiro Crew | Night Auditor, in its own repo | [kyrbeis-crew](https://github.com/alienx5499/kyrbeis-crew) |
 
 ## Prize categories
@@ -145,9 +145,9 @@ One case stays unnamed: a well-formed row added after the newest digest. Verify 
 
 | Suite | Count | Command |
 | --- | --- | --- |
-| Rust | 1,101 tests (plus 6 ignored tests that call the live calendars and explorers) | `cargo nextest run --workspace --all-features` |
-| TypeScript | 1,897 tests: hash 874, console-kit 522, Agent Witness web 243, Invoice Trail web 140, verifier 62, site 56 | `pnpm -r test` |
-| Repo scripts | 119 tests | `pnpm test:scripts` |
+| Rust | 1,109 tests (plus 6 ignored tests that call the live calendars and explorers) | `cargo nextest run --workspace --all-features` |
+| TypeScript | 1,928 tests: hash 874, console-kit 541, Agent Witness web 255, Invoice Trail web 140, verifier 62, site 56 | `pnpm -r test` |
+| Repo scripts | 120 tests | `pnpm test:scripts` |
 | Hook scripts | 20 tests, plus a 30-case self-test | `pnpm test:hooks` |
 | Shared vectors | 5 tests | `pnpm test:vectors` |
 
@@ -216,7 +216,7 @@ Other limits:
 
 Agent Witness keeps a provable record of every tool call a Kiro agent makes. The Witness Local hook (`PostToolUse`) appends one line per tool call to a gitignored local file: the tool name, the repo-relative path, the SHA-256 of the input and of the output, and a UTC time. It never writes raw content. When the session stops, the Witness Replay hook runs `witness replay`, which sends the new lines to the ledger.
 
-While I built Kyrbeis in Kiro, that hook wrote 15,374 lines between 31 October and 17 November 2026 (counted with `wc -l witness.local.jsonl`).
+While I built Kyrbeis in Kiro, that hook wrote 15,374 lines between 31 October and 17 November 2026 (counted by the `at` field in `witness.local.jsonl`; the file has kept growing since, so a plain `wc -l` now gives more).
 
 The web app lists sessions and actions, shows each action's revision history, checks its inclusion proof in the browser and shows its Bitcoin anchor. The Be the DBA page lives here too.
 
@@ -327,9 +327,10 @@ You need Rust (stable), Node 26, pnpm and Docker.
    export KYRBEIS_API_TOKEN=$(openssl rand -hex 16)
    export KYRBEIS_API_ADDR=127.0.0.1:8080
    export KYRBEIS_API_URL=http://127.0.0.1:8080
+   export KYRBEIS_MIRROR_DIR=$(mktemp -d)
    ```
 
-   The password is the local-only default from `skeleton/docker-compose.yml`. `.env.example` lists every variable the API and apps read.
+   The first line makes a random password, and Postgres starts with it in place of the default in `skeleton/docker-compose.yml`. The API will not start without a mirror, so `KYRBEIS_MIRROR_DIR` points it at an empty folder for digests and receipts. `.env.example` lists every variable the API and apps read.
 
 3. Start the API. It runs the migrations on start:
 
@@ -507,7 +508,7 @@ Not that I can show. proptest saved 15 shrunk failing cases in the `tests/regres
 
 ### The kit for new apps
 
-[`skeleton/kiro-kit/`](skeleton/kiro-kit) is a small `.kiro` folder that a new app inherits: four steering files (hashing, structure, language, money), the witness and secret-guard hooks, and an App Builder agent that may write only under `apps/<name>/`. The scaffolder copies it into each new app, so an app built on the skeleton starts with the same rules Kyrbeis was built with.
+[`skeleton/kiro-kit/`](skeleton/kiro-kit) is a small `.kiro` folder that a new app inherits: four steering files (hashing, structure, language, money), the witness hooks (Witness Local and Witness Replay) and the secret-guard hook, and an App Builder agent that may write only under `apps/<name>/`. The scaffolder copies it into each new app, so an app built on the skeleton starts with the same rules Kyrbeis was built with.
 
 ### Kiro Crew: Night Auditor
 
