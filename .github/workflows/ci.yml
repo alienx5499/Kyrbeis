@@ -136,3 +136,17 @@ jobs:
       - run: pnpm test:vectors
       - run: pnpm test:hooks
       - run: pnpm test:scripts
+
+  # The API image is what Render deploys, so a broken Dockerfile should fail
+  # here first. It waits for the Rust and Node jobs, so it only spends a
+  # build when the code already passes.
+  docker:
+    name: Docker image builds
+    needs: [rust, node]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker build .
