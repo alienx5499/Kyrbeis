@@ -22,7 +22,7 @@ Built for Kiroween 2026, in the Skeleton Crew category.
 - **Live site:** https://kyrbeis.vercel.app (press **Be the DBA**)
 - **Agent Witness:** https://kyrbeis.vercel.app/witness
 - **Invoice Trail:** https://kyrbeis.vercel.app/invoices
-- **API:** [OpenAPI document](https://kyrbeis.onrender.com/openapi.json), base URL `https://kyrbeis.onrender.com` (it has no page at `/`).
+- **API:** [OpenAPI document](https://kyrbeis.onrender.com/openapi.json), base URL `https://kyrbeis.onrender.com`; opening it takes you to the app.
 - **Video (under 3 minutes):** https://youtu.be/FoizhpcAelg
 - **Blog:** BLOG_URL
 - **Kiro Crew app (Night Auditor):** https://github.com/alienx5499/kyrbeis-crew

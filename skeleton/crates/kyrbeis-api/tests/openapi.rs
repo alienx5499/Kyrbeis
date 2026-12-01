@@ -91,3 +91,19 @@ async fn openapi_json_is_served_and_matches_the_table() {
     let served: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(served, document(&route_table()));
 }
+
+#[tokio::test]
+async fn root_redirects_to_the_home_url_only_when_set() {
+    use kyrbeis_api::router::with_home;
+    let get_root = |app: axum::Router| async move {
+        app.oneshot(Request::builder().uri("/").body(Body::empty()).unwrap())
+            .await
+            .unwrap()
+    };
+    let base = || router(Arc::new(MemoryWiring::new()), &HttpConfig::default());
+    let resp = get_root(with_home(base(), Some("https://kyrbeis.vercel.app"))).await;
+    assert_eq!(resp.status(), StatusCode::TEMPORARY_REDIRECT);
+    assert_eq!(resp.headers()["location"], "https://kyrbeis.vercel.app");
+    let resp = get_root(with_home(base(), None)).await;
+    assert_eq!(resp.status(), StatusCode::NOT_FOUND);
+}

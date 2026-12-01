@@ -14,7 +14,8 @@ use crate::routes::table::route_table;
 use crate::sandbox::SandboxGate;
 use axum::Router;
 use axum::middleware::{from_fn, from_fn_with_state};
-use axum::response::IntoResponse;
+use axum::response::{IntoResponse, Redirect};
+use axum::routing::get;
 use std::sync::Arc;
 use tower_http::catch_panic::CatchPanicLayer;
 
@@ -53,6 +54,18 @@ pub fn router_with_clock(
         });
     match cors_layer(&cfg.cors_origins) {
         Some(cors) => app.layer(cors),
+        None => app,
+    }
+}
+
+/// Sends `GET /` to the web app, so the bare API address is not a 404.
+/// Kept out of the route table: it is not part of the API or its OpenAPI document.
+pub fn with_home(app: Router, home_url: Option<&str>) -> Router {
+    match home_url {
+        Some(url) => {
+            let url = url.to_owned();
+            app.route("/", get(move || async move { Redirect::temporary(&url) }))
+        }
         None => app,
     }
 }

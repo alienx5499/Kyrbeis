@@ -4,7 +4,7 @@ use kyrbeis_api::compose;
 use kyrbeis_api::config::Config;
 use kyrbeis_api::http::state::HttpConfig;
 use kyrbeis_api::loops::runner::spawn_loops;
-use kyrbeis_api::router::router_with_clock;
+use kyrbeis_api::router::{router_with_clock, with_home};
 use std::process::ExitCode;
 use std::sync::Arc;
 
@@ -35,8 +35,11 @@ async fn run() -> Result<(), String> {
     let listener = tokio::net::TcpListener::bind(&cfg.listen_addr)
         .await
         .map_err(|_| "could not bind the listen address".to_string())?;
-    let app = router_with_clock(backend, &http, clock)
-        .into_make_service_with_connect_info::<std::net::SocketAddr>();
+    let app = with_home(
+        router_with_clock(backend, &http, clock),
+        cfg.home_url.as_deref(),
+    )
+    .into_make_service_with_connect_info::<std::net::SocketAddr>();
     axum::serve(listener, app)
         .await
         .map_err(|_| "server stopped".to_string())

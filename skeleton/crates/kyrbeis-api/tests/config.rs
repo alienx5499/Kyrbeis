@@ -15,7 +15,7 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
-const VARS: [&str; 13] = [
+const VARS: [&str; 14] = [
     "DATABASE_URL",
     "KYRBEIS_API_TOKEN",
     "KYRBEIS_CONSOLE_ORIGINS",
@@ -29,6 +29,7 @@ const VARS: [&str; 13] = [
     "KYRBEIS_SANDBOX_DATABASE_URL",
     "AGENT_WITNESS_LEDGER_ID",
     "KYRBEIS_TRUSTED_PROXY",
+    "KYRBEIS_HOME_URL",
 ];
 
 #[test]
@@ -200,4 +201,21 @@ fn debug_output_redacts_the_sandbox_proxy_key() {
     let shown = format!("{cfg:?}");
     assert!(!shown.contains(key), "leaked the proxy key");
     assert!(shown.contains("sandbox_proxy_key: Some(\"[redacted]\")"));
+}
+
+#[test]
+fn home_url_must_be_an_absolute_https_address() {
+    let mut base = vec![("KYRBEIS_MIRROR_DIR", "/tmp/m")];
+    assert_eq!(Config::from_lookup(lookup(&base)).unwrap().home_url, None);
+    base.push(("KYRBEIS_HOME_URL", "kyrbeis.vercel.app"));
+    assert_eq!(Config::from_lookup(lookup(&base)).unwrap().home_url, None);
+    base.pop();
+    base.push(("KYRBEIS_HOME_URL", "https://kyrbeis.vercel.app"));
+    assert_eq!(
+        Config::from_lookup(lookup(&base))
+            .unwrap()
+            .home_url
+            .as_deref(),
+        Some("https://kyrbeis.vercel.app")
+    );
 }

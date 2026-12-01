@@ -69,6 +69,8 @@ pub struct Config {
     pub listen_addr: String,
     /// Shared secret of the web proxy (`KYRBEIS_SANDBOX_PROXY_KEY`), at least 32 bytes.
     pub sandbox_proxy_key: Option<String>,
+    /// Where `GET /` redirects (`KYRBEIS_HOME_URL`); unset leaves `/` a 404.
+    pub home_url: Option<String>,
 }
 
 impl fmt::Debug for Config {
@@ -93,6 +95,7 @@ impl fmt::Debug for Config {
                 "sandbox_proxy_key",
                 &self.sandbox_proxy_key.as_ref().map(|_| "[redacted]"),
             )
+            .field("home_url", &self.home_url)
             .finish()
     }
 }
@@ -128,6 +131,8 @@ impl Config {
             listen_addr: get("KYRBEIS_API_ADDR").unwrap_or_else(|| DEFAULT_ADDR.into()),
             sandbox_proxy_key: get("KYRBEIS_SANDBOX_PROXY_KEY")
                 .filter(|k| k.len() >= MIN_PROXY_KEY_LEN),
+            // Only an absolute https address, so a typo cannot redirect to a path.
+            home_url: get("KYRBEIS_HOME_URL").filter(|u| u.starts_with("https://")),
         })
     }
 }
