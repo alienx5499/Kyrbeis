@@ -24,7 +24,7 @@ export function Hero({ stats, decor }: { stats: HomeStats; decor?: ReactNode }) 
       </div>
       <div className="kk-hero-art">
         <Plate caption="Every tool call, written down.">
-          <ArtImage name="agent-witness" sizes="(min-width: 900px) 520px, 100vw" />
+          <ArtImage name="agent-witness" sizes="(min-width: 900px) 520px, 100vw" preload />
         </Plate>
       </div>
       <div className="kk-hero-decor">{decor}</div>

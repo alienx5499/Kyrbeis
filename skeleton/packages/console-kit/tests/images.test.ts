@@ -80,7 +80,7 @@ describe("images_have_sizes_and_quality", () => {
 
   it.each(WEBS)("%s: images.qualities is [75, 95]", (web) => {
     const text = readFileSync(join(ROOT, web, "next.config.ts"), "utf8");
-    expect(text).toMatch(/images:\s*\{\s*qualities:\s*\[75,\s*95\]\s*\}/);
+    expect(text).toMatch(/images:\s*\{\s*qualities:\s*\[75,\s*95\]/);
   });
 
   it.each(WEBS)("%s: ArtImage uses quality 95", (web) => {

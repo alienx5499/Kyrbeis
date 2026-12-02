@@ -4,7 +4,12 @@ import type { NextConfig } from "next";
 const origin = (url: string) => url.trim().replace(/\/+$/, "");
 
 const config: NextConfig = {
-  images: { qualities: [75, 95] },
+  // The largest plate shows near 1000 px wide, so 3840 is never needed; made images are kept 31 days so Vercel does not remake them.
+  images: {
+    qualities: [75, 95],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
+    minimumCacheTTL: 2678400,
+  },
   transpilePackages: ["@kyrbeis/console-kit", "@kyrbeis/hash"],
   experimental: { optimizePackageImports: ["@kyrbeis/console-kit"] },
   // Public images have no hash in their names, so they get a day plus a week of revalidation.

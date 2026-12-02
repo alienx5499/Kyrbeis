@@ -23,7 +23,7 @@ export function Hero({ dbaHref, decor }: { dbaHref: string | null; decor?: React
       </div>
       <div className="kk-hero-art">
         <Plate caption="Write it down. Seal it. Check it.">
-          <ArtImage name="hero" sizes="(min-width: 900px) 520px, 100vw" />
+          <ArtImage name="hero" sizes="(min-width: 900px) 520px, 100vw" preload />
         </Plate>
       </div>
       <div className="kk-hero-decor">{decor}</div>

@@ -16,7 +16,7 @@ export function Hero() {
       </div>
       <div className="kk-hero-art">
         <Plate caption="Every edit, written down.">
-          <ArtImage name="invoice-trail" sizes="(min-width: 900px) 520px, 100vw" />
+          <ArtImage name="invoice-trail" sizes="(min-width: 900px) 520px, 100vw" preload />
         </Plate>
       </div>
     </section>

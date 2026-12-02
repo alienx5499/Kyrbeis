@@ -34,6 +34,14 @@ describe("N3 sharp images", () => {
     expect(config.images?.qualities).toContain(95);
   });
 
+  it("hero_image_preloads", () => {
+    const el = ArtImage({ name: "hero", sizes: "100vw", preload: true });
+    expect(el.props.preload).toBe(true);
+  });
+  it("next_config_skips_3840_and_keeps_images_31_days", () => {
+    expect(config.images?.deviceSizes).not.toContain(3840);
+    expect(config.images?.minimumCacheTTL).toBe(2678400);
+  });
   it("public_art_has_a_webp_for_each_manifest_entry", () => {
     const used = new Set<string>();
     for (const file of sources(join(ROOT, "src"))) {

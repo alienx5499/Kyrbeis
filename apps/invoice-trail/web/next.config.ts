@@ -4,7 +4,12 @@ import { BASE_PATH } from "./src/lib/basePath";
 
 const config: NextConfig = {
   basePath: BASE_PATH,
-  images: { qualities: [75, 95] },
+  // The largest plate shows near 1000 px wide, so 3840 is never needed; made images are kept 31 days so Vercel does not remake them.
+  images: {
+    qualities: [75, 95],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
+    minimumCacheTTL: 2678400,
+  },
   transpilePackages: ["@kyrbeis/console-kit", "@kyrbeis/hash"],
   // Rewrites barrel imports to direct modules so server files do not pull in hook-using client components.
   experimental: { optimizePackageImports: ["@kyrbeis/console-kit"] },
