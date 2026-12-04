@@ -24,7 +24,7 @@ Built for Kiroween 2026, in the Skeleton Crew category.
 - **Invoice Trail:** https://kyrbeis.vercel.app/invoices
 - **API:** [OpenAPI document](https://kyrbeis.onrender.com/openapi.json), base URL `https://kyrbeis.onrender.com`; opening it takes you to the app.
 - **Video (under 3 minutes):** https://youtu.be/FoizhpcAelg
-- **Blog:** BLOG_URL
+- **Blog:** https://medium.com/@alienx99/kyrbeis-a-ledger-you-can-check-138b27b30dda
 - **Kiro Crew app (Night Auditor):** https://github.com/alienx5499/kyrbeis-crew
 
 https://github.com/user-attachments/assets/535b3bcc-6523-4b74-b0b3-3bdf0f82d12b
@@ -76,7 +76,7 @@ If the live site is down, the video chapters above show each step, and [Run loca
 - **Skeleton Crew:** the skeleton lives in [`skeleton/`](skeleton) and the two apps in [`apps/agent-witness/`](apps/agent-witness) and [`apps/invoice-trail/`](apps/invoice-trail). Each app has its own Rust crate and its own Next.js zone, and both use the same ledger API, hash package and component kit. A third app can be scaffolded from the skeleton by creating `apps/<name>/APP.md` (see [Scaffold a new app](#scaffold-a-new-app)).
 - **Best Kiro Crew App:** Night Auditor is a Kiro Crew app in its own repo, [kyrbeis-crew](https://github.com/alienx5499/kyrbeis-crew). A Crew bot re-verifies each ledger on a schedule through the Kyrbeis MCP server, shows the last checks on a status page and sends one alert, with proof, when a stored row no longer matches. It is read-only and holds no write token.
 - **Best Student Project:** I am a student and built Kyrbeis alone.
-- **Bonus Blog Prize:** BLOG_URL.
+- **Bonus Blog Prize:** https://medium.com/@alienx99/kyrbeis-a-ledger-you-can-check-138b27b30dda.
 
 ## Tools and where they are used
 
